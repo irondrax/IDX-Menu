@@ -9,6 +9,8 @@ using IdxMenu.Core.Models;
 using IdxMenu.Core.Settings;
 using IdxMenu.Platform.Session;
 using IdxMenu.Platform.Shell;
+using IdxMenu.Platform.Taskbar;
+using IdxMenu.Core.Taskbar;
 using ThemeMode = IdxMenu.Core.Models.ThemeMode;
 
 namespace IdxMenu.App.ViewModels;
@@ -23,6 +25,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(App app)
     {
         _app = app;
+        TaskbarStates = Enum.GetValues<TaskbarCondition>()
+            .Select(c => new TaskbarStateItem(c, () => S.Taskbar, () => _app.OnSettingsChanged(rebuildMenu: false)))
+            .ToList();
+        _app.Taskbar.HelperStateChanged += OnHelperStateChanged;
         RebuildLists();
     }
 
@@ -118,11 +124,32 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    // ------------------------------------------------------------------ taskbar (milestone 2)
+    // ------------------------------------------------------------------ taskbar
+    public bool TaskbarSupported => _app.Taskbar.IsSupported;
+    public bool TaskbarHelperRequired => TaskbarStyler.HelperRequired;
     public bool TaskbarEnabled { get => S.Taskbar.Enabled; set => Set(value, s => s.Taskbar.Enabled, (s, v) => s.Taskbar.Enabled = v, rebuild: false); }
-    public TaskbarEffect DesktopEffect { get => S.Taskbar.Desktop.Effect; set => Set(value, s => s.Taskbar.Desktop.Effect, (s, v) => s.Taskbar.Desktop.Effect = v, rebuild: false); }
-    public TaskbarEffect MaximizedEffect { get => S.Taskbar.MaximizedWindow.Effect; set => Set(value, s => s.Taskbar.MaximizedWindow.Effect, (s, v) => s.Taskbar.MaximizedWindow.Effect = v, rebuild: false); }
-    public TaskbarEffect StartOpenEffect { get => S.Taskbar.StartMenuOpen.Effect; set => Set(value, s => s.Taskbar.StartMenuOpen.Effect, (s, v) => s.Taskbar.StartMenuOpen.Effect = v, rebuild: false); }
+    public bool TaskbarUseHelper { get => S.Taskbar.UseExplorerHelper; set => Set(value, s => s.Taskbar.UseExplorerHelper, (s, v) => s.Taskbar.UseExplorerHelper = v, rebuild: false); }
+    public bool TaskbarHideBorder { get => S.Taskbar.HideBorderLine; set => Set(value, s => s.Taskbar.HideBorderLine, (s, v) => s.Taskbar.HideBorderLine = v, rebuild: false); }
+    public bool TaskbarPerMonitor { get => S.Taskbar.PerMonitor; set => Set(value, s => s.Taskbar.PerMonitor, (s, v) => s.Taskbar.PerMonitor = v, rebuild: false); }
+
+    public string TaskbarHelperStatus
+    {
+        get
+        {
+            var state = _app.Taskbar.HelperState;
+            var text = state == TaskbarHelperState.Failed
+                ? Loc.Format("TaskbarHelper_Failed", _app.Taskbar.HelperError)
+                : Loc.Get("TaskbarHelper_" + state);
+            return Loc.Format("Set_TaskbarHelperStatus", text);
+        }
+    }
+
+    public IReadOnlyList<TaskbarStateItem> TaskbarStates { get; }
+
+    private void OnHelperStateChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(TaskbarHelperStatus));
+
+    /// <summary>Stops listening to the (long-lived) taskbar styler when the settings window closes.</summary>
+    public void Detach() => _app.Taskbar.HelperStateChanged -= OnHelperStateChanged;
 
     // ------------------------------------------------------------------ pins, places, hidden apps
     public ObservableCollection<EditableItem> Pins { get; } = new();
@@ -213,6 +240,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public void RefreshAll()
     {
         RebuildLists();
+        foreach (var state in TaskbarStates) state.Refresh();
         OnPropertyChanged(string.Empty);
     }
 
@@ -261,4 +289,62 @@ public sealed partial class QuickLinkItem(QuickLinkSetting setting, Action chang
 
     [RelayCommand] private void MoveUp() => moveUp?.Invoke();
     [RelayCommand] private void MoveDown() => moveDown?.Invoke();
+}
+
+/// <summary>One row of the taskbar page: the appearance used in one desktop situation.</summary>
+public sealed class TaskbarStateItem(TaskbarCondition condition, Func<TaskbarSettings> settings, Action changed) : ObservableObject
+{
+    private TaskbarStateAppearance Look => settings().Get(condition);
+
+    public TaskbarCondition Condition => condition;
+    public string Title => Loc.Get("TaskbarState_" + condition);
+    /// <summary>The desktop state is the fallback and always applies.</summary>
+    public bool CanDisable => condition != TaskbarCondition.Desktop;
+
+    public bool Enabled
+    {
+        get => Look.Enabled;
+        set => Update(Look.Enabled, value, v => Look.Enabled = v);
+    }
+
+    public TaskbarEffect Effect
+    {
+        get => Look.Effect;
+        set
+        {
+            if (!Update(Look.Effect, value, v => Look.Effect = v)) return;
+            OnPropertyChanged(nameof(HasColor));
+            OnPropertyChanged(nameof(HasOpacity));
+        }
+    }
+
+    public string Color
+    {
+        get => Look.Color;
+        set
+        {
+            if (!ColorUtil.TryParse(value, out var c)) return;
+            Update(Look.Color, new ColorUtil.Argb(255, c.R, c.G, c.B).ToString(), v => Look.Color = v);
+        }
+    }
+
+    public double Opacity
+    {
+        get => Look.Opacity;
+        set => Update(Look.Opacity, Math.Round(Math.Clamp(value, 0, 1), 2), v => Look.Opacity = v);
+    }
+
+    public bool HasColor => Effect != TaskbarEffect.Default;
+    public bool HasOpacity => Effect is TaskbarEffect.Clear or TaskbarEffect.Blur or TaskbarEffect.Acrylic;
+
+    public void Refresh() => OnPropertyChanged(string.Empty);
+
+    private bool Update<T>(T current, T value, Action<T> apply, [CallerMemberName] string? name = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(current, value)) return false;
+        apply(value);
+        OnPropertyChanged(name);
+        changed();
+        return true;
+    }
 }

@@ -17,6 +17,9 @@
 #include <ocidl.h>
 #include <xamlOM.h>
 
+// winbase.h defines GetCurrentTime as a macro, which clashes with a C++/WinRT member of the same name.
+#undef GetCurrentTime
+
 #include <winrt/base.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.UI.h>

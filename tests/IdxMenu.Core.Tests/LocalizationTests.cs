@@ -39,6 +39,9 @@ public class LocalizationTests
             Assert.True(Loc.Exists("Style_" + s + "_Desc"), s.ToString());
         }
         foreach (var t in Enum.GetValues<TaskbarEffect>()) Assert.True(Loc.Exists("Effect_" + t), t.ToString());
+        foreach (var c in Enum.GetValues<IdxMenu.Core.Taskbar.TaskbarCondition>()) Assert.True(Loc.Exists("TaskbarState_" + c), c.ToString());
+        // Mirrors IdxMenu.Platform.Taskbar.TaskbarHelperState (the test project only references Core).
+        foreach (var h in new[] { "Off", "Missing", "Loading", "Active", "Failed" }) Assert.True(Loc.Exists("TaskbarHelper_" + h), h);
         foreach (var b in Enum.GetValues<BackdropKind>()) Assert.True(Loc.Exists("Backdrop_" + b), b.ToString());
         foreach (var t in Enum.GetValues<ThemeMode>()) Assert.True(Loc.Exists("Theme_" + t), t.ToString());
         foreach (var p in Enum.GetValues<MenuPlacement>()) Assert.True(Loc.Exists("Placement_" + p), p.ToString());

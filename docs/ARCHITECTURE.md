@@ -5,6 +5,8 @@ IDX-Menu is a single WPF process (.NET 10) split into three assemblies.
 ```
 IdxMenu.App  ──►  IdxMenu.Platform  ──►  IdxMenu.Core
  (WPF UI)          (Win32/COM/DWM)        (pure .NET, unit tested)
+                        │
+                        └─ loads into explorer.exe ─►  IdxMenu.TaskbarTap.dll (C++/WinRT)
 ```
 
 ## IdxMenu.Core (`net10.0`)
@@ -37,7 +39,33 @@ Platform independent and covered by `tests/IdxMenu.Core.Tests`.
 - **Visuals** – `Backdrop` (DWM system backdrop, Acrylic/Mica, corners, border colour,
   `SetWindowCompositionAttribute` blur fallback), `SystemTheme`, `TaskbarInfo`, `TrayIcon`,
   `ShellMessageWindow` (WM_SETTINGCHANGE, display changes, TaskbarCreated).
-- **Taskbar** – `ITaskbarStyler` interface with a no-op implementation (milestone 2).
+- **Taskbar** – see below.
+
+## Taskbar customisation
+
+```
+WinEvent hooks ─► DesktopWatcher ─► per-monitor MonitorActivity ─► TaskbarRules (Core) ─► TaskbarLook
+                                                                                          │
+                     SetWindowCompositionAttribute on Shell_(Secondary)TrayWnd ◄──────────┤
+                     ExplorerTap → IdxMenu.TaskbarTap.dll (hide XAML background) ◄────────┘
+```
+
+- `DesktopWatcher` listens to foreground, show/hide, move, minimize and cloak events (`SetWinEventHook`,
+  out of context, on the UI thread, debounced to 60 ms) and enumerates top-level windows to find visible and
+  maximized ones per monitor. The Windows start menu and search are detected as uncloaked `CoreWindow`s of
+  `StartMenuExperienceHost.exe` / `SearchHost.exe`; task view as an `XamlExplorerHostIslandWindow` in the foreground.
+  IDX-Menu's own menu reports itself directly.
+- `TaskbarRules` (Core, unit tested) picks the appearance: task view > search > start menu > maximized window >
+  visible window > desktop, skipping states the user disabled.
+- `TaskbarStyler` applies the accent policy and re-applies it at a low interval (default 250 ms, only while a
+  custom look is active) because Explorer resets it from time to time.
+- Windows 11 22H2+ paints the taskbar background as XAML (`Taskbar.TaskbarBackground` with the rectangles
+  `BackgroundFill` and `BackgroundStroke`). `ExplorerTap` copies `IdxMenu.TaskbarTap.dll` to
+  `%LocalAppData%\IDX-Menu\helper` and calls `InitializeXamlDiagnosticsEx` for the Explorer process. The DLL's
+  COM object receives the visual tree (`IVisualTreeServiceCallback2`), tracks those two rectangles and sets their
+  `Fill` to transparent on request; the original value is restored afterwards. It is controlled through a
+  message-only window (`IdxMenu.TaskbarTap.1`) and watches the IDX-Menu process, restoring the background when
+  IDX-Menu exits or crashes.
 
 ## IdxMenu.App (`net10.0-windows`, WPF)
 

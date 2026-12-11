@@ -24,7 +24,11 @@ public partial class SettingsWindow : Window
         DataContext = vm;
         vm.RefreshMemoryCommand.Execute(null);
         Loc.CultureChanged += OnCultureChanged;
-        Closed += (_, _) => Loc.CultureChanged -= OnCultureChanged;
+        Closed += (_, _) =>
+        {
+            Loc.CultureChanged -= OnCultureChanged;
+            vm.Detach();
+        };
     }
 
     protected override void OnSourceInitialized(EventArgs e)

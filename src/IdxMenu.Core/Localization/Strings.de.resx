@@ -139,9 +139,11 @@
   <data name="Set_Backdrop" xml:space="preserve"><value>Hintergrundmaterial</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Verhalten</value></data>
   <data name="Set_CloseOnFocusLoss" xml:space="preserve"><value>Menü schließen, wenn es den Fokus verliert</value></data>
+  <data name="Set_Color" xml:space="preserve"><value>Farbe</value></data>
   <data name="Set_Colors" xml:space="preserve"><value>Farben</value></data>
   <data name="Set_CornerRadius" xml:space="preserve"><value>Eckenradius</value></data>
   <data name="Set_DashboardIconSize" xml:space="preserve"><value>Symbolgröße im Dashboard</value></data>
+  <data name="Set_Effect" xml:space="preserve"><value>Effekt</value></data>
   <data name="Set_FontScale" xml:space="preserve"><value>Textgröße</value></data>
   <data name="Set_GridIconSize" xml:space="preserve"><value>Symbolgröße angehefteter Apps</value></data>
   <data name="Set_HiddenApps" xml:space="preserve"><value>Ausgeblendete Apps</value></data>
@@ -153,6 +155,7 @@
   <data name="Set_MenuScale" xml:space="preserve"><value>Menügröße</value></data>
   <data name="Set_MostUsedCount" xml:space="preserve"><value>Anzahl meistverwendeter Apps</value></data>
   <data name="Set_NoHiddenApps" xml:space="preserve"><value>Keine ausgeblendeten Apps.</value></data>
+  <data name="Set_Opacity" xml:space="preserve"><value>Deckkraft</value></data>
   <data name="Set_OriginalModifier" xml:space="preserve"><value>Windows-Startmenü öffnen mit</value></data>
   <data name="Set_PinnedColumns" xml:space="preserve"><value>Spalten angehefteter Apps</value></data>
   <data name="Set_PinnedRows" xml:space="preserve"><value>Zeilen angehefteter Apps pro Seite</value></data>
@@ -175,8 +178,16 @@
   <data name="Set_ShowRecent" xml:space="preserve"><value>Zuletzt geöffnete Dateien anzeigen</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Mit Windows starten</value></data>
   <data name="Set_SwitchOnHover" xml:space="preserve"><value>Kickoff: Kategorie beim Darüberfahren wechseln</value></data>
-  <data name="Set_TaskbarComingSoon" xml:space="preserve"><value>Die Anpassung der Taskleiste (durchsichtig, Weichzeichner, Acryl oder deckend je Zustand – wie TranslucentTB) folgt im nächsten Meilenstein. Deine Auswahl wird bereits gespeichert.</value></data>
   <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Taskleiste anpassen</value></data>
+  <data name="Set_TaskbarHelperStatus" xml:space="preserve"><value>Explorer-Erweiterung: {0}</value></data>
+  <data name="Set_TaskbarHideBorder" xml:space="preserve"><value>Linie am oberen Rand der Taskleiste ausblenden</value></data>
+  <data name="Set_TaskbarIntro" xml:space="preserve"><value>Die Windows-Taskleiste durchsichtig, weichgezeichnet, aus Acryl oder deckend machen – je nachdem, was auf dem Bildschirm zu sehen ist.</value></data>
+  <data name="Set_TaskbarPerMonitor" xml:space="preserve"><value>Je Monitor entscheiden (ein maximiertes Fenster ändert nur die Taskleiste auf seinem Monitor)</value></data>
+  <data name="Set_TaskbarStates" xml:space="preserve"><value>Aussehen je Situation</value></data>
+  <data name="Set_TaskbarStates_Desc" xml:space="preserve"><value>Weiter unten stehende Situationen haben Vorrang. Nicht angehakte Situationen werden übersprungen.</value></data>
+  <data name="Set_TaskbarUnsupported" xml:space="preserve"><value>Die Anpassung der Taskleiste setzt Windows 11 voraus.</value></data>
+  <data name="Set_TaskbarUseHelper" xml:space="preserve"><value>Windows-Taskleistenhintergrund ausblenden (Explorer-Erweiterung)</value></data>
+  <data name="Set_TaskbarUseHelper_Desc" xml:space="preserve"><value>Seit Windows 11 22H2 malt die Taskleiste ihren eigenen Hintergrund über jeden Effekt. IDX-Menu lädt dann eine kleine Erweiterung in den Explorer (dieselbe Technik wie TranslucentTB), die diesen Hintergrund durchsichtig macht. Beim Beenden von IDX-Menu wird das automatisch rückgängig gemacht.</value></data>
   <data name="Set_Theme" xml:space="preserve"><value>Design</value></data>
   <data name="Set_TintColor" xml:space="preserve"><value>Tönungsfarbe (leer = automatisch)</value></data>
   <data name="Set_TintOpacity" xml:space="preserve"><value>Deckkraft der Tönung</value></data>
@@ -198,9 +209,17 @@
   <data name="Style_Windows10_Desc" xml:space="preserve"><value>App-Liste mit frei anordenbaren Kachelgruppen in vier Größen.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>
   <data name="Style_Windows7_Desc" xml:space="preserve"><value>Klassisch zweispaltig: Programme links, Orte und Systemlinks rechts.</value></data>
-  <data name="Taskbar_Desktop" xml:space="preserve"><value>Auf dem Desktop</value></data>
-  <data name="Taskbar_Maximized" xml:space="preserve"><value>Bei maximiertem Fenster</value></data>
-  <data name="Taskbar_StartOpen" xml:space="preserve"><value>Bei geöffnetem Startmenü</value></data>
+  <data name="TaskbarHelper_Active" xml:space="preserve"><value>aktiv</value></data>
+  <data name="TaskbarHelper_Failed" xml:space="preserve"><value>konnte nicht geladen werden (Fehler 0x{0:X8}). Nach vollständigem Start des Explorers „Neu laden“ im Infobereich-Menü versuchen.</value></data>
+  <data name="TaskbarHelper_Loading" xml:space="preserve"><value>wird geladen …</value></data>
+  <data name="TaskbarHelper_Missing" xml:space="preserve"><value>IdxMenu.TaskbarTap.dll fehlt neben IDX-Menu.exe</value></data>
+  <data name="TaskbarHelper_Off" xml:space="preserve"><value>nicht aktiv</value></data>
+  <data name="TaskbarState_Desktop" xml:space="preserve"><value>Desktop (kein Fenster sichtbar)</value></data>
+  <data name="TaskbarState_MaximizedWindow" xml:space="preserve"><value>Ein Fenster ist maximiert</value></data>
+  <data name="TaskbarState_SearchOpen" xml:space="preserve"><value>Windows-Suche ist geöffnet</value></data>
+  <data name="TaskbarState_StartMenuOpen" xml:space="preserve"><value>Startmenü ist geöffnet</value></data>
+  <data name="TaskbarState_TaskViewOpen" xml:space="preserve"><value>Aufgabenansicht ist geöffnet</value></data>
+  <data name="TaskbarState_VisibleWindow" xml:space="preserve"><value>Ein Fenster ist sichtbar</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dunkel</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Hell</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Systemeinstellung verwenden</value></data>

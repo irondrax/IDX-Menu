@@ -2,9 +2,9 @@
 
 Ein schlanker, stark anpassbarer Ersatz für das Startmenü von **Windows 11** – inspiriert von
 Stardock Start11 v3 und KDE Plasma (Kickoff, Application Dashboard, KRunner).
-Die Anpassung der Taskleiste (à la TranslucentTB / KDE-Panel) ist vorbereitet und folgt im nächsten Meilenstein.
+Dazu kommt eine anpassbare Taskleiste à la TranslucentTB.
 
-> Status: **Meilenstein 1** – Grundgerüst + funktionierendes Startmenü. Siehe [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Meilenstein 2** – Startmenü + Taskleisten-Effekte. Siehe [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Funktionen
 
@@ -26,6 +26,9 @@ Die Anpassung der Taskleiste (à la TranslucentTB / KDE-Panel) ist vorbereitet u
   „Dateispeicherort öffnen“, „Deinstallieren“, „Ausblenden“.
 - **Aussehen**: Hell/Dunkel/System, Acrylic, Mica, Blur oder Vollton, Deckkraft, Akzentfarbe
   (System oder eigene), Eckenradius, Icon-/Schrift-/Menügröße, Position (folgt Taskleiste, links, zentriert).
+- **Taskleiste wie TranslucentTB**: durchsichtig, Weichzeichner, Acryl oder deckend – mit eigener Farbe und
+  Deckkraft, getrennt nach Situation: Desktop, sichtbares Fenster, maximiertes Fenster, Startmenü, Windows-Suche
+  und Aufgabenansicht offen. Auf Wunsch je Monitor, optional ohne die Linie am oberen Rand.
 - **Mehrsprachig**: Deutsch und Englisch (automatisch nach Windows-Sprache oder fest).
 - **Sparsam**: Icons werden erst bei Bedarf und in Zielgröße geladen, nach Inaktivität wird der
   Arbeitsspeicher getrimmt; kein Polling im Hintergrund.
@@ -41,6 +44,16 @@ Die Anpassung der Taskleiste (à la TranslucentTB / KDE-Panel) ist vorbereitet u
    (bzw. selbst bauen, siehe unten) und in einen Ordner entpacken, z. B. `%LocalAppData%\Programs\IDX-Menu`.
 2. `IDX-Menu.exe` starten. Das Symbol erscheint im Infobereich der Taskleiste.
 3. In den Einstellungen (Rechtsklick auf das Tray-Symbol) „Mit Windows starten“ aktivieren.
+4. Optional: Unter *Taskleiste* „Taskleiste anpassen“ einschalten.
+
+### Hinweis zur Taskleiste (Windows 11 22H2 und neuer)
+
+Seit 22H2 zeichnet Windows den Taskleistenhintergrund selbst (XAML) und überdeckt damit jeden Effekt.
+IDX-Menu lädt dafür – wie TranslucentTB – die kleine Erweiterung `IdxMenu.TaskbarTap.dll` über die
+dokumentierte XAML-Diagnoseschnittstelle in den Explorer. Sie macht nur diesen Hintergrund (und auf Wunsch die
+obere Linie) durchsichtig und stellt ihn wieder her, sobald IDX-Menu beendet wird – auch nach einem Absturz.
+Die Erweiterung lässt sich in den Einstellungen abschalten. Manche Virenscanner melden das Laden von DLLs in den
+Explorer; das ist hier gewollt. Nach einem Neustart des Explorers lädt IDX-Menu sie automatisch erneut.
 
 Einstellungen liegen in `%AppData%\IDX-Menu\settings.json`, der App-Cache in `%LocalAppData%\IDX-Menu`.
 Ein erneuter Start von `IDX-Menu.exe` öffnet die Einstellungen der laufenden Instanz.
@@ -59,7 +72,20 @@ dotnet test tests/IdxMenu.Core.Tests
 dotnet publish src/IdxMenu.App/IdxMenu.App.csproj -c Release -r win-x64 --self-contained false -o publish
 ```
 
-Gebaut werden kann auch unter Linux/macOS (`EnableWindowsTargeting` ist gesetzt), ausführen nur unter Windows.
+Die Explorer-Erweiterung für die Taskleiste ist C++ und braucht Visual Studio 2022 (C++-Workload) mit
+Windows SDK sowie CMake. Die fertige DLL kommt neben `IDX-Menu.exe`:
+
+```bash
+cmake -S src/IdxMenu.TaskbarTap -B build/tap-x64 -A x64
+```
+
+```bash
+cmake --build build/tap-x64 --config Release
+```
+
+Gebaut werden kann der .NET-Teil auch unter Linux/macOS (`EnableWindowsTargeting` ist gesetzt), ausführen nur unter Windows.
+Texte werden in `tools/localization/strings.py` gepflegt und mit
+`python3 tools/localization/gen_resx.py tools/localization/strings.py src/IdxMenu.Core/Localization` erzeugt.
 
 ## Manuelle Testliste (Windows 11)
 
@@ -74,6 +100,13 @@ Gebaut werden kann auch unter Linux/macOS (`EnableWindowsTargeting` ist gesetzt)
 - [ ] Sprache Deutsch/Englisch live umschalten
 - [ ] Energie: Sperren, Abmelden, Energiesparen, Neustart, Herunterfahren
 - [ ] Neue App installieren → erscheint nach wenigen Sekunden im Menü
+- [ ] Taskleiste: einschalten → Status „Explorer-Erweiterung: aktiv“; Desktop durchsichtig
+- [ ] Fenster maximieren → Acryl; wiederherstellen/minimieren → wieder durchsichtig
+- [ ] Zwei Monitore: maximiertes Fenster ändert nur die eigene Taskleiste („Je Monitor“)
+- [ ] Windows-Startmenü, IDX-Menu, Suche, Aufgabenansicht (Win+Tab) öffnen → jeweilige Einstellung greift
+- [ ] Linie oben ausblenden; Hell/Dunkel wechseln
+- [ ] Explorer im Task-Manager neu starten → Effekt kommt nach wenigen Sekunden zurück
+- [ ] IDX-Menu beenden (auch per Task-Manager „Task beenden“) → Taskleiste sieht wieder normal aus
 - [ ] Arbeitsspeicher im Task-Manager nach einigen Minuten Leerlauf (Ziel: unter ~90 MB)
 
 ## Projektstruktur
@@ -83,12 +116,13 @@ Gebaut werden kann auch unter Linux/macOS (`EnableWindowsTargeting` ist gesetzt)
 | `src/IdxMenu.Core` | Plattformunabhängig: Modelle, Einstellungen, Suche, Kategorien, Lokalisierung |
 | `src/IdxMenu.Platform` | Windows-Interop: Hooks, App-Index, Icons, Start/Power, DWM-Effekte, Tray |
 | `src/IdxMenu.App` | WPF-Oberfläche: Menüfenster, fünf Stile, Einstellungen |
+| `src/IdxMenu.TaskbarTap` | Native Explorer-Erweiterung (C++/WinRT) für den Taskleistenhintergrund |
 | `tests/IdxMenu.Core.Tests` | xUnit-Tests für den Core |
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Hinweise
 
-IDX-Menu verändert keine Systemdateien und patcht den Explorer nicht. Es fängt Eingaben über
-Low-Level-Hooks ab und zeigt ein eigenes Fenster. Wird IDX-Menu beendet, ist sofort wieder das
-Original-Startmenü aktiv.
+IDX-Menu verändert keine Systemdateien. Es fängt Eingaben über Low-Level-Hooks ab und zeigt ein eigenes
+Fenster. Für die Taskleiste wird nur zur Laufzeit die oben beschriebene Erweiterung in den Explorer geladen.
+Wird IDX-Menu beendet, sind sofort wieder das Original-Startmenü und die normale Taskleiste aktiv.

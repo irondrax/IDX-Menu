@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace IdxMenu.Platform.Interop;
 
-/// <summary>Win32 declarations used by IDX-Menu. Kept in one place to make auditing easy.</summary>
 /// <summary>A rectangle in physical screen pixels (Win32 RECT layout).</summary>
 [StructLayout(LayoutKind.Sequential)]
 public struct ScreenRect
@@ -13,6 +12,7 @@ public struct ScreenRect
     public readonly bool Contains(int x, int y) => x >= Left && x < Right && y >= Top && y < Bottom;
 }
 
+/// <summary>Win32 declarations used by IDX-Menu. Kept in one place to make auditing easy.</summary>
 internal static partial class NativeMethods
 {
     // ---------------------------------------------------------------- hooks / input

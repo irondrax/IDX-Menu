@@ -139,9 +139,11 @@
   <data name="Set_Backdrop" xml:space="preserve"><value>Background material</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Behavior</value></data>
   <data name="Set_CloseOnFocusLoss" xml:space="preserve"><value>Close the menu when it loses focus</value></data>
+  <data name="Set_Color" xml:space="preserve"><value>Color</value></data>
   <data name="Set_Colors" xml:space="preserve"><value>Colors</value></data>
   <data name="Set_CornerRadius" xml:space="preserve"><value>Corner radius</value></data>
   <data name="Set_DashboardIconSize" xml:space="preserve"><value>Dashboard icon size</value></data>
+  <data name="Set_Effect" xml:space="preserve"><value>Effect</value></data>
   <data name="Set_FontScale" xml:space="preserve"><value>Text size</value></data>
   <data name="Set_GridIconSize" xml:space="preserve"><value>Icon size of pinned apps</value></data>
   <data name="Set_HiddenApps" xml:space="preserve"><value>Hidden apps</value></data>
@@ -153,6 +155,7 @@
   <data name="Set_MenuScale" xml:space="preserve"><value>Menu size</value></data>
   <data name="Set_MostUsedCount" xml:space="preserve"><value>Number of most used apps</value></data>
   <data name="Set_NoHiddenApps" xml:space="preserve"><value>No hidden apps.</value></data>
+  <data name="Set_Opacity" xml:space="preserve"><value>Opacity</value></data>
   <data name="Set_OriginalModifier" xml:space="preserve"><value>Open the Windows Start menu with</value></data>
   <data name="Set_PinnedColumns" xml:space="preserve"><value>Columns of pinned apps</value></data>
   <data name="Set_PinnedRows" xml:space="preserve"><value>Rows of pinned apps per page</value></data>
@@ -175,8 +178,16 @@
   <data name="Set_ShowRecent" xml:space="preserve"><value>Show recently opened files</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="Set_SwitchOnHover" xml:space="preserve"><value>Kickoff: switch categories on hover</value></data>
-  <data name="Set_TaskbarComingSoon" xml:space="preserve"><value>Taskbar customization (clear, blur, acrylic or opaque per state – like TranslucentTB) follows in the next milestone. Your choices are already saved.</value></data>
   <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Customize the taskbar</value></data>
+  <data name="Set_TaskbarHelperStatus" xml:space="preserve"><value>Explorer helper: {0}</value></data>
+  <data name="Set_TaskbarHideBorder" xml:space="preserve"><value>Hide the line at the top edge of the taskbar</value></data>
+  <data name="Set_TaskbarIntro" xml:space="preserve"><value>Make the Windows taskbar clear, blurred, acrylic or opaque – depending on what is on the screen.</value></data>
+  <data name="Set_TaskbarPerMonitor" xml:space="preserve"><value>Decide per monitor (a maximized window only changes the taskbar on its own monitor)</value></data>
+  <data name="Set_TaskbarStates" xml:space="preserve"><value>Appearance by situation</value></data>
+  <data name="Set_TaskbarStates_Desc" xml:space="preserve"><value>Situations further down take precedence. Unchecked situations are skipped.</value></data>
+  <data name="Set_TaskbarUnsupported" xml:space="preserve"><value>Taskbar customization requires Windows 11.</value></data>
+  <data name="Set_TaskbarUseHelper" xml:space="preserve"><value>Hide the Windows taskbar background (Explorer helper)</value></data>
+  <data name="Set_TaskbarUseHelper_Desc" xml:space="preserve"><value>Since Windows 11 22H2 the taskbar paints its own background over every effect. IDX-Menu then loads a small helper into Explorer (the same technique as TranslucentTB) that makes this background transparent. It is undone automatically when IDX-Menu exits.</value></data>
   <data name="Set_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Set_TintColor" xml:space="preserve"><value>Tint color (empty = automatic)</value></data>
   <data name="Set_TintOpacity" xml:space="preserve"><value>Tint opacity</value></data>
@@ -198,9 +209,17 @@
   <data name="Style_Windows10_Desc" xml:space="preserve"><value>App list with freely arranged tile groups in four sizes.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>
   <data name="Style_Windows7_Desc" xml:space="preserve"><value>Classic two columns: programs on the left, places and system links on the right.</value></data>
-  <data name="Taskbar_Desktop" xml:space="preserve"><value>On the desktop</value></data>
-  <data name="Taskbar_Maximized" xml:space="preserve"><value>With a maximized window</value></data>
-  <data name="Taskbar_StartOpen" xml:space="preserve"><value>While the start menu is open</value></data>
+  <data name="TaskbarHelper_Active" xml:space="preserve"><value>active</value></data>
+  <data name="TaskbarHelper_Failed" xml:space="preserve"><value>could not be loaded (error 0x{0:X8}). Try “Reload” in the tray menu after Explorer has started completely.</value></data>
+  <data name="TaskbarHelper_Loading" xml:space="preserve"><value>loading …</value></data>
+  <data name="TaskbarHelper_Missing" xml:space="preserve"><value>IdxMenu.TaskbarTap.dll is missing next to IDX-Menu.exe</value></data>
+  <data name="TaskbarHelper_Off" xml:space="preserve"><value>not in use</value></data>
+  <data name="TaskbarState_Desktop" xml:space="preserve"><value>Desktop (no window visible)</value></data>
+  <data name="TaskbarState_MaximizedWindow" xml:space="preserve"><value>A window is maximized</value></data>
+  <data name="TaskbarState_SearchOpen" xml:space="preserve"><value>Windows search is open</value></data>
+  <data name="TaskbarState_StartMenuOpen" xml:space="preserve"><value>Start menu is open</value></data>
+  <data name="TaskbarState_TaskViewOpen" xml:space="preserve"><value>Task view is open</value></data>
+  <data name="TaskbarState_VisibleWindow" xml:space="preserve"><value>A window is visible</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Use system setting</value></data>

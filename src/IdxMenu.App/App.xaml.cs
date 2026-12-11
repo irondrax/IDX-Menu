@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using IdxMenu.App.Services;
 using IdxMenu.App.ViewModels;
@@ -51,6 +52,7 @@ public partial class App : Application
 
     public AppSettings Settings => _settings;
     public AppServices Services => _services;
+    public ITaskbarStyler Taskbar => _taskbar;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -112,12 +114,25 @@ public partial class App : Application
         _menu = new StartMenuViewModel(_services);
         _menu.Rebuild();
         _menuWindow = new StartMenuWindow(_menu, _services);
-        _menuWindow.Hidden += (_, _) => ScheduleTrim();
+        _menuWindow.Hidden += (_, _) =>
+        {
+            _taskbar.SetStartMenuOpen(false, IntPtr.Zero);
+            ScheduleTrim();
+        };
+        _menuWindow.Shown += (_, _) => _taskbar.SetStartMenuOpen(true, new WindowInteropHelper(_menuWindow).Handle);
 
         _messageWindow = new ShellMessageWindow();
         _messageWindow.SettingsChanged += OnSystemSettingsChanged;
-        _messageWindow.DisplayChanged += (_, _) => _locator.RefreshAsync();
-        _messageWindow.TaskbarCreated += (_, _) => _locator.RefreshAsync();
+        _messageWindow.DisplayChanged += (_, _) =>
+        {
+            _locator.RefreshAsync();
+            _taskbar.Refresh();
+        };
+        _messageWindow.TaskbarCreated += (_, _) =>
+        {
+            _locator.RefreshAsync();
+            _taskbar.Refresh(); // Explorer restarted: new taskbar windows, helper must be loaded again
+        };
 
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "idx.ico");
         _tray = new TrayIcon(_messageWindow, iconPath, Loc.Get("Tray_Tooltip"), BuildTrayMenu);
@@ -141,6 +156,9 @@ public partial class App : Application
         _watcher.Changed += (_, _) => _ = RefreshCatalogAsync();
 
         Autostart.Apply(_settings.General.StartWithWindows, Environment.ProcessPath ?? string.Empty);
+        _taskbar = new TaskbarStyler(Dispatcher,
+            Path.Combine(AppContext.BaseDirectory, TaskbarStyler.HelperDllName),
+            Path.Combine(SettingsStore.CacheDirectory, "helper"));
         _taskbar.Apply(_settings.Taskbar);
 
         _showSettingsSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSettingsEventName);
@@ -316,7 +334,11 @@ public partial class App : Application
         new TrayMenuItem(Loc.Get("Tray_OpenWindowsStart"), Launcher.OpenWindowsStartMenu),
         null,
         new TrayMenuItem(Loc.Get("Tray_Settings"), ShowSettings, IsDefault: true),
-        new TrayMenuItem(Loc.Get("Tray_Reload"), ReloadApps),
+        new TrayMenuItem(Loc.Get("Tray_Reload"), () =>
+        {
+            ReloadApps();
+            _taskbar.Refresh(); // also retries the Explorer helper
+        }),
         new TrayMenuItem(Loc.Get("Tray_Pause"), () => _hookOptions.Paused = !_hookOptions.Paused, IsChecked: _hookOptions.Paused),
         null,
         new TrayMenuItem(Loc.Get("Tray_Exit"), ExitApp),

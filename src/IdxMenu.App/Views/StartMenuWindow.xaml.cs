@@ -48,6 +48,7 @@ public partial class StartMenuWindow : Window
 
     /// <summary>Raised after the menu was hidden (used to schedule memory trimming).</summary>
     public event EventHandler? Hidden;
+    public event EventHandler? Shown;
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -96,6 +97,7 @@ public partial class StartMenuWindow : Window
         Activate();
         FocusSearch();
         Animate();
+        Shown?.Invoke(this, EventArgs.Empty);
     }
 
     public void HideMenu()
