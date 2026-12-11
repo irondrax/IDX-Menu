@@ -124,16 +124,13 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Release erstellen
 
-Version in `Directory.Build.props` anheben, Release-Notes unter `docs/releases/vX.Y.Z.md` anlegen und den Tag pushen –
-der Workflow baut x64 und ARM64 und veröffentlicht das Release mit ZIPs und Prüfsummen (Versionen unter 1.0 als Vorabversion):
+1. Version in `Directory.Build.props` anheben und Release-Notes unter `docs/releases/vX.Y.Z.md` anlegen.
+2. Auf GitHub unter *Actions* → **Build** → *Run workflow* den Branch wählen und bei
+   „Release erstellen mit diesem Tag“ z. B. `v0.2.0` eintragen.
 
-```bash
-git tag v0.2.0
-```
-
-```bash
-git push origin v0.2.0
-```
+Der Workflow baut x64 und ARM64, legt den Tag an und veröffentlicht das Release mit ZIPs und Prüfsummen
+(Versionen unter 1.0 als Vorabversion). Alternativ funktioniert auch ein gepushter Tag `vX.Y.Z` oder ein im
+GitHub-Webinterface angelegtes Release – die Dateien werden dann angehängt.
 
 ## Hinweise
 

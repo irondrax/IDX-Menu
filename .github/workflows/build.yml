@@ -6,6 +6,11 @@ on:
     tags: [ "v*" ]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release erstellen mit diesem Tag (z. B. v0.2.0) – leer lassen für einen normalen Build"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -57,14 +62,24 @@ jobs:
           if-no-files-found: error
 
   release:
-    # Pushing a tag like v0.2.0 builds both architectures and publishes a GitHub release with the ZIPs.
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Runs for a pushed tag (v*) or when the workflow is started by hand with a release tag:
+    # builds both architectures and publishes a GitHub release with the ZIPs and checksums.
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      TAG: ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::Invalid tag '$TAG' (expected e.g. v0.2.0)"; exit 1; }
+          version=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)
+          [ "v$version" = "${TAG%%-*}" ] || echo "::warning::Tag $TAG does not match <Version>$version</Version> in Directory.Build.props"
 
       - uses: actions/download-artifact@v4
         with:
@@ -74,18 +89,21 @@ jobs:
         run: |
           mkdir -p dist
           for rid in win-x64 win-arm64; do
-            (cd "artifacts/IDX-Menu-$rid" && zip -qr "../../dist/IDX-Menu-${GITHUB_REF_NAME}-$rid.zip" .)
+            (cd "artifacts/IDX-Menu-$rid" && zip -qr "../../dist/IDX-Menu-$TAG-$rid.zip" .)
           done
           (cd dist && sha256sum *.zip > SHA256SUMS.txt)
           ls -l dist
 
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Publish release
         run: |
-          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Release already created in the GitHub UI: just attach the files.
+            gh release upload "$TAG" dist/* --clobber
+            exit 0
+          fi
+          notes="docs/releases/$TAG.md"
           flags=()
           if [ -f "$notes" ]; then flags+=(--notes-file "$notes"); else flags+=(--generate-notes); fi
           # Versions below 1.0 are marked as pre-release.
-          case "$GITHUB_REF_NAME" in v0.*) flags+=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/* --title "IDX-Menu ${GITHUB_REF_NAME#v}" "${flags[@]}"
+          case "$TAG" in v0.*) flags+=(--prerelease) ;; esac
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "IDX-Menu ${TAG#v}" "${flags[@]}"
