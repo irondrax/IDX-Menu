@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Authors>IDX-Menu contributors</Authors>
+    <Product>IDX-Menu</Product>
+    <Version>0.1.0</Version>
+    <Copyright>Copyright © IDX-Menu contributors</Copyright>
+    <!-- Allows building the Windows projects on Linux/macOS (CI and dev containers). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

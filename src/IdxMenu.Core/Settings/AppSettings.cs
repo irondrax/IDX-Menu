@@ -1,0 +1,156 @@
+using IdxMenu.Core.Models;
+
+namespace IdxMenu.Core.Settings;
+
+/// <summary>Root of all user settings. Serialized to %AppData%\IDX-Menu\settings.json.</summary>
+public sealed class AppSettings
+{
+    public const int CurrentVersion = 1;
+
+    public int Version { get; set; } = CurrentVersion;
+
+    /// <summary>"auto", "de" or "en".</summary>
+    public string Language { get; set; } = "auto";
+
+    public MenuStyle Style { get; set; } = MenuStyle.Modern;
+
+    public GeneralSettings General { get; set; } = new();
+    public AppearanceSettings Appearance { get; set; } = new();
+    public SearchSettings Search { get; set; } = new();
+    public LayoutSettings Layout { get; set; } = new();
+    public TaskbarSettings Taskbar { get; set; } = new();
+
+    /// <summary>Pinned items / favorites shared by all menu styles.</summary>
+    public List<PinEntry> Pins { get; set; } = new();
+
+    /// <summary>Windows 10 style tile groups.</summary>
+    public List<TileGroup> TileGroups { get; set; } = new();
+
+    public List<QuickLinkSetting> QuickLinks { get; set; } = Models.QuickLinks.Defaults();
+
+    /// <summary>User chosen category per app id (overrides the automatic classification).</summary>
+    public Dictionary<string, AppCategory> CategoryOverrides { get; set; } = new();
+
+    /// <summary>App ids hidden from all lists.</summary>
+    public HashSet<string> HiddenApps { get; set; } = new();
+
+    /// <summary>True until the first run initialised the default pins.</summary>
+    public bool FirstRun { get; set; } = true;
+}
+
+public sealed class GeneralSettings
+{
+    public bool StartWithWindows { get; set; } = true;
+
+    /// <summary>Open IDX-Menu when the Windows key is pressed alone.</summary>
+    public bool ReplaceWinKey { get; set; } = true;
+
+    /// <summary>Open IDX-Menu when the Windows 11 start button is clicked.</summary>
+    public bool ReplaceStartButton { get; set; } = true;
+
+    /// <summary>Modifier that, held together with Win, opens the original start menu.</summary>
+    public OriginalMenuModifier OriginalMenuModifier { get; set; } = OriginalMenuModifier.Shift;
+
+    /// <summary>Also handle Ctrl+Esc.</summary>
+    public bool ReplaceCtrlEsc { get; set; } = true;
+
+    public bool CloseOnFocusLoss { get; set; } = true;
+
+    public bool HideUninstallers { get; set; } = true;
+
+    /// <summary>Show recently opened files ("Recommended").</summary>
+    public bool ShowRecentFiles { get; set; } = true;
+
+    /// <summary>Show most used apps (Windows 7 style, Kickoff "Frequently used").</summary>
+    public bool ShowMostUsed { get; set; } = true;
+
+    /// <summary>Kickoff: switch category when hovering it (KDE default).</summary>
+    public bool SwitchCategoryOnHover { get; set; } = true;
+
+    /// <summary>Release caches when the menu was hidden for this many seconds (0 = never).</summary>
+    public int TrimMemoryAfterSeconds { get; set; } = 30;
+}
+
+public sealed class AppearanceSettings
+{
+    public ThemeMode Theme { get; set; } = ThemeMode.System;
+    public BackdropKind Backdrop { get; set; } = BackdropKind.Acrylic;
+
+    /// <summary>Opacity of the tint layer above the backdrop (0 = fully see-through, 1 = solid).</summary>
+    public double TintOpacity { get; set; } = 0.55;
+
+    public bool UseSystemAccent { get; set; } = true;
+
+    /// <summary>Custom accent color (#RRGGBB) when <see cref="UseSystemAccent"/> is false.</summary>
+    public string AccentColor { get; set; } = "#0078D4";
+
+    /// <summary>Optional custom tint color (#RRGGBB). Null = derived from theme.</summary>
+    public string? TintColor { get; set; }
+
+    public double CornerRadius { get; set; } = 8;
+
+    /// <summary>Icon size in the app lists (DIP).</summary>
+    public int IconSize { get; set; } = 24;
+
+    /// <summary>Icon size of pinned items / grids (DIP).</summary>
+    public int GridIconSize { get; set; } = 32;
+
+    public double FontScale { get; set; } = 1.0;
+
+    /// <summary>Multiplier for the menu size of the current style.</summary>
+    public double MenuScale { get; set; } = 1.0;
+
+    public MenuPlacement Placement { get; set; } = MenuPlacement.FollowTaskbar;
+
+    public bool Animations { get; set; } = true;
+
+    /// <summary>Show a thin accent colored border around the menu.</summary>
+    public bool ShowBorder { get; set; } = true;
+}
+
+public sealed class SearchSettings
+{
+    public bool Apps { get; set; } = true;
+    public bool SystemSettings { get; set; } = true;
+    public bool Calculator { get; set; } = true;
+    public bool Commands { get; set; } = true;
+    public bool WebSearch { get; set; } = true;
+    public int MaxResults { get; set; } = 12;
+
+    /// <summary>Web search URL; {0} is replaced by the URL encoded query.</summary>
+    public string WebSearchUrl { get; set; } = "https://www.google.com/search?q={0}";
+}
+
+public sealed class LayoutSettings
+{
+    /// <summary>Columns of the pinned grid (Modern style).</summary>
+    public int PinnedColumns { get; set; } = 6;
+
+    /// <summary>Rows of the pinned grid per page (Modern style).</summary>
+    public int PinnedRows { get; set; } = 3;
+
+    /// <summary>Number of recent files shown.</summary>
+    public int RecentCount { get; set; } = 6;
+
+    /// <summary>Number of most used apps shown (Windows 7 / Kickoff).</summary>
+    public int MostUsedCount { get; set; } = 8;
+
+    /// <summary>Dashboard: icon size of the full screen grid.</summary>
+    public int DashboardIconSize { get; set; } = 64;
+}
+
+/// <summary>Taskbar customisation – prepared for milestone 2 (not applied yet).</summary>
+public sealed class TaskbarSettings
+{
+    public bool Enabled { get; set; }
+    public TaskbarStateAppearance Desktop { get; set; } = new() { Effect = TaskbarEffect.Clear };
+    public TaskbarStateAppearance MaximizedWindow { get; set; } = new() { Effect = TaskbarEffect.Acrylic };
+    public TaskbarStateAppearance StartMenuOpen { get; set; } = new() { Effect = TaskbarEffect.Default };
+}
+
+public sealed class TaskbarStateAppearance
+{
+    public TaskbarEffect Effect { get; set; } = TaskbarEffect.Default;
+    /// <summary>Tint color #AARRGGBB.</summary>
+    public string Color { get; set; } = "#00000000";
+}

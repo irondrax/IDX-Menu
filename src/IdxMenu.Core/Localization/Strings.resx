@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Localized UI strings. Strings.resx = English (neutral), Strings.de.resx = German.
+     Every key must exist in both files (enforced by LocalizationTests). -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_Description" xml:space="preserve"><value>A customizable start menu replacement for Windows 11 – inspired by Start11 and KDE Plasma.</value></data>
+  <data name="About_Memory" xml:space="preserve"><value>Memory usage: {0:0} MB</value></data>
+  <data name="About_OpenSettingsFolder" xml:space="preserve"><value>Open settings folder</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="App_Name" xml:space="preserve"><value>IDX-Menu</value></data>
+  <data name="Backdrop_Acrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="Backdrop_Blur" xml:space="preserve"><value>Blur</value></data>
+  <data name="Backdrop_Mica" xml:space="preserve"><value>Mica</value></data>
+  <data name="Backdrop_Solid" xml:space="preserve"><value>Solid</value></data>
+  <data name="Btn_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Btn_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Btn_MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Btn_MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Btn_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Btn_Preview" xml:space="preserve"><value>Open preview</value></data>
+  <data name="Btn_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Btn_ResetPins" xml:space="preserve"><value>Reset to defaults</value></data>
+  <data name="Btn_Show" xml:space="preserve"><value>Show again</value></data>
+  <data name="Category_Development" xml:space="preserve"><value>Development</value></data>
+  <data name="Category_Education" xml:space="preserve"><value>Education</value></data>
+  <data name="Category_Games" xml:space="preserve"><value>Games</value></data>
+  <data name="Category_Graphics" xml:space="preserve"><value>Graphics</value></data>
+  <data name="Category_Internet" xml:space="preserve"><value>Internet</value></data>
+  <data name="Category_Multimedia" xml:space="preserve"><value>Multimedia</value></data>
+  <data name="Category_Office" xml:space="preserve"><value>Office</value></data>
+  <data name="Category_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Category_Science" xml:space="preserve"><value>Science &amp; Math</value></data>
+  <data name="Category_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Category_System" xml:space="preserve"><value>System</value></data>
+  <data name="Category_Utilities" xml:space="preserve"><value>Utilities</value></data>
+  <data name="Ctx_ChangeCategory" xml:space="preserve"><value>Change category</value></data>
+  <data name="Ctx_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Ctx_DissolveFolder" xml:space="preserve"><value>Dissolve folder</value></data>
+  <data name="Ctx_Hide" xml:space="preserve"><value>Hide from list</value></data>
+  <data name="Ctx_MenuSettings" xml:space="preserve"><value>IDX-Menu settings</value></data>
+  <data name="Ctx_MoveToFolder" xml:space="preserve"><value>Move to folder</value></data>
+  <data name="Ctx_NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="Ctx_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Ctx_OpenLocation" xml:space="preserve"><value>Open file location</value></data>
+  <data name="Ctx_Pin" xml:space="preserve"><value>Pin to Start</value></data>
+  <data name="Ctx_PinTile" xml:space="preserve"><value>Pin as tile</value></data>
+  <data name="Ctx_RemoveFromFolder" xml:space="preserve"><value>Remove from folder</value></data>
+  <data name="Ctx_RemoveGroup" xml:space="preserve"><value>Remove group</value></data>
+  <data name="Ctx_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Ctx_Resize" xml:space="preserve"><value>Resize</value></data>
+  <data name="Ctx_RunAsAdmin" xml:space="preserve"><value>Run as administrator</value></data>
+  <data name="Ctx_Uninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="Ctx_Unpin" xml:space="preserve"><value>Unpin from Start</value></data>
+  <data name="Ctx_UnpinTile" xml:space="preserve"><value>Remove tile</value></data>
+  <data name="Default_FolderName" xml:space="preserve"><value>New folder</value></data>
+  <data name="Default_GroupName" xml:space="preserve"><value>New group</value></data>
+  <data name="Dlg_FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="Dlg_GroupName" xml:space="preserve"><value>Group name</value></data>
+  <data name="Effect_Acrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="Effect_Blur" xml:space="preserve"><value>Blur</value></data>
+  <data name="Effect_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Effect_Default" xml:space="preserve"><value>Windows default</value></data>
+  <data name="Effect_Opaque" xml:space="preserve"><value>Opaque</value></data>
+  <data name="Error_Hooks" xml:space="preserve"><value>The Windows key could not be intercepted. IDX-Menu can still be opened from the tray icon.</value></data>
+  <data name="Error_Launch" xml:space="preserve"><value>Could not start “{0}”.</value></data>
+  <data name="Info_AlreadyRunning" xml:space="preserve"><value>IDX-Menu is already running.</value></data>
+  <data name="Lang_auto" xml:space="preserve"><value>System default</value></data>
+  <data name="Lang_de" xml:space="preserve"><value>Deutsch</value></data>
+  <data name="Lang_en" xml:space="preserve"><value>English</value></data>
+  <data name="Menu_AllApplications" xml:space="preserve"><value>All applications</value></data>
+  <data name="Menu_AllApps" xml:space="preserve"><value>All apps</value></data>
+  <data name="Menu_AllPrograms" xml:space="preserve"><value>All programs</value></data>
+  <data name="Menu_Applications" xml:space="preserve"><value>Applications</value></data>
+  <data name="Menu_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Menu_Computer" xml:space="preserve"><value>Computer</value></data>
+  <data name="Menu_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Menu_FrequentlyUsed" xml:space="preserve"><value>Frequently used</value></data>
+  <data name="Menu_History" xml:space="preserve"><value>History</value></data>
+  <data name="Menu_Loading" xml:space="preserve"><value>Loading apps…</value></data>
+  <data name="Menu_MostUsed" xml:space="preserve"><value>Most used</value></data>
+  <data name="Menu_NewGroup" xml:space="preserve"><value>Add group</value></data>
+  <data name="Menu_NoPins" xml:space="preserve"><value>Right-click an app and choose “Pin to Start”.</value></data>
+  <data name="Menu_NoRecent" xml:space="preserve"><value>Files you open will appear here.</value></data>
+  <data name="Menu_NoTiles" xml:space="preserve"><value>Right-click an app and choose “Pin as tile”.</value></data>
+  <data name="Menu_Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Menu_Places" xml:space="preserve"><value>Places</value></data>
+  <data name="Menu_Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Menu_RecentFiles" xml:space="preserve"><value>Recent files</value></data>
+  <data name="Menu_Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Mod_Control" xml:space="preserve"><value>Ctrl + Win</value></data>
+  <data name="Mod_None" xml:space="preserve"><value>Never</value></data>
+  <data name="Mod_Shift" xml:space="preserve"><value>Shift + Win</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>About</value></data>
+  <data name="Nav_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Nav_General" xml:space="preserve"><value>General</value></data>
+  <data name="Nav_Pins" xml:space="preserve"><value>Pins &amp; places</value></data>
+  <data name="Nav_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Nav_Style" xml:space="preserve"><value>Menu style</value></data>
+  <data name="Nav_Taskbar" xml:space="preserve"><value>Taskbar</value></data>
+  <data name="Placement_Center" xml:space="preserve"><value>Center</value></data>
+  <data name="Placement_FollowTaskbar" xml:space="preserve"><value>Follow taskbar alignment</value></data>
+  <data name="Placement_Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Power_Hibernate" xml:space="preserve"><value>Hibernate</value></data>
+  <data name="Power_Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Power_Restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="Power_ShutDown" xml:space="preserve"><value>Shut down</value></data>
+  <data name="Power_SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Power_Sleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Control Panel</value></data>
+  <data name="QuickLink_DevicesAndPrinters" xml:space="preserve"><value>Devices and printers</value></data>
+  <data name="QuickLink_Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="QuickLink_Downloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="QuickLink_Explorer" xml:space="preserve"><value>File Explorer</value></data>
+  <data name="QuickLink_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="QuickLink_Music" xml:space="preserve"><value>Music</value></data>
+  <data name="QuickLink_Network" xml:space="preserve"><value>Network</value></data>
+  <data name="QuickLink_Pictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="QuickLink_RecycleBin" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="QuickLink_Run" xml:space="preserve"><value>Run…</value></data>
+  <data name="QuickLink_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="QuickLink_TaskManager" xml:space="preserve"><value>Task Manager</value></data>
+  <data name="QuickLink_ThisPC" xml:space="preserve"><value>This PC</value></data>
+  <data name="QuickLink_Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Search_App" xml:space="preserve"><value>App</value></data>
+  <data name="Search_CopyResult" xml:space="preserve"><value>Press Enter to copy the result</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>No results</value></data>
+  <data name="Search_OpenPath" xml:space="preserve"><value>Open location</value></data>
+  <data name="Search_OpenUrl" xml:space="preserve"><value>Open in browser</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Type to search apps, settings and more</value></data>
+  <data name="Search_RunCommand" xml:space="preserve"><value>Run command</value></data>
+  <data name="Search_SettingsPage" xml:space="preserve"><value>Settings</value></data>
+  <data name="Search_SystemTool" xml:space="preserve"><value>System tool</value></data>
+  <data name="Search_WebFor" xml:space="preserve"><value>Search the web for “{0}”</value></data>
+  <data name="Set_AccentColor" xml:space="preserve"><value>Accent color</value></data>
+  <data name="Set_Animations" xml:space="preserve"><value>Animations</value></data>
+  <data name="Set_Backdrop" xml:space="preserve"><value>Background material</value></data>
+  <data name="Set_Behavior" xml:space="preserve"><value>Behavior</value></data>
+  <data name="Set_CloseOnFocusLoss" xml:space="preserve"><value>Close the menu when it loses focus</value></data>
+  <data name="Set_Colors" xml:space="preserve"><value>Colors</value></data>
+  <data name="Set_CornerRadius" xml:space="preserve"><value>Corner radius</value></data>
+  <data name="Set_DashboardIconSize" xml:space="preserve"><value>Dashboard icon size</value></data>
+  <data name="Set_FontScale" xml:space="preserve"><value>Text size</value></data>
+  <data name="Set_GridIconSize" xml:space="preserve"><value>Icon size of pinned apps</value></data>
+  <data name="Set_HiddenApps" xml:space="preserve"><value>Hidden apps</value></data>
+  <data name="Set_HideUninstallers" xml:space="preserve"><value>Hide uninstallers, readme and help shortcuts</value></data>
+  <data name="Set_IconSize" xml:space="preserve"><value>Icon size in lists</value></data>
+  <data name="Set_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="Set_MaxResults" xml:space="preserve"><value>Maximum number of results</value></data>
+  <data name="Set_MenuScale" xml:space="preserve"><value>Menu size</value></data>
+  <data name="Set_MostUsedCount" xml:space="preserve"><value>Number of most used apps</value></data>
+  <data name="Set_NoHiddenApps" xml:space="preserve"><value>No hidden apps.</value></data>
+  <data name="Set_OriginalModifier" xml:space="preserve"><value>Open the Windows Start menu with</value></data>
+  <data name="Set_PinnedColumns" xml:space="preserve"><value>Columns of pinned apps</value></data>
+  <data name="Set_PinnedRows" xml:space="preserve"><value>Rows of pinned apps per page</value></data>
+  <data name="Set_Pins" xml:space="preserve"><value>Pinned items</value></data>
+  <data name="Set_Placement" xml:space="preserve"><value>Position</value></data>
+  <data name="Set_QuickLinks" xml:space="preserve"><value>Places and system links</value></data>
+  <data name="Set_RecentCount" xml:space="preserve"><value>Number of recent files</value></data>
+  <data name="Set_ReplaceCtrlEsc" xml:space="preserve"><value>Also open IDX-Menu with Ctrl+Esc</value></data>
+  <data name="Set_ReplaceStartButton" xml:space="preserve"><value>Open IDX-Menu with the Start button</value></data>
+  <data name="Set_ReplaceWinKey" xml:space="preserve"><value>Open IDX-Menu with the Windows key</value></data>
+  <data name="Set_SearchApps" xml:space="preserve"><value>Apps</value></data>
+  <data name="Set_SearchCalculator" xml:space="preserve"><value>Calculator (e.g. =2*21)</value></data>
+  <data name="Set_SearchCommands" xml:space="preserve"><value>Commands, paths and web addresses (e.g. &gt;ipconfig)</value></data>
+  <data name="Set_SearchSettings" xml:space="preserve"><value>Windows settings and system tools</value></data>
+  <data name="Set_SearchSources" xml:space="preserve"><value>Search sources</value></data>
+  <data name="Set_SearchWeb" xml:space="preserve"><value>Web search</value></data>
+  <data name="Set_Shape" xml:space="preserve"><value>Size and shape</value></data>
+  <data name="Set_ShowBorder" xml:space="preserve"><value>Accent colored border</value></data>
+  <data name="Set_ShowMostUsed" xml:space="preserve"><value>Show most used apps</value></data>
+  <data name="Set_ShowRecent" xml:space="preserve"><value>Show recently opened files</value></data>
+  <data name="Set_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Set_SwitchOnHover" xml:space="preserve"><value>Kickoff: switch categories on hover</value></data>
+  <data name="Set_TaskbarComingSoon" xml:space="preserve"><value>Taskbar customization (clear, blur, acrylic or opaque per state – like TranslucentTB) follows in the next milestone. Your choices are already saved.</value></data>
+  <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Customize the taskbar</value></data>
+  <data name="Set_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Set_TintColor" xml:space="preserve"><value>Tint color (empty = automatic)</value></data>
+  <data name="Set_TintOpacity" xml:space="preserve"><value>Tint opacity</value></data>
+  <data name="Set_TrimMemory" xml:space="preserve"><value>Free memory after the menu was closed for (seconds, 0 = never)</value></data>
+  <data name="Set_UseSystemAccent" xml:space="preserve"><value>Use the Windows accent color</value></data>
+  <data name="Set_WebSearchUrl" xml:space="preserve"><value>Search engine URL ({0} = search term)</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>IDX-Menu Settings</value></data>
+  <data name="Size_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Size_Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Size_Small" xml:space="preserve"><value>Small</value></data>
+  <data name="Size_Wide" xml:space="preserve"><value>Wide</value></data>
+  <data name="Style_Dashboard" xml:space="preserve"><value>Dashboard (KDE)</value></data>
+  <data name="Style_Dashboard_Desc" xml:space="preserve"><value>Full screen launcher with categories and large icons.</value></data>
+  <data name="Style_Kickoff" xml:space="preserve"><value>Kickoff (KDE)</value></data>
+  <data name="Style_Kickoff_Desc" xml:space="preserve"><value>KDE Plasma inspired: category sidebar, favorites, places and history.</value></data>
+  <data name="Style_Modern" xml:space="preserve"><value>Modern</value></data>
+  <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, improved: pinned pages with folders, all apps and recommended files.</value></data>
+  <data name="Style_Windows10" xml:space="preserve"><value>Windows 10</value></data>
+  <data name="Style_Windows10_Desc" xml:space="preserve"><value>App list with freely arranged tile groups in four sizes.</value></data>
+  <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>
+  <data name="Style_Windows7_Desc" xml:space="preserve"><value>Classic two columns: programs on the left, places and system links on the right.</value></data>
+  <data name="Taskbar_Desktop" xml:space="preserve"><value>On the desktop</value></data>
+  <data name="Taskbar_Maximized" xml:space="preserve"><value>With a maximized window</value></data>
+  <data name="Taskbar_StartOpen" xml:space="preserve"><value>While the start menu is open</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Use system setting</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Tray_OpenMenu" xml:space="preserve"><value>Open IDX-Menu</value></data>
+  <data name="Tray_OpenWindowsStart" xml:space="preserve"><value>Open Windows Start menu</value></data>
+  <data name="Tray_Pause" xml:space="preserve"><value>Pause (use Windows Start)</value></data>
+  <data name="Tray_Reload" xml:space="preserve"><value>Reload app list</value></data>
+  <data name="Tray_Settings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="Tray_Tooltip" xml:space="preserve"><value>IDX-Menu</value></data>
+</root>

@@ -1,0 +1,107 @@
+using IdxMenu.Core.Models;
+
+namespace IdxMenu.Core.Settings;
+
+/// <summary>Loads, validates and saves <see cref="AppSettings"/>.</summary>
+public sealed class SettingsStore
+{
+    private readonly string _path;
+    private readonly Lock _gate = new();
+
+    public SettingsStore(string path)
+    {
+        _path = path;
+    }
+
+    public string FilePath => _path;
+
+    /// <summary>Default location: %AppData%\IDX-Menu\settings.json.</summary>
+    public static string DefaultDirectory =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "IDX-Menu");
+
+    /// <summary>Location for caches: %LocalAppData%\IDX-Menu.</summary>
+    public static string CacheDirectory =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IDX-Menu");
+
+    public AppSettings Load()
+    {
+        lock (_gate)
+        {
+            var settings = JsonStore.Load<AppSettings>(_path) ?? new AppSettings();
+            Sanitize(settings);
+            return settings;
+        }
+    }
+
+    public void Save(AppSettings settings)
+    {
+        lock (_gate)
+        {
+            JsonStore.Save(_path, settings);
+        }
+    }
+
+    /// <summary>Clamps values into valid ranges and repairs missing collections after deserialisation.</summary>
+    public static void Sanitize(AppSettings s)
+    {
+        s.General ??= new GeneralSettings();
+        s.Appearance ??= new AppearanceSettings();
+        s.Search ??= new SearchSettings();
+        s.Layout ??= new LayoutSettings();
+        s.Taskbar ??= new TaskbarSettings();
+        s.Pins ??= new List<PinEntry>();
+        s.TileGroups ??= new List<TileGroup>();
+        s.CategoryOverrides ??= new Dictionary<string, AppCategory>();
+        s.HiddenApps ??= new HashSet<string>();
+        if (string.IsNullOrWhiteSpace(s.Language)) s.Language = "auto";
+
+        var a = s.Appearance;
+        a.TintOpacity = Math.Clamp(a.TintOpacity, 0, 1);
+        a.CornerRadius = Math.Clamp(a.CornerRadius, 0, 24);
+        a.IconSize = Math.Clamp(a.IconSize, 16, 48);
+        a.GridIconSize = Math.Clamp(a.GridIconSize, 16, 64);
+        a.FontScale = Math.Clamp(a.FontScale, 0.8, 1.5);
+        a.MenuScale = Math.Clamp(a.MenuScale, 0.7, 1.6);
+        if (!ColorUtil.TryParse(a.AccentColor, out _)) a.AccentColor = "#0078D4";
+        if (a.TintColor is not null && !ColorUtil.TryParse(a.TintColor, out _)) a.TintColor = null;
+
+        var l = s.Layout;
+        l.PinnedColumns = Math.Clamp(l.PinnedColumns, 3, 10);
+        l.PinnedRows = Math.Clamp(l.PinnedRows, 1, 8);
+        l.RecentCount = Math.Clamp(l.RecentCount, 0, 20);
+        l.MostUsedCount = Math.Clamp(l.MostUsedCount, 0, 20);
+        l.DashboardIconSize = Math.Clamp(l.DashboardIconSize, 32, 128);
+
+        s.Search.MaxResults = Math.Clamp(s.Search.MaxResults, 3, 50);
+        if (string.IsNullOrWhiteSpace(s.Search.WebSearchUrl) || !s.Search.WebSearchUrl.Contains("{0}"))
+            s.Search.WebSearchUrl = new SearchSettings().WebSearchUrl;
+        s.General.TrimMemoryAfterSeconds = Math.Clamp(s.General.TrimMemoryAfterSeconds, 0, 3600);
+
+        // Quick links: keep user order, add kinds introduced by newer versions, drop duplicates.
+        s.QuickLinks ??= new List<QuickLinkSetting>();
+        var seen = new HashSet<QuickLinkKind>();
+        s.QuickLinks.RemoveAll(q => !Enum.IsDefined(q.Kind) || !seen.Add(q.Kind));
+        foreach (var def in QuickLinks.Defaults())
+            if (seen.Add(def.Kind)) s.QuickLinks.Add(def);
+
+        RemoveInvalidPins(s.Pins, depth: 0);
+        foreach (var g in s.TileGroups) g.Tiles ??= new List<TileEntry>();
+        s.TileGroups.RemoveAll(g => g is null);
+    }
+
+    private static void RemoveInvalidPins(List<PinEntry> pins, int depth)
+    {
+        pins.RemoveAll(p => p is null || (!p.IsFolder && string.IsNullOrWhiteSpace(p.Target)));
+        foreach (var p in pins.Where(p => p.IsFolder))
+        {
+            if (depth > 0)
+            {
+                // Nested folders are not supported: they are dropped below (no target).
+                p.Children = null;
+                continue;
+            }
+            RemoveInvalidPins(p.Children!, depth + 1);
+        }
+        pins.RemoveAll(p => !p.IsFolder && string.IsNullOrWhiteSpace(p.Target));
+    }
+}

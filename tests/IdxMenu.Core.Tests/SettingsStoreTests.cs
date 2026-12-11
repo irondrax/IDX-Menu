@@ -1,0 +1,111 @@
+using IdxMenu.Core.Models;
+using IdxMenu.Core.Settings;
+
+namespace IdxMenu.Core.Tests;
+
+public sealed class SettingsStoreTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "idx-tests-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+
+    [Fact]
+    public void MissingFileGivesDefaults()
+    {
+        var s = new SettingsStore(Path.Combine(_dir, "settings.json")).Load();
+        Assert.Equal(MenuStyle.Modern, s.Style);
+        Assert.True(s.FirstRun);
+        Assert.NotEmpty(s.QuickLinks);
+    }
+
+    [Fact]
+    public void RoundTrips()
+    {
+        var store = new SettingsStore(Path.Combine(_dir, "settings.json"));
+        var s = store.Load();
+        s.Style = MenuStyle.Kickoff;
+        s.Language = "de";
+        s.Appearance.Backdrop = BackdropKind.Mica;
+        s.Pins.Add(PinEntry.ForApp("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"));
+        s.Pins.Add(PinEntry.Folder("Tools", [PinEntry.ForApp("notepad")]));
+        s.TileGroups.Add(new TileGroup { Title = "Work", Tiles = { new TileEntry { Target = "x", Size = TileSize.Wide } } });
+        s.CategoryOverrides["steam"] = AppCategory.Games;
+        store.Save(s);
+
+        var loaded = store.Load();
+        Assert.Equal(MenuStyle.Kickoff, loaded.Style);
+        Assert.Equal("de", loaded.Language);
+        Assert.Equal(BackdropKind.Mica, loaded.Appearance.Backdrop);
+        Assert.Equal(2, loaded.Pins.Count);
+        Assert.True(loaded.Pins[1].IsFolder);
+        Assert.Equal("notepad", loaded.Pins[1].Children![0].Target);
+        Assert.Equal(TileSize.Wide, loaded.TileGroups[0].Tiles[0].Size);
+        Assert.Equal(AppCategory.Games, loaded.CategoryOverrides["steam"]);
+    }
+
+    [Fact]
+    public void CorruptFileIsBackedUpAndDefaultsAreUsed()
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, "settings.json");
+        File.WriteAllText(path, "{ this is not json");
+        var s = new SettingsStore(path).Load();
+        Assert.Equal(MenuStyle.Modern, s.Style);
+        Assert.True(File.Exists(path + ".corrupt"));
+    }
+
+    [Fact]
+    public void SanitizeClampsAndRepairs()
+    {
+        var s = new AppSettings();
+        s.Appearance.TintOpacity = 7;
+        s.Appearance.AccentColor = "not a color";
+        s.Layout.PinnedColumns = 100;
+        s.Search.WebSearchUrl = "https://example.com";
+        s.QuickLinks = [new QuickLinkSetting { Kind = QuickLinkKind.Downloads }, new QuickLinkSetting { Kind = QuickLinkKind.Downloads }];
+        s.Pins = [new PinEntry { Target = "" }, PinEntry.Folder("f", [PinEntry.Folder("nested"), PinEntry.ForApp("a")])];
+
+        SettingsStore.Sanitize(s);
+
+        Assert.Equal(1, s.Appearance.TintOpacity);
+        Assert.Equal("#0078D4", s.Appearance.AccentColor);
+        Assert.Equal(10, s.Layout.PinnedColumns);
+        Assert.Contains("{0}", s.Search.WebSearchUrl);
+        Assert.Equal(QuickLinks.Defaults().Count, s.QuickLinks.Count);
+        Assert.Equal(QuickLinkKind.Downloads, s.QuickLinks[0].Kind);
+        Assert.Single(s.Pins);
+        Assert.Single(s.Pins[0].Children!);
+    }
+
+    [Fact]
+    public void UsageStoreRanksByFrecency()
+    {
+        var usage = new UsageStore(Path.Combine(_dir, "usage.json"));
+        var now = new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc);
+        for (var i = 0; i < 5; i++) usage.RecordLaunch("old", now.AddDays(-60));
+        usage.RecordLaunch("recent", now);
+        usage.RecordLaunch("recent", now);
+
+        var top = usage.MostUsed(5, now);
+        Assert.Equal("recent", top[0]);
+
+        var reloaded = new UsageStore(Path.Combine(_dir, "usage.json"));
+        Assert.True(reloaded.Score("RECENT", now) > 1.9);
+    }
+
+    [Fact]
+    public void ParsesColors()
+    {
+        Assert.True(ColorUtil.TryParse("#0078D4", out var c));
+        Assert.Equal((byte)255, c.A);
+        Assert.Equal((byte)0x78, c.G);
+        Assert.True(ColorUtil.TryParse("80FF0000", out var c2));
+        Assert.Equal((byte)0x80, c2.A);
+        Assert.True(ColorUtil.TryParse("#fff", out var c3));
+        Assert.Equal("#FFFFFF", c3.ToString());
+        Assert.False(ColorUtil.TryParse("#12345", out _));
+    }
+}
