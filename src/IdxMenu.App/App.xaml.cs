@@ -1,0 +1,358 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Threading;
+using IdxMenu.App.Services;
+using IdxMenu.App.ViewModels;
+using IdxMenu.App.Views;
+using IdxMenu.Core.Catalog;
+using IdxMenu.Core.Localization;
+using IdxMenu.Core.Models;
+using IdxMenu.Core.Search;
+using IdxMenu.Core.Search.Providers;
+using IdxMenu.Core.Settings;
+using IdxMenu.Platform.Input;
+using IdxMenu.Platform.Interop;
+using IdxMenu.Platform.Session;
+using IdxMenu.Platform.Shell;
+using IdxMenu.Platform.Taskbar;
+using IdxMenu.Platform.Visuals;
+
+namespace IdxMenu.App;
+
+/// <summary>
+/// Composition root: creates the services, the hidden menu window, the tray icon and the input hooks,
+/// and routes settings changes to everything that depends on them.
+/// </summary>
+public partial class App : Application
+{
+    private const string MutexName = @"Local\IDX-Menu.SingleInstance";
+    private const string ShowSettingsEventName = @"Local\IDX-Menu.ShowSettings";
+
+    private Mutex? _singleInstance;
+    private EventWaitHandle? _showSettingsSignal;
+    private SettingsStore _settingsStore = null!;
+    private AppSettings _settings = null!;
+    private AppServices _services = null!;
+    private StaWorker _shellWorker = null!;
+    private ShellMessageWindow _messageWindow = null!;
+    private TrayIcon? _tray;
+    private InputHook? _hook;
+    private readonly InputHookOptions _hookOptions = new();
+    private readonly StartButtonLocator _locator = new();
+    private StartMenuWatcher? _watcher;
+    private ITaskbarStyler _taskbar = new NullTaskbarStyler();
+    private StartMenuWindow _menuWindow = null!;
+    private StartMenuViewModel _menu = null!;
+    private SettingsWindow? _settingsWindow;
+    private DispatcherTimer _saveTimer = null!;
+    private DispatcherTimer _trimTimer = null!;
+
+    public static new App Current => (App)Application.Current;
+
+    public AppSettings Settings => _settings;
+    public AppServices Services => _services;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        _singleInstance = new Mutex(true, MutexName, out var isFirst);
+        if (!isFirst)
+        {
+            // Second start (e.g. from the start menu or a shortcut): show the settings of the running instance.
+            try { EventWaitHandle.OpenExisting(ShowSettingsEventName).Set(); }
+            catch (WaitHandleCannotBeOpenedException) { }
+            Shutdown();
+            return;
+        }
+
+        DispatcherUnhandledException += OnUnhandledException;
+
+        _settingsStore = new SettingsStore(Path.Combine(SettingsStore.DefaultDirectory, "settings.json"));
+        _settings = _settingsStore.Load();
+        Loc.SetLanguage(_settings.Language);
+
+        var theme = new ThemeManager();
+        theme.Apply(_settings);
+
+        _shellWorker = new StaWorker("IDX shell worker");
+        var usage = new UsageStore(Path.Combine(SettingsStore.DefaultDirectory, "usage.json"));
+        var catalog = new AppCatalog(new WindowsAppIndexer(_shellWorker),
+            Path.Combine(SettingsStore.CacheDirectory, "apps.json"), () => _settings);
+        catalog.LoadCache();
+
+        var search = new SearchService(
+        [
+            new AppSearchProvider(() => catalog.Apps, usage, () => _settings.Search.Apps),
+            new SystemSettingsProvider(() => _settings.Search.SystemSettings),
+            new CalculatorProvider(() => _settings.Search.Calculator),
+            new CommandProvider(() => _settings.Search.Commands),
+            new WebSearchProvider(() => _settings.Search.WebSearchUrl, () => _settings.Search.WebSearch),
+        ]);
+
+        _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveNow(); };
+        _trimTimer = new DispatcherTimer();
+        _trimTimer.Tick += (_, _) => { _trimTimer.Stop(); TrimMemory(); };
+
+        _services = new AppServices
+        {
+            Settings = _settings,
+            Catalog = catalog,
+            Usage = usage,
+            Icons = new IconCache(),
+            Search = search,
+            Recent = new RecentFiles(_shellWorker),
+            Theme = theme,
+            SaveSettings = ScheduleSave,
+            OpenSettings = ShowSettings,
+            ShowError = message => MessageBox.Show(message, "IDX-Menu", MessageBoxButton.OK, MessageBoxImage.Warning),
+        };
+
+        _menu = new StartMenuViewModel(_services);
+        _menu.Rebuild();
+        _menuWindow = new StartMenuWindow(_menu, _services);
+        _menuWindow.Hidden += (_, _) => ScheduleTrim();
+
+        _messageWindow = new ShellMessageWindow();
+        _messageWindow.SettingsChanged += OnSystemSettingsChanged;
+        _messageWindow.DisplayChanged += (_, _) => _locator.RefreshAsync();
+        _messageWindow.TaskbarCreated += (_, _) => _locator.RefreshAsync();
+
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "idx.ico");
+        _tray = new TrayIcon(_messageWindow, iconPath, Loc.Get("Tray_Tooltip"), BuildTrayMenu);
+        _tray.Activated += (_, _) => ShowSettings();
+        _tray.Show();
+
+        ApplyHookOptions();
+        _locator.RefreshAsync();
+        _hook = new InputHook(_hookOptions, _locator);
+        _hook.StartKeyPressed += (_, _) => Dispatcher.BeginInvoke(() => _menuWindow.Toggle(MenuTrigger.Keyboard));
+        _hook.StartButtonClicked += (_, _) => Dispatcher.BeginInvoke(() => _menuWindow.Toggle(MenuTrigger.StartButton));
+        _hook.OriginalMenuRequested += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            _menuWindow.HideMenu();
+            Launcher.OpenWindowsStartMenu();
+        });
+        _hook.Start();
+        if (!_hook.IsActive) _services.ShowError(Loc.Get("Error_Hooks"));
+
+        _watcher = new StartMenuWatcher(TimeSpan.FromSeconds(2));
+        _watcher.Changed += (_, _) => _ = RefreshCatalogAsync();
+
+        Autostart.Apply(_settings.General.StartWithWindows, Environment.ProcessPath ?? string.Empty);
+        _taskbar.Apply(_settings.Taskbar);
+
+        _showSettingsSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSettingsEventName);
+        var signalThread = new Thread(() =>
+        {
+            while (_showSettingsSignal.WaitOne())
+                Dispatcher.BeginInvoke(ShowSettings);
+        }) { IsBackground = true, Name = "IDX single instance signal" };
+        signalThread.Start();
+
+        _ = RefreshCatalogAsync();
+
+        var firstStart = !e.Args.Contains("--autostart", StringComparer.OrdinalIgnoreCase);
+        if (_settings.FirstRun && firstStart) Dispatcher.BeginInvoke(ShowSettings, DispatcherPriority.ApplicationIdle);
+    }
+
+    private async Task RefreshCatalogAsync()
+    {
+        try
+        {
+            await _services.Catalog.RefreshAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Debug.WriteLine("Indexing failed: " + ex);
+        }
+        if (_settings.FirstRun && _services.Catalog.Apps.Count > 0)
+        {
+            await Dispatcher.InvokeAsync(ApplyFirstRunDefaults);
+        }
+    }
+
+    /// <summary>Pins a sensible set of apps the first time IDX-Menu runs.</summary>
+    private void ApplyFirstRunDefaults()
+    {
+        if (!_settings.FirstRun) return;
+        string[] candidates =
+        [
+            "Microsoft.Windows.Explorer",
+            "MSEdge",
+            "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel",
+            "Microsoft.WindowsStore_8wekyb3d8bbwe!App",
+            "Microsoft.WindowsTerminal_8wekyb3d8bbwe!App",
+            "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App",
+            "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
+            "Microsoft.Paint_8wekyb3d8bbwe!App",
+            "Microsoft.Windows.Photos_8wekyb3d8bbwe!App",
+            "Microsoft.ScreenSketch_8wekyb3d8bbwe!App",
+            "Microsoft.WindowsCamera_8wekyb3d8bbwe!App",
+            "Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic",
+        ];
+        var found = candidates.Select(id => _services.Catalog.Find(id)).Where(a => a is not null).Select(a => a!.Id).ToList();
+
+        if (_settings.Pins.Count == 0)
+            _settings.Pins.AddRange(found.Select(PinEntry.ForApp));
+
+        if (_settings.TileGroups.Count == 0 && found.Count > 0)
+        {
+            var group = new TileGroup { Title = Loc.Get("Menu_Pinned") };
+            for (var i = 0; i < Math.Min(6, found.Count); i++)
+                group.Tiles.Add(new TileEntry { Target = found[i], Size = i == 0 ? TileSize.Wide : TileSize.Medium });
+            _settings.TileGroups.Add(group);
+        }
+
+        _settings.FirstRun = false;
+        SaveNow();
+        _menu.Rebuild();
+    }
+
+    // ------------------------------------------------------------------ settings pipeline
+    /// <summary>Called by the settings window after any change (live preview).</summary>
+    public void OnSettingsChanged(bool rebuildMenu = true)
+    {
+        SettingsStore.Sanitize(_settings);
+        Loc.SetLanguage(_settings.Language);
+        _services.Theme.Apply(_settings);
+        ApplyHookOptions();
+        Autostart.Apply(_settings.General.StartWithWindows, Environment.ProcessPath ?? string.Empty);
+        _taskbar.Apply(_settings.Taskbar);
+        _services.Catalog.Reapply();
+        if (rebuildMenu)
+        {
+            _menu.ReleaseIcons(); // icon sizes may have changed
+            _menu.Rebuild();
+        }
+        _menuWindow.ApplyAppearance();
+        ScheduleSave();
+    }
+
+    private void ApplyHookOptions()
+    {
+        _hookOptions.ReplaceWinKey = _settings.General.ReplaceWinKey;
+        _hookOptions.ReplaceStartButton = _settings.General.ReplaceStartButton;
+        _hookOptions.ReplaceCtrlEsc = _settings.General.ReplaceCtrlEsc;
+        _hookOptions.OriginalModifier = _settings.General.OriginalMenuModifier;
+    }
+
+    private void ScheduleSave()
+    {
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
+    private void SaveNow()
+    {
+        try { _settingsStore.Save(_settings); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Debug.WriteLine("Saving settings failed: " + ex.Message);
+        }
+    }
+
+    private void OnSystemSettingsChanged(object? sender, string? area)
+    {
+        // Theme or accent color changed in Windows.
+        if (area is null or "ImmersiveColorSet" or "WindowsThemeElement")
+        {
+            _services.Theme.Apply(_settings);
+            _menuWindow.ApplyAppearance();
+        }
+        if (area is "TraySettings" or null) _locator.RefreshAsync();
+    }
+
+    // ------------------------------------------------------------------ memory
+    private void ScheduleTrim()
+    {
+        var seconds = _settings.General.TrimMemoryAfterSeconds;
+        if (seconds <= 0) return;
+        _trimTimer.Stop();
+        _trimTimer.Interval = TimeSpan.FromSeconds(seconds);
+        _trimTimer.Start();
+    }
+
+    private void TrimMemory()
+    {
+        if (_menuWindow.IsVisible || _settingsWindow is not null) return;
+        // Keep icons of the start page so it opens instantly; everything else reloads lazily.
+        var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pin in _settings.Pins)
+        {
+            if (pin.Target is not null) keep.Add(_services.Catalog.Find(pin.Target)?.LaunchTarget ?? pin.Target);
+        }
+        _services.Icons.Trim(keep);
+        _menu.ReleaseIcons();
+        MemoryTrimmer.Trim();
+    }
+
+    // ------------------------------------------------------------------ windows & tray
+    public void ShowSettings()
+    {
+        if (_settingsWindow is null)
+        {
+            _settingsWindow = new SettingsWindow(new SettingsViewModel(this));
+            _settingsWindow.Closed += (_, _) =>
+            {
+                _settingsWindow = null;
+                SaveNow();
+                ScheduleTrim();
+            };
+            _settingsWindow.Show();
+        }
+        if (_settingsWindow.WindowState == WindowState.Minimized) _settingsWindow.WindowState = WindowState.Normal;
+        _settingsWindow.Activate();
+    }
+
+    public void ShowMenuPreview() => _menuWindow.ShowMenu(MenuTrigger.Preview);
+
+    public void ReloadApps() => _ = RefreshCatalogAsync();
+
+    private IReadOnlyList<TrayMenuItem?> BuildTrayMenu() =>
+    [
+        new TrayMenuItem(Loc.Get("Tray_OpenMenu"), () => _menuWindow.ShowMenu(MenuTrigger.Tray)),
+        new TrayMenuItem(Loc.Get("Tray_OpenWindowsStart"), Launcher.OpenWindowsStartMenu),
+        null,
+        new TrayMenuItem(Loc.Get("Tray_Settings"), ShowSettings, IsDefault: true),
+        new TrayMenuItem(Loc.Get("Tray_Reload"), ReloadApps),
+        new TrayMenuItem(Loc.Get("Tray_Pause"), () => _hookOptions.Paused = !_hookOptions.Paused, IsChecked: _hookOptions.Paused),
+        null,
+        new TrayMenuItem(Loc.Get("Tray_Exit"), ExitApp),
+    ];
+
+    public void ExitApp()
+    {
+        SaveNow();
+        Shutdown();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _hook?.Dispose();
+        _tray?.Dispose();
+        _watcher?.Dispose();
+        _taskbar.Restore();
+        _taskbar.Dispose();
+        _services?.Icons.Dispose();
+        _shellWorker?.Dispose();
+        _showSettingsSignal?.Dispose();
+        _singleInstance?.Dispose();
+        base.OnExit(e);
+    }
+
+    private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        // A start menu must never crash the session: log, tell the user once, keep running.
+        try
+        {
+            var log = Path.Combine(SettingsStore.CacheDirectory, "error.log");
+            Directory.CreateDirectory(SettingsStore.CacheDirectory);
+            File.AppendAllText(log, $"[{DateTime.Now:O}] {e.Exception}\n\n");
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        e.Handled = true;
+    }
+}

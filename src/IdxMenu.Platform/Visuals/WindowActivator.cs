@@ -46,6 +46,10 @@ public static class WindowActivator
         return (info.rcWork, info.rcMonitor, scale);
     }
 
+    /// <summary>Moves/sizes a window in physical pixels and makes it topmost without activating it.</summary>
+    public static void PlaceTopmost(IntPtr hwnd, int x, int y, int width, int height) =>
+        NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, width, height, NativeMethods.SWP_NOACTIVATE);
+
     public static (int X, int Y) CursorPosition()
     {
         GetCursorPos(out var p);

@@ -1,0 +1,263 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using IdxMenu.App.Services;
+using IdxMenu.App.ViewModels;
+using IdxMenu.App.Views.Styles;
+using IdxMenu.Core.Models;
+using IdxMenu.Platform.Visuals;
+
+namespace IdxMenu.App.Views;
+
+public enum MenuTrigger { Keyboard, StartButton, Tray, Preview }
+
+/// <summary>
+/// The menu window. It is created once and only hidden/shown, so opening is instant. The content is
+/// the view of the selected style; it is recreated only after the style or layout settings changed.
+/// </summary>
+public partial class StartMenuWindow : Window
+{
+    private const double GapDip = 12;
+
+    private readonly StartMenuViewModel _vm;
+    private readonly AppServices _services;
+    private IntPtr _hwnd;
+    private IMenuView? _view;
+    private MenuStyle _viewStyle;
+    private TaskbarEdge _edge = TaskbarEdge.Bottom;
+    private DateTime _hiddenAt;
+
+    public StartMenuWindow(StartMenuViewModel vm, AppServices services)
+    {
+        InitializeComponent();
+        _vm = vm;
+        _services = services;
+        DataContext = vm;
+        vm.RequestHide += (_, _) => HideMenu();
+        Deactivated += OnDeactivated;
+        PreviewKeyDown += OnPreviewKeyDown;
+        PreviewTextInput += OnPreviewTextInput;
+        DpiChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(PositionWindow); };
+
+        // Create the native window now (hidden) so the first open is as fast as every other one.
+        _hwnd = new WindowInteropHelper(this).EnsureHandle();
+    }
+
+    /// <summary>Raised after the menu was hidden (used to schedule memory trimming).</summary>
+    public event EventHandler? Hidden;
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _hwnd = new WindowInteropHelper(this).Handle;
+        if (HwndSource.FromHwnd(_hwnd) is { CompositionTarget: { } target })
+            target.BackgroundColor = Colors.Transparent; // let the DWM backdrop shine through
+        Backdrop.MakeToolWindow(_hwnd);
+        ApplyAppearance();
+    }
+
+    /// <summary>Re-applies material/colors and drops the view so layout changes take effect.</summary>
+    public void ApplyAppearance()
+    {
+        if (_hwnd == IntPtr.Zero) return;
+        var a = _services.Settings.Appearance;
+        Backdrop.Apply(_hwnd, a.Backdrop, _services.Theme.IsDark, a.CornerRadius, a.ShowBorder ? _services.Theme.AccentRgb : null);
+
+        // Recreate the view lazily (or immediately when visible, for the live preview).
+        _view = null;
+        Host.Content = null;
+        if (IsVisible)
+        {
+            EnsureView();
+            PositionWindow();
+        }
+    }
+
+    public void Toggle(MenuTrigger trigger)
+    {
+        if (IsVisible) HideMenu();
+        // A click on the start button deactivates the menu first (hiding it) – do not reopen right away.
+        else if (trigger != MenuTrigger.StartButton || (DateTime.UtcNow - _hiddenAt).TotalMilliseconds > 250)
+            ShowMenu(trigger);
+    }
+
+    public void ShowMenu(MenuTrigger trigger)
+    {
+        EnsureView();
+        _ = _vm.RefreshRecentAsync();
+
+        PositionWindow();
+        if (!IsVisible) Show();
+        PositionWindow(); // second pass: DPI may have changed when moving to another monitor
+        WindowActivator.Activate(_hwnd);
+        Activate();
+        FocusSearch();
+        Animate();
+    }
+
+    public void HideMenu()
+    {
+        if (!IsVisible) return;
+        Hide();
+        _hiddenAt = DateTime.UtcNow;
+        _vm.ResetView();
+        Hidden?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void EnsureView()
+    {
+        var style = _services.Settings.Style;
+        if (_view is not null && _viewStyle == style) return;
+        _viewStyle = style;
+        UserControl view = style switch
+        {
+            MenuStyle.Windows10 => new Windows10StyleView(),
+            MenuStyle.Windows7 => new Windows7StyleView(),
+            MenuStyle.Kickoff => new KickoffStyleView(),
+            MenuStyle.Dashboard => new DashboardStyleView(),
+            _ => new ModernStyleView(),
+        };
+        view.DataContext = _vm;
+        Host.Content = view;
+        _view = (IMenuView)view;
+    }
+
+    private void FocusSearch()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_view?.SearchBox is { } box)
+            {
+                box.Focus();
+                Keyboard.Focus(box);
+            }
+        }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>Places the window above the start button / taskbar of the monitor under the pointer.</summary>
+    private void PositionWindow()
+    {
+        if (_view is null || _hwnd == IntPtr.Zero) return;
+        var settings = _services.Settings;
+        var (cx, cy) = WindowActivator.CursorPosition();
+        var (work, monitor, scale) = WindowActivator.MonitorAt(cx, cy);
+        _vm.DpiScale = scale;
+
+        var taskbar = TaskbarInfo.Primary;
+        _edge = taskbar?.Edge ?? TaskbarEdge.Bottom;
+
+        int x, y, w, h;
+        if (_view.IsFullScreen)
+        {
+            x = monitor.Left;
+            y = monitor.Top;
+            w = monitor.Width;
+            h = monitor.Height;
+        }
+        else
+        {
+            var size = _view.PreferredSize(settings);
+            w = (int)Math.Round(Math.Min(size.Width * settings.Appearance.MenuScale * scale, work.Width - 2 * GapDip * scale));
+            h = (int)Math.Round(Math.Min(size.Height * settings.Appearance.MenuScale * scale, work.Height - 2 * GapDip * scale));
+            var gap = (int)Math.Round(GapDip * scale);
+
+            var centered = settings.Appearance.Placement switch
+            {
+                MenuPlacement.Center => true,
+                MenuPlacement.Left => false,
+                _ => TaskbarInfo.IsCentered,
+            };
+
+            switch (_edge)
+            {
+                case TaskbarEdge.Top:
+                    y = work.Top + gap;
+                    x = centered ? work.Left + (work.Width - w) / 2 : work.Left + gap;
+                    break;
+                case TaskbarEdge.Left:
+                    x = work.Left + gap;
+                    y = work.Top + gap;
+                    break;
+                case TaskbarEdge.Right:
+                    x = work.Right - w - gap;
+                    y = work.Top + gap;
+                    break;
+                default:
+                    y = work.Bottom - h - gap;
+                    x = centered ? work.Left + (work.Width - w) / 2 : work.Left + gap;
+                    break;
+            }
+            x = Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - w));
+            y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - h));
+        }
+
+        WindowActivator.PlaceTopmost(_hwnd, x, y, w, h);
+    }
+
+    private void Animate()
+    {
+        if (!_services.Settings.Appearance.Animations || SystemParameters.ClientAreaAnimation == false)
+        {
+            Root.Opacity = 1;
+            Slide.Y = 0;
+            return;
+        }
+        var offset = _view?.IsFullScreen == true ? 0 : _edge == TaskbarEdge.Top ? -24 : 24;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        Root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = ease });
+        Slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(offset, 0, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
+    }
+
+    private void OnDeactivated(object? sender, EventArgs e)
+    {
+        if (_services.Settings.General.CloseOnFocusLoss) HideMenu();
+    }
+
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                if (_vm.IsPowerMenuOpen) _vm.IsPowerMenuOpen = false;
+                else if (_vm.IsFolderOpen) _vm.OpenFolder = null;
+                else if (_vm.IsSearching) _vm.SearchText = string.Empty;
+                else if (_vm.ShowAllApps) _vm.ShowAllApps = false;
+                else if (_vm.ShowAllPrograms) _vm.ShowAllPrograms = false;
+                else HideMenu();
+                e.Handled = true;
+                break;
+            case Key.Down when _vm.IsSearching:
+                _vm.MoveSelection(1);
+                e.Handled = true;
+                break;
+            case Key.Up when _vm.IsSearching:
+                _vm.MoveSelection(-1);
+                e.Handled = true;
+                break;
+            case Key.Enter when _vm.IsSearching:
+                _vm.ExecuteSelectedCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.PageDown when !_vm.IsSearching:
+                _vm.ChangePinPage(1);
+                break;
+            case Key.PageUp when !_vm.IsSearching:
+                _vm.ChangePinPage(-1);
+                break;
+        }
+    }
+
+    /// <summary>Typing anywhere in the menu goes to the search box (like the Windows start menu).</summary>
+    private void OnPreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (_view?.SearchBox is not { } box || Keyboard.FocusedElement is TextBox || string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[0]))
+            return;
+        box.Focus();
+        box.Text += e.Text;
+        box.CaretIndex = box.Text.Length;
+        e.Handled = true;
+    }
+}

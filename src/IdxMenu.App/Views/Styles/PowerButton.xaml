@@ -1,0 +1,23 @@
+<UserControl x:Class="IdxMenu.App.Views.Styles.PowerButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization">
+    <!-- Power glyph button with a popup of all power actions. DataContext: StartMenuViewModel. -->
+    <Grid>
+        <ToggleButton x:Name="Toggle" Style="{StaticResource IconButton}" ToolTip="{loc:Tr Menu_Power}"
+                      IsChecked="{Binding IsPowerMenuOpen, Mode=TwoWay}">
+            <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" />
+        </ToggleButton>
+        <Popup PlacementTarget="{Binding ElementName=Toggle}" Placement="Top" VerticalOffset="-4" HorizontalOffset="-140"
+               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+               IsOpen="{Binding IsPowerMenuOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
+                    CornerRadius="8" Padding="4" MinWidth="190" Margin="8">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.3" />
+                </Border.Effect>
+                <ItemsControl ItemsSource="{Binding PowerItems}" ItemTemplate="{StaticResource PowerRow}" Focusable="False" />
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

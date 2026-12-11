@@ -1,0 +1,144 @@
+<UserControl x:Class="IdxMenu.App.Views.Styles.Windows7StyleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
+    <!-- Classic Windows 7 layout: programs left, places and system links right. -->
+    <UserControl.Resources>
+        <Style x:Key="ProgramTreeItem" TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <StackPanel>
+                            <Button x:Name="Btn" Style="{StaticResource ItemButton}" Command="{Binding ActivateCommand}" Padding="8,5">
+                                <Button.ContextMenu>
+                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext.App, RelativeSource={RelativeSource Self}}"
+>
+                                        <MenuItem Header="{loc:Tr Ctx_Open}" Command="{Binding LaunchCommand}" Icon="&#xE8A7;" FontWeight="SemiBold" />
+                                        <MenuItem Header="{loc:Tr Ctx_RunAsAdmin}" Command="{Binding RunAsAdminCommand}" Icon="&#xE7EF;"
+                                                  Visibility="{Binding CanRunAsAdmin, Converter={StaticResource BoolToVisibility}}" />
+                                        <MenuItem Header="{loc:Tr Ctx_OpenLocation}" Command="{Binding OpenLocationCommand}" Icon="&#xED25;"
+                                                  Visibility="{Binding CanOpenLocation, Converter={StaticResource BoolToVisibility}}" />
+                                        <MenuItem Header="{loc:Tr Ctx_Pin}" Command="{Binding TogglePinCommand}" Icon="&#xE718;"
+                                                  Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                                        <MenuItem Header="{loc:Tr Ctx_Unpin}" Command="{Binding TogglePinCommand}" Icon="&#xE77A;"
+                                                  Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}}" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <StackPanel Orientation="Horizontal">
+                                    <Grid Width="{DynamicResource Icon.Small}" Height="{DynamicResource Icon.Small}" Margin="0,0,10,0">
+                                        <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" Foreground="{DynamicResource Accent}"
+                                                   Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}}" />
+                                        <ContentPresenter Content="{Binding App}" ContentTemplate="{StaticResource SmallIconTemplate}"
+                                                          Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text}" />
+                                </StackPanel>
+                            </Button>
+                            <ItemsPresenter x:Name="Children" Margin="18,0,0,0" Visibility="Collapsed" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="Children" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                                <Setter TargetName="Btn" Property="ContextMenuService.IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="210" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: programs -->
+        <Border Background="{DynamicResource Card.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
+                CornerRadius="{DynamicResource Card.CornerRadius}" Margin="10,10,4,10">
+            <Grid Margin="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Pinned + most used -->
+                <ScrollViewer Style="{StaticResource MenuScroll}"
+                              Visibility="{Binding ShowAllPrograms, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Pins}" ItemTemplate="{StaticResource PinRow}" Focusable="False"
+                                      b:DragReorder.Host="{Binding}" />
+                        <Border Height="1" Background="{DynamicResource Divider}" Margin="8,6"
+                                Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding MostUsed}" ItemTemplate="{StaticResource AppRow}" Focusable="False"
+                                      Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}"
+                                      b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- All programs tree -->
+                <TreeView ItemsSource="{Binding ProgramTree}" ItemContainerStyle="{StaticResource ProgramTreeItem}" Background="Transparent"
+                          BorderThickness="0" Focusable="False" VirtualizingPanel.IsVirtualizing="False"
+                          Visibility="{Binding ShowAllPrograms, Converter={StaticResource BoolToVisibility}}">
+                    <TreeView.Template>
+                        <ControlTemplate TargetType="TreeView">
+                            <ScrollViewer Style="{StaticResource MenuScroll}">
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </TreeView.Template>
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate DataType="{x:Type vm:ProgramNodeViewModel}" ItemsSource="{Binding Children}" />
+                    </TreeView.ItemTemplate>
+                </TreeView>
+
+                <!-- Search results replace everything while typing -->
+                <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding SearchResults}" ItemTemplate="{StaticResource SearchResultRow}"
+                              Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" Background="{DynamicResource Menu.TintSolid}" />
+
+                <s:FolderOverlay />
+
+                <Border Grid.Row="1" Height="1" Background="{DynamicResource Divider}" Margin="8,6" />
+                <ToggleButton Grid.Row="1" Style="{StaticResource ItemButton}" Margin="0,12,0,6" IsChecked="{Binding ShowAllPrograms, Mode=TwoWay}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="10" Margin="0,0,10,0" />
+                        <TextBlock Text="{loc:Tr Menu_AllPrograms}" Style="{StaticResource Text}" FontWeight="SemiBold" />
+                    </DockPanel>
+                </ToggleButton>
+                <TextBox x:Name="Search" Grid.Row="2" Style="{StaticResource SearchBox}" Tag="{loc:Tr Search_Placeholder}"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Margin="2,2,2,2" />
+            </Grid>
+        </Border>
+
+        <!-- Right: user, places, power -->
+        <DockPanel Grid.Column="1" Margin="4,10,10,10">
+            <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,4,0,10">
+                <Button Style="{StaticResource ItemButton}" Command="{Binding OpenUserAccountCommand}" Padding="4" HorizontalAlignment="Center">
+                    <s:UserBadge Size="64" />
+                </Button>
+                <TextBlock Text="{Binding UserName}" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+            </StackPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="4,8,4,0">
+                <s:PowerButton DockPanel.Dock="Right" />
+                <Button Style="{StaticResource PillButton}" HorizontalAlignment="Stretch" Command="{Binding OpenSettingsCommand}" Margin="0,0,6,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,8,0" />
+                        <TextBlock Text="{loc:Tr Ctx_MenuSettings}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+            <ScrollViewer Style="{StaticResource MenuScroll}">
+                <ItemsControl ItemsSource="{Binding QuickLinks}" ItemTemplate="{StaticResource PlaceRow}" Focusable="False" />
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

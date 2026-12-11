@@ -1,0 +1,98 @@
+<UserControl x:Class="IdxMenu.App.Views.Styles.DashboardStyleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
+    <!-- KDE Plasma Application Dashboard: full screen, big search, categories and large icons. -->
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type vm:AppItemViewModel}">
+            <Button Style="{StaticResource ItemButton}" Command="{Binding LaunchCommand}" ContextMenu="{StaticResource AppContextMenu}"
+                    Width="{Binding CellWidth, RelativeSource={RelativeSource AncestorType=UserControl}}" Padding="6,14,6,10" Margin="4">
+                <StackPanel>
+                    <Grid Width="{DynamicResource Icon.Huge}" Height="{DynamicResource Icon.Huge}">
+                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="32"
+                                   Visibility="{Binding HugeIcon, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}" />
+                        <Image Source="{Binding HugeIcon}" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Grid>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text}" TextAlignment="Center" HorizontalAlignment="Center"
+                               TextWrapping="Wrap" MaxHeight="40" Margin="0,10,0,0" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PinItemViewModel}">
+            <Button Style="{StaticResource ItemButton}" Command="{Binding OpenCommand}" ContextMenu="{StaticResource PinContextMenu}"
+                    Width="{Binding CellWidth, RelativeSource={RelativeSource AncestorType=UserControl}}" Padding="6,14,6,10" Margin="4">
+                <StackPanel>
+                    <Grid Width="{DynamicResource Icon.Huge}" Height="{DynamicResource Icon.Huge}">
+                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="32"
+                                   Visibility="{Binding HugeIcon, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}" />
+                        <Image Source="{Binding HugeIcon}" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Grid>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Text}" TextAlignment="Center" HorizontalAlignment="Center"
+                               TextWrapping="Wrap" MaxHeight="40" Margin="0,10,0,0" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+        <!-- One row of cells (rows are virtualized, cells inside a row are not). -->
+        <DataTemplate x:Key="CellRow">
+            <ItemsControl ItemsSource="{Binding}" Focusable="False" HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource Dashboard.Background}" MouseLeftButtonDown="OnBackgroundClick">
+        <Grid MaxWidth="1500" Margin="48,56,48,32">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBox x:Name="Search" Style="{StaticResource SearchBox}" Tag="{loc:Tr Search_Placeholder}" Width="520" MinHeight="44"
+                     FontSize="{DynamicResource Font.Title}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Grid Grid.Row="1" Margin="0,36,0,16"
+                  Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="240" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <ItemsControl ItemsSource="{Binding Categories}" ItemTemplate="{StaticResource CategoryRow}" Style="{StaticResource VirtualList}"
+                              MouseLeftButtonDown="OnPanelClick" />
+                <ItemsControl x:Name="Cells" Grid.Column="1" Style="{StaticResource VirtualList}" ItemTemplate="{StaticResource CellRow}"
+                              Margin="24,0,0,0" SizeChanged="OnCellsSizeChanged" MouseLeftButtonDown="OnPanelClick" />
+            </Grid>
+
+            <ItemsControl Grid.Row="1" Margin="0,36,0,16" Width="640" Style="{StaticResource VirtualList}" ItemsSource="{Binding SearchResults}"
+                          ItemTemplate="{StaticResource SearchResultRow}"
+                          Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
+
+            <DockPanel Grid.Row="2">
+                <Button Style="{StaticResource ItemButton}" Command="{Binding OpenUserAccountCommand}" Padding="8,4" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <s:UserBadge Size="32" Margin="0,0,12,0" />
+                        <TextBlock Text="{Binding UserName}" Style="{StaticResource Text}" />
+                    </StackPanel>
+                </Button>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource IconButton}" Command="{Binding OpenSettingsCommand}" ToolTip="{loc:Tr Ctx_MenuSettings}">
+                        <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" />
+                    </Button>
+                    <ItemsControl ItemsSource="{Binding PowerItems}" ItemTemplate="{StaticResource PowerIcon}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</UserControl>
