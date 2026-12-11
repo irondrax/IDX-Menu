@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [ "main", "claude/**" ]
+    tags: [ "v*" ]
   pull_request:
   workflow_dispatch:
 
@@ -54,3 +55,37 @@ jobs:
           name: IDX-Menu-${{ matrix.rid }}
           path: publish/${{ matrix.rid }}
           if-no-files-found: error
+
+  release:
+    # Pushing a tag like v0.2.0 builds both architectures and publishes a GitHub release with the ZIPs.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          for rid in win-x64 win-arm64; do
+            (cd "artifacts/IDX-Menu-$rid" && zip -qr "../../dist/IDX-Menu-${GITHUB_REF_NAME}-$rid.zip" .)
+          done
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+          ls -l dist
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          flags=()
+          if [ -f "$notes" ]; then flags+=(--notes-file "$notes"); else flags+=(--generate-notes); fi
+          # Versions below 1.0 are marked as pre-release.
+          case "$GITHUB_REF_NAME" in v0.*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --title "IDX-Menu ${GITHUB_REF_NAME#v}" "${flags[@]}"

@@ -4,7 +4,7 @@ Ein schlanker, stark anpassbarer Ersatz für das Startmenü von **Windows 11** �
 Stardock Start11 v3 und KDE Plasma (Kickoff, Application Dashboard, KRunner).
 Dazu kommt eine anpassbare Taskleiste à la TranslucentTB.
 
-> Status: **Meilenstein 2** – Startmenü + Taskleisten-Effekte. Siehe [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Meilenstein 2** (Version 0.2.0, Vorabversion) – Startmenü + Taskleisten-Effekte. Siehe [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Funktionen
 
@@ -40,8 +40,9 @@ Dazu kommt eine anpassbare Taskleiste à la TranslucentTB.
 
 ## Installation
 
-1. Unter *Actions* → letzter Lauf von **Build** das Artefakt `IDX-Menu-win-x64` herunterladen
-   (bzw. selbst bauen, siehe unten) und in einen Ordner entpacken, z. B. `%LocalAppData%\Programs\IDX-Menu`.
+1. Unter [Releases](https://github.com/irondrax/IDX-Menu/releases) das ZIP `IDX-Menu-…-win-x64.zip`
+   (bzw. `win-arm64` für ARM-Geräte) herunterladen und in einen Ordner entpacken,
+   z. B. `%LocalAppData%\Programs\IDX-Menu`. Alternativ selbst bauen, siehe unten.
 2. `IDX-Menu.exe` starten. Das Symbol erscheint im Infobereich der Taskleiste.
 3. In den Einstellungen (Rechtsklick auf das Tray-Symbol) „Mit Windows starten“ aktivieren.
 4. Optional: Unter *Taskleiste* „Taskleiste anpassen“ einschalten.
@@ -120,6 +121,19 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 | `tests/IdxMenu.Core.Tests` | xUnit-Tests für den Core |
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Release erstellen
+
+Version in `Directory.Build.props` anheben, Release-Notes unter `docs/releases/vX.Y.Z.md` anlegen und den Tag pushen –
+der Workflow baut x64 und ARM64 und veröffentlicht das Release mit ZIPs und Prüfsummen (Versionen unter 1.0 als Vorabversion):
+
+```bash
+git tag v0.2.0
+```
+
+```bash
+git push origin v0.2.0
+```
 
 ## Hinweise
 
