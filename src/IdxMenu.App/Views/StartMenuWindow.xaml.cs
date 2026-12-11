@@ -116,6 +116,7 @@ public partial class StartMenuWindow : Window
         _viewStyle = style;
         UserControl view = style switch
         {
+            MenuStyle.Windows11Current => new Windows11StyleView(),
             MenuStyle.Windows10 => new Windows10StyleView(),
             MenuStyle.Windows7 => new Windows7StyleView(),
             MenuStyle.Kickoff => new KickoffStyleView(),
@@ -225,6 +226,7 @@ public partial class StartMenuWindow : Window
             case Key.Escape:
                 if (_vm.IsPowerMenuOpen) _vm.IsPowerMenuOpen = false;
                 else if (_vm.IsFolderOpen) _vm.OpenFolder = null;
+                else if (_vm.IsCategoryOpen) _vm.OpenCategory = null;
                 else if (_vm.IsSearching) _vm.SearchText = string.Empty;
                 else if (_vm.ShowAllApps) _vm.ShowAllApps = false;
                 else if (_vm.ShowAllPrograms) _vm.ShowAllPrograms = false;

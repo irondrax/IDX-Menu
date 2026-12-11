@@ -67,6 +67,10 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public ObservableCollection<QuickLinkViewModel> QuickLinks { get; } = new();
     public ObservableCollection<QuickLinkViewModel> AllPlaces { get; } = new();
     public ObservableCollection<CategoryViewModel> Categories { get; } = new();
+    /// <summary>Real categories only (no favorites / all), with icon previews – "Windows 11 (current)" style.</summary>
+    public ObservableCollection<CategoryViewModel> CategoryTiles { get; } = new();
+    /// <summary>The first two rows of pins, or all pins when expanded ("Windows 11 (current)" style).</summary>
+    public ObservableCollection<PinItemViewModel> VisiblePins { get; } = new();
     public ObservableCollection<ProgramNodeViewModel> ProgramTree { get; } = new();
     public ObservableCollection<TileGroupViewModel> TileGroups { get; } = new();
     public ObservableCollection<SearchResultViewModel> SearchResults { get; } = new();
@@ -79,6 +83,9 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public bool HasRecent => Recent.Count > 0;
     public bool HasTiles => TileGroups.Any(g => g.Tiles.Count > 0);
     public bool ShowRecent => Settings.General.ShowRecentFiles;
+    public bool ShowRecommended => Settings.General.ShowRecentFiles && Settings.Layout.ShowRecommended;
+    public bool CanExpandPins => Pins.Count > PinsInTwoRows;
+    private int PinsInTwoRows => Math.Max(1, Settings.Layout.PinnedColumns * 2);
     public bool ShowMostUsed => Settings.General.ShowMostUsed && MostUsed.Count > 0;
     public bool IsLoading => AllApps.Count == 0;
 
@@ -93,6 +100,32 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     [ObservableProperty] public partial PlacesSection PlacesSection { get; set; }
     [ObservableProperty] public partial SearchResultViewModel? SelectedResult { get; set; }
     [ObservableProperty] public partial bool IsPowerMenuOpen { get; set; }
+    [ObservableProperty] public partial bool PinsExpanded { get; set; }
+    [ObservableProperty] public partial CategoryViewModel? OpenCategory { get; set; }
+
+    public bool IsCategoryOpen => OpenCategory is not null;
+
+    /// <summary>How "All apps" is shown in the "Windows 11 (current)" style; remembered in the settings.</summary>
+    public AllAppsView AllAppsMode
+    {
+        get => Settings.Layout.AllAppsView;
+        set
+        {
+            if (Settings.Layout.AllAppsView == value) return;
+            Settings.Layout.AllAppsView = value;
+            _services.SaveSettings();
+            OnPropertyChanged();
+        }
+    }
+
+    partial void OnPinsExpandedChanged(bool value) => FillVisiblePins();
+    partial void OnOpenCategoryChanged(CategoryViewModel? value) => OnPropertyChanged(nameof(IsCategoryOpen));
+
+    private void FillVisiblePins()
+    {
+        VisiblePins.Clear();
+        foreach (var p in PinsExpanded ? Pins : Pins.Take(PinsInTwoRows)) VisiblePins.Add(p);
+    }
 
     public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
     public bool IsFolderOpen => OpenFolder is not null;
@@ -156,6 +189,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         OnPropertyChanged(nameof(PowerItems));
         OnPropertyChanged(nameof(IsLoading));
         OnPropertyChanged(nameof(ShowRecent));
+        OnPropertyChanged(nameof(ShowRecommended));
+        OnPropertyChanged(nameof(AllAppsMode));
         if (IsSearching) RunSearch();
     }
 
@@ -174,6 +209,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         PinPages.Clear();
         for (var i = 0; i < PinPageCount; i++) PinPages.Add(i);
         FillPinPage();
+        FillVisiblePins();
+        OnPropertyChanged(nameof(CanExpandPins));
         OnPropertyChanged(nameof(HasPins));
         OnPropertyChanged(nameof(PinPageCount));
         OnPropertyChanged(nameof(HasMultiplePinPages));
@@ -236,11 +273,22 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
             if (!groups.TryGetValue(c, out var list)) groups[c] = list = new List<object>();
             list.Add(app);
         }
+        var openCategory = OpenCategory?.Category;
+        CategoryTiles.Clear();
+        var now = DateTime.UtcNow;
         foreach (var c in Enum.GetValues<AppCategory>())
         {
             if (!groups.TryGetValue(c, out var items)) continue;
             Categories.Add(new CategoryViewModel(Loc.Get(AppCategories.ResourceKey(c)), AppCategories.Glyph(c), items, c));
+            var preview = items.Cast<AppItemViewModel>()
+                .OrderByDescending(a => _services.Usage.Score(a.App.Id, now))
+                .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Take(4)
+                .Cast<object>()
+                .ToList();
+            CategoryTiles.Add(new CategoryViewModel(Loc.Get(AppCategories.ResourceKey(c)), AppCategories.Glyph(c), items, c) { Preview = preview });
         }
+        OpenCategory = openCategory is null ? null : CategoryTiles.FirstOrDefault(t => t.Category == openCategory);
 
         SelectedCategory = Categories.FirstOrDefault(c => (c.Category?.ToString() ?? c.Name) == selectedKey) ?? DefaultCategory();
     }
@@ -301,6 +349,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         ShowAllApps = false;
         ShowAllPrograms = false;
         OpenFolder = null;
+        OpenCategory = null;
+        PinsExpanded = false;
         PinPageIndex = 0;
         KickoffTab = KickoffTab.Applications;
         IsPowerMenuOpen = false;
@@ -420,6 +470,10 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     [RelayCommand] private void ToggleAllPrograms() => ShowAllPrograms = !ShowAllPrograms;
     [RelayCommand] private void TogglePowerMenu() => IsPowerMenuOpen = !IsPowerMenuOpen;
     [RelayCommand] private void CloseFolder() => OpenFolder = null;
+    [RelayCommand] private void TogglePinsExpanded() => PinsExpanded = !PinsExpanded;
+    [RelayCommand] private void OpenCategoryTile(CategoryViewModel category) => OpenCategory = category;
+    [RelayCommand] private void CloseCategory() => OpenCategory = null;
+    [RelayCommand] private void SetAllAppsMode(AllAppsView mode) => AllAppsMode = mode;
     [RelayCommand] private void SelectCategory(CategoryViewModel category) => SelectedCategory = category;
     [RelayCommand] private void SelectKickoffTab(KickoffTab tab) => KickoffTab = tab;
     [RelayCommand] private void SelectPlacesSection(PlacesSection section) => PlacesSection = section;

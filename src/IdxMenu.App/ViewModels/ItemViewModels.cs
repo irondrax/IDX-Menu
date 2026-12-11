@@ -166,6 +166,9 @@ public sealed partial class CategoryViewModel(string name, string glyph, IReadOn
     /// <summary>AppItemViewModel or PinItemViewModel entries.</summary>
     public IReadOnlyList<object> Items { get; } = items;
     public AppCategory? Category { get; } = category;
+    /// <summary>Up to four apps for the 2x2 icon preview of a category tile (most used first).</summary>
+    public IReadOnlyList<object> Preview { get; init; } = Array.Empty<object>();
+    public int Count => Items.Count;
 
     [ObservableProperty] public partial bool IsSelected { get; set; }
 }
