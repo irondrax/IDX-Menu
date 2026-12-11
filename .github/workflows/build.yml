@@ -13,14 +13,24 @@ jobs:
   build:
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
-        rid: [ win-x64, win-arm64 ]
+        include:
+          - rid: win-x64
+            arch: x64
+          - rid: win-arm64
+            arch: ARM64
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
+      - name: Build taskbar helper (native)
+        run: |
+          cmake -S src/IdxMenu.TaskbarTap -B build/tap-${{ matrix.arch }} -A ${{ matrix.arch }}
+          cmake --build build/tap-${{ matrix.arch }} --config Release
 
       - name: Build
         run: dotnet build IDX-Menu.sln -c Release
@@ -33,6 +43,10 @@ jobs:
         run: >
           dotnet publish src/IdxMenu.App/IdxMenu.App.csproj -c Release -r ${{ matrix.rid }}
           --self-contained false -p:PublishReadyToRun=true -o publish/${{ matrix.rid }}
+
+      - name: Add taskbar helper to package
+        shell: pwsh
+        run: Copy-Item build/tap-${{ matrix.arch }}/Release/IdxMenu.TaskbarTap.dll publish/${{ matrix.rid }}/
 
       - name: Upload
         uses: actions/upload-artifact@v4

@@ -39,5 +39,5 @@ public enum OriginalMenuModifier { Shift, Control, None }
 /// <summary>Size of a Windows 10 style tile.</summary>
 public enum TileSize { Small, Medium, Wide, Large }
 
-/// <summary>Taskbar effect (prepared for milestone 2, see docs/ROADMAP.md).</summary>
+/// <summary>Taskbar effect, applied per desktop state.</summary>
 public enum TaskbarEffect { Default, Clear, Blur, Acrylic, Opaque }

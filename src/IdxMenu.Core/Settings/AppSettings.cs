@@ -1,3 +1,4 @@
+using IdxMenu.Core.Taskbar;
 using IdxMenu.Core.Models;
 
 namespace IdxMenu.Core.Settings;
@@ -139,18 +140,52 @@ public sealed class LayoutSettings
     public int DashboardIconSize { get; set; } = 64;
 }
 
-/// <summary>Taskbar customisation – prepared for milestone 2 (not applied yet).</summary>
+/// <summary>Taskbar customisation (TranslucentTB-like): one appearance per desktop state.</summary>
 public sealed class TaskbarSettings
 {
     public bool Enabled { get; set; }
-    public TaskbarStateAppearance Desktop { get; set; } = new() { Effect = TaskbarEffect.Clear };
-    public TaskbarStateAppearance MaximizedWindow { get; set; } = new() { Effect = TaskbarEffect.Acrylic };
+
+    /// <summary>
+    /// Windows 11 22H2+ draws its own XAML background on the taskbar, which hides every effect.
+    /// When enabled, IDX-Menu loads a small helper into Explorer (via the XAML diagnostics interface)
+    /// that makes this background transparent while the customisation is active.
+    /// </summary>
+    public bool UseExplorerHelper { get; set; } = true;
+
+    /// <summary>Hides the thin line at the top edge of the Windows 11 taskbar (needs the Explorer helper).</summary>
+    public bool HideBorderLine { get; set; }
+
+    /// <summary>Evaluate windows per monitor (a maximized window only affects the taskbar on its monitor).</summary>
+    public bool PerMonitor { get; set; } = true;
+
+    /// <summary>Re-applies the effect at this interval because Explorer resets it now and then (ms, 0 = events only).</summary>
+    public int RefreshIntervalMs { get; set; } = 250;
+
+    public TaskbarStateAppearance Desktop { get; set; } = new() { Effect = TaskbarEffect.Clear, Color = "#000000", Opacity = 0 };
+    public TaskbarStateAppearance VisibleWindow { get; set; } = new() { Enabled = false, Effect = TaskbarEffect.Blur, Color = "#000000", Opacity = 0.1 };
+    public TaskbarStateAppearance MaximizedWindow { get; set; } = new() { Effect = TaskbarEffect.Acrylic, Color = "#202020", Opacity = 0.6 };
     public TaskbarStateAppearance StartMenuOpen { get; set; } = new() { Effect = TaskbarEffect.Default };
+    public TaskbarStateAppearance SearchOpen { get; set; } = new() { Effect = TaskbarEffect.Default };
+    public TaskbarStateAppearance TaskViewOpen { get; set; } = new() { Effect = TaskbarEffect.Default };
+
+    public TaskbarStateAppearance Get(TaskbarCondition condition) => condition switch
+    {
+        TaskbarCondition.VisibleWindow => VisibleWindow,
+        TaskbarCondition.MaximizedWindow => MaximizedWindow,
+        TaskbarCondition.StartMenuOpen => StartMenuOpen,
+        TaskbarCondition.SearchOpen => SearchOpen,
+        TaskbarCondition.TaskViewOpen => TaskViewOpen,
+        _ => Desktop,
+    };
 }
 
 public sealed class TaskbarStateAppearance
 {
+    /// <summary>Whether this state overrides the lower ones (ignored for <see cref="TaskbarCondition.Desktop"/>).</summary>
+    public bool Enabled { get; set; } = true;
     public TaskbarEffect Effect { get; set; } = TaskbarEffect.Default;
-    /// <summary>Tint color #AARRGGBB.</summary>
-    public string Color { get; set; } = "#00000000";
+    /// <summary>Tint color #RRGGBB.</summary>
+    public string Color { get; set; } = "#000000";
+    /// <summary>Tint opacity 0..1 (Opaque always uses 1).</summary>
+    public double Opacity { get; set; }
 }

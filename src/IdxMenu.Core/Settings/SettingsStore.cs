@@ -41,6 +41,15 @@ public sealed class SettingsStore
         }
     }
 
+    private static TaskbarStateAppearance SanitizeLook(TaskbarStateAppearance? look, TaskbarStateAppearance fallback)
+    {
+        if (look is null) return fallback;
+        look.Opacity = double.IsFinite(look.Opacity) ? Math.Clamp(look.Opacity, 0, 1) : 0;
+        if (!Enum.IsDefined(look.Effect)) look.Effect = TaskbarEffect.Default;
+        look.Color = ColorUtil.TryParse(look.Color, out var c) ? new ColorUtil.Argb(255, c.R, c.G, c.B).ToString() : "#000000";
+        return look;
+    }
+
     /// <summary>Clamps values into valid ranges and repairs missing collections after deserialisation.</summary>
     public static void Sanitize(AppSettings s)
     {
@@ -76,6 +85,17 @@ public sealed class SettingsStore
         if (string.IsNullOrWhiteSpace(s.Search.WebSearchUrl) || !s.Search.WebSearchUrl.Contains("{0}"))
             s.Search.WebSearchUrl = new SearchSettings().WebSearchUrl;
         s.General.TrimMemoryAfterSeconds = Math.Clamp(s.General.TrimMemoryAfterSeconds, 0, 3600);
+
+        var t = s.Taskbar;
+        var defaults = new TaskbarSettings();
+        t.Desktop = SanitizeLook(t.Desktop, defaults.Desktop);
+        t.VisibleWindow = SanitizeLook(t.VisibleWindow, defaults.VisibleWindow);
+        t.MaximizedWindow = SanitizeLook(t.MaximizedWindow, defaults.MaximizedWindow);
+        t.StartMenuOpen = SanitizeLook(t.StartMenuOpen, defaults.StartMenuOpen);
+        t.SearchOpen = SanitizeLook(t.SearchOpen, defaults.SearchOpen);
+        t.TaskViewOpen = SanitizeLook(t.TaskViewOpen, defaults.TaskViewOpen);
+        t.Desktop.Enabled = true;
+        t.RefreshIntervalMs = t.RefreshIntervalMs <= 0 ? 0 : Math.Clamp(t.RefreshIntervalMs, 100, 5000);
 
         // Quick links: keep user order, add kinds introduced by newer versions, drop duplicates.
         s.QuickLinks ??= new List<QuickLinkSetting>();
