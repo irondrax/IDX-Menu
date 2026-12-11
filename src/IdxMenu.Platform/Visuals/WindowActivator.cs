@@ -1,0 +1,54 @@
+using IdxMenu.Platform.Interop;
+using static IdxMenu.Platform.Interop.NativeMethods;
+
+namespace IdxMenu.Platform.Visuals;
+
+/// <summary>
+/// Brings a window to the foreground even when another app is active. Windows only lets the
+/// foreground process do that, so we briefly attach to the foreground thread's input queue.
+/// </summary>
+public static class WindowActivator
+{
+    public static void Activate(IntPtr hwnd)
+    {
+        var foreground = GetForegroundWindow();
+        if (foreground == hwnd) return;
+
+        var currentThread = GetCurrentThreadId();
+        var foregroundThread = foreground == IntPtr.Zero ? 0 : GetWindowThreadProcessId(foreground, out _);
+        var attached = foregroundThread != 0 && foregroundThread != currentThread
+                       && AttachThreadInput(currentThread, foregroundThread, true);
+        try
+        {
+            BringWindowToTop(hwnd);
+            SetForegroundWindow(hwnd);
+            SetFocus(hwnd);
+        }
+        finally
+        {
+            if (attached) AttachThreadInput(currentThread, foregroundThread, false);
+        }
+    }
+
+    /// <summary>Work area and DPI scale of the monitor containing the point (physical pixels).</summary>
+    public static (ScreenRect WorkArea, ScreenRect Monitor, double Scale) MonitorAt(int x, int y)
+    {
+        var monitor = MonitorFromPoint(new POINT { X = x, Y = y }, MONITOR_DEFAULTTONEAREST);
+        var info = new MONITORINFO { cbSize = System.Runtime.InteropServices.Marshal.SizeOf<MONITORINFO>() };
+        GetMonitorInfo(monitor, ref info);
+        var scale = 1.0;
+        try
+        {
+            if (GetDpiForMonitor(monitor, 0 /* MDT_EFFECTIVE_DPI */, out var dpiX, out _) == 0) scale = dpiX / 96.0;
+        }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
+        return (info.rcWork, info.rcMonitor, scale);
+    }
+
+    public static (int X, int Y) CursorPosition()
+    {
+        GetCursorPos(out var p);
+        return (p.X, p.Y);
+    }
+}

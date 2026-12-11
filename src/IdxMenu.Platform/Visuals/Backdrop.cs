@@ -1,0 +1,100 @@
+using System.Runtime.InteropServices;
+using IdxMenu.Core.Models;
+using IdxMenu.Platform.Interop;
+using static IdxMenu.Platform.Interop.NativeMethods;
+
+namespace IdxMenu.Platform.Visuals;
+
+/// <summary>
+/// Applies Windows 11 window materials (Acrylic, Mica), classic blur, dark title mode and rounded corners
+/// to a window handle. The WPF side must render a transparent background for the material to show.
+/// </summary>
+public static class Backdrop
+{
+    /// <summary>True on Windows 11 22H2 (build 22621) and newer, where DWMWA_SYSTEMBACKDROP_TYPE exists.</summary>
+    public static bool SupportsSystemBackdrop => Environment.OSVersion.Version.Build >= 22621;
+
+    public static void Apply(IntPtr hwnd, BackdropKind kind, bool dark, double cornerRadius, uint? borderColorRgb)
+    {
+        if (hwnd == IntPtr.Zero) return;
+
+        var darkValue = dark ? 1 : 0;
+        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkValue, sizeof(int));
+
+        var corner = cornerRadius <= 0.5 ? DWMWCP_DONOTROUND : cornerRadius <= 5 ? DWMWCP_ROUNDSMALL : DWMWCP_ROUND;
+        DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, sizeof(int));
+
+        // DWM border color is COLORREF (0x00BBGGRR).
+        var border = borderColorRgb is { } rgb
+            ? ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF)
+            : DWMWA_COLOR_NONE;
+        DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref border, sizeof(uint));
+
+        if (kind is BackdropKind.Acrylic or BackdropKind.Mica && !SupportsSystemBackdrop)
+            kind = BackdropKind.Blur; // Windows 11 21H2: fall back to the classic blur
+
+        switch (kind)
+        {
+            case BackdropKind.Acrylic:
+            case BackdropKind.Mica:
+                SetAccent(hwnd, AccentState.ACCENT_DISABLED, 0);
+                ExtendFrame(hwnd, true);
+                var type = kind == BackdropKind.Mica ? DWMSBT_MAINWINDOW : DWMSBT_TRANSIENTWINDOW;
+                DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref type, sizeof(int));
+                break;
+
+            case BackdropKind.Blur:
+                SetSystemBackdropNone(hwnd);
+                ExtendFrame(hwnd, false);
+                SetAccent(hwnd, AccentState.ACCENT_ENABLE_BLURBEHIND, 0);
+                break;
+
+            default:
+                SetSystemBackdropNone(hwnd);
+                ExtendFrame(hwnd, false);
+                SetAccent(hwnd, AccentState.ACCENT_DISABLED, 0);
+                break;
+        }
+    }
+
+    private static void SetSystemBackdropNone(IntPtr hwnd)
+    {
+        if (!SupportsSystemBackdrop) return;
+        var none = DWMSBT_NONE;
+        DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref none, sizeof(int));
+    }
+
+    private static void ExtendFrame(IntPtr hwnd, bool extend)
+    {
+        var margins = extend
+            ? new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 }
+            : new MARGINS();
+        DwmExtendFrameIntoClientArea(hwnd, ref margins);
+    }
+
+    /// <summary>Sets the (undocumented) accent policy, also used for the taskbar in milestone 2.</summary>
+    internal static void SetAccent(IntPtr hwnd, AccentState state, uint abgrColor)
+    {
+        var accent = new AccentPolicy { AccentState = state, AccentFlags = state == AccentState.ACCENT_DISABLED ? 0u : 2u, GradientColor = abgrColor };
+        var size = Marshal.SizeOf<AccentPolicy>();
+        var ptr = Marshal.AllocHGlobal(size);
+        try
+        {
+            Marshal.StructureToPtr(accent, ptr, false);
+            var data = new WindowCompositionAttributeData { Attribute = WCA_ACCENT_POLICY, Data = ptr, SizeOfData = size };
+            SetWindowCompositionAttribute(hwnd, ref data);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(ptr);
+        }
+    }
+
+    /// <summary>Hides a window from Alt+Tab and the taskbar.</summary>
+    public static void MakeToolWindow(IntPtr hwnd)
+    {
+        var style = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
+        style = (style | WS_EX_TOOLWINDOW) & ~(long)WS_EX_APPWINDOW;
+        SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style));
+    }
+}
