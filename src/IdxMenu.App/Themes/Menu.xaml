@@ -51,6 +51,28 @@
     <sys:Double x:Key="Icon.Grid">32</sys:Double>
     <sys:Double x:Key="Icon.Huge">64</sys:Double>
 
+    <!-- Glass material layers (ThemeManager fills the brushes; collapsed unless the backdrop is Glass). -->
+    <Visibility x:Key="Glass.Visibility">Collapsed</Visibility>
+    <SolidColorBrush x:Key="Glass.Edge" Color="Transparent" />
+    <SolidColorBrush x:Key="Glass.Sheen" Color="Transparent" />
+
+    <!-- Below the content: soft highlight at the top and a little depth at the bottom. -->
+    <Style x:Key="GlassBackLayer" TargetType="Border">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Visibility" Value="{DynamicResource Glass.Visibility}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Menu.CornerRadius}" />
+        <Setter Property="Background" Value="{DynamicResource Glass.Sheen}" />
+    </Style>
+
+    <!-- Above the content: the light catching the edges of the glass. -->
+    <Style x:Key="GlassEdgeLayer" TargetType="Border">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Visibility" Value="{DynamicResource Glass.Visibility}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Menu.CornerRadius}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Glass.Edge}" />
+    </Style>
+
     <Style x:Key="FocusRing">
         <Setter Property="Control.Template">
             <Setter.Value>

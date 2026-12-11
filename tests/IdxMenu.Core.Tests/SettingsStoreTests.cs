@@ -108,4 +108,34 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("#FFFFFF", c3.ToString());
         Assert.False(ColorUtil.TryParse("#12345", out _));
     }
+
+    [Fact]
+    public void SanitizesTheBar()
+    {
+        var s = new AppSettings();
+        var bar = s.Taskbar.Bar;
+        bar.Size = 500;
+        bar.IconSize = 2;
+        bar.Margin = -4;
+        bar.Edge = (IdxMenu.Core.Taskbar.Bar.BarEdge)42;
+        var app = IdxMenu.Core.Taskbar.Bar.BarItem.ForApp("a", null, "A");
+        var nested = IdxMenu.Core.Taskbar.Bar.BarItem.Group("inner", null, [IdxMenu.Core.Taskbar.Bar.BarItem.ForApp("b", null, "B")]);
+        var group = IdxMenu.Core.Taskbar.Bar.BarItem.Group(" ", "#zz", [nested, new IdxMenu.Core.Taskbar.Bar.BarItem()]);
+        var duplicate = IdxMenu.Core.Taskbar.Bar.BarItem.ForApp("c", null, "C");
+        duplicate.Id = app.Id;
+        bar.Items = [app, duplicate, group, new IdxMenu.Core.Taskbar.Bar.BarItem()];
+
+        SettingsStore.Sanitize(s);
+
+        Assert.Equal(80, bar.Size);
+        Assert.Equal(16, bar.IconSize);
+        Assert.Equal(0, bar.Margin);
+        Assert.Equal(IdxMenu.Core.Taskbar.Bar.BarEdge.Bottom, bar.Edge);
+        Assert.Equal(3, bar.Items.Count);
+        Assert.Equal(3, bar.Items.Select(i => i.Id).Distinct().Count());
+        var g = bar.Items[2];
+        Assert.False(string.IsNullOrWhiteSpace(g.Title));
+        Assert.Null(g.Color);
+        Assert.Equal("b", Assert.Single(g.Children!).AppId);
+    }
 }

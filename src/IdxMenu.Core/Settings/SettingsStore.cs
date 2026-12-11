@@ -1,4 +1,5 @@
 using IdxMenu.Core.Models;
+using IdxMenu.Core.Taskbar.Bar;
 
 namespace IdxMenu.Core.Settings;
 
@@ -39,6 +40,50 @@ public sealed class SettingsStore
         {
             JsonStore.Save(_path, settings);
         }
+    }
+
+    private static void SanitizeBar(BarSettings b)
+    {
+        b.Size = Math.Clamp(b.Size, 32, 80);
+        b.IconSize = Math.Clamp(b.IconSize, 16, 48);
+        b.Margin = Math.Clamp(b.Margin, 0, 40);
+        b.Spacing = Math.Clamp(b.Spacing, 0, 40);
+        if (!Enum.IsDefined(b.Edge)) b.Edge = BarEdge.Bottom;
+        if (!Enum.IsDefined(b.Layout)) b.Layout = BarLayoutKind.Islands;
+        if (string.IsNullOrWhiteSpace(b.StartLabel)) b.StartLabel = null;
+        b.Items = SanitizeBarItems(b.Items, allowGroups: true);
+    }
+
+    private static List<BarItem> SanitizeBarItems(List<BarItem>? items, bool allowGroups)
+    {
+        var result = new List<BarItem>();
+        var ids = new HashSet<string>();
+        foreach (var item in items ?? new())
+        {
+            if (item is null) continue;
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id)) item.Id = Guid.NewGuid().ToString("N");
+            if (item.Kind == BarItemKind.Group)
+            {
+                if (!allowGroups)
+                {
+                    // Groups cannot be nested: keep their apps instead.
+                    result.AddRange(SanitizeBarItems(item.Children, allowGroups: false));
+                    continue;
+                }
+                item.Children = SanitizeBarItems(item.Children, allowGroups: false);
+                if (string.IsNullOrWhiteSpace(item.Title)) item.Title = Localization.Loc.Get("Default_GroupName");
+                item.Color = item.Color is not null && ColorUtil.TryParse(item.Color, out var c)
+                    ? new ColorUtil.Argb(255, c.R, c.G, c.B).ToString()
+                    : null;
+                result.Add(item);
+            }
+            else if (!string.IsNullOrWhiteSpace(item.AppId) || !string.IsNullOrWhiteSpace(item.Path))
+            {
+                item.Children = null;
+                result.Add(item);
+            }
+        }
+        return result;
     }
 
     private static TaskbarStateAppearance SanitizeLook(TaskbarStateAppearance? look, TaskbarStateAppearance fallback)
@@ -96,6 +141,8 @@ public sealed class SettingsStore
         t.TaskViewOpen = SanitizeLook(t.TaskViewOpen, defaults.TaskViewOpen);
         t.Desktop.Enabled = true;
         t.RefreshIntervalMs = t.RefreshIntervalMs <= 0 ? 0 : Math.Clamp(t.RefreshIntervalMs, 100, 5000);
+        if (!Enum.IsDefined(t.Mode)) t.Mode = TaskbarMode.Windows;
+        SanitizeBar(t.Bar ??= new BarSettings());
 
         // Quick links: keep user order, add kinds introduced by newer versions, drop duplicates.
         s.QuickLinks ??= new List<QuickLinkSetting>();

@@ -44,6 +44,8 @@ public static class Backdrop
                 break;
 
             case BackdropKind.Blur:
+            case BackdropKind.Glass:
+                // Glass = plain gaussian blur; tint, edges and sheen are drawn by the WPF content.
                 SetSystemBackdropNone(hwnd);
                 ExtendFrame(hwnd, false);
                 SetAccent(hwnd, AccentState.ACCENT_ENABLE_BLURBEHIND, 0);

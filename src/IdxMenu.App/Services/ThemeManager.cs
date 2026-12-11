@@ -50,7 +50,14 @@ public sealed class ThemeManager
         // Tint: the layer above the backdrop. Solid backdrop → fully opaque.
         var tintBase = IsDark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xF3, 0xF3, 0xF3);
         if (a.TintColor is not null && ColorUtil.TryParse(a.TintColor, out var tc)) tintBase = Color.FromRgb(tc.R, tc.G, tc.B);
-        var tintAlpha = a.Backdrop == BackdropKind.Solid ? 1.0 : a.TintOpacity;
+        var glass = a.Backdrop == BackdropKind.Glass;
+        var tintAlpha = a.Backdrop switch
+        {
+            BackdropKind.Solid => 1.0,
+            // Glass stays see-through but keeps a minimum scrim so text remains readable on bright wallpapers.
+            BackdropKind.Glass => Math.Clamp(a.TintOpacity, 0.12, 0.6),
+            _ => a.TintOpacity,
+        };
         var tint = WithAlpha(tintBase, tintAlpha);
 
         // Text color follows the tint brightness (a custom light tint in dark mode stays readable).
@@ -82,6 +89,23 @@ public sealed class ThemeManager
         Set(r, "Tile.Foreground", Colors.White);
         Set(r, "Scroll.Thumb", WithAlpha(overlayBase, 0.35));
 
+        // Glass layers (edge light, sheen); collapsed for every other material.
+        r["Glass.Visibility"] = glass ? Visibility.Visible : Visibility.Collapsed;
+        r["Glass.Edge"] = Frozen(new LinearGradientBrush(
+            [
+                new GradientStop(WithAlpha(Colors.White, darkSurface ? 0.42 : 0.85), 0),
+                new GradientStop(WithAlpha(Colors.White, darkSurface ? 0.10 : 0.35), 0.45),
+                new GradientStop(WithAlpha(Colors.White, darkSurface ? 0.18 : 0.55), 1),
+            ], 90));
+        // Sheen at the top, clear middle, a little depth at the bottom.
+        r["Glass.Sheen"] = Frozen(new LinearGradientBrush(
+            [
+                new GradientStop(WithAlpha(Colors.White, darkSurface ? 0.16 : 0.30), 0),
+                new GradientStop(WithAlpha(Colors.White, 0), 0.38),
+                new GradientStop(WithAlpha(Colors.Black, 0), 0.55),
+                new GradientStop(WithAlpha(Colors.Black, darkSurface ? 0.16 : 0.06), 1),
+            ], 90));
+
         r["Menu.CornerRadius"] = new CornerRadius(a.CornerRadius);
         r["Item.CornerRadius"] = new CornerRadius(Math.Min(a.CornerRadius, 6));
         r["Card.CornerRadius"] = new CornerRadius(Math.Min(a.CornerRadius, 8));
@@ -106,6 +130,12 @@ public sealed class ThemeManager
         brush.Freeze();
         r[key] = brush;
         r[key + ".Color"] = color;
+    }
+
+    private static Brush Frozen(Brush brush)
+    {
+        brush.Freeze();
+        return brush;
     }
 
     private static Color FromRgb(uint rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);

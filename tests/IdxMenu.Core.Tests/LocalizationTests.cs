@@ -47,6 +47,20 @@ public class LocalizationTests
         foreach (var p in Enum.GetValues<MenuPlacement>()) Assert.True(Loc.Exists("Placement_" + p), p.ToString());
         foreach (var m in Enum.GetValues<OriginalMenuModifier>()) Assert.True(Loc.Exists("Mod_" + m), m.ToString());
         foreach (var z in Enum.GetValues<TileSize>()) Assert.True(Loc.Exists("Size_" + z), z.ToString());
+        foreach (var m in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.TaskbarMode>())
+        {
+            Assert.True(Loc.Exists("TaskbarMode_" + m), m.ToString());
+            Assert.True(Loc.Exists("TaskbarMode_" + m + "_Desc"), m.ToString());
+        }
+        foreach (var k in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarLayoutKind>())
+        {
+            Assert.True(Loc.Exists("BarLayout_" + k), k.ToString());
+            Assert.True(Loc.Exists("BarLayout_" + k + "_Desc"), k.ToString());
+        }
+        foreach (var b in Enum.GetValues<BackdropKind>()) Assert.True(Loc.Exists("Backdrop_" + b + "_Desc"), b.ToString());
+        foreach (var e in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarEdge>()) Assert.True(Loc.Exists("BarEdge_" + e), e.ToString());
+        foreach (var a in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarAlignment>()) Assert.True(Loc.Exists("BarAlignment_" + a), a.ToString());
+        foreach (var v in Enum.GetValues<AllAppsView>()) Assert.True(Loc.Exists("AllAppsView_" + v), v.ToString());
         foreach (var l in Loc.SupportedLanguages) Assert.True(Loc.Exists("Lang_" + l), l);
     }
 

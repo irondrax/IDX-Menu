@@ -22,6 +22,10 @@
         <Border.RenderTransform>
             <TranslateTransform x:Name="Slide" />
         </Border.RenderTransform>
-        <ContentControl x:Name="Host" Focusable="False" />
+        <Grid>
+            <Border Style="{StaticResource GlassBackLayer}" />
+            <ContentControl x:Name="Host" Focusable="False" />
+            <Border Style="{StaticResource GlassEdgeLayer}" />
+        </Grid>
     </Border>
 </Window>

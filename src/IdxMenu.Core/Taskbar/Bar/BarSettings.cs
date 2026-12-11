@@ -1,0 +1,116 @@
+namespace IdxMenu.Core.Taskbar.Bar;
+
+/// <summary>Which taskbar is used.</summary>
+public enum TaskbarMode
+{
+    /// <summary>The Windows taskbar (optionally with effects).</summary>
+    Windows,
+    /// <summary>IDX-Menu's own bar; the Windows taskbar is hidden while IDX-Menu runs.</summary>
+    IdxBar,
+}
+
+/// <summary>Screen edge of the IDX bar.</summary>
+public enum BarEdge { Bottom, Top, Left, Right }
+
+/// <summary>Overall shape of the IDX bar.</summary>
+public enum BarLayoutKind
+{
+    /// <summary>Three floating islands: start, apps, notification area.</summary>
+    Islands,
+    /// <summary>One floating island with everything, centered.</summary>
+    Dock,
+    /// <summary>A classic bar over the whole screen edge.</summary>
+    Full,
+}
+
+/// <summary>Where the apps sit along the bar.</summary>
+public enum BarAlignment { Center, Start }
+
+public enum BarItemKind { App, Group }
+
+/// <summary>A pinned app or a named group of pinned apps on the IDX bar.</summary>
+public sealed class BarItem
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public BarItemKind Kind { get; set; } = BarItemKind.App;
+
+    /// <summary>Launch target / app catalog id (AUMID or shell:AppsFolder id).</summary>
+    public string? AppId { get; set; }
+
+    /// <summary>Executable path, used to match running windows without an app id.</summary>
+    public string? Path { get; set; }
+
+    /// <summary>Display name (group name, or app name override).</summary>
+    public string? Title { get; set; }
+
+    /// <summary>Group color #RRGGBB (null = accent color).</summary>
+    public string? Color { get; set; }
+
+    /// <summary>Apps of a group.</summary>
+    public List<BarItem>? Children { get; set; }
+
+    public static BarItem ForApp(string? appId, string? path, string? title = null) =>
+        new() { Kind = BarItemKind.App, AppId = appId, Path = path, Title = title };
+
+    public static BarItem Group(string title, string? color, IEnumerable<BarItem>? children = null) =>
+        new() { Kind = BarItemKind.Group, Title = title, Color = color, Children = children?.ToList() ?? new() };
+}
+
+/// <summary>Layout and content of the IDX bar.</summary>
+public sealed class BarSettings
+{
+    public BarEdge Edge { get; set; } = BarEdge.Bottom;
+    public BarLayoutKind Layout { get; set; } = BarLayoutKind.Islands;
+    public BarAlignment Alignment { get; set; } = BarAlignment.Center;
+
+    /// <summary>Thickness of the bar (DIP).</summary>
+    public int Size { get; set; } = 48;
+
+    /// <summary>App icon size (DIP).</summary>
+    public int IconSize { get; set; } = 26;
+
+    /// <summary>Distance of floating islands from the screen edge (DIP).</summary>
+    public int Margin { get; set; } = 8;
+
+    /// <summary>Minimum gap between islands (DIP).</summary>
+    public int Spacing { get; set; } = 8;
+
+    /// <summary>Rounded corners (Windows 11 style) or square ones.</summary>
+    public bool Rounded { get; set; } = true;
+
+    public bool AutoHide { get; set; }
+
+    /// <summary>Keep maximized windows clear of the bar.</summary>
+    public bool ReserveSpace { get; set; } = true;
+
+    /// <summary>Show the bar on every monitor.</summary>
+    public bool AllMonitors { get; set; } = true;
+
+    /// <summary>Each bar only lists the windows on its own monitor.</summary>
+    public bool OnlyWindowsOfMonitor { get; set; } = true;
+
+    /// <summary>Show window titles next to the icons.</summary>
+    public bool ShowTitles { get; set; }
+
+    /// <summary>Combine the windows of one app into one button.</summary>
+    public bool GroupWindows { get; set; } = true;
+
+    /// <summary>Live preview of the windows when hovering an app.</summary>
+    public bool Previews { get; set; } = true;
+
+    public bool ShowStartButton { get; set; } = true;
+
+    /// <summary>Optional text next to the start button (e.g. "Start").</summary>
+    public string? StartLabel { get; set; }
+
+    public bool ShowTrayIcons { get; set; } = true;
+    public bool ShowSystemIcons { get; set; } = true;
+    public bool ShowClock { get; set; } = true;
+    public bool ShowDate { get; set; } = true;
+
+    /// <summary>Pinned apps and named groups, in order.</summary>
+    public List<BarItem> Items { get; set; } = new();
+
+    /// <summary>True once the pins of the Windows taskbar were imported.</summary>
+    public bool ImportedWindowsPins { get; set; }
+}

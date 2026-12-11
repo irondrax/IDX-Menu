@@ -3,6 +3,8 @@ namespace IdxMenu.Core.Models;
 /// <summary>Available start menu layouts.</summary>
 public enum MenuStyle
 {
+    /// <summary>The current Windows 11 start menu: one scrolling page, all apps as categories, grid or list.</summary>
+    Windows11Current,
     /// <summary>Improved Windows 11 layout: pinned grid with pages and folders, all apps, recommended.</summary>
     Modern,
     /// <summary>Windows 10 layout: app list plus resizable live-tile-like groups.</summary>
@@ -28,6 +30,8 @@ public enum BackdropKind
     Blur,
     /// <summary>No transparency at all.</summary>
     Solid,
+    /// <summary>Clear glass: strong blur, very light tint, light edges and a soft sheen.</summary>
+    Glass,
 }
 
 /// <summary>Horizontal placement of the menu relative to the taskbar.</summary>
@@ -41,3 +45,6 @@ public enum TileSize { Small, Medium, Wide, Large }
 
 /// <summary>Taskbar effect, applied per desktop state.</summary>
 public enum TaskbarEffect { Default, Clear, Blur, Acrylic, Opaque }
+
+/// <summary>How the "All" section of the current Windows 11 style shows the apps.</summary>
+public enum AllAppsView { Category, Grid, List }

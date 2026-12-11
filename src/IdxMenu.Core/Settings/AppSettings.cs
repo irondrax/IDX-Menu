@@ -1,4 +1,5 @@
 using IdxMenu.Core.Taskbar;
+using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Core.Models;
 
 namespace IdxMenu.Core.Settings;
@@ -107,6 +108,9 @@ public sealed class AppearanceSettings
 
     /// <summary>Show a thin accent colored border around the menu.</summary>
     public bool ShowBorder { get; set; } = true;
+
+    /// <summary>Give the settings window the same material as the menu (Glass, Acrylic …) instead of Mica.</summary>
+    public bool SettingsWindowMatchesMenu { get; set; }
 }
 
 public sealed class SearchSettings
@@ -138,11 +142,24 @@ public sealed class LayoutSettings
 
     /// <summary>Dashboard: icon size of the full screen grid.</summary>
     public int DashboardIconSize { get; set; } = 64;
+
+    /// <summary>Windows 11 (current) style: how the "All" section shows the apps.</summary>
+    public AllAppsView AllAppsView { get; set; } = AllAppsView.Category;
+
+    /// <summary>Windows 11 (current) style: show the "Recommended" section.</summary>
+    public bool ShowRecommended { get; set; } = true;
 }
 
 /// <summary>Taskbar customisation (TranslucentTB-like): one appearance per desktop state.</summary>
 public sealed class TaskbarSettings
 {
+    /// <summary>Keep the Windows taskbar (optionally with effects) or replace it with the IDX bar.</summary>
+    public TaskbarMode Mode { get; set; } = TaskbarMode.Windows;
+
+    /// <summary>Layout and content of the IDX bar.</summary>
+    public BarSettings Bar { get; set; } = new();
+
+    /// <summary>Use the effects per situation below (Windows taskbar, or the IDX bar islands).</summary>
     public bool Enabled { get; set; }
 
     /// <summary>

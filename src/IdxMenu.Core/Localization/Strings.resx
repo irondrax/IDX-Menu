@@ -10,11 +10,57 @@
   <data name="About_Memory" xml:space="preserve"><value>Memory usage: {0:0} MB</value></data>
   <data name="About_OpenSettingsFolder" xml:space="preserve"><value>Open settings folder</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="AllAppsView_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="AllAppsView_Grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="AllAppsView_List" xml:space="preserve"><value>List</value></data>
   <data name="App_Name" xml:space="preserve"><value>IDX-Menu</value></data>
   <data name="Backdrop_Acrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="Backdrop_Acrylic_Desc" xml:space="preserve"><value>Frosted and tinted, like Windows 11.</value></data>
   <data name="Backdrop_Blur" xml:space="preserve"><value>Blur</value></data>
+  <data name="Backdrop_Blur_Desc" xml:space="preserve"><value>Simply blurred, almost no tint.</value></data>
+  <data name="Backdrop_Glass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Backdrop_Glass_Desc" xml:space="preserve"><value>Clear glass with a light edge and gentle shine.</value></data>
   <data name="Backdrop_Mica" xml:space="preserve"><value>Mica</value></data>
+  <data name="Backdrop_Mica_Desc" xml:space="preserve"><value>Takes on the colors of your wallpaper.</value></data>
   <data name="Backdrop_Solid" xml:space="preserve"><value>Solid</value></data>
+  <data name="Backdrop_Solid_Desc" xml:space="preserve"><value>Opaque, no transparency.</value></data>
+  <data name="BarAlignment_Center" xml:space="preserve"><value>Center</value></data>
+  <data name="BarAlignment_Start" xml:space="preserve"><value>Left / top</value></data>
+  <data name="BarEdge_Bottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="BarEdge_Left" xml:space="preserve"><value>Left</value></data>
+  <data name="BarEdge_Right" xml:space="preserve"><value>Right</value></data>
+  <data name="BarEdge_Top" xml:space="preserve"><value>Top</value></data>
+  <data name="BarLayout_Dock" xml:space="preserve"><value>Dock</value></data>
+  <data name="BarLayout_Dock_Desc" xml:space="preserve"><value>One floating bar that is only as wide as needed.</value></data>
+  <data name="BarLayout_Full" xml:space="preserve"><value>Full width</value></data>
+  <data name="BarLayout_Full_Desc" xml:space="preserve"><value>Classic bar across the whole edge.</value></data>
+  <data name="BarLayout_Islands" xml:space="preserve"><value>Islands</value></data>
+  <data name="BarLayout_Islands_Desc" xml:space="preserve"><value>Start, apps and tray float separately.</value></data>
+  <data name="Bar_AddToGroup" xml:space="preserve"><value>Add to group</value></data>
+  <data name="Bar_Battery" xml:space="preserve"><value>Battery: {0} %</value></data>
+  <data name="Bar_BatteryCharging" xml:space="preserve"><value>Battery: {0} % (charging)</value></data>
+  <data name="Bar_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Bar_CloseAll" xml:space="preserve"><value>Close all windows</value></data>
+  <data name="Bar_CloseWindow" xml:space="preserve"><value>Close window</value></data>
+  <data name="Bar_DeleteGroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="Bar_Failed" xml:space="preserve"><value>The IDX bar could not be started. The Windows taskbar is used instead.</value></data>
+  <data name="Bar_GroupColor" xml:space="preserve"><value>Group color</value></data>
+  <data name="Bar_GroupName" xml:space="preserve"><value>Group name</value></data>
+  <data name="Bar_HiddenIcons" xml:space="preserve"><value>Show hidden icons</value></data>
+  <data name="Bar_NewGroup" xml:space="preserve"><value>New group with this app</value></data>
+  <data name="Bar_NewWindow" xml:space="preserve"><value>New window</value></data>
+  <data name="Bar_Notifications" xml:space="preserve"><value>Notifications and calendar</value></data>
+  <data name="Bar_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Bar_Pin" xml:space="preserve"><value>Pin to taskbar</value></data>
+  <data name="Bar_QuickSettings" xml:space="preserve"><value>Quick settings</value></data>
+  <data name="Bar_RemoveFromGroup" xml:space="preserve"><value>Remove from group</value></data>
+  <data name="Bar_RenameGroup" xml:space="preserve"><value>Rename group…</value></data>
+  <data name="Bar_Settings" xml:space="preserve"><value>Taskbar settings</value></data>
+  <data name="Bar_ShowDesktop" xml:space="preserve"><value>Show desktop</value></data>
+  <data name="Bar_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Bar_TaskManager" xml:space="preserve"><value>Task Manager</value></data>
+  <data name="Bar_Unpin" xml:space="preserve"><value>Unpin from taskbar</value></data>
+  <data name="Bar_Windows" xml:space="preserve"><value>{0} windows</value></data>
   <data name="Btn_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Btn_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Btn_MoveDown" xml:space="preserve"><value>Move down</value></data>
@@ -70,6 +116,7 @@
   <data name="Lang_auto" xml:space="preserve"><value>System default</value></data>
   <data name="Lang_de" xml:space="preserve"><value>Deutsch</value></data>
   <data name="Lang_en" xml:space="preserve"><value>English</value></data>
+  <data name="Menu_All" xml:space="preserve"><value>All</value></data>
   <data name="Menu_AllApplications" xml:space="preserve"><value>All applications</value></data>
   <data name="Menu_AllApps" xml:space="preserve"><value>All apps</value></data>
   <data name="Menu_AllPrograms" xml:space="preserve"><value>All programs</value></data>
@@ -90,14 +137,20 @@
   <data name="Menu_Power" xml:space="preserve"><value>Power</value></data>
   <data name="Menu_RecentFiles" xml:space="preserve"><value>Recent files</value></data>
   <data name="Menu_Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Menu_ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Menu_ShowLess" xml:space="preserve"><value>Show less</value></data>
+  <data name="Menu_View" xml:space="preserve"><value>View</value></data>
   <data name="Mod_Control" xml:space="preserve"><value>Ctrl + Win</value></data>
   <data name="Mod_None" xml:space="preserve"><value>Never</value></data>
   <data name="Mod_Shift" xml:space="preserve"><value>Shift + Win</value></data>
   <data name="Nav_About" xml:space="preserve"><value>About</value></data>
   <data name="Nav_Appearance" xml:space="preserve"><value>Appearance</value></data>
   <data name="Nav_General" xml:space="preserve"><value>General</value></data>
+  <data name="Nav_Look" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Nav_Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Nav_Pins" xml:space="preserve"><value>Pins &amp; places</value></data>
   <data name="Nav_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Nav_StartMenu" xml:space="preserve"><value>Start menu</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menu style</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskbar</value></data>
   <data name="Placement_Center" xml:space="preserve"><value>Center</value></data>
@@ -109,6 +162,20 @@
   <data name="Power_ShutDown" xml:space="preserve"><value>Shut down</value></data>
   <data name="Power_SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Power_Sleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="Preset_Classic7" xml:space="preserve"><value>Classic 7</value></data>
+  <data name="Preset_Classic7_Desc" xml:space="preserve"><value>Two columns and glass like Windows 7.</value></data>
+  <data name="Preset_GlassDock" xml:space="preserve"><value>Glass dock</value></data>
+  <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Clear glass and a floating dock.</value></data>
+  <data name="Preset_Islands" xml:space="preserve"><value>Islands</value></data>
+  <data name="Preset_Islands_Desc" xml:space="preserve"><value>Start, apps and clock as floating islands.</value></data>
+  <data name="Preset_KdePlasma" xml:space="preserve"><value>KDE Plasma</value></data>
+  <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Kickoff menu and a full-width panel.</value></data>
+  <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
+  <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Calm and opaque, without effects.</value></data>
+  <data name="Preset_Tiles10" xml:space="preserve"><value>Tiles 10</value></data>
+  <data name="Preset_Tiles10_Desc" xml:space="preserve"><value>Tiles and square corners like Windows 10.</value></data>
+  <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
+  <data name="Preset_Windows11_Desc" xml:space="preserve"><value>The new Start with acrylic and the Windows taskbar.</value></data>
   <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Control Panel</value></data>
   <data name="QuickLink_DevicesAndPrinters" xml:space="preserve"><value>Devices and printers</value></data>
   <data name="QuickLink_Documents" xml:space="preserve"><value>Documents</value></data>
@@ -135,53 +202,108 @@
   <data name="Search_SystemTool" xml:space="preserve"><value>System tool</value></data>
   <data name="Search_WebFor" xml:space="preserve"><value>Search the web for “{0}”</value></data>
   <data name="Set_AccentColor" xml:space="preserve"><value>Accent color</value></data>
+  <data name="Set_AllAppsView" xml:space="preserve"><value>Show all apps as</value></data>
   <data name="Set_Animations" xml:space="preserve"><value>Animations</value></data>
+  <data name="Set_AutomaticColor" xml:space="preserve"><value>Automatic</value></data>
   <data name="Set_Backdrop" xml:space="preserve"><value>Background material</value></data>
+  <data name="Set_Backdrop_Desc" xml:space="preserve"><value>The see-through material of menu and taskbar.</value></data>
+  <data name="Set_BarAlignment" xml:space="preserve"><value>App alignment</value></data>
+  <data name="Set_BarAllMonitors" xml:space="preserve"><value>Show on all monitors</value></data>
+  <data name="Set_BarAutoHide" xml:space="preserve"><value>Hide automatically</value></data>
+  <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>The bar appears when the mouse touches the screen edge.</value></data>
+  <data name="Set_BarCredits" xml:space="preserve"><value>The IDX bar uses ManagedShell (Apache License 2.0) for the window list and the tray.</value></data>
+  <data name="Set_BarEdge" xml:space="preserve"><value>Position on screen</value></data>
+  <data name="Set_BarEffects_Desc" xml:space="preserve"><value>The material follows “Appearance”. Below you can change it depending on the situation.</value></data>
+  <data name="Set_BarGroupWindows" xml:space="preserve"><value>Combine windows of the same app</value></data>
+  <data name="Set_BarGroups" xml:space="preserve"><value>Pinned apps and groups</value></data>
+  <data name="Set_BarGroups_Desc" xml:space="preserve"><value>Tip: drag apps onto each other in the bar, or right-click an app → “Add to group”.</value></data>
+  <data name="Set_BarIconSize" xml:space="preserve"><value>Icon size</value></data>
+  <data name="Set_BarImportPins" xml:space="preserve"><value>Import pins from the Windows taskbar</value></data>
+  <data name="Set_BarLayout" xml:space="preserve"><value>Shape</value></data>
+  <data name="Set_BarLayout_Desc" xml:space="preserve"><value>How the bar sits on the screen.</value></data>
+  <data name="Set_BarMargin" xml:space="preserve"><value>Distance from the screen edge</value></data>
+  <data name="Set_BarNoItems" xml:space="preserve"><value>No pinned apps yet.</value></data>
+  <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Only show windows of the same monitor</value></data>
+  <data name="Set_BarPreviews" xml:space="preserve"><value>Live preview when hovering</value></data>
+  <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
+  <data name="Set_BarRounded" xml:space="preserve"><value>Rounded corners</value></data>
+  <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>
+  <data name="Set_BarShowDate" xml:space="preserve"><value>Show the date</value></data>
+  <data name="Set_BarShowStart" xml:space="preserve"><value>Show the Start button</value></data>
+  <data name="Set_BarShowSystemIcons" xml:space="preserve"><value>Show network, volume and battery</value></data>
+  <data name="Set_BarShowTitles" xml:space="preserve"><value>Show window titles</value></data>
+  <data name="Set_BarShowTrayIcons" xml:space="preserve"><value>Show app icons in the tray</value></data>
+  <data name="Set_BarSize" xml:space="preserve"><value>Bar height</value></data>
+  <data name="Set_BarSpacing" xml:space="preserve"><value>Gap between islands</value></data>
+  <data name="Set_BarStart" xml:space="preserve"><value>Start button</value></data>
+  <data name="Set_BarStartLabel" xml:space="preserve"><value>Label next to the Start icon (optional)</value></data>
+  <data name="Set_BarTray" xml:space="preserve"><value>Tray and clock</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Behavior</value></data>
+  <data name="Set_Brightness" xml:space="preserve"><value>Brightness</value></data>
   <data name="Set_CloseOnFocusLoss" xml:space="preserve"><value>Close the menu when it loses focus</value></data>
   <data name="Set_Color" xml:space="preserve"><value>Color</value></data>
   <data name="Set_Colors" xml:space="preserve"><value>Colors</value></data>
   <data name="Set_CornerRadius" xml:space="preserve"><value>Corner radius</value></data>
+  <data name="Set_CustomColor" xml:space="preserve"><value>Custom color</value></data>
   <data name="Set_DashboardIconSize" xml:space="preserve"><value>Dashboard icon size</value></data>
   <data name="Set_Effect" xml:space="preserve"><value>Effect</value></data>
   <data name="Set_FontScale" xml:space="preserve"><value>Text size</value></data>
   <data name="Set_GridIconSize" xml:space="preserve"><value>Icon size of pinned apps</value></data>
   <data name="Set_HiddenApps" xml:space="preserve"><value>Hidden apps</value></data>
   <data name="Set_HideUninstallers" xml:space="preserve"><value>Hide uninstallers, readme and help shortcuts</value></data>
+  <data name="Set_Hue" xml:space="preserve"><value>Hue</value></data>
   <data name="Set_IconSize" xml:space="preserve"><value>Icon size in lists</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximum number of results</value></data>
   <data name="Set_MenuScale" xml:space="preserve"><value>Menu size</value></data>
+  <data name="Set_MenuStyle" xml:space="preserve"><value>Menu style</value></data>
+  <data name="Set_MenuStyle_Desc" xml:space="preserve"><value>How the Start menu is arranged.</value></data>
   <data name="Set_MostUsedCount" xml:space="preserve"><value>Number of most used apps</value></data>
   <data name="Set_NoHiddenApps" xml:space="preserve"><value>No hidden apps.</value></data>
+  <data name="Set_NoSearchResults" xml:space="preserve"><value>No matching setting.</value></data>
   <data name="Set_Opacity" xml:space="preserve"><value>Opacity</value></data>
   <data name="Set_OriginalModifier" xml:space="preserve"><value>Open the Windows Start menu with</value></data>
+  <data name="Set_Percent" xml:space="preserve"><value>{0} %</value></data>
   <data name="Set_PinnedColumns" xml:space="preserve"><value>Columns of pinned apps</value></data>
   <data name="Set_PinnedRows" xml:space="preserve"><value>Rows of pinned apps per page</value></data>
   <data name="Set_Pins" xml:space="preserve"><value>Pinned items</value></data>
+  <data name="Set_Pixels" xml:space="preserve"><value>{0} px</value></data>
   <data name="Set_Placement" xml:space="preserve"><value>Position</value></data>
+  <data name="Set_Presets" xml:space="preserve"><value>Looks</value></data>
+  <data name="Set_Presets_Desc" xml:space="preserve"><value>One click sets menu style, material, colors and taskbar. Your pins stay.</value></data>
   <data name="Set_QuickLinks" xml:space="preserve"><value>Places and system links</value></data>
+  <data name="Set_QuickToggles" xml:space="preserve"><value>Quick settings</value></data>
   <data name="Set_RecentCount" xml:space="preserve"><value>Number of recent files</value></data>
   <data name="Set_ReplaceCtrlEsc" xml:space="preserve"><value>Also open IDX-Menu with Ctrl+Esc</value></data>
   <data name="Set_ReplaceStartButton" xml:space="preserve"><value>Open IDX-Menu with the Start button</value></data>
   <data name="Set_ReplaceWinKey" xml:space="preserve"><value>Open IDX-Menu with the Windows key</value></data>
+  <data name="Set_ResetPage" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="Set_ResetPage_Confirm" xml:space="preserve"><value>Restore the default settings of this page?</value></data>
   <data name="Set_SearchApps" xml:space="preserve"><value>Apps</value></data>
+  <data name="Set_SearchBox" xml:space="preserve"><value>Search settings</value></data>
   <data name="Set_SearchCalculator" xml:space="preserve"><value>Calculator (e.g. =2*21)</value></data>
   <data name="Set_SearchCommands" xml:space="preserve"><value>Commands, paths and web addresses (e.g. &gt;ipconfig)</value></data>
   <data name="Set_SearchSettings" xml:space="preserve"><value>Windows settings and system tools</value></data>
   <data name="Set_SearchSources" xml:space="preserve"><value>Search sources</value></data>
   <data name="Set_SearchWeb" xml:space="preserve"><value>Web search</value></data>
+  <data name="Set_SettingsGlass" xml:space="preserve"><value>Use the menu look for this window</value></data>
+  <data name="Set_SettingsGlass_Desc" xml:space="preserve"><value>Shows the settings window with the material of the menu (e.g. glass).</value></data>
   <data name="Set_Shape" xml:space="preserve"><value>Size and shape</value></data>
+  <data name="Set_ShowAdvanced" xml:space="preserve"><value>Show advanced options</value></data>
+  <data name="Set_ShowAdvanced_Desc" xml:space="preserve"><value>Shows every option. The simple view is enough for most people.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Accent colored border</value></data>
   <data name="Set_ShowMostUsed" xml:space="preserve"><value>Show most used apps</value></data>
   <data name="Set_ShowRecent" xml:space="preserve"><value>Show recently opened files</value></data>
+  <data name="Set_ShowRecommended" xml:space="preserve"><value>Show the Recommended section</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="Set_SwitchOnHover" xml:space="preserve"><value>Kickoff: switch categories on hover</value></data>
   <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Customize the taskbar</value></data>
   <data name="Set_TaskbarHelperStatus" xml:space="preserve"><value>Explorer helper: {0}</value></data>
   <data name="Set_TaskbarHideBorder" xml:space="preserve"><value>Hide the line at the top edge of the taskbar</value></data>
   <data name="Set_TaskbarIntro" xml:space="preserve"><value>Make the Windows taskbar clear, blurred, acrylic or opaque – depending on what is on the screen.</value></data>
+  <data name="Set_TaskbarMode" xml:space="preserve"><value>Taskbar</value></data>
+  <data name="Set_TaskbarMode_Desc" xml:space="preserve"><value>Keep the Windows taskbar (with effects) or replace it with the IDX bar.</value></data>
   <data name="Set_TaskbarPerMonitor" xml:space="preserve"><value>Decide per monitor (a maximized window only changes the taskbar on its own monitor)</value></data>
   <data name="Set_TaskbarStates" xml:space="preserve"><value>Appearance by situation</value></data>
   <data name="Set_TaskbarStates_Desc" xml:space="preserve"><value>Situations further down take precedence. Unchecked situations are skipped.</value></data>
@@ -191,9 +313,12 @@
   <data name="Set_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Set_TintColor" xml:space="preserve"><value>Tint color (empty = automatic)</value></data>
   <data name="Set_TintOpacity" xml:space="preserve"><value>Tint opacity</value></data>
+  <data name="Set_TintOpacity_Desc" xml:space="preserve"><value>Low = more see-through, high = more color.</value></data>
   <data name="Set_TrimMemory" xml:space="preserve"><value>Free memory after the menu was closed for (seconds, 0 = never)</value></data>
   <data name="Set_UseSystemAccent" xml:space="preserve"><value>Use the Windows accent color</value></data>
   <data name="Set_WebSearchUrl" xml:space="preserve"><value>Search engine URL ({0} = search term)</value></data>
+  <data name="Set_Welcome" xml:space="preserve"><value>Make Start and the taskbar your own</value></data>
+  <data name="Set_Welcome_Desc" xml:space="preserve"><value>Pick a look below – you can change every detail later.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>IDX-Menu Settings</value></data>
   <data name="Size_Large" xml:space="preserve"><value>Large</value></data>
   <data name="Size_Medium" xml:space="preserve"><value>Medium</value></data>
@@ -207,6 +332,8 @@
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, improved: pinned pages with folders, all apps and recommended files.</value></data>
   <data name="Style_Windows10" xml:space="preserve"><value>Windows 10</value></data>
   <data name="Style_Windows10_Desc" xml:space="preserve"><value>App list with freely arranged tile groups in four sizes.</value></data>
+  <data name="Style_Windows11Current" xml:space="preserve"><value>Windows 11 (current)</value></data>
+  <data name="Style_Windows11Current_Desc" xml:space="preserve"><value>The new Windows 11 Start: one scrolling page with pinned, recommended and all apps as categories, grid or list.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>
   <data name="Style_Windows7_Desc" xml:space="preserve"><value>Classic two columns: programs on the left, places and system links on the right.</value></data>
   <data name="TaskbarHelper_Active" xml:space="preserve"><value>active</value></data>
@@ -214,6 +341,10 @@
   <data name="TaskbarHelper_Loading" xml:space="preserve"><value>loading …</value></data>
   <data name="TaskbarHelper_Missing" xml:space="preserve"><value>IdxMenu.TaskbarTap.dll is missing next to IDX-Menu.exe</value></data>
   <data name="TaskbarHelper_Off" xml:space="preserve"><value>not in use</value></data>
+  <data name="TaskbarMode_IdxBar" xml:space="preserve"><value>IDX bar</value></data>
+  <data name="TaskbarMode_IdxBar_Desc" xml:space="preserve"><value>Own bar with floating islands, named groups and live previews.</value></data>
+  <data name="TaskbarMode_Windows" xml:space="preserve"><value>Windows taskbar</value></data>
+  <data name="TaskbarMode_Windows_Desc" xml:space="preserve"><value>Keeps the Windows taskbar and only changes its background.</value></data>
   <data name="TaskbarState_Desktop" xml:space="preserve"><value>Desktop (no window visible)</value></data>
   <data name="TaskbarState_MaximizedWindow" xml:space="preserve"><value>A window is maximized</value></data>
   <data name="TaskbarState_SearchOpen" xml:space="preserve"><value>Windows search is open</value></data>
