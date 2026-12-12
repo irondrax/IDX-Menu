@@ -55,13 +55,14 @@ Taskleiste mit schwebenden Inseln, benannten App-Gruppen und Live-Vorschau.
 
 ## Systemvoraussetzungen
 
-- Windows 11 (22H2 oder neuer empfohlen; Mica/Acryl/Glas benötigen Build 22621+), x64 oder ARM64
+- Windows 11 (22H2 oder neuer empfohlen; Mica/Acryl/Glas benötigen Build 22621+) – Intel/AMD oder ARM
+  (auf ARM-Geräten läuft IDX-Menu über die Windows-Emulation, die Taskleisten-Erweiterung nativ)
 - [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 ## Installation
 
-1. Unter [Releases](https://github.com/irondrax/IDX-Menu/releases) das ZIP `IDX-Menu-…-win-x64.zip`
-   (bzw. `win-arm64` für ARM-Geräte) herunterladen und in einen Ordner entpacken,
+1. Unter [Releases](https://github.com/irondrax/IDX-Menu/releases) das ZIP `IDX-Menu-vX.Y.Z.zip`
+   herunterladen (es gibt nur eine Datei für alle PCs) und in einen Ordner entpacken,
    z. B. `%LocalAppData%\Programs\IDX-Menu`. Alternativ selbst bauen, siehe unten.
 2. `IDX-Menu.exe` starten. Das Symbol erscheint im Infobereich der Taskleiste.
 3. In den Einstellungen (Rechtsklick auf das Tray-Symbol) „Mit Windows starten“ aktivieren.
@@ -95,7 +96,8 @@ dotnet publish src/IdxMenu.App/IdxMenu.App.csproj -c Release -r win-x64 --self-c
 ```
 
 Die Explorer-Erweiterung für die Taskleiste ist C++ und braucht Visual Studio 2022 (C++-Workload) mit
-Windows SDK sowie CMake. Die fertige DLL kommt neben `IDX-Menu.exe`:
+Windows SDK sowie CMake. Die fertige DLL kommt neben `IDX-Menu.exe`; für ARM-PCs zusätzlich die ARM64-Fassung
+als `IdxMenu.TaskbarTap.arm64.dll` (`-A ARM64`, IDX-Menu wählt die passende automatisch):
 
 ```bash
 cmake -S src/IdxMenu.TaskbarTap -B build/tap-x64 -A x64
@@ -160,9 +162,10 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 1. Version in `Directory.Build.props` anheben und Release-Notes unter `docs/releases/vX.Y.Z.md` anlegen.
 2. Auf GitHub unter *Actions* → **Build** → *Run workflow* den Branch wählen und bei
-   „Release erstellen mit diesem Tag“ z. B. `v0.3.0` eintragen.
+   „Release erstellen mit diesem Tag“ z. B. `v0.3.1` eintragen.
 
-Der Workflow baut x64 und ARM64, legt den Tag an und veröffentlicht das Release mit ZIPs und Prüfsummen
+Der Workflow baut die App (x64) und die Taskleisten-Erweiterung für x64 und ARM64, legt den Tag an und
+veröffentlicht das Release mit einem ZIP und Prüfsumme
 (Versionen unter 1.0 als Vorabversion). Alternativ funktioniert auch ein gepushter Tag `vX.Y.Z` oder ein im
 GitHub-Webinterface angelegtes Release – die Dateien werden dann angehängt.
 

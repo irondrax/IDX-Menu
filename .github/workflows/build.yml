@@ -17,15 +17,9 @@ permissions:
 
 jobs:
   build:
+    # One package for every PC: the app is x64 (runs on ARM64 Windows through emulation). Only the Explorer
+    # helper is loaded into explorer.exe and must match its architecture, so it is built for x64 and ARM64.
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - rid: win-x64
-            arch: x64
-          - rid: win-arm64
-            arch: ARM64
     steps:
       - uses: actions/checkout@v4
 
@@ -33,37 +27,40 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Build taskbar helper (native)
+      - name: Build taskbar helper (native, x64 and ARM64)
         run: |
-          cmake -S src/IdxMenu.TaskbarTap -B build/tap-${{ matrix.arch }} -A ${{ matrix.arch }}
-          cmake --build build/tap-${{ matrix.arch }} --config Release
+          cmake -S src/IdxMenu.TaskbarTap -B build/tap-x64 -A x64
+          cmake --build build/tap-x64 --config Release
+          cmake -S src/IdxMenu.TaskbarTap -B build/tap-ARM64 -A ARM64
+          cmake --build build/tap-ARM64 --config Release
 
       - name: Build
         run: dotnet build IDX-Menu.sln -c Release
 
       - name: Test
-        if: matrix.rid == 'win-x64'
         run: dotnet test tests/IdxMenu.Core.Tests -c Release --no-build
 
       - name: Publish
         run: >
-          dotnet publish src/IdxMenu.App/IdxMenu.App.csproj -c Release -r ${{ matrix.rid }}
-          --self-contained false -p:PublishReadyToRun=true -o publish/${{ matrix.rid }}
+          dotnet publish src/IdxMenu.App/IdxMenu.App.csproj -c Release -r win-x64
+          --self-contained false -p:PublishReadyToRun=true -o publish
 
-      - name: Add taskbar helper to package
+      - name: Add taskbar helpers to package
         shell: pwsh
-        run: Copy-Item build/tap-${{ matrix.arch }}/Release/IdxMenu.TaskbarTap.dll publish/${{ matrix.rid }}/
+        run: |
+          Copy-Item build/tap-x64/Release/IdxMenu.TaskbarTap.dll publish/IdxMenu.TaskbarTap.dll
+          Copy-Item build/tap-ARM64/Release/IdxMenu.TaskbarTap.dll publish/IdxMenu.TaskbarTap.arm64.dll
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: IDX-Menu-${{ matrix.rid }}
-          path: publish/${{ matrix.rid }}
+          name: IDX-Menu
+          path: publish
           if-no-files-found: error
 
   release:
     # Runs for a pushed tag (v*) or when the workflow is started by hand with a release tag:
-    # builds both architectures and publishes a GitHub release with the ZIPs and checksums.
+    # publishes a GitHub release with one ZIP and its checksum.
     if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
     needs: build
     runs-on: ubuntu-latest
@@ -88,9 +85,7 @@ jobs:
       - name: Package
         run: |
           mkdir -p dist
-          for rid in win-x64 win-arm64; do
-            (cd "artifacts/IDX-Menu-$rid" && zip -qr "../../dist/IDX-Menu-$TAG-$rid.zip" .)
-          done
+          (cd artifacts/IDX-Menu && zip -qr "../../dist/IDX-Menu-$TAG.zip" .)
           (cd dist && sha256sum *.zip > SHA256SUMS.txt)
           ls -l dist
 

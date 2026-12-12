@@ -71,6 +71,9 @@ WinEvent hooks ─► DesktopWatcher ─► per-monitor MonitorActivity ─► T
   `Fill` to transparent on request; the original value is restored afterwards. It is controlled through a
   message-only window (`IdxMenu.TaskbarTap.1`) and watches the IDX-Menu process, restoring the background when
   IDX-Menu exits or crashes.
+- Only one package is shipped: the app is x64 and runs emulated on ARM64 Windows, but explorer.exe is native
+  there. `ExplorerTap.ForExplorerArchitecture` asks `IsWow64Process2` for the native machine and then loads
+  `IdxMenu.TaskbarTap.arm64.dll` instead of the x64 helper.
 
 ## IDX bar
 

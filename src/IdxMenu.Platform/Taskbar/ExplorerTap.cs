@@ -47,10 +47,11 @@ internal sealed class ExplorerTap
     private bool _loading;
     private uint _failedForExplorer;
 
+    /// <param name="sourceDll">Path of the x64 helper; on ARM64 Windows the ".arm64.dll" next to it is used.</param>
     public ExplorerTap(Dispatcher dispatcher, string sourceDll, string cacheDirectory)
     {
         _dispatcher = dispatcher;
-        _sourceDll = sourceDll;
+        _sourceDll = ForExplorerArchitecture(sourceDll);
         _cacheDirectory = cacheDirectory;
     }
 
@@ -169,6 +170,29 @@ internal sealed class ExplorerTap
             // Any failure here only means "no helper": the taskbar keeps its Windows background.
             Debug.WriteLine($"Taskbar helper: {ex.Message}");
             return ex.HResult == 0 ? -1 : ex.HResult;
+        }
+    }
+
+    /// <summary>
+    /// IDX-Menu is x64 and runs emulated on ARM64 Windows, but explorer.exe is native there and can only load
+    /// an ARM64 helper. The package therefore carries IdxMenu.TaskbarTap.arm64.dll as well.
+    /// </summary>
+    internal static string ForExplorerArchitecture(string x64Dll)
+    {
+        if (!IsArm64Windows()) return x64Dll;
+        return Path.Combine(Path.GetDirectoryName(x64Dll) ?? string.Empty,
+            Path.GetFileNameWithoutExtension(x64Dll) + ".arm64.dll");
+    }
+
+    private static bool IsArm64Windows()
+    {
+        try
+        {
+            return IsWow64Process2(GetCurrentProcess(), out _, out var native) && native == IMAGE_FILE_MACHINE_ARM64;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
         }
     }
 
