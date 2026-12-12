@@ -16,7 +16,7 @@
             </StackPanel>
         </Border>
         <s:SettingCard Key="Nav_About" Glyph="&#xE964;" Description="{Binding MemoryText}">
-            <Button Style="{StaticResource SmallButton}" Command="{Binding RefreshMemoryCommand}">
+            <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding RefreshMemoryCommand}">
                 <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" />
             </Button>
         </s:SettingCard>

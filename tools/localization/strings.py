@@ -373,4 +373,5 @@ S = {
 "Page_General_Desc": ("Language, start-up and keyboard.", "Sprache, Autostart und Tastatur."),
 "Set_ThemeQuick": ("Light or dark", "Hell oder dunkel"),
 "Set_BarItemsHint": ("Pin apps from Start (right-click → “Pin to taskbar”) or from the bar itself.", "Apps aus Start anheften (Rechtsklick → „An Taskleiste anheften“) oder direkt in der Leiste."),
+"Error_Settings": ("The settings could not be opened: {0}\n\nDetails are in %LocalAppData%\\IDX-Menu\\error.log.", "Die Einstellungen konnten nicht geöffnet werden: {0}\n\nDetails stehen in %LocalAppData%\\IDX-Menu\\error.log."),
 }

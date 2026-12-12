@@ -24,6 +24,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow(SettingsViewModel vm)
     {
         _vm = vm;
+        EnsureStyles();
         InitializeComponent();
         DataContext = vm;
         vm.RefreshMemoryCommand.Execute(null);
@@ -41,6 +42,22 @@ public partial class SettingsWindow : Window
             vm.MaterialChanged -= OnMaterialChanged;
             vm.Detach();
         };
+    }
+
+    private static bool s_stylesLoaded;
+
+    /// <summary>
+    /// The pages are created in code before they are part of this window, so their StaticResource lookups only
+    /// reach the application resources. The settings styles go there – on first use, to keep start-up lean.
+    /// </summary>
+    private static void EnsureStyles()
+    {
+        if (s_stylesLoaded) return;
+        Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/Views/Settings/SettingsStyles.xaml", UriKind.Absolute),
+        });
+        s_stylesLoaded = true;
     }
 
     protected override void OnSourceInitialized(EventArgs e)

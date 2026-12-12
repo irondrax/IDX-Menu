@@ -122,6 +122,9 @@
   <data name="Effect_Opaque" xml:space="preserve"><value>Opaque</value></data>
   <data name="Error_Hooks" xml:space="preserve"><value>The Windows key could not be intercepted. IDX-Menu can still be opened from the tray icon.</value></data>
   <data name="Error_Launch" xml:space="preserve"><value>Could not start “{0}”.</value></data>
+  <data name="Error_Settings" xml:space="preserve"><value>The settings could not be opened: {0}
+
+Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Info_AlreadyRunning" xml:space="preserve"><value>IDX-Menu is already running.</value></data>
   <data name="Lang_auto" xml:space="preserve"><value>System default</value></data>
   <data name="Lang_de" xml:space="preserve"><value>Deutsch</value></data>

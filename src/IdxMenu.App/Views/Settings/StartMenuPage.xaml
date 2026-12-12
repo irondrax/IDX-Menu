@@ -84,11 +84,11 @@
                             <DockPanel Margin="0,3">
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Visible}" Margin="12,0,0,0" />
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Style="{StaticResource SmallButton}" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
+                                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
                                             Visibility="{Binding CanMoveUp, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
                                     </Button>
-                                    <Button Style="{StaticResource SmallButton}" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
+                                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
                                             Visibility="{Binding CanMoveDown, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
                                     </Button>

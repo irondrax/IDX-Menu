@@ -122,6 +122,9 @@
   <data name="Effect_Opaque" xml:space="preserve"><value>Deckend</value></data>
   <data name="Error_Hooks" xml:space="preserve"><value>Die Windows-Taste konnte nicht abgefangen werden. IDX-Menu kann weiterhin über das Infobereich-Symbol geöffnet werden.</value></data>
   <data name="Error_Launch" xml:space="preserve"><value>„{0}“ konnte nicht gestartet werden.</value></data>
+  <data name="Error_Settings" xml:space="preserve"><value>Die Einstellungen konnten nicht geöffnet werden: {0}
+
+Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Info_AlreadyRunning" xml:space="preserve"><value>IDX-Menu läuft bereits.</value></data>
   <data name="Lang_auto" xml:space="preserve"><value>Systemstandard</value></data>
   <data name="Lang_de" xml:space="preserve"><value>Deutsch</value></data>

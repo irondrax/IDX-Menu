@@ -10,14 +10,9 @@
         ThemeMode="System"
         Icon="pack://application:,,,/Assets/idx.png"
         s:SettingCard.ShowAdvanced="{Binding ShowAdvanced}">
+    <!-- The settings styles are added to the application resources by SettingsWindow.EnsureStyles(). -->
     <Window.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Settings/SettingsStyles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-
-            <Style x:Key="NavGlyph" TargetType="TextBlock" BasedOn="{StaticResource GlyphText}" />
-        </ResourceDictionary>
+        <Style x:Key="NavGlyph" TargetType="TextBlock" BasedOn="{StaticResource GlyphText}" />
     </Window.Resources>
 
     <Grid>

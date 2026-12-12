@@ -155,6 +155,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 | `src/IdxMenu.App` | WPF-Oberfläche: Menüfenster, sechs Stile, IDX-Leiste, Einstellungen |
 | `src/IdxMenu.TaskbarTap` | Native Explorer-Erweiterung (C++/WinRT) für den Taskleistenhintergrund |
 | `tests/IdxMenu.Core.Tests` | xUnit-Tests für den Core |
+| `tests/IdxMenu.App.Tests` | Lädt jede Seite und Ansicht der Oberfläche einmal (nur unter Windows, läuft in der CI) |
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

@@ -344,9 +344,19 @@ public partial class App : Application
     {
         if (_settingsWindow is null)
         {
-            var vm = new SettingsViewModel(this);
-            if (page is { } p) vm.PageIndex = (int)p;
-            _settingsWindow = new SettingsWindow(vm);
+            try
+            {
+                var vm = new SettingsViewModel(this);
+                if (page is { } p) vm.PageIndex = (int)p;
+                _settingsWindow = new SettingsWindow(vm);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                // Never fail silently: the settings are the only way to fix things for most people.
+                LogError(ex);
+                _services.ShowError(Loc.Format("Error_Settings", ex.GetBaseException().Message));
+                return;
+            }
             _settingsWindow.Closed += (_, _) =>
             {
                 _settingsWindow = null;
@@ -407,15 +417,21 @@ public partial class App : Application
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        // A start menu must never crash the session: log, tell the user once, keep running.
+        // A start menu must never crash the session: log and keep running.
+        LogError(e.Exception);
+        e.Handled = true;
+    }
+
+    /// <summary>Appends to %LocalAppData%\IDX-Menu\error.log.</summary>
+    private static void LogError(Exception exception)
+    {
         try
         {
             var log = Path.Combine(SettingsStore.CacheDirectory, "error.log");
             Directory.CreateDirectory(SettingsStore.CacheDirectory);
-            File.AppendAllText(log, $"[{DateTime.Now:O}] {e.Exception}\n\n");
+            File.AppendAllText(log, $"[{DateTime.Now:O}] {exception}\n\n");
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
-        e.Handled = true;
     }
 }

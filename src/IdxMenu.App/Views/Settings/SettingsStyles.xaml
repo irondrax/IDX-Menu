@@ -53,11 +53,6 @@
         <Setter Property="Margin" Value="0,0,0,4" />
     </Style>
 
-    <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Padding" Value="8,4" />
-        <Setter Property="Margin" Value="4,0,0,0" />
-        <Setter Property="MinWidth" Value="0" />
-    </Style>
 
     <!-- ============================================================ setting card -->
     <Style TargetType="s:SettingCard">
@@ -212,15 +207,15 @@
         <Border Style="{StaticResource Card}" Padding="12,6">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Style="{StaticResource SmallButton}" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
+                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
                             Visibility="{Binding CanMoveUp, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
                     </Button>
-                    <Button Style="{StaticResource SmallButton}" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
+                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
                             Visibility="{Binding CanMoveDown, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
                     </Button>
-                    <Button Style="{StaticResource SmallButton}" Command="{Binding RemoveCommand}" ToolTip="{loc:Tr Btn_Remove}">
+                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding RemoveCommand}" ToolTip="{loc:Tr Btn_Remove}">
                         <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" />
                     </Button>
                 </StackPanel>

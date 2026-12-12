@@ -40,6 +40,9 @@ jobs:
       - name: Test
         run: dotnet test tests/IdxMenu.Core.Tests -c Release --no-build
 
+      - name: Test views (load every XAML page once)
+        run: dotnet test tests/IdxMenu.App.Tests -c Release --no-build
+
       - name: Publish
         run: >
           dotnet publish src/IdxMenu.App/IdxMenu.App.csproj -c Release -r win-x64
