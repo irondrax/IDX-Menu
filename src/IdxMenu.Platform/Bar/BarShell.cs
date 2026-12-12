@@ -34,8 +34,17 @@ public sealed class BarShell : IDisposable
     /// <summary>Raised (debounced, UI thread) when windows open, close, change title, state or monitor.</summary>
     public event EventHandler? WindowsChanged;
 
+    /// <summary>
+    /// ManagedShell works only once per process: its TasksService registers the WPF property "Windows" for every
+    /// instance, so a second ShellManager throws ("already registered by 'TasksService'"). Once this is set, starting
+    /// the bar again needs a new IDX-Menu process.
+    /// </summary>
+    public static bool CreatedInThisProcess { get; private set; }
+
     public BarShell(Dispatcher dispatcher, IEnumerable<string>? pinnedTrayIcons, bool largeIcons)
     {
+        // Set first: even a constructor that fails later may have registered the property already.
+        CreatedInThisProcess = true;
         EnvironmentHelper.IsAppRunningAsShell = false;
 
         var config = ShellManager.DefaultShellConfig;

@@ -155,6 +155,8 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] IDX-Menu per Task-Manager „Task beenden“ → Windows-Taskleiste erscheint wieder
 - [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
       kein Flackern; `bar.log` zeigt „others reserve … px“
+- [ ] Taskleiste auf „Windows“ und wieder auf „IDX-Leiste“ (oder Voreinstellung anklicken): IDX-Menu startet kurz neu,
+      die Einstellungen öffnen sich wieder auf derselben Seite, keine Fehlermeldung
 - [ ] IDX-Leiste an einer anderen Seite: Hinweis auf der Taskleisten-Seite, Knopf öffnet die Windows-Taskleisteneinstellungen
 - [ ] Info → „Nach Updates suchen“ (aktuell bzw. neue Version); „Version … installieren“ → Neustart mit neuer Version,
       `*.old-update`-Dateien sind nach dem Start verschwunden; Tray-Menü zeigt das Update ebenfalls

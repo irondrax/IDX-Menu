@@ -126,8 +126,9 @@ internal sealed class ExplorerTap
             _dispatcher.BeginInvoke(() =>
             {
                 _loading = false;
-                LastError = t.Result;
-                if (t.Result == 0 && FindHelperWindow() != IntPtr.Zero)
+                if (t.Exception is { } failed) ErrorSink.Log(failed.GetBaseException());
+                LastError = t.IsCompletedSuccessfully ? t.Result : -1;
+                if (LastError == 0 && FindHelperWindow() != IntPtr.Zero)
                 {
                     Apply(_wantedFlags, _restoreState);
                 }

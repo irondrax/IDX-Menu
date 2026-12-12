@@ -51,7 +51,7 @@ public sealed class StartButtonLocator
         }
     }
 
-    public void RefreshAsync() => ThreadPool.QueueUserWorkItem(_ => Refresh());
+    public void RefreshAsync() => ThreadPool.QueueUserWorkItem(_ => ErrorSink.Guard(Refresh));
 
     /// <summary>Called from the mouse hook for every move; must be very cheap.</summary>
     public void NotifyPointer(int x, int y)

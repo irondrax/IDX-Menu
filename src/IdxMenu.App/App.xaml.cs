@@ -66,6 +66,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Record every crash: without this, errors on background threads end the process without a trace.
+        AppDomain.CurrentDomain.UnhandledException += OnFatalException;
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            LogError(args.Exception, "unobserved task");
+            args.SetObserved();
+        };
+        Platform.ErrorSink.Report = ex => LogError(ex, "background");
+
         // Started by an update: wait until the old version has ended, then take over.
         var wait = Array.IndexOf(e.Args, "--wait-for");
         if (wait >= 0 && wait + 1 < e.Args.Length && int.TryParse(e.Args[wait + 1], out var oldPid))
@@ -189,7 +198,8 @@ public partial class App : Application
             Path.Combine(SettingsStore.CacheDirectory, "helper"));
         _taskbar.Apply(_settings.Taskbar);
 
-        _bar = new BarController(_services, _taskbar, Dispatcher);
+        _bar = new BarController(_services, _taskbar, Dispatcher, isRestart: e.Args.Contains("--bar-restart", StringComparer.OrdinalIgnoreCase));
+        _bar.RestartRequired += (_, _) => RestartForBar();
         _bar.StartRequested += (_, _) => _menuWindow.Toggle(MenuTrigger.StartButton);
         _bar.Failed += (_, message) =>
         {
@@ -199,7 +209,6 @@ public partial class App : Application
         _menuWindow.AnchorProvider = (x, y) => _bar.IsRunning ? _bar.AnchorAt(x, y) : null;
         // Whatever happens, the Windows taskbar must come back when IDX-Menu goes away.
         AppDomain.CurrentDomain.ProcessExit += (_, _) => _bar?.EmergencyRestore();
-        AppDomain.CurrentDomain.UnhandledException += (_, _) => _bar?.EmergencyRestore();
         _bar.Apply();
 
         _updates = new UpdateService(_settings, ScheduleSave, ExitApp, Dispatcher);
@@ -216,7 +225,10 @@ public partial class App : Application
         _ = RefreshCatalogAsync();
 
         var firstStart = !e.Args.Contains("--autostart", StringComparer.OrdinalIgnoreCase);
-        if (_settings.FirstRun && firstStart) Dispatcher.BeginInvoke(ShowSettings, DispatcherPriority.ApplicationIdle);
+        var page = Array.IndexOf(e.Args, "--show-settings");
+        if (page >= 0 && page + 1 < e.Args.Length && Enum.TryParse<SettingsPage>(e.Args[page + 1], true, out var reopen))
+            Dispatcher.BeginInvoke(() => ShowSettings(reopen), DispatcherPriority.ApplicationIdle);
+        else if (_settings.FirstRun && firstStart) Dispatcher.BeginInvoke(ShowSettings, DispatcherPriority.ApplicationIdle);
     }
 
     private async Task RefreshCatalogAsync()
@@ -419,6 +431,29 @@ public partial class App : Application
         new TrayMenuItem(Loc.Get("Tray_Exit"), ExitApp),
     ];
 
+    /// <summary>
+    /// The IDX bar can only start in a new process (ManagedShell works once per process): start IDX-Menu again,
+    /// with the settings window on the same page if it is open, and end this instance.
+    /// </summary>
+    private void RestartForBar()
+    {
+        var arguments = "--bar-restart";
+        if (_settingsWindow?.DataContext is SettingsViewModel open)
+            arguments += " --show-settings " + (SettingsPage)open.PageIndex;
+        SaveNow();
+        try
+        {
+            Platform.Update.Updater.Restart(Platform.Update.Updater.InstallDirectory, arguments);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            LogError(ex);
+            _bar?.GiveUp(ex);
+            return;
+        }
+        Shutdown();
+    }
+
     public void ExitApp()
     {
         SaveNow();
@@ -447,14 +482,31 @@ public partial class App : Application
         e.Handled = true;
     }
 
-    /// <summary>Appends to %LocalAppData%\IDX-Menu\error.log.</summary>
-    internal static void LogError(Exception exception)
+    private void OnFatalException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception ex) LogError(ex, e.IsTerminating ? "fatal, IDX-Menu ends" : "unhandled");
+        else LogError(new InvalidOperationException("Unhandled non-exception object: " + e.ExceptionObject), "fatal");
+        // Whatever happens, the Windows taskbar must come back when IDX-Menu goes away.
+        _bar?.EmergencyRestore();
+    }
+
+    private static readonly string Version =
+        typeof(App).Assembly.GetName().Version?.ToString(3) ?? "?";
+
+    /// <summary>Appends to %LocalAppData%\IDX-Menu\error.log (kept below 512 KB).</summary>
+    internal static void LogError(Exception exception) => LogError(exception, null);
+
+    internal static void LogError(Exception exception, string? kind)
     {
         try
         {
             var log = Path.Combine(SettingsStore.CacheDirectory, "error.log");
             Directory.CreateDirectory(SettingsStore.CacheDirectory);
-            File.AppendAllText(log, $"[{DateTime.Now:O}] {exception}\n\n");
+            var info = new FileInfo(log);
+            if (info.Exists && info.Length > 512 * 1024) File.Move(log, log + ".old", overwrite: true);
+            var thread = Thread.CurrentThread.Name ?? "thread " + Environment.CurrentManagedThreadId;
+            var head = $"[{DateTime.Now:O}] IDX-Menu {Version}, {thread}{(kind is null ? "" : ", " + kind)}";
+            File.AppendAllText(log, $"{head}\n{exception}\n\n");
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

@@ -156,11 +156,17 @@ public sealed class Updater
     }
 
     /// <summary>Starts the new version; it waits until this process has ended.</summary>
-    public static void Restart(string installDirectory)
+    public static void Restart(string installDirectory) => Restart(installDirectory, "--after-update");
+
+    /// <summary>
+    /// Starts IDX-Menu again from <paramref name="installDirectory"/>; the new process waits until this one has
+    /// ended (<c>--wait-for</c>). The caller must shut down right after.
+    /// </summary>
+    public static void Restart(string installDirectory, string arguments)
     {
         Process.Start(new ProcessStartInfo(Path.Combine(installDirectory, "IDX-Menu.exe"))
         {
-            Arguments = $"--after-update --wait-for {Environment.ProcessId}",
+            Arguments = $"{arguments} --wait-for {Environment.ProcessId}",
             UseShellExecute = false,
             WorkingDirectory = installDirectory,
         });

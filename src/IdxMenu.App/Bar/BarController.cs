@@ -34,8 +34,13 @@ public sealed class BarController : IDisposable
     private bool _running;
     private BarLookWatcher? _looks;
 
-    public BarController(AppServices services, ITaskbarStyler styler, Dispatcher dispatcher)
+    private readonly bool _isRestart;
+    private bool _restartRequested;
+
+    /// <param name="isRestart">This process was started to bring the bar up again (see <see cref="RestartRequired"/>).</param>
+    public BarController(AppServices services, ITaskbarStyler styler, Dispatcher dispatcher, bool isRestart = false)
     {
+        _isRestart = isRestart;
         _services = services;
         _styler = styler;
         _dispatcher = dispatcher;
@@ -57,6 +62,12 @@ public sealed class BarController : IDisposable
 
     /// <summary>Opening the bar failed; the Windows taskbar stays.</summary>
     public event EventHandler<string>? Failed;
+
+    /// <summary>
+    /// The bar can only start in a new IDX-Menu process (see <see cref="BarShell.CreatedInThisProcess"/>): the app
+    /// should restart itself. Raised at most once per process; the settings are saved already.
+    /// </summary>
+    public event EventHandler? RestartRequired;
 
     public BarSettings Settings => _services.Settings.Taskbar.Bar;
     public bool IsRunning => _running;
@@ -95,10 +106,14 @@ public sealed class BarController : IDisposable
         return string.Join(";", parts) + $";{appearance.Backdrop};{appearance.Theme};{_services.Settings.Language}";
     }
 
-    private int _failedStarts;
-
     private void Start()
     {
+        if (BarShell.CreatedInThisProcess)
+        {
+            // The bar ran (or tried to) in this process already; ManagedShell cannot be created twice.
+            RequestRestart(TimeSpan.Zero);
+            return;
+        }
         try
         {
             BarDiagnostics.Begin();
@@ -119,29 +134,40 @@ public sealed class BarController : IDisposable
             Shell.HideExplorerTaskbar = true;
             _styler.SetCrashGuard(true, _originalTaskbarState);
             Rebuild();
-            _failedStarts = 0;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             App.LogError(ex);
             Stop();
-            if (++_failedStarts == 1)
-            {
-                // Explorer may still be busy (e.g. right after sign-in): try once more before giving up.
-                var retry = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = TimeSpan.FromSeconds(3) };
-                retry.Tick += (_, _) =>
-                {
-                    retry.Stop();
-                    if (!_running && _services.Settings.Taskbar.Mode == TaskbarMode.IdxBar) Start();
-                };
-                retry.Start();
-                return;
-            }
-            _failedStarts = 0;
-            _services.Settings.Taskbar.Mode = TaskbarMode.Windows;
-            _services.SaveSettings();
-            Failed?.Invoke(this, Loc.Format("Bar_Failed", ex.GetBaseException().Message));
+            // Explorer may still be busy (e.g. right after sign-in): a fresh process tries once more a bit later.
+            if (!_isRestart) RequestRestart(TimeSpan.FromSeconds(3));
+            else GiveUp(ex);
         }
+    }
+
+    private void RequestRestart(TimeSpan delay)
+    {
+        if (_restartRequested) return;
+        _restartRequested = true;
+        _services.SaveSettings();
+        BarDiagnostics.Write("bar needs a new process: restarting IDX-Menu");
+        var timer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = delay };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            // Still wanted? (The setting may have been switched back in the meantime.)
+            if (_services.Settings.Taskbar.Mode == TaskbarMode.IdxBar) RestartRequired?.Invoke(this, EventArgs.Empty);
+            else _restartRequested = false;
+        };
+        timer.Start();
+    }
+
+    /// <summary>The bar cannot start: back to the Windows taskbar, with a message.</summary>
+    public void GiveUp(Exception ex)
+    {
+        _services.Settings.Taskbar.Mode = TaskbarMode.Windows;
+        _services.SaveSettings();
+        Failed?.Invoke(this, Loc.Format("Bar_Failed", ex.GetBaseException().Message));
     }
 
     /// <summary>IDX-Menu ended while the bar had the Windows taskbar on auto-hide: give it its old state back.</summary>

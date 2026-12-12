@@ -236,7 +236,7 @@ public sealed class InputHook : IDisposable
     {
         if (handler is null) return;
         // Never block the hook callback: hand off to the thread pool.
-        ThreadPool.QueueUserWorkItem(_ => handler(this, EventArgs.Empty));
+        ThreadPool.QueueUserWorkItem(_ => ErrorSink.Guard(() => handler(this, EventArgs.Empty)));
     }
 
     public void Dispose()
