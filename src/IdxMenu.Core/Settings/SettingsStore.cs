@@ -46,10 +46,16 @@ public sealed class SettingsStore
     {
         b.Size = Math.Clamp(b.Size, 32, 80);
         b.IconSize = Math.Clamp(b.IconSize, 16, 48);
-        b.Margin = Math.Clamp(b.Margin, 0, 40);
         b.Spacing = Math.Clamp(b.Spacing, 0, 40);
         if (!Enum.IsDefined(b.Edge)) b.Edge = BarEdge.Bottom;
-        if (!Enum.IsDefined(b.Layout)) b.Layout = BarLayoutKind.Islands;
+        // Only the full bar is offered (islands and dock flickered); older settings are moved over.
+        b.Layout = BarLayoutKind.Full;
+        b.Margin = 0;
+        b.Rounded = false;
+        if (!Enum.IsDefined(b.Fill)) b.Fill = BarFill.Glass;
+        if (!ColorUtil.TryParse(b.Color, out var color)) b.Color = "#202020";
+        else b.Color = (color with { A = 255 }).ToString();
+        b.Opacity = double.IsFinite(b.Opacity) ? Math.Clamp(b.Opacity, 0, 1) : 0.7;
         if (string.IsNullOrWhiteSpace(b.StartLabel)) b.StartLabel = null;
         b.Items = SanitizeBarItems(b.Items, allowGroups: true);
     }

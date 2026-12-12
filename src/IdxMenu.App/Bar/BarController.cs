@@ -96,14 +96,24 @@ public sealed class BarController : IDisposable
 
     private string? _signature;
 
-    /// <summary>All bar settings except the items, as text (items only need <see cref="UpdateEntries"/>).</summary>
+    /// <summary>Bar settings whose change needs no new windows: items (<see cref="UpdateEntries"/>) and the look.</summary>
+    private static readonly HashSet<string> LiveProperties =
+    [
+        nameof(BarSettings.Items), nameof(BarSettings.ImportedWindowsPins), nameof(BarSettings.Fill),
+        nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
+        nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
+    ];
+
+    /// <summary>
+    /// The bar settings that need new windows, as text. The look is applied in place (<see cref="ApplyAppearance"/>)
+    /// and the menu material no longer matters for the bar, so clicking through the settings does not rebuild it.
+    /// </summary>
     private string Signature()
     {
         var parts = typeof(BarSettings).GetProperties()
-            .Where(p => p.Name is not (nameof(BarSettings.Items) or nameof(BarSettings.ImportedWindowsPins)))
+            .Where(p => !LiveProperties.Contains(p.Name))
             .Select(p => p.Name + "=" + p.GetValue(Settings));
-        var appearance = _services.Settings.Appearance;
-        return string.Join(";", parts) + $";{appearance.Backdrop};{appearance.Theme};{_services.Settings.Language}";
+        return string.Join(";", parts) + $";{_services.Settings.Language}";
     }
 
     private void Start()
@@ -251,10 +261,10 @@ public sealed class BarController : IDisposable
         foreach (var host in _hosts) host.SetFullScreen(Shell.HasFullScreenApp(host.Monitor.Handle));
     }
 
-    /// <summary>"Appearance by situation" needs the desktop watcher; it only runs while enabled.</summary>
+    /// <summary>"Solid while a window is maximized" needs the desktop watcher; it only runs while that is on.</summary>
     private void UpdateLookWatcher()
     {
-        if (_services.Settings.Taskbar.Enabled)
+        if (Settings.OpaqueWhenMaximized && Settings.Fill != BarFill.Solid)
         {
             if (_looks is null)
             {
@@ -263,8 +273,8 @@ public sealed class BarController : IDisposable
                 {
                     foreach (var host in _hosts) host.UpdateLook();
                 };
+                _looks.Start();
             }
-            _looks.Start();
         }
         else
         {
@@ -273,8 +283,7 @@ public sealed class BarController : IDisposable
         }
     }
 
-    internal Core.Taskbar.TaskbarLook? LookFor(BarMonitor monitor) =>
-        _looks?.LookFor(_services.Settings.Taskbar, monitor.Handle);
+    internal bool HasMaximizedWindow(BarMonitor monitor) => _looks?.HasMaximizedWindow(monitor.Handle) ?? false;
 
     internal bool IsPreviewOpen => _preview.IsOpen;
 

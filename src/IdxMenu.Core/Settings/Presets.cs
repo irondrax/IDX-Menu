@@ -44,7 +44,7 @@ public static class Presets
             Configure = s =>
             {
                 Look(s, tint: 0.55, corner: 8, border: false);
-                Bar(s, BarLayoutKind.Islands, rounded: true, margin: 8);
+                Bar(s, BarFill.Glass, "#202020", 0.6);
             },
         },
         new()
@@ -53,8 +53,7 @@ public static class Presets
             Configure = s =>
             {
                 Look(s, tint: 0.18, corner: 8, border: false);
-                Bar(s, BarLayoutKind.Dock, rounded: true, margin: 10);
-                s.Taskbar.Enabled = false; // the bar uses the glass material of the menu
+                Bar(s, BarFill.Glass, "#202020", 0.25);
             },
         },
         new()
@@ -63,7 +62,7 @@ public static class Presets
             Configure = s =>
             {
                 Look(s, tint: 0.45, corner: 8, border: false);
-                Bar(s, BarLayoutKind.Islands, rounded: true, margin: 8);
+                Bar(s, BarFill.Solid, "#1C1C1C", 1);
             },
         },
         new()
@@ -82,7 +81,7 @@ public static class Presets
             Configure = s =>
             {
                 Look(s, tint: 0.80, corner: 4, border: true);
-                Bar(s, BarLayoutKind.Full, rounded: false, margin: 0);
+                Bar(s, BarFill.Glass, "#2A2E32", 0.85);
                 s.Taskbar.Bar.Alignment = BarAlignment.Start;
                 s.Taskbar.Bar.ShowTitles = true;
             },
@@ -103,11 +102,11 @@ public static class Presets
         s.Appearance.ShowBorder = border;
     }
 
-    private static void Bar(AppSettings s, BarLayoutKind layout, bool rounded, int margin)
+    private static void Bar(AppSettings s, BarFill fill, string color, double opacity)
     {
-        s.Taskbar.Bar.Layout = layout;
-        s.Taskbar.Bar.Rounded = rounded;
-        s.Taskbar.Bar.Margin = margin;
+        s.Taskbar.Bar.Fill = fill;
+        s.Taskbar.Bar.Color = color;
+        s.Taskbar.Bar.Opacity = opacity;
         s.Taskbar.Bar.Alignment = BarAlignment.Center;
         s.Taskbar.Bar.ShowTitles = false;
     }

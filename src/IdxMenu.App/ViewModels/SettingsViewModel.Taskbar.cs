@@ -11,7 +11,7 @@ namespace IdxMenu.App.ViewModels;
 public sealed partial class SettingsViewModel
 {
     public IReadOnlyList<TaskbarMode> TaskbarModes { get; } = Enum.GetValues<TaskbarMode>();
-    public IReadOnlyList<BarLayoutKind> BarLayouts { get; } = Enum.GetValues<BarLayoutKind>();
+    public IReadOnlyList<BarFill> BarFills { get; } = Enum.GetValues<BarFill>();
     public IReadOnlyList<BarEdge> BarEdges { get; } = Enum.GetValues<BarEdge>();
     public IReadOnlyList<BarAlignment> BarAlignments { get; } = Enum.GetValues<BarAlignment>();
 
@@ -34,18 +34,34 @@ public sealed partial class SettingsViewModel
     public bool IsIdxBar => S.Taskbar.Mode == TaskbarMode.IdxBar;
     public bool IsWindowsTaskbar => !IsIdxBar;
 
-    public BarLayoutKind BarLayout
+    // ------------------------------------------------------------------ appearance of the bar
+    public BarFill BarFill
     {
-        get => B.Layout;
+        get => B.Fill;
         set
         {
-            Set(value, s => s.Taskbar.Bar.Layout, (s, v) => s.Taskbar.Bar.Layout = v, rebuild: false);
-            OnPropertyChanged(nameof(BarHasIslands));
+            Set(value, s => s.Taskbar.Bar.Fill, (s, v) => s.Taskbar.Bar.Fill = v, rebuild: false);
+            OnPropertyChanged(nameof(BarHasOpacity));
+            OnPropertyChanged(nameof(BarIsSolid));
         }
     }
 
-    /// <summary>The gap between islands only matters for the island layout.</summary>
-    public bool BarHasIslands => B.Layout == BarLayoutKind.Islands;
+    public string BarColor
+    {
+        get => B.Color;
+        set
+        {
+            if (!ColorUtil.TryParse(value, out _)) return;
+            Set(value, s => s.Taskbar.Bar.Color, (s, v) => s.Taskbar.Bar.Color = v, rebuild: false);
+        }
+    }
+
+    public double BarOpacity { get => B.Opacity; set => Set(Math.Round(value, 2), s => s.Taskbar.Bar.Opacity, (s, v) => s.Taskbar.Bar.Opacity = v, rebuild: false); }
+    public bool BarOpaqueWhenMaximized { get => B.OpaqueWhenMaximized; set => Set(value, s => s.Taskbar.Bar.OpaqueWhenMaximized, (s, v) => s.Taskbar.Bar.OpaqueWhenMaximized = v, rebuild: false); }
+
+    /// <summary>A solid bar has no tint strength and is already opaque when a window is maximized.</summary>
+    public bool BarHasOpacity => B.Fill != BarFill.Solid;
+    public bool BarIsSolid => B.Fill == BarFill.Solid;
 
     public BarEdge BarEdge
     {
@@ -86,9 +102,6 @@ public sealed partial class SettingsViewModel
     public BarAlignment BarAlignment { get => B.Alignment; set => Set(value, s => s.Taskbar.Bar.Alignment, (s, v) => s.Taskbar.Bar.Alignment = v, rebuild: false); }
     public int BarSize { get => B.Size; set => Set(value, s => s.Taskbar.Bar.Size, (s, v) => s.Taskbar.Bar.Size = v, rebuild: false); }
     public int BarIconSize { get => B.IconSize; set => Set(value, s => s.Taskbar.Bar.IconSize, (s, v) => s.Taskbar.Bar.IconSize = v, rebuild: false); }
-    public int BarMargin { get => B.Margin; set => Set(value, s => s.Taskbar.Bar.Margin, (s, v) => s.Taskbar.Bar.Margin = v, rebuild: false); }
-    public int BarSpacing { get => B.Spacing; set => Set(value, s => s.Taskbar.Bar.Spacing, (s, v) => s.Taskbar.Bar.Spacing = v, rebuild: false); }
-    public bool BarRounded { get => B.Rounded; set => Set(value, s => s.Taskbar.Bar.Rounded, (s, v) => s.Taskbar.Bar.Rounded = v, rebuild: false); }
     public bool BarAutoHide { get => B.AutoHide; set => Set(value, s => s.Taskbar.Bar.AutoHide, (s, v) => s.Taskbar.Bar.AutoHide = v, rebuild: false); }
     public bool BarReserve { get => B.ReserveSpace; set => Set(value, s => s.Taskbar.Bar.ReserveSpace, (s, v) => s.Taskbar.Bar.ReserveSpace = v, rebuild: false); }
     public bool BarAllMonitors { get => B.AllMonitors; set => Set(value, s => s.Taskbar.Bar.AllMonitors, (s, v) => s.Taskbar.Bar.AllMonitors = v, rebuild: false); }

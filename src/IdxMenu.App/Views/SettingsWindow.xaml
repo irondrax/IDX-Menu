@@ -7,7 +7,6 @@
         Title="{loc:Tr Settings_Title}"
         Width="1040" Height="760" MinWidth="780" MinHeight="540"
         WindowStartupLocation="CenterScreen"
-        ThemeMode="System"
         Icon="pack://application:,,,/Assets/idx.png"
         s:SettingCard.ShowAdvanced="{Binding ShowAdvanced}">
     <!-- The settings styles are added to the application resources by SettingsWindow.EnsureStyles(). -->

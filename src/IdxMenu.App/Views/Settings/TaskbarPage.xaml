@@ -59,38 +59,6 @@
 
         <!-- ============================================================ IDX bar -->
         <StackPanel Visibility="{Binding IsIdxBar, Converter={StaticResource BoolToVisibility}}">
-            <s:SettingCard Key="Set_BarLayout" DescriptionKey="Set_BarLayout_Desc" Glyph="&#xF0E2;">
-                <s:SettingCard.Footer>
-                    <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding BarLayouts}" SelectedItem="{Binding BarLayout}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="170" Margin="0,0,16,0">
-                                    <!-- Little drawing of the shape -->
-                                    <Border Height="44" CornerRadius="4" Margin="0,0,0,8" Background="{DynamicResource ControlFillColorSecondaryBrush}">
-                                        <Grid VerticalAlignment="Bottom" Height="8" Margin="6,0,6,5">
-                                            <Border x:Name="Full" CornerRadius="0" Background="{StaticResource Accent}" Margin="-6,0,-6,-5" Visibility="Collapsed" />
-                                            <Border x:Name="Dock" Width="70" CornerRadius="3" Background="{StaticResource Accent}" Visibility="Collapsed" />
-                                            <Grid x:Name="Islands" Visibility="Collapsed">
-                                                <Border Width="12" HorizontalAlignment="Left" CornerRadius="3" Background="{StaticResource Accent}" />
-                                                <Border Width="56" CornerRadius="3" Background="{StaticResource Accent}" />
-                                                <Border Width="26" HorizontalAlignment="Right" CornerRadius="3" Background="{StaticResource Accent}" />
-                                            </Grid>
-                                        </Grid>
-                                    </Border>
-                                    <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarLayout}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarLayout:Desc}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
-                                </StackPanel>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding}" Value="Full"><Setter TargetName="Full" Property="Visibility" Value="Visible" /></DataTrigger>
-                                    <DataTrigger Binding="{Binding}" Value="Dock"><Setter TargetName="Dock" Property="Visibility" Value="Visible" /></DataTrigger>
-                                    <DataTrigger Binding="{Binding}" Value="Islands"><Setter TargetName="Islands" Property="Visibility" Value="Visible" /></DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </s:SettingCard.Footer>
-            </s:SettingCard>
-
             <Border Style="{StaticResource Card}" Visibility="{Binding ShowExplorerSpaceHint, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="{loc:Tr Set_BarExplorerSpace_Button}" Command="{Binding OpenWindowsTaskbarSettingsCommand}"
@@ -106,62 +74,46 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
             </s:SettingCard>
-            <s:SettingCard Key="Set_BarAlignment" Glyph="&#xE8E3;">
-                <ComboBox Width="200" ItemsSource="{Binding BarAlignments}" SelectedItem="{Binding BarAlignment}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarAlignment}" /></DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarAutoHide" DescriptionKey="Set_BarAutoHide_Desc" Glyph="&#xE7B3;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarAutoHide}" />
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarPreviews" Glyph="&#xE8A9;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarPreviews}" />
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarShowTitles" Glyph="&#xE8D2;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarShowTitles}" />
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarAllMonitors" Glyph="&#xE7F4;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarAllMonitors}" />
-            </s:SettingCard>
-
-            <TextBlock Text="{loc:Tr Set_Shape}" Style="{StaticResource GroupTitle}" />
             <s:SettingCard Key="Set_BarSize" Glyph="&#xE740;">
                 <StackPanel Orientation="Horizontal">
                     <Slider Width="200" Minimum="32" Maximum="80" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BarSize}" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding BarSize}" Style="{StaticResource ValueText}" />
                 </StackPanel>
             </s:SettingCard>
-            <s:SettingCard Key="Set_BarIconSize" Glyph="&#xE8B9;">
-                <StackPanel Orientation="Horizontal">
-                    <Slider Width="200" Minimum="16" Maximum="48" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BarIconSize}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding BarIconSize}" Style="{StaticResource ValueText}" />
-                </StackPanel>
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarRounded" Glyph="&#xF5ED;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarRounded}" />
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarMargin" Glyph="&#xE7C4;" IsAdvanced="True">
-                <StackPanel Orientation="Horizontal">
-                    <Slider Width="200" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BarMargin}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding BarMargin}" Style="{StaticResource ValueText}" />
-                </StackPanel>
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarSpacing" Glyph="&#xE7C4;" IsAdvanced="True" IsEnabled="{Binding BarHasIslands}">
-                <StackPanel Orientation="Horizontal">
-                    <Slider Width="200" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BarSpacing}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding BarSpacing}" Style="{StaticResource ValueText}" />
-                </StackPanel>
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarReserve" Glyph="&#xE737;" IsAdvanced="True">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarReserve}" />
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarOnlyMonitorWindows" Glyph="&#xE7F4;" IsAdvanced="True">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOnlyMonitorWindows}" />
-            </s:SettingCard>
-            <s:SettingCard Key="Set_BarGroupWindows" Glyph="&#xE8F1;" IsAdvanced="True">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarGroupWindows}" />
+
+            <!-- Appearance of the bar: its own, independent of the start menu -->
+            <s:SettingCard Key="Set_BarLook" DescriptionKey="Set_BarLook_Desc" Glyph="&#xE790;">
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding BarFills}" SelectedItem="{Binding BarFill}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="170" Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarFill}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarFill:Desc}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="{loc:Tr Set_BarColor}" Style="{StaticResource Label}" Margin="0,12,0,6" />
+                        <s:ColorSwatchPicker SelectedColor="{Binding BarColor}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                    Visibility="{Binding BarHasOpacity, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{loc:Tr Set_BarOpacity}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="140" />
+                            <Slider Width="200" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
+                                    Value="{Binding BarOpacity}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding BarOpacity, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
+                        </StackPanel>
+                        <DockPanel Style="{StaticResource Row}" Margin="0,10,0,0"
+                                   Visibility="{Binding BarIsSolid, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarOpaqueWhenMaximized}" />
+                            <StackPanel>
+                                <TextBlock Text="{loc:Tr Set_BarOpaqueMaximized}" Style="{StaticResource Label}" />
+                                <TextBlock Text="{loc:Tr Set_BarOpaqueMaximized_Desc}" Style="{StaticResource Hint}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </s:SettingCard.Footer>
             </s:SettingCard>
 
             <TextBlock Text="{loc:Tr Set_BarStart}" Style="{StaticResource GroupTitle}" />
@@ -196,14 +148,47 @@
                     </StackPanel>
                 </s:SettingCard.Footer>
             </s:SettingCard>
+
+            <s:SettingCard Key="Set_BarAlignment" Glyph="&#xE8E3;" IsAdvanced="True">
+                <ComboBox Width="200" ItemsSource="{Binding BarAlignments}" SelectedItem="{Binding BarAlignment}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarAlignment}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarAutoHide" DescriptionKey="Set_BarAutoHide_Desc" Glyph="&#xE7B3;" IsAdvanced="True">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarAutoHide}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarPreviews" Glyph="&#xE8A9;" IsAdvanced="True">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarPreviews}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarShowTitles" Glyph="&#xE8D2;" IsAdvanced="True">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarShowTitles}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarAllMonitors" Glyph="&#xE7F4;" IsAdvanced="True">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarAllMonitors}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarIconSize" Glyph="&#xE8B9;" IsAdvanced="True">
+                <StackPanel Orientation="Horizontal">
+                    <Slider Width="200" Minimum="16" Maximum="48" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BarIconSize}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding BarIconSize}" Style="{StaticResource ValueText}" />
+                </StackPanel>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarReserve" Glyph="&#xE737;" IsAdvanced="True">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarReserve}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarOnlyMonitorWindows" Glyph="&#xE7F4;" IsAdvanced="True">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOnlyMonitorWindows}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarGroupWindows" Glyph="&#xE8F1;" IsAdvanced="True">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarGroupWindows}" />
+            </s:SettingCard>
         </StackPanel>
 
-        <!-- ============================================================ effects (both modes) -->
+        <!-- ============================================================ effects (Windows taskbar only; the IDX bar has its own look) -->
+        <StackPanel Visibility="{Binding IsWindowsTaskbar, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="{loc:Tr Set_TaskbarStates}" Style="{StaticResource GroupTitle}" Tag="Set_TaskbarStates" />
-        <TextBlock Text="{loc:Tr Set_TaskbarIntro}" Style="{StaticResource Hint}" FontSize="13" Margin="2,0,0,8"
-                   Visibility="{Binding IsWindowsTaskbar, Converter={StaticResource BoolToVisibility}}" />
-        <TextBlock Text="{loc:Tr Set_BarEffects_Desc}" Style="{StaticResource Hint}" FontSize="13" Margin="2,0,0,8"
-                   Visibility="{Binding IsIdxBar, Converter={StaticResource BoolToVisibility}}" />
+        <TextBlock Text="{loc:Tr Set_TaskbarIntro}" Style="{StaticResource Hint}" FontSize="13" Margin="2,0,0,8" />
 
         <Border Style="{StaticResource Card}" Margin="0,0,0,8"
                 Visibility="{Binding TaskbarSupported, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
@@ -219,7 +204,7 @@
             </s:SettingCard>
 
             <StackPanel IsEnabled="{Binding TaskbarEnabled}">
-                <StackPanel Visibility="{Binding IsWindowsTaskbar, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
                     <s:SettingCard Key="Set_TaskbarUseHelper" DescriptionKey="Set_TaskbarUseHelper_Desc" Glyph="&#xE9F5;" IsAdvanced="True"
                                    Visibility="{Binding TaskbarHelperRequired, Converter={StaticResource BoolToVisibility}}">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding TaskbarUseHelper}" />
@@ -271,6 +256,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
+        </StackPanel>
         </StackPanel>
     </StackPanel>
 </UserControl>

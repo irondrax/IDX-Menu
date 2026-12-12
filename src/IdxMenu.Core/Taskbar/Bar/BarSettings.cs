@@ -12,15 +12,27 @@ public enum TaskbarMode
 /// <summary>Screen edge of the IDX bar.</summary>
 public enum BarEdge { Bottom, Top, Left, Right }
 
-/// <summary>Overall shape of the IDX bar.</summary>
+/// <summary>
+/// Overall shape of the IDX bar. Only <see cref="Full"/> is used: islands and dock resized themselves with their
+/// content and flickered. The other values stay so that older settings files still load.
+/// </summary>
 public enum BarLayoutKind
 {
-    /// <summary>Three floating islands: start, apps, notification area.</summary>
     Islands,
-    /// <summary>One floating island with everything, centered.</summary>
     Dock,
     /// <summary>A classic bar over the whole screen edge.</summary>
     Full,
+}
+
+/// <summary>Look of the IDX bar (its own, independent of the start menu).</summary>
+public enum BarFill
+{
+    /// <summary>Frosted glass: blurred desktop with a color tint.</summary>
+    Glass,
+    /// <summary>A solid color.</summary>
+    Solid,
+    /// <summary>Clear, optionally with a light color tint.</summary>
+    Transparent,
 }
 
 /// <summary>Where the apps sit along the bar.</summary>
@@ -69,7 +81,7 @@ public sealed class BarSettings
     /// If IDX-Menu ended without restoring it, the next start does.
     /// </summary>
     public int? SavedExplorerState { get; set; }
-    public BarLayoutKind Layout { get; set; } = BarLayoutKind.Islands;
+    public BarLayoutKind Layout { get; set; } = BarLayoutKind.Full;
     public BarAlignment Alignment { get; set; } = BarAlignment.Center;
 
     /// <summary>Thickness of the bar (DIP).</summary>
@@ -78,14 +90,26 @@ public sealed class BarSettings
     /// <summary>App icon size (DIP).</summary>
     public int IconSize { get; set; } = 26;
 
-    /// <summary>Distance of floating islands from the screen edge (DIP).</summary>
-    public int Margin { get; set; } = 8;
+    /// <summary>Distance from the screen edge (DIP); always 0 for the full bar.</summary>
+    public int Margin { get; set; }
 
-    /// <summary>Minimum gap between islands (DIP).</summary>
+    /// <summary>Gap between islands (DIP); unused since the bar is always full width.</summary>
     public int Spacing { get; set; } = 8;
 
-    /// <summary>Rounded corners (Windows 11 style) or square ones.</summary>
-    public bool Rounded { get; set; } = true;
+    /// <summary>Unused since the bar is always full width (kept for older settings files).</summary>
+    public bool Rounded { get; set; }
+
+    /// <summary>Look of the bar: frosted glass, solid color or transparent.</summary>
+    public BarFill Fill { get; set; } = BarFill.Glass;
+
+    /// <summary>Color of the bar (#RRGGBB): the tint for glass and transparent, the fill for solid.</summary>
+    public string Color { get; set; } = "#202020";
+
+    /// <summary>Strength of the tint (0..1) for glass and transparent; solid is always opaque.</summary>
+    public double Opacity { get; set; } = 0.7;
+
+    /// <summary>The bar becomes solid while a window on its monitor is maximized.</summary>
+    public bool OpaqueWhenMaximized { get; set; } = true;
 
     public bool AutoHide { get; set; }
 

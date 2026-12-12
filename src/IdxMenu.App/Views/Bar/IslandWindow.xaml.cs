@@ -43,28 +43,32 @@ public partial class IslandWindow : Window
         Backdrop.MakeNoActivate(_hwnd);
     }
 
-    /// <summary>The menu material, or – for "appearance by situation" – a taskbar look that replaces it.</summary>
-    public void ApplyMaterial(BackdropKind kind, bool dark, double cornerRadius, uint? borderRgb, TaskbarLook? look)
+    /// <summary>
+    /// The bar's own look: a window effect in the bar color (see <see cref="Core.Taskbar.Bar.BarAppearance"/>),
+    /// with text and hover colors that stay readable on it. Independent of the start menu material.
+    /// </summary>
+    public void ApplyMaterial(TaskbarLook look, bool darkSurface)
     {
-        var radius = new CornerRadius(cornerRadius);
-        Root.CornerRadius = radius;
-        GlassBack.CornerRadius = radius;
-        GlassEdge.CornerRadius = radius;
-        if (look is { IsDefault: false } l)
-        {
-            Backdrop.Apply(_hwnd, BackdropKind.Solid, dark, cornerRadius, borderRgb);
-            Backdrop.ApplyLook(_hwnd, l);
-            Root.Background = Brushes.Transparent;
-            GlassBack.Visibility = Visibility.Collapsed;
-            GlassEdge.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            Backdrop.Apply(_hwnd, kind, dark, cornerRadius, borderRgb);
-            Root.SetResourceReference(Border.BackgroundProperty, "Menu.Tint");
-            GlassBack.ClearValue(VisibilityProperty);
-            GlassEdge.ClearValue(VisibilityProperty);
-        }
+        Root.CornerRadius = new CornerRadius(0);
+        Backdrop.Apply(_hwnd, BackdropKind.Solid, darkSurface, 0, null); // square corners, no border, dark frame
+        Backdrop.ApplyLook(_hwnd, look);
+        Root.Background = Brushes.Transparent;
+        GlassBack.Visibility = Visibility.Collapsed;
+        GlassEdge.Visibility = Visibility.Collapsed;
+
+        var fg = darkSurface ? Colors.White : Color.FromRgb(0x1A, 0x1A, 0x1A);
+        var overlay = darkSurface ? Colors.White : Colors.Black;
+        Resources["Text.Primary"] = Frozen(fg);
+        Resources["Text.Secondary"] = Frozen(Color.FromArgb((byte)(darkSurface ? 184 : 168), fg.R, fg.G, fg.B));
+        Resources["Item.Hover"] = Frozen(Color.FromArgb((byte)(darkSurface ? 20 : 13), overlay.R, overlay.G, overlay.B));
+        Resources["Item.Pressed"] = Frozen(Color.FromArgb((byte)(darkSurface ? 13 : 8), overlay.R, overlay.G, overlay.B));
+    }
+
+    private static SolidColorBrush Frozen(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
     }
 
     /// <summary>Moves the window (physical pixels) and keeps it above normal windows.</summary>

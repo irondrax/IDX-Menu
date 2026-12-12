@@ -30,12 +30,12 @@
   <data name="BarEdge_Left" xml:space="preserve"><value>Links</value></data>
   <data name="BarEdge_Right" xml:space="preserve"><value>Rechts</value></data>
   <data name="BarEdge_Top" xml:space="preserve"><value>Oben</value></data>
-  <data name="BarLayout_Dock" xml:space="preserve"><value>Dock</value></data>
-  <data name="BarLayout_Dock_Desc" xml:space="preserve"><value>Eine schwebende Leiste, nur so breit wie nötig.</value></data>
-  <data name="BarLayout_Full" xml:space="preserve"><value>Durchgehend</value></data>
-  <data name="BarLayout_Full_Desc" xml:space="preserve"><value>Klassische Leiste über den ganzen Rand.</value></data>
-  <data name="BarLayout_Islands" xml:space="preserve"><value>Inseln</value></data>
-  <data name="BarLayout_Islands_Desc" xml:space="preserve"><value>Start, Apps und Infobereich schweben getrennt.</value></data>
+  <data name="BarFill_Glass" xml:space="preserve"><value>Milchglas</value></data>
+  <data name="BarFill_Glass_Desc" xml:space="preserve"><value>Weichgezeichneter Desktop mit Farbton.</value></data>
+  <data name="BarFill_Solid" xml:space="preserve"><value>Feste Farbe</value></data>
+  <data name="BarFill_Solid_Desc" xml:space="preserve"><value>Deckend in der gewählten Farbe.</value></data>
+  <data name="BarFill_Transparent" xml:space="preserve"><value>Transparent</value></data>
+  <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>Der Desktop scheint durch, auf Wunsch leicht getönt.</value></data>
   <data name="Bar_AddToGroup" xml:space="preserve"><value>Zu Gruppe hinzufügen</value></data>
   <data name="Bar_Battery" xml:space="preserve"><value>Akku: {0} %</value></data>
   <data name="Bar_BatteryCharging" xml:space="preserve"><value>Akku: {0} % (wird geladen)</value></data>
@@ -184,10 +184,10 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Power_Sleep" xml:space="preserve"><value>Energie sparen</value></data>
   <data name="Preset_Classic7" xml:space="preserve"><value>Klassisch 7</value></data>
   <data name="Preset_Classic7_Desc" xml:space="preserve"><value>Zwei Spalten und Glas wie Windows 7.</value></data>
-  <data name="Preset_GlassDock" xml:space="preserve"><value>Glas-Dock</value></data>
-  <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Klares Glas und ein schwebendes Dock.</value></data>
-  <data name="Preset_Islands" xml:space="preserve"><value>Inseln</value></data>
-  <data name="Preset_Islands_Desc" xml:space="preserve"><value>Start, Apps und Uhr als schwebende Inseln.</value></data>
+  <data name="Preset_GlassDock" xml:space="preserve"><value>Glas</value></data>
+  <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Klares Glas für Menü und Leiste.</value></data>
+  <data name="Preset_Islands" xml:space="preserve"><value>Dunkle Leiste</value></data>
+  <data name="Preset_Islands_Desc" xml:space="preserve"><value>Acryl-Menü und eine deckende dunkle Leiste.</value></data>
   <data name="Preset_KdePlasma" xml:space="preserve"><value>KDE Plasma</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Kickoff-Menü und eine durchgehende Leiste.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
@@ -231,10 +231,10 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarAllMonitors" xml:space="preserve"><value>Auf allen Monitoren anzeigen</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Automatisch ausblenden</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>Die Leiste erscheint, wenn die Maus den Bildschirmrand berührt.</value></data>
+  <data name="Set_BarColor" xml:space="preserve"><value>Farbe</value></data>
   <data name="Set_BarCredits" xml:space="preserve"><value>Die IDX-Leiste nutzt ManagedShell (Apache-Lizenz 2.0) für Fensterliste und Infobereich.</value></data>
   <data name="Set_BarEdge" xml:space="preserve"><value>Position auf dem Bildschirm</value></data>
   <data name="Set_BarEdge_Desc" xml:space="preserve"><value>Unten, oben, links oder rechts. Beim ersten Start übernimmt die IDX-Leiste die Seite der Windows-Taskleiste.</value></data>
-  <data name="Set_BarEffects_Desc" xml:space="preserve"><value>Das Material richtet sich nach „Aussehen“. Unten lässt es sich je nach Situation ändern.</value></data>
   <data name="Set_BarExplorerGap" xml:space="preserve"><value>Die versteckte Windows-Taskleiste hält mehr Platz frei, als die IDX-Leiste braucht – maximierte Fenster enden {0} px vor der Leiste. Windows gibt den Platz nur frei, wenn „Taskleiste automatisch ausblenden“ eingeschaltet ist; danach richtet er sich genau nach der IDX-Leiste.</value></data>
   <data name="Set_BarExplorerSpace" xml:space="preserve"><value>Die versteckte Windows-Taskleiste (Seite: {0}) hält ihren Platz weiter frei, maximierte Fenster lassen dort einen Streifen. Schalte in den Windows-Einstellungen „Taskleiste automatisch ausblenden“ ein oder setze die IDX-Leiste auf dieselbe Seite.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows-Taskleisteneinstellungen</value></data>
@@ -245,14 +245,15 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarImportPins" xml:space="preserve"><value>Angeheftete Apps der Windows-Taskleiste übernehmen</value></data>
   <data name="Set_BarImported" xml:space="preserve"><value>{0} Apps hinzugefügt.</value></data>
   <data name="Set_BarItemsHint" xml:space="preserve"><value>Apps aus Start anheften (Rechtsklick → „An Taskleiste anheften“) oder direkt in der Leiste.</value></data>
-  <data name="Set_BarLayout" xml:space="preserve"><value>Form</value></data>
-  <data name="Set_BarLayout_Desc" xml:space="preserve"><value>Wie die Leiste auf dem Bildschirm sitzt.</value></data>
-  <data name="Set_BarMargin" xml:space="preserve"><value>Abstand zum Bildschirmrand</value></data>
+  <data name="Set_BarLook" xml:space="preserve"><value>Aussehen der Leiste</value></data>
+  <data name="Set_BarLook_Desc" xml:space="preserve"><value>Unabhängig vom Startmenü. Schrift und Symbole passen sich der Farbe an.</value></data>
   <data name="Set_BarNoItems" xml:space="preserve"><value>Noch keine angehefteten Apps.</value></data>
   <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Nur Fenster des jeweiligen Monitors zeigen</value></data>
+  <data name="Set_BarOpacity" xml:space="preserve"><value>Stärke der Farbe</value></data>
+  <data name="Set_BarOpaqueMaximized" xml:space="preserve"><value>Deckend, solange ein Fenster maximiert ist</value></data>
+  <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>Die Leiste zeigt dann die gewählte Farbe ohne Transparenz.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live-Vorschau beim Darüberfahren</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Fenster überdecken die Leiste nicht</value></data>
-  <data name="Set_BarRounded" xml:space="preserve"><value>Abgerundete Ecken</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Uhr anzeigen</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Datum anzeigen</value></data>
   <data name="Set_BarShowStart" xml:space="preserve"><value>Start-Schaltfläche anzeigen</value></data>
@@ -260,7 +261,6 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarShowTitles" xml:space="preserve"><value>Fenstertitel anzeigen</value></data>
   <data name="Set_BarShowTrayIcons" xml:space="preserve"><value>App-Symbole im Infobereich anzeigen</value></data>
   <data name="Set_BarSize" xml:space="preserve"><value>Höhe der Leiste</value></data>
-  <data name="Set_BarSpacing" xml:space="preserve"><value>Abstand zwischen den Inseln</value></data>
   <data name="Set_BarStart" xml:space="preserve"><value>Start-Schaltfläche</value></data>
   <data name="Set_BarStartLabel" xml:space="preserve"><value>Beschriftung neben dem Start-Symbol (optional)</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Infobereich und Uhr</value></data>
@@ -372,7 +372,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="TaskbarHelper_Missing" xml:space="preserve"><value>IdxMenu.TaskbarTap.dll fehlt neben IDX-Menu.exe</value></data>
   <data name="TaskbarHelper_Off" xml:space="preserve"><value>nicht aktiv</value></data>
   <data name="TaskbarMode_IdxBar" xml:space="preserve"><value>IDX-Leiste</value></data>
-  <data name="TaskbarMode_IdxBar_Desc" xml:space="preserve"><value>Eigene Leiste mit schwebenden Inseln, benannten Gruppen und Live-Vorschau.</value></data>
+  <data name="TaskbarMode_IdxBar_Desc" xml:space="preserve"><value>Eigene Leiste mit eigener Farbe, benannten Gruppen und Live-Vorschau.</value></data>
   <data name="TaskbarMode_Windows" xml:space="preserve"><value>Windows-Taskleiste</value></data>
   <data name="TaskbarMode_Windows_Desc" xml:space="preserve"><value>Behält die Windows-Taskleiste und ändert nur ihren Hintergrund.</value></data>
   <data name="TaskbarState_Desktop" xml:space="preserve"><value>Desktop (kein Fenster sichtbar)</value></data>

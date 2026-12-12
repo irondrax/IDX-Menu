@@ -13,7 +13,7 @@ using IdxMenu.Platform.Visuals;
 namespace IdxMenu.App.Views;
 
 /// <summary>
-/// Settings window. Uses the WPF Fluent theme (ThemeMode) so it looks like a native Windows 11 app;
+/// Settings window. Uses the WPF Fluent theme so it looks like a native Windows 11 app;
 /// every change is applied live through <see cref="SettingsViewModel"/>. Pages are created on first visit.
 /// </summary>
 public partial class SettingsWindow : Window
@@ -25,6 +25,7 @@ public partial class SettingsWindow : Window
     {
         _vm = vm;
         EnsureStyles();
+        UseFluent(IsDark());
         InitializeComponent();
         DataContext = vm;
         vm.RefreshMemoryCommand.Execute(null);
@@ -75,15 +76,18 @@ public partial class SettingsWindow : Window
     private void ApplyMaterial()
     {
         var appearance = App.Current.Settings.Appearance;
-        var dark = appearance.SettingsWindowMatchesMenu ? App.Current.Services.Theme.IsDark : SystemTheme.IsAppsDark;
-        var themeMode = dark ? System.Windows.ThemeMode.Dark : System.Windows.ThemeMode.Light;
-        if (ThemeMode != themeMode) ThemeMode = themeMode;
+        var dark = IsDark();
+        UseFluent(dark);
 
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero || !Backdrop.SupportsSystemBackdrop) return;
 
         var kind = appearance.SettingsWindowMatchesMenu ? appearance.Backdrop : BackdropKind.Mica;
         if (kind == BackdropKind.Solid) kind = BackdropKind.Mica; // a solid window needs no special material
+        // Every settings click raises Theme.Changed: only touch the window when its material really changed,
+        // otherwise DWM redraws the backdrop and the window flickers.
+        if (_appliedMaterial == (kind, dark)) return;
+        _appliedMaterial = (kind, dark);
 
         // Mica and acrylic tint themselves; blur and glass show the desktop as it is, so a tint layer keeps the
         // text readable on any wallpaper. The backdrop shows through a transparent window background only.
@@ -96,6 +100,41 @@ public partial class SettingsWindow : Window
     }
 
     private void OnMaterialChanged(object? sender, EventArgs e) => ApplyMaterial();
+
+    private (BackdropKind Kind, bool Dark)? _appliedMaterial;
+    private ResourceDictionary? _fluent;
+    private bool? _fluentDark;
+    private bool _fluentHighContrast;
+
+    private static bool IsDark() =>
+        App.Current.Settings.Appearance.SettingsWindowMatchesMenu ? App.Current.Services.Theme.IsDark : SystemTheme.IsAppsDark;
+
+    /// <summary>
+    /// Loads the WPF Fluent theme into this window by hand instead of setting <c>ThemeMode</c>: WPF re-applies the
+    /// theme of every ThemeMode window on each WM_SETTINGCHANGE – including the work area changes the IDX bar
+    /// causes – which replaced the whole style (flicker), reset the material to Mica and sometimes failed with
+    /// "cyclic reference … TextBox". A window without ThemeMode is left alone; the theme changes only here.
+    /// </summary>
+    private void UseFluent(bool dark)
+    {
+        var highContrast = SystemParameters.HighContrast;
+        if (_fluentDark == dark && _fluentHighContrast == highContrast && _fluent is not null) return;
+        var file = highContrast ? "Fluent.HC.xaml" : dark ? "Fluent.Dark.xaml" : "Fluent.Light.xaml";
+        var theme = new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/PresentationFramework.Fluent;component/Themes/" + file, UriKind.Absolute),
+        };
+        var merged = Resources.MergedDictionaries;
+        var index = _fluent is null ? -1 : merged.IndexOf(_fluent);
+        if (index >= 0) merged[index] = theme;
+        else merged.Insert(0, theme);
+        _fluent = theme;
+        _fluentDark = dark;
+        _fluentHighContrast = highContrast;
+        if (ReadLocalValue(StyleProperty) == DependencyProperty.UnsetValue)
+            SetResourceReference(StyleProperty, typeof(Window));
+        _appliedMaterial = null; // the window style may have reset the background
+    }
 
     private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

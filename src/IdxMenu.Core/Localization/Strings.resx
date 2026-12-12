@@ -30,12 +30,12 @@
   <data name="BarEdge_Left" xml:space="preserve"><value>Left</value></data>
   <data name="BarEdge_Right" xml:space="preserve"><value>Right</value></data>
   <data name="BarEdge_Top" xml:space="preserve"><value>Top</value></data>
-  <data name="BarLayout_Dock" xml:space="preserve"><value>Dock</value></data>
-  <data name="BarLayout_Dock_Desc" xml:space="preserve"><value>One floating bar that is only as wide as needed.</value></data>
-  <data name="BarLayout_Full" xml:space="preserve"><value>Full width</value></data>
-  <data name="BarLayout_Full_Desc" xml:space="preserve"><value>Classic bar across the whole edge.</value></data>
-  <data name="BarLayout_Islands" xml:space="preserve"><value>Islands</value></data>
-  <data name="BarLayout_Islands_Desc" xml:space="preserve"><value>Start, apps and tray float separately.</value></data>
+  <data name="BarFill_Glass" xml:space="preserve"><value>Frosted glass</value></data>
+  <data name="BarFill_Glass_Desc" xml:space="preserve"><value>Blurred desktop with a color tint.</value></data>
+  <data name="BarFill_Solid" xml:space="preserve"><value>Solid color</value></data>
+  <data name="BarFill_Solid_Desc" xml:space="preserve"><value>Opaque, in the chosen color.</value></data>
+  <data name="BarFill_Transparent" xml:space="preserve"><value>Transparent</value></data>
+  <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>The desktop shows through, optionally lightly tinted.</value></data>
   <data name="Bar_AddToGroup" xml:space="preserve"><value>Add to group</value></data>
   <data name="Bar_Battery" xml:space="preserve"><value>Battery: {0} %</value></data>
   <data name="Bar_BatteryCharging" xml:space="preserve"><value>Battery: {0} % (charging)</value></data>
@@ -184,10 +184,10 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Power_Sleep" xml:space="preserve"><value>Sleep</value></data>
   <data name="Preset_Classic7" xml:space="preserve"><value>Classic 7</value></data>
   <data name="Preset_Classic7_Desc" xml:space="preserve"><value>Two columns and glass like Windows 7.</value></data>
-  <data name="Preset_GlassDock" xml:space="preserve"><value>Glass dock</value></data>
-  <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Clear glass and a floating dock.</value></data>
-  <data name="Preset_Islands" xml:space="preserve"><value>Islands</value></data>
-  <data name="Preset_Islands_Desc" xml:space="preserve"><value>Start, apps and clock as floating islands.</value></data>
+  <data name="Preset_GlassDock" xml:space="preserve"><value>Glass</value></data>
+  <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Clear glass for the menu and the bar.</value></data>
+  <data name="Preset_Islands" xml:space="preserve"><value>Dark bar</value></data>
+  <data name="Preset_Islands_Desc" xml:space="preserve"><value>Acrylic menu and a solid dark bar.</value></data>
   <data name="Preset_KdePlasma" xml:space="preserve"><value>KDE Plasma</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Kickoff menu and a full-width panel.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
@@ -231,10 +231,10 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarAllMonitors" xml:space="preserve"><value>Show on all monitors</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Hide automatically</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>The bar appears when the mouse touches the screen edge.</value></data>
+  <data name="Set_BarColor" xml:space="preserve"><value>Color</value></data>
   <data name="Set_BarCredits" xml:space="preserve"><value>The IDX bar uses ManagedShell (Apache License 2.0) for the window list and the tray.</value></data>
   <data name="Set_BarEdge" xml:space="preserve"><value>Position on screen</value></data>
   <data name="Set_BarEdge_Desc" xml:space="preserve"><value>Bottom, top, left or right. The first time, the IDX bar goes where the Windows taskbar was.</value></data>
-  <data name="Set_BarEffects_Desc" xml:space="preserve"><value>The material follows “Appearance”. Below you can change it depending on the situation.</value></data>
   <data name="Set_BarExplorerGap" xml:space="preserve"><value>The hidden Windows taskbar keeps more space than the IDX bar needs, so maximized windows stop {0} px before the bar. Windows only frees it when “Automatically hide the taskbar” is on – then the space follows the IDX bar exactly.</value></data>
   <data name="Set_BarExplorerSpace" xml:space="preserve"><value>The hidden Windows taskbar (edge: {0}) still keeps its space, so maximized windows leave a strip there. Turn on “Automatically hide the taskbar” in the Windows settings, or put the IDX bar on the same edge.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows taskbar settings</value></data>
@@ -245,14 +245,15 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarImportPins" xml:space="preserve"><value>Import pins from the Windows taskbar</value></data>
   <data name="Set_BarImported" xml:space="preserve"><value>{0} apps added.</value></data>
   <data name="Set_BarItemsHint" xml:space="preserve"><value>Pin apps from Start (right-click → “Pin to taskbar”) or from the bar itself.</value></data>
-  <data name="Set_BarLayout" xml:space="preserve"><value>Shape</value></data>
-  <data name="Set_BarLayout_Desc" xml:space="preserve"><value>How the bar sits on the screen.</value></data>
-  <data name="Set_BarMargin" xml:space="preserve"><value>Distance from the screen edge</value></data>
+  <data name="Set_BarLook" xml:space="preserve"><value>Appearance of the bar</value></data>
+  <data name="Set_BarLook_Desc" xml:space="preserve"><value>Independent of the start menu. Text and icons adapt to the color.</value></data>
   <data name="Set_BarNoItems" xml:space="preserve"><value>No pinned apps yet.</value></data>
   <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Only show windows of the same monitor</value></data>
+  <data name="Set_BarOpacity" xml:space="preserve"><value>Strength of the color</value></data>
+  <data name="Set_BarOpaqueMaximized" xml:space="preserve"><value>Solid while a window is maximized</value></data>
+  <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>The bar shows the chosen color without transparency then.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live preview when hovering</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
-  <data name="Set_BarRounded" xml:space="preserve"><value>Rounded corners</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Show the date</value></data>
   <data name="Set_BarShowStart" xml:space="preserve"><value>Show the Start button</value></data>
@@ -260,7 +261,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarShowTitles" xml:space="preserve"><value>Show window titles</value></data>
   <data name="Set_BarShowTrayIcons" xml:space="preserve"><value>Show app icons in the tray</value></data>
   <data name="Set_BarSize" xml:space="preserve"><value>Bar height</value></data>
-  <data name="Set_BarSpacing" xml:space="preserve"><value>Gap between islands</value></data>
   <data name="Set_BarStart" xml:space="preserve"><value>Start button</value></data>
   <data name="Set_BarStartLabel" xml:space="preserve"><value>Label next to the Start icon (optional)</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Tray and clock</value></data>
@@ -372,7 +372,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="TaskbarHelper_Missing" xml:space="preserve"><value>IdxMenu.TaskbarTap.dll is missing next to IDX-Menu.exe</value></data>
   <data name="TaskbarHelper_Off" xml:space="preserve"><value>not in use</value></data>
   <data name="TaskbarMode_IdxBar" xml:space="preserve"><value>IDX bar</value></data>
-  <data name="TaskbarMode_IdxBar_Desc" xml:space="preserve"><value>Own bar with floating islands, named groups and live previews.</value></data>
+  <data name="TaskbarMode_IdxBar_Desc" xml:space="preserve"><value>Own bar with its own color, named groups and live previews.</value></data>
   <data name="TaskbarMode_Windows" xml:space="preserve"><value>Windows taskbar</value></data>
   <data name="TaskbarMode_Windows_Desc" xml:space="preserve"><value>Keeps the Windows taskbar and only changes its background.</value></data>
   <data name="TaskbarState_Desktop" xml:space="preserve"><value>Desktop (no window visible)</value></data>

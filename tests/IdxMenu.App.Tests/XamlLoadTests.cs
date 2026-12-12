@@ -42,6 +42,22 @@ public class XamlLoadTests
         picker.Measure(new Size(600, 400));
     });
 
+    /// <summary>The settings window loads the Fluent theme itself (SettingsWindow.UseFluent): the files must exist.</summary>
+    [Theory]
+    [InlineData("Fluent.Light.xaml")]
+    [InlineData("Fluent.Dark.xaml")]
+    [InlineData("Fluent.HC.xaml")]
+    public void FluentThemeLoads(string file) => RunSta(() =>
+    {
+        EnsureApplication();
+        var theme = new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/PresentationFramework.Fluent;component/Themes/" + file, UriKind.Absolute),
+        };
+        Assert.IsType<Style>(theme[typeof(Window)]);
+        Assert.NotNull(theme["TextFillColorPrimaryBrush"]);
+    });
+
     /// <summary>The app resources as App.xaml has them, plus the settings styles (as the settings window adds them).</summary>
     private static void EnsureApplication()
     {

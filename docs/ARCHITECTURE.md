@@ -27,7 +27,7 @@ Platform independent and covered by `tests/IdxMenu.Core.Tests`.
 - **Localization** – `Strings.resx` / `Strings.de.resx`, `Loc` with runtime language switching.
 - **IDX bar** (`Taskbar/Bar`) – `BarSettings` (mode, layout, edge, sizes, pinned `BarItem`s and named groups),
   `BarModel` (merges pins, groups and running windows by AppUserModelID or executable path),
-  `BarLayout` (island/dock/full-width rectangles per monitor), `BarItemsEditor` (pin, group, move).
+  `BarLayout` (bar rectangle per monitor), `BarAppearance` (bar look → window effect), `BarItemsEditor` (pin, group, move).
 - **Settings UI support** – `Presets` (ready-made looks), `SettingsIndex` (settings search),
   `SettingsDefaults` ("restore defaults" per page).
 
@@ -97,9 +97,15 @@ ManagedShell (window list, tray, hide Explorer taskbar) ─► BarShell ─► B
 - `BarController` (App) starts/stops the bar for `TaskbarMode.IdxBar`, rebuilds it only when bar settings change,
   handles clicks, pins, groups, drag & drop and the live preview (`PreviewController`, DWM thumbnails via
   `WindowThumbnail`). The start menu asks it for a `MenuAnchor` to open above the start island.
-- `BarHost` places one window per island (or one for dock/full width) in physical pixels, reserves screen space
-  with its own `AppBarReservation` (`SHAppBarMessage`), auto-hides and hides for full-screen apps.
-  Islands are WPF windows with DWM backdrops (`WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE`).
+- `BarHost` places one window over the whole edge in physical pixels, reserves screen space with its own
+  `AppBarReservation` (`SHAppBarMessage`), auto-hides and hides for full-screen apps. (Islands and dock were
+  removed: they resized with their content and flickered.) The window (`IslandWindow`, `WS_EX_TOOLWINDOW |
+  WS_EX_NOACTIVATE`) gets the bar's own look from `BarAppearance` (Core): an accent-policy effect in the bar
+  color – acrylic, solid or clear – and text colors that match it; solid while a window is maximized
+  (`BarLookWatcher`). The look is re-applied only when it changes.
+- The settings window loads the WPF Fluent theme dictionary itself instead of setting `ThemeMode`: WPF re-applies
+  the theme of ThemeMode windows on every `WM_SETTINGCHANGE` (including the work area changes of the bar),
+  which made the window flicker, reset its material and sometimes threw "cyclic reference … TextBox".
 - Crash safety: while the bar runs, `TaskbarStyler` sets the `TapHideTaskbar` flag in the Explorer helper with
   the original auto-hide state. When the flag is cleared or the IDX-Menu process disappears, the helper shows
   `Shell_TrayWnd`/`Shell_SecondaryTrayWnd` again and restores the state. `ProcessExit`/`UnhandledException`

@@ -52,10 +52,10 @@ public class LocalizationTests
             Assert.True(Loc.Exists("TaskbarMode_" + m), m.ToString());
             Assert.True(Loc.Exists("TaskbarMode_" + m + "_Desc"), m.ToString());
         }
-        foreach (var k in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarLayoutKind>())
+        foreach (var f in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarFill>())
         {
-            Assert.True(Loc.Exists("BarLayout_" + k), k.ToString());
-            Assert.True(Loc.Exists("BarLayout_" + k + "_Desc"), k.ToString());
+            Assert.True(Loc.Exists("BarFill_" + f), f.ToString());
+            Assert.True(Loc.Exists("BarFill_" + f + "_Desc"), f.ToString());
         }
         foreach (var b in Enum.GetValues<BackdropKind>()) Assert.True(Loc.Exists("Backdrop_" + b + "_Desc"), b.ToString());
         foreach (var e in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarEdge>()) Assert.True(Loc.Exists("BarEdge_" + e), e.ToString());

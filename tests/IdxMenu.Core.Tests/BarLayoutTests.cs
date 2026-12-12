@@ -9,7 +9,7 @@ public class BarLayoutTests
     [Fact]
     public void IslandsAtTheBottom()
     {
-        var s = new BarSettings { Size = 48, Margin = 8, Spacing = 8 };
+        var s = new BarSettings { Layout = BarLayoutKind.Islands, Size = 48, Margin = 8, Spacing = 8 };
         var r = BarLayout.Compute(s, Monitor, startLength: 48, appsLength: 400, trayLength: 200);
 
         Assert.Equal(3, r.Islands.Count);
@@ -25,7 +25,7 @@ public class BarLayoutTests
     [Fact]
     public void AppsStartRightAfterTheStartIslandWhenAlignedToStart()
     {
-        var s = new BarSettings { Alignment = BarAlignment.Start, Margin = 8, Spacing = 6 };
+        var s = new BarSettings { Layout = BarLayoutKind.Islands, Alignment = BarAlignment.Start, Margin = 8, Spacing = 6 };
         var r = BarLayout.Compute(s, Monitor, 48, 400, 200);
         Assert.Equal(8 + 48 + 6, r.Islands.Single(i => i.Kind == IslandKind.Apps).Bounds.X);
     }
@@ -33,7 +33,7 @@ public class BarLayoutTests
     [Fact]
     public void AppsNeverOverlapStartOrTray()
     {
-        var s = new BarSettings { Margin = 0, Spacing = 10 };
+        var s = new BarSettings { Layout = BarLayoutKind.Islands, Margin = 0, Spacing = 10 };
         var r = BarLayout.Compute(s, new LayoutRect(0, 0, 800, 600), 100, 5000, 200);
         var apps = r.Islands.Single(i => i.Kind == IslandKind.Apps).Bounds;
         Assert.Equal(110, apps.X);
@@ -64,16 +64,16 @@ public class BarLayoutTests
     [Fact]
     public void RightAndTopEdges()
     {
-        var right = BarLayout.Compute(new BarSettings { Edge = BarEdge.Right, Margin = 8, Size = 48 }, Monitor, 48, 100, 100);
+        var right = BarLayout.Compute(new BarSettings { Layout = BarLayoutKind.Islands, Edge = BarEdge.Right, Margin = 8, Size = 48 }, Monitor, 48, 100, 100);
         Assert.All(right.Islands, i => Assert.Equal(1920 - 8 - 48, i.Bounds.X));
-        var top = BarLayout.Compute(new BarSettings { Edge = BarEdge.Top, Margin = 8, Size = 48 }, Monitor, 48, 100, 100);
+        var top = BarLayout.Compute(new BarSettings { Layout = BarLayoutKind.Islands, Edge = BarEdge.Top, Margin = 8, Size = 48 }, Monitor, 48, 100, 100);
         Assert.All(top.Islands, i => Assert.Equal(8, i.Bounds.Y));
     }
 
     [Fact]
     public void AutoHideReservesNothingAndHiddenStartIsSkipped()
     {
-        var s = new BarSettings { AutoHide = true, ShowStartButton = false };
+        var s = new BarSettings { Layout = BarLayoutKind.Islands, AutoHide = true, ShowStartButton = false };
         var r = BarLayout.Compute(s, Monitor, 48, 300, 100);
         Assert.Equal(0, r.Reserve);
         Assert.DoesNotContain(r.Islands, i => i.Kind == IslandKind.Start);

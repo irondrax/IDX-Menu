@@ -6,8 +6,8 @@ using IdxMenu.Platform.Taskbar;
 namespace IdxMenu.Platform.Bar;
 
 /// <summary>
-/// "Appearance by situation" for the IDX bar: watches the desktop (maximized windows, start menu, …) like the
-/// Windows taskbar styler does and tells each monitor's bar which look applies.
+/// Watches the desktop (maximized windows, start menu, …) like the Windows taskbar styler does, so the IDX bar
+/// can turn solid while a window on its monitor is maximized.
 /// </summary>
 public sealed class BarLookWatcher : IDisposable
 {
@@ -38,6 +38,10 @@ public sealed class BarLookWatcher : IDisposable
         _menuMonitor = monitor;
         Evaluate();
     }
+
+    /// <summary>A window on this monitor is maximized.</summary>
+    public bool HasMaximizedWindow(IntPtr monitor) =>
+        _activity.TryGetValue(monitor, out var a) && (a & MonitorActivity.MaximizedWindow) != 0;
 
     public TaskbarLook LookFor(TaskbarSettings settings, IntPtr monitor)
     {

@@ -3,7 +3,7 @@
 Ein schlanker, stark anpassbarer Ersatz für das Startmenü von **Windows 11** – inspiriert von
 Stardock Start11 v3 und KDE Plasma (Kickoff, Application Dashboard, KRunner).
 Dazu kommen eine anpassbare Windows-Taskleiste à la TranslucentTB und die **IDX-Leiste** – eine eigene
-Taskleiste mit schwebenden Inseln, benannten App-Gruppen und Live-Vorschau.
+Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
 
 > Status: **Meilenstein 3** (Version 0.3.0, Vorabversion) – IDX-Leiste, Glas-Thema, neuer Menüstil
 > „Windows 11 (aktuell)“ und neue Einstellungen. Siehe [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -29,10 +29,11 @@ Taskleiste mit schwebenden Inseln, benannten App-Gruppen und Live-Vorschau.
   „Dateispeicherort öffnen“, „Deinstallieren“, „Ausblenden“.
 - **Aussehen**: Hell/Dunkel/System, **Glas**, Acryl, Mica, Blur oder Vollton, Deckkraft, Akzentfarbe
   (System oder eigene), Eckenradius, Icon-/Schrift-/Menügröße, Position (folgt Taskleiste, links, zentriert).
-  Glas ist klares Acryl mit hellem Kantenlicht und sanftem Glanz – für Menü, IDX-Leiste und Vorschau.
+  Glas ist klares Acryl mit hellem Kantenlicht und sanftem Glanz – für Menü und Vorschau.
 - **IDX-Leiste (eigene Taskleiste)**, ersetzt auf Wunsch die Windows-Taskleiste:
-  - Form: **Inseln** (Start · Apps · Infobereich schweben getrennt), **Dock** oder **durchgehend**;
-    an jedem Bildschirmrand, auf allen Monitoren, abgerundet oder eckig, automatisch ausblenden
+  - Durchgehende Leiste an jedem Bildschirmrand, auf allen Monitoren, auf Wunsch automatisch ausblenden
+  - **Eigenes Aussehen**, unabhängig vom Startmenü: **Milchglas**, **Feste Farbe** oder **Transparent**, mit Farbe
+    und Stärke; auf Wunsch deckend, solange ein Fenster maximiert ist. Schrift und Symbole passen sich der Farbe an.
   - Angeheftete Apps und **benannte, farbige Gruppen** – per Drag & Drop oder Rechtsklick
     („Neue Gruppe mit dieser App“, „Zu Gruppe hinzufügen“, umbenennen, Farbe)
   - Laufende Fenster mit Anzeige, Klick wechselt/minimiert, Mittelklick öffnet ein neues Fenster
@@ -42,7 +43,7 @@ Taskleiste mit schwebenden Inseln, benannten App-Gruppen und Live-Vorschau.
   - Übernimmt beim ersten Start die angehefteten Apps der Windows-Taskleiste; „An Taskleiste anheften“
     auch im Startmenü
   - Die Windows-Taskleiste kommt beim Beenden – auch nach einem Absturz – automatisch zurück
-- **Einstellungen für alle**: Vorlagen mit Vorschau („Windows 11“, „Glas-Dock“, „Inseln“, „Klassisch 7“,
+- **Einstellungen für alle**: Vorlagen mit Vorschau („Windows 11“, „Glas“, „Dunkle Leiste“, „Klassisch 7“,
   „Kacheln 10“, „KDE Plasma“, „Minimal“), verständliche Karten mit Erklärung, einfache Ansicht mit
   Schalter „Erweiterte Optionen anzeigen“, Suche in den Einstellungen, Farbfelder statt Hex-Codes und
   „Standard wiederherstellen“ je Seite.
@@ -145,8 +146,11 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Einstellungen: jede Vorlage anwenden, einfache/erweiterte Ansicht, Suche („Glas“, „Uhr“, „Sprache“)
       springt zur Karte, „Standard wiederherstellen“ je Seite, Einstellungsfenster im Menü-Aussehen
 - [ ] IDX-Leiste einschalten → Windows-Taskleiste verschwindet, angeheftete Apps wurden übernommen
-- [ ] Inseln, Dock, durchgehend; unten/oben/links/rechts; zwei Monitore; automatisch ausblenden
-- [ ] Startmenü öffnet über der Start-Insel; Win-Taste funktioniert weiterhin
+- [ ] Unten/oben/links/rechts; zwei Monitore; automatisch ausblenden
+- [ ] Aussehen Milchglas, Feste Farbe, Transparent und Farbe ändern: Leiste ändert sich sofort, ohne Flackern;
+      Einstellungsfenster behält seine Farbe; Fenster maximieren → Leiste deckend (falls eingeschaltet)
+- [ ] Rand oder Höhe der Leiste ändern: Einstellungsfenster flackert nicht, error.log bleibt leer
+- [ ] Startmenü öffnet über der Start-Schaltfläche; Win-Taste funktioniert weiterhin
 - [ ] Apps starten, Fenster wechseln/minimieren, Mittelklick, mehrere Fenster einer App durchschalten
 - [ ] Gruppe anlegen (App auf App ziehen oder Rechtsklick), umbenennen, Farbe ändern, auflösen
 - [ ] Live-Vorschau beim Darüberfahren, Fenster aus der Vorschau schließen

@@ -13,8 +13,8 @@ using IdxMenu.Platform.Visuals;
 namespace IdxMenu.App.Bar;
 
 /// <summary>
-/// The IDX bar on one monitor: one window per island (start · apps · tray) or one for dock / full width,
-/// positioned with <see cref="BarLayout"/>, plus the reserved screen edge, auto-hide and full screen handling.
+/// The IDX bar on one monitor: one window over the whole screen edge, positioned with <see cref="BarLayout"/>,
+/// plus the reserved screen edge, auto-hide, full screen handling and its own look (see <see cref="BarAppearance"/>).
 /// </summary>
 internal sealed class BarHost : IDisposable
 {
@@ -29,9 +29,9 @@ internal sealed class BarHost : IDisposable
     private readonly FrameworkElement _start;
     private readonly FrameworkElement _apps;
     private readonly FrameworkElement _tray;
-    private readonly FrameworkElement? _dock;
     private INotifyCollectionChanged? _trayIcons;
     private TaskbarLook? _look;
+    private bool? _darkText;
     private bool _hidden;
     private bool _fullScreen;
     private DateTime? _leftAt;
@@ -48,45 +48,22 @@ internal sealed class BarHost : IDisposable
         _apps = new AppsIslandView { DataContext = ViewModel };
         _tray = new TrayIslandView { DataContext = ViewModel };
 
-        switch (s.Layout)
-        {
-            case BarLayoutKind.Dock:
-            {
-                var panel = new StackPanel { Orientation = ViewModel.Orientation };
-                var gap = ViewModel.IsVertical ? new Thickness(0, 0, 0, s.Spacing) : new Thickness(0, 0, s.Spacing, 0);
-                _start.Margin = gap;
-                _apps.Margin = gap;
-                panel.Children.Add(_start);
-                panel.Children.Add(_apps);
-                panel.Children.Add(_tray);
-                _dock = panel;
-                Add(IslandKind.All, panel, sizeToContent: true);
-                break;
-            }
-            case BarLayoutKind.Full:
-            {
-                var grid = new Grid { Margin = ViewModel.IsVertical ? new Thickness(0, Padding, 0, Padding) : new Thickness(Padding, 0, Padding, 0) };
-                var vertical = ViewModel.IsVertical;
-                _start.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-                _start.VerticalAlignment = vertical ? VerticalAlignment.Top : VerticalAlignment.Center;
-                _tray.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-                _tray.VerticalAlignment = vertical ? VerticalAlignment.Bottom : VerticalAlignment.Center;
-                _apps.HorizontalAlignment = vertical ? HorizontalAlignment.Center
-                    : s.Alignment == BarAlignment.Start ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-                _apps.VerticalAlignment = !vertical ? VerticalAlignment.Center
-                    : s.Alignment == BarAlignment.Start ? VerticalAlignment.Top : VerticalAlignment.Center;
-                grid.Children.Add(_apps);
-                grid.Children.Add(_start);
-                grid.Children.Add(_tray);
-                Add(IslandKind.All, grid, sizeToContent: false);
-                break;
-            }
-            default:
-                Add(IslandKind.Start, _start, sizeToContent: true);
-                Add(IslandKind.Apps, _apps, sizeToContent: true);
-                Add(IslandKind.Tray, _tray, sizeToContent: true);
-                break;
-        }
+        // Always one window over the whole edge. (Islands and dock resized themselves with their content, which
+        // made them flicker; they were removed.)
+        var grid = new Grid { Margin = ViewModel.IsVertical ? new Thickness(0, Padding, 0, Padding) : new Thickness(Padding, 0, Padding, 0) };
+        var vertical = ViewModel.IsVertical;
+        _start.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        _start.VerticalAlignment = vertical ? VerticalAlignment.Top : VerticalAlignment.Center;
+        _tray.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        _tray.VerticalAlignment = vertical ? VerticalAlignment.Bottom : VerticalAlignment.Center;
+        _apps.HorizontalAlignment = vertical ? HorizontalAlignment.Center
+            : s.Alignment == BarAlignment.Start ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        _apps.VerticalAlignment = !vertical ? VerticalAlignment.Center
+            : s.Alignment == BarAlignment.Start ? VerticalAlignment.Top : VerticalAlignment.Center;
+        grid.Children.Add(_apps);
+        grid.Children.Add(_start);
+        grid.Children.Add(_tray);
+        Add(IslandKind.All, grid);
 
         if (s.ReserveSpace && !s.AutoHide)
         {
@@ -125,13 +102,12 @@ internal sealed class BarHost : IDisposable
     /// <summary>Screen rectangle of the whole bar (all islands).</summary>
     public ScreenRect BarBounds { get; private set; }
 
-    private void Add(IslandKind kind, FrameworkElement content, bool sizeToContent)
+    private void Add(IslandKind kind, FrameworkElement content)
     {
-        var window = new IslandWindow(content, ViewModel, sizeToContent);
+        var window = new IslandWindow(content, ViewModel, sizeToContent: false);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
         window.TaskManagerRequested += (_, _) => BarShell.StartTaskManager();
         window.DpiChanged += (_, _) => RequestLayout();
-        if (sizeToContent) content.SizeChanged += (_, _) => RequestLayout();
         _windows[kind] = window;
     }
 
@@ -152,24 +128,23 @@ internal sealed class BarHost : IDisposable
     private void OnTrayIconsChanged(object? sender, NotifyCollectionChangedEventArgs e) => RequestLayout();
 
     // ------------------------------------------------------------------ appearance
+    /// <summary>
+    /// Gives the windows the bar's own look (glass, solid or transparent in its color). Only touches DWM when the
+    /// look really changed: every click in the settings calls this, and re-applying the effect makes it flicker.
+    /// </summary>
     public void ApplyAppearance()
     {
-        var settings = _bar.Services.Settings;
-        var s = settings.Taskbar.Bar;
-        var corner = s.Layout == BarLayoutKind.Full || !s.Rounded ? 0 : 8;
-        var border = settings.Appearance.ShowBorder ? _bar.Services.Theme.AccentRgb : (uint?)null;
-        _look = settings.Taskbar.Enabled ? _bar.LookFor(Monitor) : null;
-        foreach (var w in _windows.Values)
-            w.ApplyMaterial(settings.Appearance.Backdrop, _bar.Services.Theme.IsDark, corner, border, _look);
+        var s = _bar.Settings;
+        var look = BarAppearance.LookFor(s, _bar.HasMaximizedWindow(Monitor));
+        var dark = BarAppearance.IsDarkSurface(s);
+        if (_look == look && _darkText == !dark) return;
+        _look = look;
+        _darkText = !dark;
+        foreach (var w in _windows.Values) w.ApplyMaterial(look, darkSurface: dark);
     }
 
-    /// <summary>Re-applies the material only when the situation look of this monitor changed.</summary>
-    public void UpdateLook()
-    {
-        var look = _bar.Services.Settings.Taskbar.Enabled ? _bar.LookFor(Monitor) : (TaskbarLook?)null;
-        if (look == _look) return;
-        ApplyAppearance();
-    }
+    /// <summary>A window was maximized or restored somewhere: the bar may switch between its look and solid.</summary>
+    public void UpdateLook() => ApplyAppearance();
 
     public void SetFullScreen(bool fullScreen)
     {
@@ -189,15 +164,7 @@ internal sealed class BarHost : IDisposable
         var b = Monitor.Bounds;
         var monitor = new LayoutRect(b.Left / scale, b.Top / scale, b.Width / scale, b.Height / scale);
 
-        BarLayoutResult result = s.Layout switch
-        {
-            BarLayoutKind.Full => BarLayout.Compute(s, monitor, 0, 0, 0),
-            BarLayoutKind.Dock => BarLayout.Compute(s, monitor, 0, Length(_dock), 0),
-            _ => BarLayout.Compute(s, monitor,
-                s.ShowStartButton ? Length(_start) : 0,
-                ViewModel.Items.Count > 0 ? Length(_apps) : 0,
-                Length(_tray)),
-        };
+        var result = BarLayout.Compute(s, monitor, 0, 0, 0); // full bar: content sizes do not matter
 
         var placed = new HashSet<IslandKind>();
         ScreenRect? start = null, all = null;
@@ -224,15 +191,6 @@ internal sealed class BarHost : IDisposable
 
     /// <summary>Pixels between maximized windows and this bar that only Windows can free (see AppBarReservation.Gap).</summary>
     public int SpaceGap => _reservation?.Gap ?? 0;
-
-    /// <summary>Unconstrained length of island content along the bar, plus padding (DIP).</summary>
-    private double Length(FrameworkElement? element)
-    {
-        if (element is null || element.Visibility != Visibility.Visible) return 0;
-        element.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var size = element.DesiredSize;
-        return (ViewModel.IsVertical ? size.Height : size.Width) + 2 * Padding;
-    }
 
     /// <summary>Content in the canvas: padding along the bar, centered across it.</summary>
     private static void CenterContent(IslandWindow window, LayoutRect bounds, bool horizontal)

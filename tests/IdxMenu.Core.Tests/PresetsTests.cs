@@ -30,7 +30,8 @@ public class PresetsTests
         Assert.True(preset.IsActive(settings));
         Assert.Equal(BackdropKind.Glass, settings.Appearance.Backdrop);
         Assert.Equal(TaskbarMode.IdxBar, settings.Taskbar.Mode);
-        Assert.Equal(BarLayoutKind.Dock, settings.Taskbar.Bar.Layout);
+        Assert.Equal(BarLayoutKind.Full, settings.Taskbar.Bar.Layout);
+        Assert.Equal(BarFill.Glass, settings.Taskbar.Bar.Fill);
         Assert.Single(settings.Pins);
     }
 
