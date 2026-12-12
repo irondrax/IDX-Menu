@@ -4,6 +4,14 @@
              xmlns:loc="clr-namespace:IdxMenu.App.Localization">
     <!-- Notification area, system status and clock. DataContext: BarViewModel (tray data in Tray). -->
     <UserControl.Resources>
+        <!-- On a bar at the left or right there is little room across: less padding. -->
+        <Style x:Key="TrayTextButton" TargetType="Button" BasedOn="{StaticResource BarTextButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                    <Setter Property="Padding" Value="0,4" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <DataTemplate x:Key="TrayIcon">
             <Border Background="Transparent" Width="28" Height="32" ToolTip="{Binding Title}"
                     MouseEnter="OnIconEnter" MouseLeave="OnIconLeave" MouseMove="OnIconMove"
@@ -49,7 +57,7 @@
         </ItemsControl>
 
         <!-- Network, volume, battery → quick settings -->
-        <Button Style="{StaticResource BarTextButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
+        <Button Style="{StaticResource TrayTextButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
                 ToolTip="{loc:Tr Bar_QuickSettings}"
                 Visibility="{Binding Tray.ShowSystemIcons, Converter={StaticResource BoolToVisibility}}">
             <StackPanel Orientation="{Binding Orientation}">
@@ -61,7 +69,7 @@
         </Button>
 
         <!-- Clock → notifications and calendar -->
-        <Button Style="{StaticResource BarTextButton}" Height="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
+        <Button Style="{StaticResource TrayTextButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
                 ToolTip="{Binding Tray.LongDate}"
                 Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
             <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits. -->

@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Authors>IDX-Menu contributors</Authors>
     <Product>IDX-Menu</Product>
-    <Version>0.3.3</Version>
+    <Version>0.3.4</Version>
     <Copyright>Copyright © IDX-Menu contributors</Copyright>
     <!-- Allows building the Windows projects on Linux/macOS (CI and dev containers). -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>

@@ -89,6 +89,7 @@ public sealed class BarController : IDisposable
     {
         try
         {
+            BarDiagnostics.Begin();
             AdoptWindowsEdgeOnce();
             _originalTaskbarState = BarShell.ReadExplorerTaskbarState();
             Shell = new BarShell(_dispatcher, pinnedTrayIcons: null, largeIcons: true);
