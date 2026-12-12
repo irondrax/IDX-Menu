@@ -7,7 +7,7 @@ internal static partial class NativeMethods
 {
     // ---------------------------------------------------------------- app bars
     public const uint ABM_NEW = 0x0, ABM_REMOVE = 0x1, ABM_QUERYPOS = 0x2, ABM_SETPOS = 0x3, ABM_GETSTATE = 0x4;
-    public const int ABN_POSCHANGED = 0x1, ABN_FULLSCREENAPP = 0x2;
+    public const int ABN_STATECHANGE = 0x0, ABN_POSCHANGED = 0x1, ABN_FULLSCREENAPP = 0x2;
 
     public const int WS_POPUP = unchecked((int)0x80000000);
     public const int WS_EX_TRANSPARENT = 0x00000020;

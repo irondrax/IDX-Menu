@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Interop;
 using static IdxMenu.Platform.Interop.NativeMethods;
@@ -20,6 +21,8 @@ public sealed class AppBarReservation : IDisposable
     private int _thickness;
     private bool _registered;
     private bool _applying;
+    private readonly DispatcherTimer _recheck;
+    private int _rechecks;
 
     /// <summary>Raised when a full screen app opens (true) or closes (false) on any monitor.</summary>
     public event EventHandler<bool>? FullScreenChanged;
@@ -39,6 +42,16 @@ public sealed class AppBarReservation : IDisposable
         };
         _window = new HwndSource(parameters);
         _window.AddHook(WndProc);
+
+        // The Windows taskbar gives up its space only a moment after it is hidden, and Windows does not always tell
+        // the other app bars. Until then the shell puts this band next to it (a gap as wide as the taskbar
+        // between maximized windows and the IDX bar), so look again a few times after registering.
+        _recheck = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(700) };
+        _recheck.Tick += (_, _) =>
+        {
+            SetPosition();
+            if (++_rechecks >= 6) _recheck.Stop();
+        };
     }
 
     public IntPtr Handle => _window.Handle;
@@ -61,6 +74,8 @@ public sealed class AppBarReservation : IDisposable
             if (!_registered) return;
         }
         SetPosition();
+        _rechecks = 0;
+        _recheck.Start();
     }
 
     private void SetPosition()
@@ -105,6 +120,7 @@ public sealed class AppBarReservation : IDisposable
 
     public void Release()
     {
+        _recheck.Stop();
         if (!_registered) return;
         var data = NewData();
         SHAppBarMessage(ABM_REMOVE, ref data);
@@ -119,6 +135,7 @@ public sealed class AppBarReservation : IDisposable
         {
             switch (wParam.ToInt32())
             {
+                case ABN_STATECHANGE: // e.g. the Windows taskbar switched to auto-hide and freed its space
                 case ABN_POSCHANGED:
                     SetPosition();
                     break;

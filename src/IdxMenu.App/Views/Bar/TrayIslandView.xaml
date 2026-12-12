@@ -49,10 +49,10 @@
         </ItemsControl>
 
         <!-- Network, volume, battery → quick settings -->
-        <Button Style="{StaticResource BarTextButton}" Height="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
+        <Button Style="{StaticResource BarTextButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
                 ToolTip="{loc:Tr Bar_QuickSettings}"
                 Visibility="{Binding Tray.ShowSystemIcons, Converter={StaticResource BoolToVisibility}}">
-            <StackPanel Orientation="Horizontal">
+            <StackPanel Orientation="{Binding Orientation}">
                 <TextBlock Text="{Binding Tray.NetworkGlyph}" Style="{StaticResource BarGlyph}" />
                 <TextBlock Text="{Binding Tray.VolumeGlyph}" Style="{StaticResource BarGlyph}" />
                 <TextBlock Text="{Binding Tray.BatteryGlyph}" Style="{StaticResource BarGlyph}" ToolTip="{Binding Tray.BatteryText}"
@@ -64,10 +64,32 @@
         <Button Style="{StaticResource BarTextButton}" Height="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
                 ToolTip="{Binding Tray.LongDate}"
                 Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
+            <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits. -->
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding Tray.Time}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}" HorizontalAlignment="Right" />
-                <TextBlock Text="{Binding Tray.Date}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}" HorizontalAlignment="Right"
-                           Visibility="{Binding Tray.ShowDate, Converter={StaticResource BoolToVisibility}}" />
+                <StackPanel.Resources>
+                    <Style x:Key="ClockText" TargetType="TextBlock" BasedOn="{StaticResource Text}">
+                        <Setter Property="FontSize" Value="{DynamicResource Font.Small}" />
+                        <Setter Property="HorizontalAlignment" Value="Right" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                                <Setter Property="HorizontalAlignment" Value="Center" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Resources>
+                <TextBlock Text="{Binding Tray.Time}" Style="{StaticResource ClockText}" />
+                <TextBlock Visibility="{Binding Tray.ShowDate, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource ClockText}">
+                            <Setter Property="Text" Value="{Binding Tray.Date}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                                    <Setter Property="Text" Value="{Binding Tray.ShortDate}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </StackPanel>
         </Button>
     </StackPanel>
