@@ -431,6 +431,34 @@ public partial class App : Application
         new TrayMenuItem(Loc.Get("Tray_Exit"), ExitApp),
     ];
 
+    private bool _reopeningSettings;
+
+    private void ReopenSettings()
+    {
+        if (_reopeningSettings || _settingsWindow?.DataContext is not SettingsViewModel open) return;
+        _reopeningSettings = true;
+        try
+        {
+            var page = (SettingsPage)open.PageIndex;
+            var bounds = _settingsWindow.RestoreBounds;
+            var state = _settingsWindow.WindowState;
+            _settingsWindow.Close(); // Closed sets _settingsWindow to null
+            ShowSettings(page);
+            if (_settingsWindow is { } fresh && !bounds.IsEmpty)
+            {
+                fresh.Left = bounds.Left;
+                fresh.Top = bounds.Top;
+                fresh.Width = bounds.Width;
+                fresh.Height = bounds.Height;
+                if (state == WindowState.Maximized) fresh.WindowState = state;
+            }
+        }
+        finally
+        {
+            _reopeningSettings = false;
+        }
+    }
+
     /// <summary>
     /// The IDX bar can only start in a new process (ManagedShell works once per process): start IDX-Menu again,
     /// with the settings window on the same page if it is open, and end this instance.
@@ -480,6 +508,10 @@ public partial class App : Application
         // A start menu must never crash the session: log and keep running.
         LogError(e.Exception);
         e.Handled = true;
+        // WPF's own Fluent theme update (Windows switched light/dark or the accent color) can fail half-way
+        // ("cyclic reference ... Style ... TextBox") and leave the settings window inconsistent: open it afresh.
+        if (_settingsWindow is not null && e.Exception.StackTrace?.Contains("System.Windows.ThemeManager", StringComparison.Ordinal) == true)
+            Dispatcher.BeginInvoke(ReopenSettings, DispatcherPriority.Background);
     }
 
     private void OnFatalException(object sender, UnhandledExceptionEventArgs e)

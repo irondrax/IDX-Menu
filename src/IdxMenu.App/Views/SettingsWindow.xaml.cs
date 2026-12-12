@@ -46,20 +46,18 @@ public partial class SettingsWindow : Window
         };
     }
 
-    private static bool s_stylesLoaded;
-
     /// <summary>
     /// The pages are created in code before they are part of this window, so their StaticResource lookups only
     /// reach the application resources. The settings styles go there – on first use, to keep start-up lean.
+    /// Checked by key (not a flag), so the styles are there whatever happened to the resources in between.
     /// </summary>
     private static void EnsureStyles()
     {
-        if (s_stylesLoaded) return;
+        if (Application.Current.TryFindResource("GroupTitle") is Style) return;
         Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
         {
             Source = new Uri("pack://application:,,,/Views/Settings/SettingsStyles.xaml", UriKind.Absolute),
         });
-        s_stylesLoaded = true;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
