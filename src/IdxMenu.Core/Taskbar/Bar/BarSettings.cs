@@ -60,6 +60,9 @@ public sealed class BarItem
 public sealed class BarSettings
 {
     public BarEdge Edge { get; set; } = BarEdge.Bottom;
+
+    /// <summary>The edge of the Windows taskbar was taken over (once, on the first start of the IDX bar).</summary>
+    public bool AdoptedWindowsEdge { get; set; }
     public BarLayoutKind Layout { get; set; } = BarLayoutKind.Islands;
     public BarAlignment Alignment { get; set; } = BarAlignment.Center;
 

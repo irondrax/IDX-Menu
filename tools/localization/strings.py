@@ -354,7 +354,7 @@ S = {
 "Bar_Ok": ("OK", "OK"),
 "Bar_Cancel": ("Cancel", "Abbrechen"),
 "Bar_Windows": ("{0} windows", "{0} Fenster"),
-"Bar_Failed": ("The IDX bar could not be started. The Windows taskbar is used instead.", "Die IDX-Leiste konnte nicht gestartet werden. Stattdessen wird die Windows-Taskleiste verwendet."),
+"Bar_Failed": ("The IDX bar could not be started ({0}). The Windows taskbar is used instead.\n\nDetails are in %LocalAppData%\\IDX-Menu\\error.log.", "Die IDX-Leiste konnte nicht gestartet werden ({0}). Stattdessen wird die Windows-Taskleiste verwendet.\n\nEinzelheiten stehen in %LocalAppData%\\IDX-Menu\\error.log."),
 "Color_Accent": ("Accent color", "Akzentfarbe"),
 "Color_Blue": ("Blue", "Blau"),
 "Color_Teal": ("Teal", "Türkis"),
@@ -392,4 +392,5 @@ S = {
 "Set_CheckForUpdates_Desc": ("Once a day, only on GitHub. Nothing is installed without your click.", "Einmal am Tag, nur bei GitHub. Installiert wird erst nach Ihrem Klick."),
 "Set_IncludePrereleases": ("Offer pre-release versions", "Vorabversionen anbieten"),
 "Tray_InstallUpdate": ("Install update to version {0}", "Update auf Version {0} installieren"),
+"Set_BarEdge_Desc": ("Bottom, top, left or right. The first time, the IDX bar goes where the Windows taskbar was.", "Unten, oben, links oder rechts. Beim ersten Start übernimmt die IDX-Leiste die Seite der Windows-Taskleiste."),
 }

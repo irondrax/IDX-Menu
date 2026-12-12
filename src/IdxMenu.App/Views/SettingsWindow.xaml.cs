@@ -33,6 +33,7 @@ public partial class SettingsWindow : Window
         vm.PropertyChanged += OnViewModelChanged;
         vm.HighlightRequested += OnHighlightRequested;
         vm.MaterialChanged += OnMaterialChanged;
+        App.Current.Services.Theme.Changed += OnMaterialChanged;
         Loc.CultureChanged += OnCultureChanged;
         Closed += (_, _) =>
         {
@@ -40,6 +41,7 @@ public partial class SettingsWindow : Window
             vm.PropertyChanged -= OnViewModelChanged;
             vm.HighlightRequested -= OnHighlightRequested;
             vm.MaterialChanged -= OnMaterialChanged;
+            App.Current.Services.Theme.Changed -= OnMaterialChanged;
             vm.Detach();
         };
     }
@@ -66,20 +68,33 @@ public partial class SettingsWindow : Window
         ApplyMaterial();
     }
 
-    /// <summary>Mica, or – with "Use the menu look for this window" – the material of the menu (e.g. glass).</summary>
+    /// <summary>
+    /// Mica, or – with "Use the menu look for this window" – the material of the menu (e.g. glass).
+    /// Text colors (Fluent theme) and material always use the same light/dark decision: with the menu look the
+    /// menu's theme, otherwise the Windows app theme. (Windows has separate light/dark switches for apps and for
+    /// Start/taskbar; mixing them gave dark text on a dark window.)
+    /// </summary>
     private void ApplyMaterial()
     {
+        var appearance = App.Current.Settings.Appearance;
+        var dark = appearance.SettingsWindowMatchesMenu ? App.Current.Services.Theme.IsDark : SystemTheme.IsAppsDark;
+        var themeMode = dark ? System.Windows.ThemeMode.Dark : System.Windows.ThemeMode.Light;
+        if (ThemeMode != themeMode) ThemeMode = themeMode;
+
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero || !Backdrop.SupportsSystemBackdrop) return;
 
-        // The backdrop shows through a transparent window background only.
-        Background = Brushes.Transparent;
-        if (HwndSource.FromHwnd(hwnd) is { CompositionTarget: { } target })
-            target.BackgroundColor = Colors.Transparent;
-        var appearance = App.Current.Settings.Appearance;
         var kind = appearance.SettingsWindowMatchesMenu ? appearance.Backdrop : BackdropKind.Mica;
         if (kind == BackdropKind.Solid) kind = BackdropKind.Mica; // a solid window needs no special material
-        Backdrop.Apply(hwnd, kind, SystemTheme.IsAppsDark, 8, null);
+
+        // Mica and acrylic tint themselves; blur and glass show the desktop as it is, so a tint layer keeps the
+        // text readable on any wallpaper. The backdrop shows through a transparent window background only.
+        Background = kind is BackdropKind.Blur or BackdropKind.Glass
+            ? new SolidColorBrush(dark ? Color.FromArgb(0xD0, 0x20, 0x20, 0x20) : Color.FromArgb(0xD8, 0xF3, 0xF3, 0xF3))
+            : Brushes.Transparent;
+        if (HwndSource.FromHwnd(hwnd) is { CompositionTarget: { } target })
+            target.BackgroundColor = Colors.Transparent;
+        Backdrop.Apply(hwnd, kind, dark, 8, null);
     }
 
     private void OnMaterialChanged(object? sender, EventArgs e) => ApplyMaterial();

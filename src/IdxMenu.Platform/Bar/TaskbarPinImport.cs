@@ -20,15 +20,23 @@ public static class TaskbarPinImport
             if (!Directory.Exists(Folder)) return result;
             foreach (var lnk in Directory.EnumerateFiles(Folder, "*.lnk").Order(StringComparer.OrdinalIgnoreCase))
             {
-                var link = ShellApi.ReadShortcut(lnk);
-                string? aumid = null;
-                var item = ShellApi.CreateItem(lnk);
-                if (item is not null)
+                // One broken shortcut must not stop the import (nor the start of the IDX bar).
+                try
                 {
-                    try { aumid = ShellApi.GetString(item, PROPERTYKEY.AppUserModelId); }
-                    finally { System.Runtime.InteropServices.Marshal.ReleaseComObject(item); }
+                    var link = ShellApi.ReadShortcut(lnk);
+                    string? aumid = null;
+                    var item = ShellApi.CreateItem(lnk);
+                    if (item is not null)
+                    {
+                        try { aumid = ShellApi.GetString(item, PROPERTYKEY.AppUserModelId); }
+                        finally { System.Runtime.InteropServices.Marshal.ReleaseComObject(item); }
+                    }
+                    result.Add(new WindowsTaskbarPin(lnk, Path.GetFileNameWithoutExtension(lnk), link?.TargetPath, aumid));
                 }
-                result.Add(new WindowsTaskbarPin(lnk, Path.GetFileNameWithoutExtension(lnk), link?.TargetPath, aumid));
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Taskbar pin {lnk}: {ex.Message}");
+                }
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

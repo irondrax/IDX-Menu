@@ -11,6 +11,7 @@ using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Interop;
 using IdxMenu.Platform.Shell;
 using IdxMenu.Platform.Taskbar;
+using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Bar;
 
@@ -82,10 +83,13 @@ public sealed class BarController : IDisposable
         return string.Join(";", parts) + $";{appearance.Backdrop};{appearance.Theme};{_services.Settings.Language}";
     }
 
+    private int _failedStarts;
+
     private void Start()
     {
         try
         {
+            AdoptWindowsEdgeOnce();
             _originalTaskbarState = BarShell.ReadExplorerTaskbarState();
             Shell = new BarShell(_dispatcher, pinnedTrayIcons: null, largeIcons: true);
             Shell.WindowsChanged += (_, _) => UpdateEntries();
@@ -96,15 +100,47 @@ public sealed class BarController : IDisposable
             Shell.HideExplorerTaskbar = true;
             _styler.SetCrashGuard(true, _originalTaskbarState);
             Rebuild();
+            _failedStarts = 0;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            Debug.WriteLine("IDX bar failed: " + ex);
+            App.LogError(ex);
             Stop();
+            if (++_failedStarts == 1)
+            {
+                // Explorer may still be busy (e.g. right after sign-in): try once more before giving up.
+                var retry = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = TimeSpan.FromSeconds(3) };
+                retry.Tick += (_, _) =>
+                {
+                    retry.Stop();
+                    if (!_running && _services.Settings.Taskbar.Mode == TaskbarMode.IdxBar) Start();
+                };
+                retry.Start();
+                return;
+            }
+            _failedStarts = 0;
             _services.Settings.Taskbar.Mode = TaskbarMode.Windows;
             _services.SaveSettings();
-            Failed?.Invoke(this, Loc.Get("Bar_Failed"));
+            Failed?.Invoke(this, Loc.Format("Bar_Failed", ex.GetBaseException().Message));
         }
+    }
+
+    /// <summary>
+    /// The first time the IDX bar starts it goes where the Windows taskbar was (e.g. on the right), unless an
+    /// edge was chosen already.
+    /// </summary>
+    private void AdoptWindowsEdgeOnce()
+    {
+        if (Settings.AdoptedWindowsEdge) return;
+        Settings.AdoptedWindowsEdge = true;
+        if (Settings.Edge != BarEdge.Bottom || TaskbarInfo.Primary is not { } windows) return;
+        Settings.Edge = windows.Edge switch
+        {
+            TaskbarEdge.Left => BarEdge.Left,
+            TaskbarEdge.Top => BarEdge.Top,
+            TaskbarEdge.Right => BarEdge.Right,
+            _ => BarEdge.Bottom,
+        };
     }
 
     private void Stop()
@@ -454,7 +490,14 @@ public sealed class BarController : IDisposable
     {
         if (Settings.ImportedWindowsPins) return;
         Settings.ImportedWindowsPins = true;
-        ImportWindowsPins();
+        try
+        {
+            ImportWindowsPins();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            App.LogError(ex); // the bar works without the old pins
+        }
     }
 
     /// <summary>Adds the pins of the Windows taskbar (skips apps that are pinned already).</summary>

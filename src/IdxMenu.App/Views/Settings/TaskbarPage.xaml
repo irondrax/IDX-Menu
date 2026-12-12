@@ -91,7 +91,7 @@
                 </s:SettingCard.Footer>
             </s:SettingCard>
 
-            <s:SettingCard Key="Set_BarEdge" Glyph="&#xE7C4;">
+            <s:SettingCard Key="Set_BarEdge" DescriptionKey="Set_BarEdge_Desc" Glyph="&#xE7C4;">
                 <ComboBox Width="200" ItemsSource="{Binding BarEdges}" SelectedItem="{Binding BarEdge}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarEdge}" /></DataTemplate>

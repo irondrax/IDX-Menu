@@ -448,7 +448,7 @@ public partial class App : Application
     }
 
     /// <summary>Appends to %LocalAppData%\IDX-Menu\error.log.</summary>
-    private static void LogError(Exception exception)
+    internal static void LogError(Exception exception)
     {
         try
         {

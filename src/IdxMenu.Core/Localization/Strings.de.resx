@@ -43,7 +43,9 @@
   <data name="Bar_CloseAll" xml:space="preserve"><value>Alle Fenster schließen</value></data>
   <data name="Bar_CloseWindow" xml:space="preserve"><value>Fenster schließen</value></data>
   <data name="Bar_DeleteGroup" xml:space="preserve"><value>Gruppe auflösen</value></data>
-  <data name="Bar_Failed" xml:space="preserve"><value>Die IDX-Leiste konnte nicht gestartet werden. Stattdessen wird die Windows-Taskleiste verwendet.</value></data>
+  <data name="Bar_Failed" xml:space="preserve"><value>Die IDX-Leiste konnte nicht gestartet werden ({0}). Stattdessen wird die Windows-Taskleiste verwendet.
+
+Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_GroupColor" xml:space="preserve"><value>Gruppenfarbe</value></data>
   <data name="Bar_GroupName" xml:space="preserve"><value>Name der Gruppe</value></data>
   <data name="Bar_HiddenIcons" xml:space="preserve"><value>Ausgeblendete Symbole anzeigen</value></data>
@@ -231,6 +233,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>Die Leiste erscheint, wenn die Maus den Bildschirmrand berührt.</value></data>
   <data name="Set_BarCredits" xml:space="preserve"><value>Die IDX-Leiste nutzt ManagedShell (Apache-Lizenz 2.0) für Fensterliste und Infobereich.</value></data>
   <data name="Set_BarEdge" xml:space="preserve"><value>Position auf dem Bildschirm</value></data>
+  <data name="Set_BarEdge_Desc" xml:space="preserve"><value>Unten, oben, links oder rechts. Beim ersten Start übernimmt die IDX-Leiste die Seite der Windows-Taskleiste.</value></data>
   <data name="Set_BarEffects_Desc" xml:space="preserve"><value>Das Material richtet sich nach „Aussehen“. Unten lässt es sich je nach Situation ändern.</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Fenster derselben App zusammenfassen</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Angeheftete Apps und Gruppen</value></data>
