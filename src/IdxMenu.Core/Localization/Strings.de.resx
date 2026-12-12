@@ -235,6 +235,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarEdge" xml:space="preserve"><value>Position auf dem Bildschirm</value></data>
   <data name="Set_BarEdge_Desc" xml:space="preserve"><value>Unten, oben, links oder rechts. Beim ersten Start übernimmt die IDX-Leiste die Seite der Windows-Taskleiste.</value></data>
   <data name="Set_BarEffects_Desc" xml:space="preserve"><value>Das Material richtet sich nach „Aussehen“. Unten lässt es sich je nach Situation ändern.</value></data>
+  <data name="Set_BarExplorerSpace" xml:space="preserve"><value>Die versteckte Windows-Taskleiste (Seite: {0}) hält ihren Platz weiter frei, maximierte Fenster lassen dort einen Streifen. Schalte in den Windows-Einstellungen „Taskleiste automatisch ausblenden“ ein oder setze die IDX-Leiste auf dieselbe Seite.</value></data>
+  <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows-Taskleisteneinstellungen</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Fenster derselben App zusammenfassen</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Angeheftete Apps und Gruppen</value></data>
   <data name="Set_BarGroups_Desc" xml:space="preserve"><value>Tipp: Apps in der Leiste aufeinanderziehen oder Rechtsklick auf eine App → „Zu Gruppe hinzufügen“.</value></data>

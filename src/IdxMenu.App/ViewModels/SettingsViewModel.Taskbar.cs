@@ -25,6 +25,8 @@ public sealed partial class SettingsViewModel
             Set(value, s => s.Taskbar.Mode, (s, v) => s.Taskbar.Mode = v, rebuild: false);
             OnPropertyChanged(nameof(IsIdxBar));
             OnPropertyChanged(nameof(IsWindowsTaskbar));
+            OnPropertyChanged(nameof(ShowExplorerSpaceHint));
+            OnPropertyChanged(nameof(ExplorerSpaceHint));
             RebuildBarItems(); // the first start imports the Windows pins
         }
     }
@@ -45,7 +47,29 @@ public sealed partial class SettingsViewModel
     /// <summary>The gap between islands only matters for the island layout.</summary>
     public bool BarHasIslands => B.Layout == BarLayoutKind.Islands;
 
-    public BarEdge BarEdge { get => B.Edge; set => Set(value, s => s.Taskbar.Bar.Edge, (s, v) => s.Taskbar.Bar.Edge = v, rebuild: false); }
+    public BarEdge BarEdge
+    {
+        get => B.Edge;
+        set
+        {
+            Set(value, s => s.Taskbar.Bar.Edge, (s, v) => s.Taskbar.Bar.Edge = v, rebuild: false);
+            OnPropertyChanged(nameof(ShowExplorerSpaceHint));
+            OnPropertyChanged(nameof(ExplorerSpaceHint));
+        }
+    }
+
+    /// <summary>
+    /// The hidden Windows taskbar keeps its space on another edge than the IDX bar (some Windows versions ignore the
+    /// auto-hide request): maximized windows leave a strip there, which only the Windows setting can free.
+    /// </summary>
+    public bool ShowExplorerSpaceHint =>
+        IsIdxBar && Platform.Visuals.TaskbarInfo.Saved is { AutoHide: false } t && t.Edge.ToString() != B.Edge.ToString();
+
+    public string ExplorerSpaceHint =>
+        Platform.Visuals.TaskbarInfo.Saved is { } t ? Loc.Format("Set_BarExplorerSpace", Loc.Get("BarEdge_" + t.Edge)) : string.Empty;
+
+    [RelayCommand]
+    private void OpenWindowsTaskbarSettings() => Platform.Shell.Launcher.Launch("ms-settings:taskbar");
     public BarAlignment BarAlignment { get => B.Alignment; set => Set(value, s => s.Taskbar.Bar.Alignment, (s, v) => s.Taskbar.Bar.Alignment = v, rebuild: false); }
     public int BarSize { get => B.Size; set => Set(value, s => s.Taskbar.Bar.Size, (s, v) => s.Taskbar.Bar.Size = v, rebuild: false); }
     public int BarIconSize { get => B.IconSize; set => Set(value, s => s.Taskbar.Bar.IconSize, (s, v) => s.Taskbar.Bar.IconSize = v, rebuild: false); }

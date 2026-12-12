@@ -235,6 +235,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarEdge" xml:space="preserve"><value>Position on screen</value></data>
   <data name="Set_BarEdge_Desc" xml:space="preserve"><value>Bottom, top, left or right. The first time, the IDX bar goes where the Windows taskbar was.</value></data>
   <data name="Set_BarEffects_Desc" xml:space="preserve"><value>The material follows “Appearance”. Below you can change it depending on the situation.</value></data>
+  <data name="Set_BarExplorerSpace" xml:space="preserve"><value>The hidden Windows taskbar (edge: {0}) still keeps its space, so maximized windows leave a strip there. Turn on “Automatically hide the taskbar” in the Windows settings, or put the IDX bar on the same edge.</value></data>
+  <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows taskbar settings</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Combine windows of the same app</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Pinned apps and groups</value></data>
   <data name="Set_BarGroups_Desc" xml:space="preserve"><value>Tip: drag apps onto each other in the bar, or right-click an app → “Add to group”.</value></data>

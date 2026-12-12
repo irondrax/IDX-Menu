@@ -393,4 +393,6 @@ S = {
 "Set_IncludePrereleases": ("Offer pre-release versions", "Vorabversionen anbieten"),
 "Tray_InstallUpdate": ("Install update to version {0}", "Update auf Version {0} installieren"),
 "Set_BarEdge_Desc": ("Bottom, top, left or right. The first time, the IDX bar goes where the Windows taskbar was.", "Unten, oben, links oder rechts. Beim ersten Start übernimmt die IDX-Leiste die Seite der Windows-Taskleiste."),
+"Set_BarExplorerSpace": ("The hidden Windows taskbar (edge: {0}) still keeps its space, so maximized windows leave a strip there. Turn on “Automatically hide the taskbar” in the Windows settings, or put the IDX bar on the same edge.", "Die versteckte Windows-Taskleiste (Seite: {0}) hält ihren Platz weiter frei, maximierte Fenster lassen dort einen Streifen. Schalte in den Windows-Einstellungen „Taskleiste automatisch ausblenden“ ein oder setze die IDX-Leiste auf dieselbe Seite."),
+"Set_BarExplorerSpace_Button": ("Windows taskbar settings", "Windows-Taskleisteneinstellungen"),
 }

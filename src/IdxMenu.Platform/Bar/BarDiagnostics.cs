@@ -50,14 +50,7 @@ public static class BarDiagnostics
         var tray = Taskbar.WindowInfo.FindExplorerTray();
         if (tray == IntPtr.Zero) return "Windows taskbar: not found";
         GetWindowRect(tray, out var r);
-        var saved = "?";
-        try
-        {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3");
-            if (key?.GetValue("Settings") is byte[] { Length: > 12 } bytes)
-                saved = $"auto-hide {((bytes[8] & 1) != 0 ? "on" : "off")}, edge {bytes[12]} (0 left, 1 top, 2 right, 3 bottom)";
-        }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException) { }
+        var saved = Visuals.TaskbarInfo.Saved is { } t ? $"auto-hide {(t.AutoHide ? "on" : "off")}, edge {t.Edge}" : "?";
         return $"Windows taskbar: window {r.Left},{r.Top}-{r.Right},{r.Bottom}, visible {IsWindowVisible(tray)}, saved {saved}";
     }
 

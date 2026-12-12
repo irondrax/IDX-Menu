@@ -153,6 +153,9 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Infobereich: App-Symbole (Klick, Rechtsklick), ausgeblendete Symbole, Akku/Netzwerk/Lautstärke, Uhr
 - [ ] Vollbild-Video/Spiel → Leiste verschwindet; Explorer neu starten → Leiste bleibt, Windows-Leiste bleibt verborgen
 - [ ] IDX-Menu per Task-Manager „Task beenden“ → Windows-Taskleiste erscheint wieder
+- [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
+      kein Flackern; `bar.log` zeigt „others reserve … px“
+- [ ] IDX-Leiste an einer anderen Seite: Hinweis auf der Taskleisten-Seite, Knopf öffnet die Windows-Taskleisteneinstellungen
 - [ ] Info → „Nach Updates suchen“ (aktuell bzw. neue Version); „Version … installieren“ → Neustart mit neuer Version,
       `*.old-update`-Dateien sind nach dem Start verschwunden; Tray-Menü zeigt das Update ebenfalls
 - [ ] Arbeitsspeicher im Task-Manager nach einigen Minuten Leerlauf (Ziel: unter ~90 MB)

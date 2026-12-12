@@ -10,11 +10,7 @@ internal static partial class NativeMethods
     public const int ABS_AUTOHIDE = 0x1, ABS_ALWAYSONTOP = 0x2;
     public const int ABN_STATECHANGE = 0x0, ABN_POSCHANGED = 0x1, ABN_FULLSCREENAPP = 0x2;
     public const int WM_SETTINGCHANGE = 0x001A;
-    public const uint SPI_SETWORKAREA = 0x002F, SPIF_SENDCHANGE = 0x2;
-
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool SystemParametersInfo(uint action, uint param, ref ScreenRect rect, uint winIni);
+    public const uint SPI_SETWORKAREA = 0x002F;
 
     public const int WS_POPUP = unchecked((int)0x80000000);
     public const int WS_EX_TRANSPARENT = 0x00000020;

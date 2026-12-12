@@ -9,6 +9,10 @@ namespace IdxMenu.Platform.Bar;
 
 /// <summary>
 /// Reserves a band at one edge of a monitor (SHAppBarMessage), so maximized windows stop at the IDX bar.
+/// Space that others already reserve at that edge is shared, not stacked (see <see cref="EdgeReserve"/>):
+/// some Windows versions ignore the auto-hide request, so the hidden Windows taskbar keeps its band – the IDX bar
+/// then sits inside it and only adds what is missing. The work area itself is never changed directly: Explorer
+/// resets it at once, and fighting over it made maximized windows flicker.
 /// Uses its own invisible tool window, independent of the island windows that come and go.
 /// </summary>
 public sealed class AppBarReservation : IDisposable
@@ -17,16 +21,16 @@ public sealed class AppBarReservation : IDisposable
 
     private readonly HwndSource _window;
     private readonly BarMonitor _monitor;
+    private readonly DispatcherTimer _recheck;
     private BarEdge _edge = BarEdge.Bottom;
-    private int _thickness;
+    private int _wanted;    // band the bar needs (px)
+    private int _reserved;  // band reserved by this window right now (px)
     private bool _registered;
     private bool _applying;
-    private int _corrections;
-    private DateTime _correctionWindow;
-    private readonly DispatcherTimer _recheck;
     private int _rechecks;
+    private string? _lastLog;
 
-    /// <summary>Raised when a full screen app opens (true) or closes (false) on any monitor.</summary>
+    /// <summary>Raised when a full screen app opens (true) or closes (false) on any monitor (only while a band is reserved).</summary>
     public event EventHandler<bool>? FullScreenChanged;
 
     public AppBarReservation(BarMonitor monitor)
@@ -45,13 +49,11 @@ public sealed class AppBarReservation : IDisposable
         _window = new HwndSource(parameters);
         _window.AddHook(WndProc);
 
-        // The Windows taskbar gives up its space only a moment after it is hidden, and Windows does not always tell
-        // the other app bars. Until then the shell puts this band next to it (a gap as wide as the taskbar
-        // between maximized windows and the IDX bar), so look again a few times after registering.
+        // Hiding the Windows taskbar changes the work area a moment later: look again a few times after starting.
         _recheck = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(700) };
         _recheck.Tick += (_, _) =>
         {
-            SetPosition();
+            Update();
             if (++_rechecks >= 6) _recheck.Stop();
         };
     }
@@ -61,31 +63,64 @@ public sealed class AppBarReservation : IDisposable
     /// <summary>Reserves <paramref name="thicknessPx"/> physical pixels at the edge (0 = release).</summary>
     public void Reserve(BarEdge edge, int thicknessPx)
     {
+        if (edge != _edge) SetBand(0); // a band at the old edge would be counted wrongly
         _edge = edge;
-        _thickness = Math.Max(0, thicknessPx);
-        if (_thickness == 0)
+        _wanted = Math.Max(0, thicknessPx);
+        if (_wanted == 0)
         {
             Release();
             return;
         }
-        if (!_registered)
-        {
-            var data = NewData();
-            data.uCallbackMessage = CallbackMessage;
-            _registered = SHAppBarMessage(ABM_NEW, ref data) != IntPtr.Zero;
-            if (!_registered) return;
-        }
-        SetPosition();
+        Update();
         _rechecks = 0;
         _recheck.Start();
     }
 
-    private void SetPosition()
+    /// <summary>Reserves what is missing at the edge, given what others reserve there now.</summary>
+    private void Update()
     {
-        if (!_registered || _applying) return;
+        if (_applying || _wanted == 0) return;
+        var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        if (!GetMonitorInfo(_monitor.Handle, ref info)) return;
+        var m = info.rcMonitor;
+        var w = info.rcWork;
+        var deficit = EdgeReserve.Deficit(_edge, (m.Left, m.Top, m.Right, m.Bottom), (w.Left, w.Top, w.Right, w.Bottom));
+        var needed = EdgeReserve.Needed(_wanted, deficit, _reserved);
+
+        var log = $"edge {_edge} on monitor {m.Left},{m.Top}-{m.Right},{m.Bottom}: others reserve {Math.Max(0, deficit - _reserved)} px, IDX bar reserves {needed} px (wants {_wanted})";
+        if (log != _lastLog)
+        {
+            _lastLog = log;
+            BarDiagnostics.Write(log);
+        }
+
+        if (needed != _reserved || (needed > 0 && !_registered)) SetBand(needed);
+    }
+
+    private void SetBand(int band)
+    {
         _applying = true;
         try
         {
+            if (band == 0)
+            {
+                if (_registered)
+                {
+                    var remove = NewData();
+                    SHAppBarMessage(ABM_REMOVE, ref remove);
+                    _registered = false;
+                }
+                _reserved = 0;
+                return;
+            }
+            if (!_registered)
+            {
+                var create = NewData();
+                create.uCallbackMessage = CallbackMessage;
+                _registered = SHAppBarMessage(ABM_NEW, ref create) != IntPtr.Zero;
+                if (!_registered) return;
+            }
+
             var data = NewData();
             var b = _monitor.Bounds;
             data.uEdge = _edge switch
@@ -98,77 +133,34 @@ public sealed class AppBarReservation : IDisposable
             data.rc = b;
             switch (_edge)
             {
-                case BarEdge.Top: data.rc.Bottom = b.Top + _thickness; break;
-                case BarEdge.Left: data.rc.Right = b.Left + _thickness; break;
-                case BarEdge.Right: data.rc.Left = b.Right - _thickness; break;
-                default: data.rc.Top = b.Bottom - _thickness; break;
+                case BarEdge.Top: data.rc.Bottom = b.Top + band; break;
+                case BarEdge.Left: data.rc.Right = b.Left + band; break;
+                case BarEdge.Right: data.rc.Left = b.Right - band; break;
+                default: data.rc.Top = b.Bottom - band; break;
             }
-            // Let the shell move the band away from other app bars at the same edge, then keep our thickness.
+            // The shell moves the band inside other app bars at this edge; keep its thickness.
             SHAppBarMessage(ABM_QUERYPOS, ref data);
             switch (_edge)
             {
-                case BarEdge.Top: data.rc.Bottom = data.rc.Top + _thickness; break;
-                case BarEdge.Left: data.rc.Right = data.rc.Left + _thickness; break;
-                case BarEdge.Right: data.rc.Left = data.rc.Right - _thickness; break;
-                default: data.rc.Top = data.rc.Bottom - _thickness; break;
+                case BarEdge.Top: data.rc.Bottom = data.rc.Top + band; break;
+                case BarEdge.Left: data.rc.Right = data.rc.Left + band; break;
+                case BarEdge.Right: data.rc.Left = data.rc.Right - band; break;
+                default: data.rc.Top = data.rc.Bottom - band; break;
             }
             SHAppBarMessage(ABM_SETPOS, ref data);
+            _reserved = band;
         }
         finally
         {
             _applying = false;
         }
-        EnsureWorkArea();
     }
-
-    /// <summary>
-    /// Maximized windows must reach the bar. Some taskbar tools (e.g. ones that put the Windows taskbar on the
-    /// right) keep its space reserved even while it is hidden and set to auto-hide, so the work area ends a
-    /// taskbar's width before the IDX bar. Then the work area is corrected directly – only at the bar's edge,
-    /// and only a few times in a row, so this never fights with another program.
-    /// </summary>
-    private void EnsureWorkArea()
-    {
-        if (!_registered || _thickness == 0) return;
-        var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-        if (!GetMonitorInfo(_monitor.Handle, ref info)) return;
-        var b = info.rcMonitor;
-        var work = info.rcWork;
-        var wanted = work;
-        switch (_edge)
-        {
-            case BarEdge.Top: if (work.Top > b.Top + _thickness) wanted.Top = b.Top + _thickness; break;
-            case BarEdge.Left: if (work.Left > b.Left + _thickness) wanted.Left = b.Left + _thickness; break;
-            case BarEdge.Right: if (work.Right < b.Right - _thickness) wanted.Right = b.Right - _thickness; break;
-            default: if (work.Bottom < b.Bottom - _thickness) wanted.Bottom = b.Bottom - _thickness; break;
-        }
-        if (wanted.Equals(work)) return;
-
-        var now = DateTime.UtcNow;
-        if (now - _correctionWindow > TimeSpan.FromSeconds(30))
-        {
-            _correctionWindow = now;
-            _corrections = 0;
-        }
-        if (++_corrections > 5)
-        {
-            if (_corrections == 6)
-                BarDiagnostics.Write($"work area: giving up after 5 corrections (something keeps resetting it to {Format(work)})");
-            return;
-        }
-        BarDiagnostics.Write($"work area {Format(work)} → {Format(wanted)} (monitor {Format(b)}, edge {_edge}, band {_thickness}px); {BarDiagnostics.TaskbarState()}");
-        SystemParametersInfo(SPI_SETWORKAREA, 0, ref wanted, SPIF_SENDCHANGE);
-    }
-
-    private static string Format(ScreenRect r) => $"{r.Left},{r.Top}-{r.Right},{r.Bottom}";
 
     public void Release()
     {
         _recheck.Stop();
-        if (!_registered) return;
-        var data = NewData();
-        SHAppBarMessage(ABM_REMOVE, ref data);
-        _registered = false;
+        _wanted = 0;
+        SetBand(0);
     }
 
     private APPBARDATA NewData() => new() { cbSize = Marshal.SizeOf<APPBARDATA>(), hWnd = _window.Handle };
@@ -181,7 +173,7 @@ public sealed class AppBarReservation : IDisposable
             {
                 case ABN_STATECHANGE: // e.g. the Windows taskbar switched to auto-hide and freed its space
                 case ABN_POSCHANGED:
-                    SetPosition();
+                    Update();
                     break;
                 case ABN_FULLSCREENAPP:
                     FullScreenChanged?.Invoke(this, lParam != IntPtr.Zero);
@@ -192,7 +184,7 @@ public sealed class AppBarReservation : IDisposable
         else if (msg == WM_SETTINGCHANGE && wParam.ToInt64() == SPI_SETWORKAREA && !_applying)
         {
             BarDiagnostics.CountWorkAreaChange();
-            EnsureWorkArea(); // someone changed the work area: still reaching the bar?
+            Update(); // others changed their space (e.g. auto-hide switched in Windows)
         }
         return IntPtr.Zero;
     }

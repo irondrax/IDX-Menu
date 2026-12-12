@@ -91,6 +91,14 @@
                 </s:SettingCard.Footer>
             </s:SettingCard>
 
+            <Border Style="{StaticResource Card}" Visibility="{Binding ShowExplorerSpaceHint, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{loc:Tr Set_BarExplorerSpace_Button}" Command="{Binding OpenWindowsTaskbarSettingsCommand}"
+                            VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphText}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ExplorerSpaceHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
             <s:SettingCard Key="Set_BarEdge" DescriptionKey="Set_BarEdge_Desc" Glyph="&#xE7C4;">
                 <ComboBox Width="200" ItemsSource="{Binding BarEdges}" SelectedItem="{Binding BarEdge}">
                     <ComboBox.ItemTemplate>

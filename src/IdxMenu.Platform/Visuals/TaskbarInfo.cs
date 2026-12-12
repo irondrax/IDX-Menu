@@ -27,6 +27,34 @@ public static class TaskbarInfo
         }
     }
 
+    /// <summary>
+    /// Edge and auto-hide as Explorer saved them (StuckRects3). Unlike app bar queries this is not answered by
+    /// ManagedShell while the IDX bar runs.
+    /// </summary>
+    public static (TaskbarEdge Edge, bool AutoHide)? Saved
+    {
+        get
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3");
+                if (key?.GetValue("Settings") is not byte[] { Length: > 12 } bytes) return null;
+                var edge = bytes[12] switch
+                {
+                    0 => TaskbarEdge.Left,
+                    1 => TaskbarEdge.Top,
+                    2 => TaskbarEdge.Right,
+                    _ => TaskbarEdge.Bottom,
+                };
+                return (edge, (bytes[8] & 1) != 0);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException)
+            {
+                return null;
+            }
+        }
+    }
+
     /// <summary>True when the taskbar icons are centered (Windows 11 default).</summary>
     public static bool IsCentered
     {
