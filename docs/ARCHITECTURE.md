@@ -25,6 +25,11 @@ Platform independent and covered by `tests/IdxMenu.Core.Tests`.
 - **Catalog** – `AppCatalog` keeps the app list, a JSON cache for instant start, folder tree and categories.
   The actual enumeration is behind `IAppIndexer`.
 - **Localization** – `Strings.resx` / `Strings.de.resx`, `Loc` with runtime language switching.
+- **IDX bar** (`Taskbar/Bar`) – `BarSettings` (mode, layout, edge, sizes, pinned `BarItem`s and named groups),
+  `BarModel` (merges pins, groups and running windows by AppUserModelID or executable path),
+  `BarLayout` (island/dock/full-width rectangles per monitor), `BarItemsEditor` (pin, group, move).
+- **Settings UI support** – `Presets` (ready-made looks), `SettingsIndex` (settings search),
+  `SettingsDefaults` ("restore defaults" per page).
 
 ## IdxMenu.Platform (`net10.0-windows`)
 
@@ -67,6 +72,29 @@ WinEvent hooks ─► DesktopWatcher ─► per-monitor MonitorActivity ─► T
   message-only window (`IdxMenu.TaskbarTap.1`) and watches the IDX-Menu process, restoring the background when
   IDX-Menu exits or crashes.
 
+## IDX bar
+
+```
+ManagedShell (window list, tray, hide Explorer taskbar) ─► BarShell ─► BarController ─► BarHost per monitor
+                                                                         │                 └─ IslandWindow ×1–3
+                         BarModel / BarLayout (Core) ◄───────────────────┘                    (Start · Apps · Tray)
+```
+
+- `BarShell` (Platform) is the only place that touches ManagedShell (Apache-2.0). It turns
+  `ApplicationWindow`s into Core `RunningWindow`s (debounced), forwards tray icon mouse input,
+  hides/shows the Explorer taskbar and reports full-screen apps. ManagedShell's tray service creates its own
+  `Shell_TrayWnd` in our process, so Explorer lookups use `WindowInfo.FindExplorerTray()`.
+- `BarController` (App) starts/stops the bar for `TaskbarMode.IdxBar`, rebuilds it only when bar settings change,
+  handles clicks, pins, groups, drag & drop and the live preview (`PreviewController`, DWM thumbnails via
+  `WindowThumbnail`). The start menu asks it for a `MenuAnchor` to open above the start island.
+- `BarHost` places one window per island (or one for dock/full width) in physical pixels, reserves screen space
+  with its own `AppBarReservation` (`SHAppBarMessage`), auto-hides and hides for full-screen apps.
+  Islands are WPF windows with DWM backdrops (`WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE`).
+- Crash safety: while the bar runs, `TaskbarStyler` sets the `TapHideTaskbar` flag in the Explorer helper with
+  the original auto-hide state. When the flag is cleared or the IDX-Menu process disappears, the helper shows
+  `Shell_TrayWnd`/`Shell_SecondaryTrayWnd` again and restores the state. `ProcessExit`/`UnhandledException`
+  also restore it.
+
 ## IdxMenu.App (`net10.0-windows`, WPF)
 
 - `App.xaml.cs` is the composition root: single instance, settings, catalog, hooks, tray, timers.
@@ -77,7 +105,10 @@ WinEvent hooks ─► DesktopWatcher ─► per-monitor MonitorActivity ─► T
 - `ThemeManager` writes all colours, radii and sizes as dynamic resources, so appearance changes
   apply live.
 - `SettingsWindow` uses the WPF Fluent theme (`ThemeMode`) and binds to `SettingsViewModel`;
-  every change is saved (debounced) and applied immediately.
+  every change is saved (debounced) and applied immediately. Pages live in `Views/Settings` and are created on
+  first visit. Each option is a `SettingCard` (title/description keys, `IsAdvanced`); an inherited
+  `SettingCard.ShowAdvanced` flag switches between the simple and the advanced view. The search jumps to the card
+  whose `Key` matches the `SettingsIndex` entry. `ColorSwatchPicker` replaces hex input.
 
 ## Memory
 

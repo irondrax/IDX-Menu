@@ -2,18 +2,21 @@
 
 Ein schlanker, stark anpassbarer Ersatz für das Startmenü von **Windows 11** – inspiriert von
 Stardock Start11 v3 und KDE Plasma (Kickoff, Application Dashboard, KRunner).
-Dazu kommt eine anpassbare Taskleiste à la TranslucentTB.
+Dazu kommen eine anpassbare Windows-Taskleiste à la TranslucentTB und die **IDX-Leiste** – eine eigene
+Taskleiste mit schwebenden Inseln, benannten App-Gruppen und Live-Vorschau.
 
-> Status: **Meilenstein 2** (Version 0.2.0, Vorabversion) – Startmenü + Taskleisten-Effekte. Siehe [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Meilenstein 3** (Version 0.3.0, Vorabversion) – IDX-Leiste, Glas-Thema, neuer Menüstil
+> „Windows 11 (aktuell)“ und neue Einstellungen. Siehe [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Funktionen
 
 - **Ersetzt das Original-Startmenü**: Die Win-Taste, ein Klick auf den Startknopf und Strg+Esc öffnen IDX-Menu.
   Tastenkombinationen wie Win+E oder Win+R funktionieren weiterhin. **Umschalt+Win** (einstellbar) oder der
   Eintrag im Tray-Menü öffnen das Original.
-- **Fünf Menü-Stile**, live umschaltbar:
+- **Sechs Menü-Stile**, live umschaltbar:
   | Stil | Beschreibung |
   |---|---|
+  | Windows 11 (aktuell) | Wie das neue Startmenü: eine scrollbare Seite mit Angeheftet, Empfohlen und „Alle“ als Kategorien, Raster oder Liste |
   | Modern | Windows 11, verbessert: Pin-Seiten, Ordner, „Alle Apps“, Empfohlen/zuletzt verwendet |
   | Windows 10 | App-Liste links, frei anordenbare Kachelgruppen (klein/mittel/breit/groß) |
   | Windows 7 | Zweispaltig: Programme + „Alle Programme“-Baum, rechts Orte und Systemlinks |
@@ -24,8 +27,25 @@ Dazu kommt eine anpassbare Taskleiste à la TranslucentTB.
   Komplett per Tastatur bedienbar (Pfeiltasten, Enter, Esc).
 - **Pins, Ordner & Kacheln** per Drag & Drop sortieren, Kontextmenü mit „Als Administrator ausführen“,
   „Dateispeicherort öffnen“, „Deinstallieren“, „Ausblenden“.
-- **Aussehen**: Hell/Dunkel/System, Acrylic, Mica, Blur oder Vollton, Deckkraft, Akzentfarbe
+- **Aussehen**: Hell/Dunkel/System, **Glas**, Acryl, Mica, Blur oder Vollton, Deckkraft, Akzentfarbe
   (System oder eigene), Eckenradius, Icon-/Schrift-/Menügröße, Position (folgt Taskleiste, links, zentriert).
+  Glas ist klares Acryl mit hellem Kantenlicht und sanftem Glanz – für Menü, IDX-Leiste und Vorschau.
+- **IDX-Leiste (eigene Taskleiste)**, ersetzt auf Wunsch die Windows-Taskleiste:
+  - Form: **Inseln** (Start · Apps · Infobereich schweben getrennt), **Dock** oder **durchgehend**;
+    an jedem Bildschirmrand, auf allen Monitoren, abgerundet oder eckig, automatisch ausblenden
+  - Angeheftete Apps und **benannte, farbige Gruppen** – per Drag & Drop oder Rechtsklick
+    („Neue Gruppe mit dieser App“, „Zu Gruppe hinzufügen“, umbenennen, Farbe)
+  - Laufende Fenster mit Anzeige, Klick wechselt/minimiert, Mittelklick öffnet ein neues Fenster
+  - **Live-Vorschau** beim Darüberfahren (echte Fenster-Miniaturen, Schließen-Knopf)
+  - Infobereich mit App-Symbolen, Netzwerk, Lautstärke, Akku, Uhr und Datum; Klick öffnet
+    Schnelleinstellungen bzw. Benachrichtigungen
+  - Übernimmt beim ersten Start die angehefteten Apps der Windows-Taskleiste; „An Taskleiste anheften“
+    auch im Startmenü
+  - Die Windows-Taskleiste kommt beim Beenden – auch nach einem Absturz – automatisch zurück
+- **Einstellungen für alle**: Vorlagen mit Vorschau („Windows 11“, „Glas-Dock“, „Inseln“, „Klassisch 7“,
+  „Kacheln 10“, „KDE Plasma“, „Minimal“), verständliche Karten mit Erklärung, einfache Ansicht mit
+  Schalter „Erweiterte Optionen anzeigen“, Suche in den Einstellungen, Farbfelder statt Hex-Codes und
+  „Standard wiederherstellen“ je Seite.
 - **Taskleiste wie TranslucentTB**: durchsichtig, Weichzeichner, Acryl oder deckend – mit eigener Farbe und
   Deckkraft, getrennt nach Situation: Desktop, sichtbares Fenster, maximiertes Fenster, Startmenü, Windows-Suche
   und Aufgabenansicht offen. Auf Wunsch je Monitor, optional ohne die Linie am oberen Rand.
@@ -35,7 +55,7 @@ Dazu kommt eine anpassbare Taskleiste à la TranslucentTB.
 
 ## Systemvoraussetzungen
 
-- Windows 11 (22H2 oder neuer empfohlen; Mica/Acrylic benötigen Build 22621+), x64 oder ARM64
+- Windows 11 (22H2 oder neuer empfohlen; Mica/Acryl/Glas benötigen Build 22621+), x64 oder ARM64
 - [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 ## Installation
@@ -45,7 +65,8 @@ Dazu kommt eine anpassbare Taskleiste à la TranslucentTB.
    z. B. `%LocalAppData%\Programs\IDX-Menu`. Alternativ selbst bauen, siehe unten.
 2. `IDX-Menu.exe` starten. Das Symbol erscheint im Infobereich der Taskleiste.
 3. In den Einstellungen (Rechtsklick auf das Tray-Symbol) „Mit Windows starten“ aktivieren.
-4. Optional: Unter *Taskleiste* „Taskleiste anpassen“ einschalten.
+4. Auf der Seite *Übersicht* eine Vorlage wählen – oder unter *Taskleiste* zwischen Windows-Taskleiste
+   (mit Effekten) und IDX-Leiste wechseln.
 
 ### Hinweis zur Taskleiste (Windows 11 22H2 und neuer)
 
@@ -93,11 +114,13 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Win-Taste öffnet/schließt IDX-Menu; Win+E, Win+R, Win+D funktionieren unverändert
 - [ ] Umschalt+Win und Tray → „Windows-Startmenü öffnen“ öffnen das Original
 - [ ] Klick auf den Startknopf (zentriert und links ausgerichtete Taskleiste, zweiter Monitor)
-- [ ] Alle fünf Stile in den Einstellungen umschalten, Vorschau-Knopf
+- [ ] Alle sechs Stile in den Einstellungen umschalten, Vorschau-Knopf
+- [ ] Stil „Windows 11 (aktuell)“: Angeheftet „Alle anzeigen“, Empfohlen aus/an, Alle als Kategorie/Raster/Liste,
+      Kategorie öffnen und mit Esc schließen
 - [ ] Suche: App-Name, Tippfehler/Abkürzung (z. B. „vsc“), `=5*7`, `>cmd`, „Bluetooth“ (Einstellungsseite)
 - [ ] Pins: anheften, lösen, per Drag & Drop sortieren, Ordner bilden und umbenennen
 - [ ] Windows-10-Stil: Kacheln verschieben, Größe ändern, Gruppen umbenennen
-- [ ] Hell/Dunkel/System, Acrylic/Mica/Blur/Vollton, eigene Akzentfarbe
+- [ ] Hell/Dunkel/System, Glas/Acryl/Mica/Blur/Vollton, eigene Akzentfarbe über Farbfelder und „Eigene Farbe“
 - [ ] Sprache Deutsch/Englisch live umschalten
 - [ ] Energie: Sperren, Abmelden, Energiesparen, Neustart, Herunterfahren
 - [ ] Neue App installieren → erscheint nach wenigen Sekunden im Menü
@@ -108,6 +131,17 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Linie oben ausblenden; Hell/Dunkel wechseln
 - [ ] Explorer im Task-Manager neu starten → Effekt kommt nach wenigen Sekunden zurück
 - [ ] IDX-Menu beenden (auch per Task-Manager „Task beenden“) → Taskleiste sieht wieder normal aus
+- [ ] Einstellungen: jede Vorlage anwenden, einfache/erweiterte Ansicht, Suche („Glas“, „Uhr“, „Sprache“)
+      springt zur Karte, „Standard wiederherstellen“ je Seite, Einstellungsfenster im Menü-Aussehen
+- [ ] IDX-Leiste einschalten → Windows-Taskleiste verschwindet, angeheftete Apps wurden übernommen
+- [ ] Inseln, Dock, durchgehend; unten/oben/links/rechts; zwei Monitore; automatisch ausblenden
+- [ ] Startmenü öffnet über der Start-Insel; Win-Taste funktioniert weiterhin
+- [ ] Apps starten, Fenster wechseln/minimieren, Mittelklick, mehrere Fenster einer App durchschalten
+- [ ] Gruppe anlegen (App auf App ziehen oder Rechtsklick), umbenennen, Farbe ändern, auflösen
+- [ ] Live-Vorschau beim Darüberfahren, Fenster aus der Vorschau schließen
+- [ ] Infobereich: App-Symbole (Klick, Rechtsklick), ausgeblendete Symbole, Akku/Netzwerk/Lautstärke, Uhr
+- [ ] Vollbild-Video/Spiel → Leiste verschwindet; Explorer neu starten → Leiste bleibt, Windows-Leiste bleibt verborgen
+- [ ] IDX-Menu per Task-Manager „Task beenden“ → Windows-Taskleiste erscheint wieder
 - [ ] Arbeitsspeicher im Task-Manager nach einigen Minuten Leerlauf (Ziel: unter ~90 MB)
 
 ## Projektstruktur
@@ -115,8 +149,8 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 | Projekt | Inhalt |
 |---|---|
 | `src/IdxMenu.Core` | Plattformunabhängig: Modelle, Einstellungen, Suche, Kategorien, Lokalisierung |
-| `src/IdxMenu.Platform` | Windows-Interop: Hooks, App-Index, Icons, Start/Power, DWM-Effekte, Tray |
-| `src/IdxMenu.App` | WPF-Oberfläche: Menüfenster, fünf Stile, Einstellungen |
+| `src/IdxMenu.Platform` | Windows-Interop: Hooks, App-Index, Icons, Start/Power, DWM-Effekte, Tray, IDX-Leiste (AppBar, Vorschau, Systemstatus) |
+| `src/IdxMenu.App` | WPF-Oberfläche: Menüfenster, sechs Stile, IDX-Leiste, Einstellungen |
 | `src/IdxMenu.TaskbarTap` | Native Explorer-Erweiterung (C++/WinRT) für den Taskleistenhintergrund |
 | `tests/IdxMenu.Core.Tests` | xUnit-Tests für den Core |
 
@@ -126,7 +160,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 1. Version in `Directory.Build.props` anheben und Release-Notes unter `docs/releases/vX.Y.Z.md` anlegen.
 2. Auf GitHub unter *Actions* → **Build** → *Run workflow* den Branch wählen und bei
-   „Release erstellen mit diesem Tag“ z. B. `v0.2.0` eintragen.
+   „Release erstellen mit diesem Tag“ z. B. `v0.3.0` eintragen.
 
 Der Workflow baut x64 und ARM64, legt den Tag an und veröffentlicht das Release mit ZIPs und Prüfsummen
 (Versionen unter 1.0 als Vorabversion). Alternativ funktioniert auch ein gepushter Tag `vX.Y.Z` oder ein im
@@ -137,3 +171,9 @@ GitHub-Webinterface angelegtes Release – die Dateien werden dann angehängt.
 IDX-Menu verändert keine Systemdateien. Es fängt Eingaben über Low-Level-Hooks ab und zeigt ein eigenes
 Fenster. Für die Taskleiste wird nur zur Laufzeit die oben beschriebene Erweiterung in den Explorer geladen.
 Wird IDX-Menu beendet, sind sofort wieder das Original-Startmenü und die normale Taskleiste aktiv.
+Mit der IDX-Leiste wird die Windows-Taskleiste nur ausgeblendet und beim Beenden wiederhergestellt.
+
+## Danksagung
+
+Die IDX-Leiste nutzt [ManagedShell](https://github.com/cairoshell/ManagedShell) (Apache License 2.0)
+für Fensterliste, Infobereich und das Ausblenden der Windows-Taskleiste.

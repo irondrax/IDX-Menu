@@ -36,6 +36,8 @@
   <ItemGroup>
     <Resource Include="Assets\idx.png" />
     <Content Include="Assets\idx.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Licenses of bundled third-party libraries (ManagedShell is Apache-2.0). -->
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.IO" />

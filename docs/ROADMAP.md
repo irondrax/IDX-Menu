@@ -8,23 +8,22 @@
 - Aussehen: Theme, Acrylic/Mica/Blur/Vollton, Farben, Größen, Position
 - Einstellungsfenster, Deutsch/Englisch
 
-## Meilenstein 2 – Taskleiste (TranslucentTB-artig) ✅ (dieser Stand)
+## Meilenstein 2 – Taskleiste (TranslucentTB-artig) ✅
 - Effekte über `SetWindowCompositionAttribute` auf `Shell_TrayWnd` und `Shell_SecondaryTrayWnd` (alle Monitore)
 - Sechs Situationen mit eigenem Effekt, Farbe und Deckkraft: Desktop, sichtbares Fenster, maximiertes Fenster,
   Startmenü, Windows-Suche, Aufgabenansicht – einzeln abschaltbar, wahlweise je Monitor
-- Erkennung per `SetWinEventHook`; Explorer-Erweiterung (XAML-Diagnose) blendet ab 22H2 den
-  Windows-Hintergrund und optional die obere Linie aus, mit automatischer Wiederherstellung
-- Offen/Ideen: Energiesparmodus als eigene Situation, eigene Farbe je Monitor, Explorer-Hook statt
-  periodischem Neu-Anwenden (vermeidet kurzes Aufblitzen)
+- Explorer-Erweiterung (XAML-Diagnose) blendet ab 22H2 den Windows-Hintergrund und optional die obere Linie aus
 
-## Meilenstein 3 – Feinschliff Startmenü
-- Eigenes Startknopf-Bild
-- Dateisuche über Windows Search (OLE DB `SystemIndex`)
-- Sprunglisten (zuletzt geöffnete Dateien je App)
-- Themes importieren/exportieren, mehrere Profile
+## Meilenstein 3 – IDX-Leiste, Glas, neue Einstellungen ✅ (dieser Stand)
+- IDX-Leiste als eigene Taskleiste: Inseln, Dock oder durchgehend, jede Kante, alle Monitore, automatisch ausblenden
+- Benannte, farbige App-Gruppen, Drag & Drop, Live-Vorschau (DWM-Miniaturen), Infobereich, Uhr, Systemstatus
+- Absturzsicherung: Explorer-Erweiterung blendet die Windows-Taskleiste wieder ein, wenn IDX-Menu endet
+- Glas-Material, Menüstil „Windows 11 (aktuell)“ (Kategorie/Raster/Liste)
+- Einstellungen mit Vorlagen, einfacher/erweiterter Ansicht, Suche, Farbfeldern, „Standard wiederherstellen“
+
+## Meilenstein 4 – Feinschliff
+- Startmenü: Suche ausbauen (Dateien über Windows Search, Verlauf), Gruppenfarben auch im Startmenü
+- IDX-Leiste: Sprunglisten, Medien-Steuerung in der Vorschau, Benachrichtigungs-Zähler, Dock-Vergrößerung,
+  Widgets (Systemüberwachung, Ordneransicht), mehrere Leisten
+- Eigenes Startknopf-Bild, Themes importieren/exportieren, mehrere Profile
 - Mehr Kachel-Optionen (Live-Inhalte, eigene Bilder, Farben)
-
-## Meilenstein 4 – KDE-Panel-Modus
-- Eigene, schwebende Leiste (Panel) als Alternative zur Windows-Taskleiste
-- Widgets: Uhr, Taskmanager, Systemüberwachung, Ordneransicht
-- Mehrere Panels, beliebige Bildschirmkante
