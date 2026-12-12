@@ -3,498 +3,116 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:IdxMenu.App.Localization"
         xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+        xmlns:s="clr-namespace:IdxMenu.App.Views.Settings"
         Title="{loc:Tr Settings_Title}"
-        Width="980" Height="720" MinWidth="760" MinHeight="520"
+        Width="1040" Height="760" MinWidth="780" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         ThemeMode="System"
-        Icon="pack://application:,,,/Assets/idx.png">
+        Icon="pack://application:,,,/Assets/idx.png"
+        s:SettingCard.ShowAdvanced="{Binding ShowAdvanced}">
     <Window.Resources>
-        <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="16,12" />
-            <Setter Property="Margin" Value="0,0,0,4" />
-        </Style>
-        <Style x:Key="PageTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="28" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="0,0,0,20" />
-        </Style>
-        <Style x:Key="GroupTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="2,18,0,8" />
-        </Style>
-        <Style x:Key="Label" TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Margin" Value="0,0,16,0" />
-        </Style>
-        <Style x:Key="Hint" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="FontSize" Value="12" />
-        </Style>
-        <Style x:Key="ValueText" TargetType="TextBlock">
-            <Setter Property="Width" Value="48" />
-            <Setter Property="TextAlignment" Value="Right" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="8,0,0,0" />
-        </Style>
-        <Style x:Key="GlyphText" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
-            <Setter Property="FontSize" Value="16" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0,0,14,0" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Settings/SettingsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-
-        <DataTemplate x:Key="EditableRow" DataType="{x:Type vm:EditableItem}">
-            <Border Style="{StaticResource Card}" Padding="12,6">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
-                                Visibility="{Binding CanMoveUp, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
-                        </Button>
-                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
-                                Visibility="{Binding CanMoveDown, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
-                        </Button>
-                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding RemoveCommand}" ToolTip="{loc:Tr Btn_Remove}">
-                            <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" />
-                        </Button>
-                    </StackPanel>
-                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
-                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </DockPanel>
-            </Border>
-        </DataTemplate>
+            <Style x:Key="NavGlyph" TargetType="TextBlock" BasedOn="{StaticResource GlyphText}" />
+        </ResourceDictionary>
     </Window.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="260" />
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
-        <!-- Navigation -->
+        <!-- ============================================================ navigation -->
         <DockPanel Margin="12,16,8,16">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,20">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,16">
                 <Image Source="pack://application:,,,/Assets/idx.png" Width="28" Height="28" Margin="0,0,12,0" />
                 <TextBlock Text="IDX-Menu" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
-            <Button DockPanel.Dock="Bottom" Command="{Binding PreviewCommand}" HorizontalAlignment="Stretch" Margin="4,8,4,0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                    <TextBlock Text="{loc:Tr Btn_Preview}" />
-                </StackPanel>
-            </Button>
-            <ListBox SelectedIndex="{Binding PageIndex}" BorderThickness="0" Background="Transparent">
-                <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource GlyphText}" /><TextBlock Text="{loc:Tr Nav_General}" /></StackPanel></ListBoxItem>
-                <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8A9;" Style="{StaticResource GlyphText}" /><TextBlock Text="{loc:Tr Nav_Style}" /></StackPanel></ListBoxItem>
-                <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE790;" Style="{StaticResource GlyphText}" /><TextBlock Text="{loc:Tr Nav_Appearance}" /></StackPanel></ListBoxItem>
-                <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE718;" Style="{StaticResource GlyphText}" /><TextBlock Text="{loc:Tr Nav_Pins}" /></StackPanel></ListBoxItem>
-                <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" Style="{StaticResource GlyphText}" /><TextBlock Text="{loc:Tr Nav_Search}" /></StackPanel></ListBoxItem>
-                <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE90E;" Style="{StaticResource GlyphText}" /><TextBlock Text="{loc:Tr Nav_Taskbar}" /></StackPanel></ListBoxItem>
-                <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE946;" Style="{StaticResource GlyphText}" /><TextBlock Text="{loc:Tr Nav_About}" /></StackPanel></ListBoxItem>
-            </ListBox>
-        </DockPanel>
 
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,16,32,24">
-            <Grid MaxWidth="900" HorizontalAlignment="Stretch">
+            <!-- settings search -->
+            <Grid DockPanel.Dock="Top" Margin="4,0,4,12">
+                <TextBox x:Name="SearchBox" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Padding="32,6,8,6"
+                         PreviewKeyDown="OnSearchKeyDown" AutomationProperties.Name="{loc:Tr Set_SearchBox}" />
+                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" IsHitTestVisible="False"
+                           VerticalAlignment="Center" Margin="11,0,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{loc:Tr Set_SearchBox}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="33,0,0,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}" />
+            </Grid>
 
-                <!-- ============================================================ General -->
-                <StackPanel Visibility="{Binding PageIndex, Converter={StaticResource EqualsToVisibility}, ConverterParameter=0}">
-                    <TextBlock Text="{loc:Tr Nav_General}" Style="{StaticResource PageTitle}" />
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Lang}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{loc:Tr Set_Language}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-
-                    <TextBlock Text="{loc:Tr Set_Behavior}" Style="{StaticResource GroupTitle}" />
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_StartWithWindows}" IsChecked="{Binding StartWithWindows}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_ReplaceWinKey}" IsChecked="{Binding ReplaceWinKey}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_ReplaceStartButton}" IsChecked="{Binding ReplaceStartButton}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_ReplaceCtrlEsc}" IsChecked="{Binding ReplaceCtrlEsc}" /></Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding Modifiers}" SelectedItem="{Binding OriginalModifier}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Mod}" /></DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{loc:Tr Set_OriginalModifier}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_CloseOnFocusLoss}" IsChecked="{Binding CloseOnFocusLoss}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_HideUninstallers}" IsChecked="{Binding HideUninstallers}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_ShowRecent}" IsChecked="{Binding ShowRecentFiles}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_ShowMostUsed}" IsChecked="{Binding ShowMostUsed}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_SwitchOnHover}" IsChecked="{Binding SwitchCategoryOnHover}" /></Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding TrimMemoryAfterSeconds}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="300" TickFrequency="10" IsSnapToTickEnabled="True"
-                                    Value="{Binding TrimMemoryAfterSeconds}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_TrimMemory}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                </StackPanel>
-
-                <!-- ============================================================ Style -->
-                <StackPanel Visibility="{Binding PageIndex, Converter={StaticResource EqualsToVisibility}, ConverterParameter=1}">
-                    <TextBlock Text="{loc:Tr Nav_Style}" Style="{StaticResource PageTitle}" />
-                    <ListBox ItemsSource="{Binding Styles}" SelectedItem="{Binding Style}" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Stretch"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseWheel="OnListMouseWheel">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel>
-                                    <TextBlock DockPanel.Dock="Right" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"
-                                               Visibility="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource BoolToVisibility}}" />
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style}" FontWeight="SemiBold" />
-                                        <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style:Desc}" Style="{StaticResource Hint}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-
-                    <TextBlock Text="{loc:Tr Set_Layout}" Style="{StaticResource GroupTitle}" />
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding PinnedColumns}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="3" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PinnedColumns}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_PinnedColumns}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding PinnedRows}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PinnedRows}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_PinnedRows}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding RecentCount}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding RecentCount}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_RecentCount}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding MostUsedCount}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MostUsedCount}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_MostUsedCount}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding DashboardIconSize}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="32" Maximum="128" TickFrequency="8" IsSnapToTickEnabled="True" Value="{Binding DashboardIconSize}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_DashboardIconSize}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                </StackPanel>
-
-                <!-- ============================================================ Appearance -->
-                <StackPanel Visibility="{Binding PageIndex, Converter={StaticResource EqualsToVisibility}, ConverterParameter=2}">
-                    <TextBlock Text="{loc:Tr Nav_Appearance}" Style="{StaticResource PageTitle}" />
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <ComboBox DockPanel.Dock="Right" Width="240" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Theme}" /></DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{loc:Tr Set_Theme}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <ComboBox DockPanel.Dock="Right" Width="240" ItemsSource="{Binding Backdrops}" SelectedItem="{Binding Backdrop}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Backdrop}" /></DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{loc:Tr Set_Backdrop}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding TintOpacity, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding TintOpacity}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_TintOpacity}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-
-                    <TextBlock Text="{loc:Tr Set_Colors}" Style="{StaticResource GroupTitle}" />
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_UseSystemAccent}" IsChecked="{Binding UseSystemAccent}" /></Border>
-                    <Border Style="{StaticResource Card}" IsEnabled="{Binding UseSystemAccent, Converter={StaticResource InverseBool}}">
-                        <DockPanel>
-                            <Border DockPanel.Dock="Right" Width="28" Height="28" CornerRadius="14" Margin="10,0,0,0" BorderThickness="1"
-                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Background="{Binding AccentColor}" />
-                            <TextBox DockPanel.Dock="Right" Width="120" Text="{Binding AccentColor, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock Text="{loc:Tr Set_AccentColor}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBox DockPanel.Dock="Right" Width="120" Text="{Binding TintColor, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock Text="{loc:Tr Set_TintColor}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_ShowBorder}" IsChecked="{Binding ShowBorder}" /></Border>
-
-                    <TextBlock Text="{loc:Tr Set_Shape}" Style="{StaticResource GroupTitle}" />
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <ComboBox DockPanel.Dock="Right" Width="240" ItemsSource="{Binding Placements}" SelectedItem="{Binding Placement}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Placement}" /></DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{loc:Tr Set_Placement}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding MenuScale, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="0.7" Maximum="1.6" SmallChange="0.05" LargeChange="0.1" Value="{Binding MenuScale}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_MenuScale}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding CornerRadius}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding CornerRadius}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_CornerRadius}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding IconSize}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="16" Maximum="48" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding IconSize}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_IconSize}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding GridIconSize}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="16" Maximum="64" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding GridIconSize}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_GridIconSize}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding FontScale, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="0.8" Maximum="1.5" SmallChange="0.05" LargeChange="0.1" Value="{Binding FontScale}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_FontScale}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_Animations}" IsChecked="{Binding Animations}" /></Border>
-                </StackPanel>
-
-                <!-- ============================================================ Pins & places -->
-                <StackPanel Visibility="{Binding PageIndex, Converter={StaticResource EqualsToVisibility}, ConverterParameter=3}">
-                    <TextBlock Text="{loc:Tr Nav_Pins}" Style="{StaticResource PageTitle}" />
-                    <DockPanel Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right" Content="{loc:Tr Btn_ResetPins}" Command="{Binding ResetPinsCommand}" />
-                        <TextBlock Text="{loc:Tr Set_Pins}" Style="{StaticResource GroupTitle}" Margin="2,0,0,0" VerticalAlignment="Center" />
+            <!-- bottom: simple/advanced and preview -->
+            <StackPanel DockPanel.Dock="Bottom" Margin="4,8,4,0">
+                <Border Style="{StaticResource Card}" Padding="12,10" ToolTip="{loc:Tr Set_ShowAdvanced_Desc}">
+                    <DockPanel>
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowAdvanced}"
+                                  AutomationProperties.Name="{loc:Tr Set_ShowAdvanced}" />
+                        <TextBlock Text="{loc:Tr Set_ShowAdvanced}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
                     </DockPanel>
-                    <ItemsControl ItemsSource="{Binding Pins}" ItemTemplate="{StaticResource EditableRow}" />
-
-                    <TextBlock Text="{loc:Tr Set_QuickLinks}" Style="{StaticResource GroupTitle}" />
-                    <ItemsControl ItemsSource="{Binding QuickLinkItems}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:QuickLinkItem}">
-                                <Border Style="{StaticResource Card}" Padding="12,6">
-                                    <DockPanel>
-                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                            <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
-                                                    Visibility="{Binding CanMoveUp, Converter={StaticResource BoolToVisibility}}">
-                                                <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
-                                            </Button>
-                                            <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
-                                                    Visibility="{Binding CanMoveDown, Converter={StaticResource BoolToVisibility}}">
-                                                <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
-                                            </Button>
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
-                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding Visible}" />
-                                    </DockPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <TextBlock Text="{loc:Tr Set_HiddenApps}" Style="{StaticResource GroupTitle}" />
-                    <TextBlock Text="{loc:Tr Set_NoHiddenApps}" Style="{StaticResource Hint}" Margin="2,0,0,0"
-                               Visibility="{Binding HasHiddenApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
-                    <ItemsControl ItemsSource="{Binding HiddenApps}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:EditableItem}">
-                                <Border Style="{StaticResource Card}" Padding="12,6">
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="{loc:Tr Btn_Show}" Command="{Binding RemoveCommand}" />
-                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
-                                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    </DockPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-
-                <!-- ============================================================ Search -->
-                <StackPanel Visibility="{Binding PageIndex, Converter={StaticResource EqualsToVisibility}, ConverterParameter=4}">
-                    <TextBlock Text="{loc:Tr Nav_Search}" Style="{StaticResource PageTitle}" />
-                    <TextBlock Text="{loc:Tr Set_SearchSources}" Style="{StaticResource GroupTitle}" Margin="2,0,0,8" />
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_SearchApps}" IsChecked="{Binding SearchApps}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_SearchSettings}" IsChecked="{Binding SearchSettings}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_SearchCalculator}" IsChecked="{Binding SearchCalculator}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_SearchCommands}" IsChecked="{Binding SearchCommands}" /></Border>
-                    <Border Style="{StaticResource Card}"><CheckBox Content="{loc:Tr Set_SearchWeb}" IsChecked="{Binding SearchWeb}" /></Border>
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Tr Set_WebSearchUrl}" Style="{StaticResource Label}" Margin="0,0,0,6" />
-                            <TextBox Text="{Binding WebSearchUrl, UpdateSourceTrigger=LostFocus}" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding MaxResults}" Style="{StaticResource ValueText}" />
-                            <Slider DockPanel.Dock="Right" Width="200" Minimum="3" Maximum="50" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MaxResults}" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_MaxResults}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </Border>
-                </StackPanel>
-
-                <!-- ============================================================ Taskbar -->
-                <StackPanel Visibility="{Binding PageIndex, Converter={StaticResource EqualsToVisibility}, ConverterParameter=5}">
-                    <TextBlock Text="{loc:Tr Nav_Taskbar}" Style="{StaticResource PageTitle}" />
-                    <TextBlock Text="{loc:Tr Set_TaskbarIntro}" Style="{StaticResource Hint}" FontSize="14" Margin="2,0,0,16" />
-
-                    <Border Style="{StaticResource Card}" Margin="0,0,0,12"
-                            Visibility="{Binding TaskbarSupported, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
-                        <DockPanel>
-                            <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphText}" />
-                            <TextBlock Text="{loc:Tr Set_TaskbarUnsupported}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        </DockPanel>
-                    </Border>
-
-                    <StackPanel IsEnabled="{Binding TaskbarSupported}">
-                        <Border Style="{StaticResource Card}">
-                            <CheckBox Content="{loc:Tr Set_TaskbarEnabled}" IsChecked="{Binding TaskbarEnabled}" FontWeight="SemiBold" />
-                        </Border>
-
-                        <StackPanel IsEnabled="{Binding TaskbarEnabled}">
-                            <Border Style="{StaticResource Card}" Visibility="{Binding TaskbarHelperRequired, Converter={StaticResource BoolToVisibility}}">
-                                <StackPanel>
-                                    <CheckBox Content="{loc:Tr Set_TaskbarUseHelper}" IsChecked="{Binding TaskbarUseHelper}" />
-                                    <TextBlock Text="{loc:Tr Set_TaskbarUseHelper_Desc}" Style="{StaticResource Hint}" Margin="28,4,0,0" />
-                                    <TextBlock Text="{Binding TaskbarHelperStatus}" Style="{StaticResource Hint}" Margin="28,6,0,0" FontWeight="SemiBold" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource Card}" Visibility="{Binding TaskbarHelperRequired, Converter={StaticResource BoolToVisibility}}">
-                                <CheckBox Content="{loc:Tr Set_TaskbarHideBorder}" IsChecked="{Binding TaskbarHideBorder}" IsEnabled="{Binding TaskbarUseHelper}" />
-                            </Border>
-                            <Border Style="{StaticResource Card}">
-                                <CheckBox Content="{loc:Tr Set_TaskbarPerMonitor}" IsChecked="{Binding TaskbarPerMonitor}" />
-                            </Border>
-
-                            <TextBlock Text="{loc:Tr Set_TaskbarStates}" Style="{StaticResource GroupTitle}" />
-                            <TextBlock Text="{loc:Tr Set_TaskbarStates_Desc}" Style="{StaticResource Hint}" Margin="2,0,0,8" />
-                            <ItemsControl ItemsSource="{Binding TaskbarStates}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type vm:TaskbarStateItem}">
-                                        <Border Style="{StaticResource Card}">
-                                            <StackPanel>
-                                                <DockPanel>
-                                                    <ComboBox DockPanel.Dock="Right" Width="200" IsEnabled="{Binding Enabled}"
-                                                              ItemsSource="{Binding DataContext.Effects, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                              SelectedItem="{Binding Effect}">
-                                                        <ComboBox.ItemTemplate>
-                                                            <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Effect}" /></DataTemplate>
-                                                        </ComboBox.ItemTemplate>
-                                                    </ComboBox>
-                                                    <Grid>
-                                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled}" VerticalAlignment="Center"
-                                                                  Visibility="{Binding CanDisable, Converter={StaticResource BoolToVisibility}}" />
-                                                        <TextBlock Text="{Binding Title}" Style="{StaticResource Label}"
-                                                                   Visibility="{Binding CanDisable, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
-                                                    </Grid>
-                                                </DockPanel>
-                                                <DockPanel Margin="0,10,0,0" IsEnabled="{Binding Enabled}"
-                                                           Visibility="{Binding HasColor, Converter={StaticResource BoolToVisibility}}">
-                                                    <TextBlock Text="{loc:Tr Set_Color}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                                    <Border Width="24" Height="24" CornerRadius="12" BorderThickness="1" Margin="0,0,8,0"
-                                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Background="{Binding Color}" />
-                                                    <TextBox Width="96" Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" />
-                                                    <StackPanel Orientation="Horizontal" Margin="24,0,0,0"
-                                                                Visibility="{Binding HasOpacity, Converter={StaticResource BoolToVisibility}}">
-                                                        <TextBlock Text="{loc:Tr Set_Opacity}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                                        <Slider Width="160" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
-                                                                Value="{Binding Opacity}" VerticalAlignment="Center" />
-                                                        <TextBlock Text="{Binding Opacity, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
-                                                    </StackPanel>
-                                                </DockPanel>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
+                </Border>
+                <Button Command="{Binding PreviewCommand}" HorizontalAlignment="Stretch" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Btn_Preview}" />
                     </StackPanel>
-                </StackPanel>
+                </Button>
+            </StackPanel>
 
-                <!-- ============================================================ About -->
-                <StackPanel Visibility="{Binding PageIndex, Converter={StaticResource EqualsToVisibility}, ConverterParameter=6}">
-                    <TextBlock Text="{loc:Tr Nav_About}" Style="{StaticResource PageTitle}" />
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel Orientation="Horizontal">
-                            <Image Source="pack://application:,,,/Assets/idx.png" Width="64" Height="64" Margin="0,0,20,0" />
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="IDX-Menu" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Version}" Style="{StaticResource Hint}" />
-                                <TextBlock Text="{loc:Tr About_Description}" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="520" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Command="{Binding RefreshMemoryCommand}">
-                                <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" />
-                            </Button>
-                            <TextBlock Text="{Binding MemoryText}" VerticalAlignment="Center" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="{loc:Tr About_OpenSettingsFolder}" Command="{Binding OpenSettingsFolderCommand}" />
-                            <TextBlock Text="{Binding SettingsFolder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Hint}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="GitHub" Command="{Binding OpenProjectPageCommand}" />
-                            <TextBlock Text="github.com/irondrax/IDX-Menu" VerticalAlignment="Center" />
-                        </DockPanel>
-                    </Border>
+            <Grid>
+                <ListBox SelectedIndex="{Binding PageIndex}" BorderThickness="0" Background="Transparent"
+                         Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_Overview}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8FC;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_StartMenu}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE90E;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_Taskbar}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE790;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_Look}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_Search}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_General}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE946;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_About}" /></StackPanel></ListBoxItem>
+                </ListBox>
+
+                <StackPanel Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{loc:Tr Set_NoSearchResults}" Style="{StaticResource Hint}" Margin="8,4"
+                               Visibility="{Binding HasNoSearchResults, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl x:Name="SearchResultList" ItemsSource="{Binding SearchResults}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:SettingsSearchHit}">
+                                <Button Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Background="Transparent" BorderThickness="0" Margin="0,1" Padding="8,6">
+                                    <DockPanel>
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource NavGlyph}" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding PageName}" Style="{StaticResource Hint}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </Grid>
+        </DockPanel>
+
+        <!-- ============================================================ page -->
+        <ScrollViewer x:Name="PageScroller" Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,16,32,24">
+            <StackPanel MaxWidth="920">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Command="{Binding ResetPageCommand}"
+                            Visibility="{Binding CanResetPage, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE777;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Set_ResetPage}" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="{Binding PageTitle}" Style="{StaticResource PageTitle}" />
+                </DockPanel>
+                <TextBlock Text="{Binding PageIntro}" Style="{StaticResource PageIntro}"
+                           Visibility="{Binding PageIntro, Converter={StaticResource NullToVisibility}}" />
+                <ContentControl x:Name="PageHost" Focusable="False" />
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </Window>

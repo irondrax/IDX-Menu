@@ -11,12 +11,15 @@ using IdxMenu.Platform.Session;
 using IdxMenu.Platform.Shell;
 using IdxMenu.Platform.Taskbar;
 using IdxMenu.Core.Taskbar;
+using IdxMenu.Core.Taskbar.Bar;
+using System.Windows;
 using ThemeMode = IdxMenu.Core.Models.ThemeMode;
 
 namespace IdxMenu.App.ViewModels;
 
 /// <summary>
 /// Backs the settings window. Every change is applied immediately (live preview) and saved debounced.
+/// The taskbar page lives in SettingsViewModel.Taskbar.cs.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -29,7 +32,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             .Select(c => new TaskbarStateItem(c, () => S.Taskbar, () => _app.OnSettingsChanged(rebuildMenu: false)))
             .ToList();
         _app.Taskbar.HelperStateChanged += OnHelperStateChanged;
+        PresetItems = Presets.All.Select(p => new PresetItem(p, this)).ToList();
         RebuildLists();
+        RebuildBarItems();
     }
 
     private AppSettings S => _app.Settings;
@@ -42,8 +47,110 @@ public sealed partial class SettingsViewModel : ObservableObject
     public IReadOnlyList<MenuPlacement> Placements { get; } = Enum.GetValues<MenuPlacement>();
     public IReadOnlyList<OriginalMenuModifier> Modifiers { get; } = Enum.GetValues<OriginalMenuModifier>();
     public IReadOnlyList<TaskbarEffect> Effects { get; } = Enum.GetValues<TaskbarEffect>();
+    public IReadOnlyList<AllAppsView> AllAppsViews { get; } = Enum.GetValues<AllAppsView>();
 
+    // ------------------------------------------------------------------ navigation, simple/advanced, search
+    /// <summary>Index into <see cref="SettingsPage"/>.</summary>
     [ObservableProperty] public partial int PageIndex { get; set; }
+
+    public SettingsPage Page => (SettingsPage)Math.Clamp(PageIndex, 0, Enum.GetValues<SettingsPage>().Length - 1);
+
+    partial void OnPageIndexChanged(int value)
+    {
+        OnPropertyChanged(nameof(Page));
+        OnPropertyChanged(nameof(CanResetPage));
+        OnPropertyChanged(nameof(PageTitle));
+        OnPropertyChanged(nameof(PageIntro));
+    }
+
+    public string PageTitle => Loc.Get(Page == SettingsPage.Overview ? "Set_Welcome" : SettingsPages.TitleKey(Page));
+
+    public string PageIntro => Page switch
+    {
+        SettingsPage.Overview => Loc.Get("Set_Welcome_Desc"),
+        SettingsPage.About => string.Empty,
+        _ => Loc.Get($"Page_{Page}_Desc"),
+    };
+
+    /// <summary>Remembered for the session: people who turned it on once usually want it again.</summary>
+    private static bool s_showAdvanced;
+
+    public bool ShowAdvanced
+    {
+        get => s_showAdvanced;
+        set
+        {
+            if (s_showAdvanced == value) return;
+            s_showAdvanced = value;
+            OnPropertyChanged();
+        }
+    }
+
+    [ObservableProperty] public partial string SearchQuery { get; set; } = string.Empty;
+
+    public ObservableCollection<SettingsSearchHit> SearchResults { get; } = new();
+    public bool IsSearching => !string.IsNullOrWhiteSpace(SearchQuery);
+    public bool HasNoSearchResults => IsSearching && SearchResults.Count == 0;
+
+    partial void OnSearchQueryChanged(string value)
+    {
+        SearchResults.Clear();
+        foreach (var entry in SettingsIndex.Search(value, Loc.Get))
+            SearchResults.Add(new SettingsSearchHit(entry, this));
+        OnPropertyChanged(nameof(IsSearching));
+        OnPropertyChanged(nameof(HasNoSearchResults));
+    }
+
+    /// <summary>Asks the window to scroll to and flash the card with this key.</summary>
+    public event EventHandler<string>? HighlightRequested;
+
+    internal void Open(SettingsEntry entry)
+    {
+        PageIndex = (int)entry.Page;
+        SearchQuery = string.Empty;
+        if (IsAdvancedKey(entry.TitleKey)) ShowAdvanced = true;
+        HighlightRequested?.Invoke(this, entry.TitleKey);
+    }
+
+    /// <summary>Search keys of cards that only show in the advanced view.</summary>
+    private static bool IsAdvancedKey(string key) => key is "Set_Layout" or "Set_HiddenApps" or "Set_CornerRadius"
+        or "Set_FontScale" or "Set_TrimMemory" or "Set_OriginalModifier" or "Set_Pins";
+
+    public bool CanResetPage => SettingsDefaults.CanReset(Page);
+
+    [RelayCommand]
+    private void ResetPage()
+    {
+        if (!CanResetPage) return;
+        if (MessageBox.Show(Loc.Get("Set_ResetPage_Confirm"), "IDX-Menu", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+        SettingsDefaults.Reset(S, Page);
+        _app.OnSettingsChanged();
+        RefreshAll();
+    }
+
+    // ------------------------------------------------------------------ overview: presets
+    public IReadOnlyList<PresetItem> PresetItems { get; }
+
+    internal void ApplyPreset(Preset preset)
+    {
+        preset.Apply(S);
+        _app.OnSettingsChanged();
+        RefreshAll();
+    }
+
+    /// <summary>The settings window shows the menu material ("glass settings").</summary>
+    public event EventHandler? MaterialChanged;
+
+    public bool SettingsGlass
+    {
+        get => S.Appearance.SettingsWindowMatchesMenu;
+        set
+        {
+            Set(value, s => s.Appearance.SettingsWindowMatchesMenu, (s, v) => s.Appearance.SettingsWindowMatchesMenu = v, rebuild: false);
+            MaterialChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     // ------------------------------------------------------------------ general
     public string Language { get => S.Language; set => Set(value, s => s.Language, (s, v) => s.Language = v); }
@@ -66,10 +173,29 @@ public sealed partial class SettingsViewModel : ObservableObject
     public int RecentCount { get => S.Layout.RecentCount; set => Set(value, s => s.Layout.RecentCount, (s, v) => s.Layout.RecentCount = v); }
     public int MostUsedCount { get => S.Layout.MostUsedCount; set => Set(value, s => s.Layout.MostUsedCount, (s, v) => s.Layout.MostUsedCount = v); }
     public int DashboardIconSize { get => S.Layout.DashboardIconSize; set => Set(value, s => s.Layout.DashboardIconSize, (s, v) => s.Layout.DashboardIconSize = v); }
+    public bool ShowRecommended { get => S.Layout.ShowRecommended; set => Set(value, s => s.Layout.ShowRecommended, (s, v) => s.Layout.ShowRecommended = v); }
+    public AllAppsView AllAppsView { get => S.Layout.AllAppsView; set => Set(value, s => s.Layout.AllAppsView, (s, v) => s.Layout.AllAppsView = v); }
 
     // ------------------------------------------------------------------ appearance
-    public ThemeMode Theme { get => S.Appearance.Theme; set => Set(value, s => s.Appearance.Theme, (s, v) => s.Appearance.Theme = v, rebuild: false); }
-    public BackdropKind Backdrop { get => S.Appearance.Backdrop; set => Set(value, s => s.Appearance.Backdrop, (s, v) => s.Appearance.Backdrop = v, rebuild: false); }
+    public ThemeMode Theme
+    {
+        get => S.Appearance.Theme;
+        set
+        {
+            Set(value, s => s.Appearance.Theme, (s, v) => s.Appearance.Theme = v, rebuild: false);
+            MaterialChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    public BackdropKind Backdrop
+    {
+        get => S.Appearance.Backdrop;
+        set
+        {
+            Set(value, s => s.Appearance.Backdrop, (s, v) => s.Appearance.Backdrop = v, rebuild: false);
+            MaterialChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
     public double TintOpacity { get => S.Appearance.TintOpacity; set => Set(Math.Round(value, 2), s => s.Appearance.TintOpacity, (s, v) => s.Appearance.TintOpacity = v, rebuild: false); }
     public bool UseSystemAccent { get => S.Appearance.UseSystemAccent; set => Set(value, s => s.Appearance.UseSystemAccent, (s, v) => s.Appearance.UseSystemAccent = v, rebuild: false); }
     public double CornerRadius { get => S.Appearance.CornerRadius; set => Set(Math.Round(value), s => s.Appearance.CornerRadius, (s, v) => s.Appearance.CornerRadius = v, rebuild: false); }
@@ -81,7 +207,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool Animations { get => S.Appearance.Animations; set => Set(value, s => s.Appearance.Animations, (s, v) => s.Appearance.Animations = v, rebuild: false); }
     public bool ShowBorder { get => S.Appearance.ShowBorder; set => Set(value, s => s.Appearance.ShowBorder, (s, v) => s.Appearance.ShowBorder = v, rebuild: false); }
 
-    public string AccentColor
+    public string? AccentColor
     {
         get => S.Appearance.AccentColor;
         set
@@ -91,9 +217,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    public string TintColor
+    /// <summary>Null = automatic (follows light/dark).</summary>
+    public string? TintColor
     {
-        get => S.Appearance.TintColor ?? string.Empty;
+        get => S.Appearance.TintColor;
         set
         {
             string? normalized = null;
@@ -240,8 +367,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     public void RefreshAll()
     {
         RebuildLists();
+        RebuildBarItems();
         foreach (var state in TaskbarStates) state.Refresh();
+        foreach (var preset in PresetItems) preset.Refresh();
+        OnSearchQueryChanged(SearchQuery); // result texts follow the language
         OnPropertyChanged(string.Empty);
+        MaterialChanged?.Invoke(this, EventArgs.Empty);
     }
 
     // ------------------------------------------------------------------ helper
@@ -251,7 +382,84 @@ public sealed partial class SettingsViewModel : ObservableObject
         setter(S, value);
         OnPropertyChanged(name);
         _app.OnSettingsChanged(rebuild);
+        foreach (var preset in PresetItems) preset.RefreshActive();
     }
+}
+
+/// <summary>A hit of the settings search: title and the page it is on.</summary>
+public sealed partial class SettingsSearchHit(SettingsEntry entry, SettingsViewModel owner) : ObservableObject
+{
+    public string Title => Loc.Get(entry.TitleKey);
+    public string PageName => Loc.Get(SettingsPages.TitleKey(entry.Page));
+    public string Glyph => SettingsPages.Glyph(entry.Page);
+
+    [RelayCommand] private void Open() => owner.Open(entry);
+}
+
+/// <summary>Titles and symbols of the settings pages (same order as <see cref="SettingsPage"/>).</summary>
+public static class SettingsPages
+{
+    public static string TitleKey(SettingsPage page) => page switch
+    {
+        SettingsPage.Overview => "Nav_Overview",
+        SettingsPage.StartMenu => "Nav_StartMenu",
+        SettingsPage.Taskbar => "Nav_Taskbar",
+        SettingsPage.Appearance => "Nav_Look",
+        SettingsPage.Search => "Nav_Search",
+        SettingsPage.General => "Nav_General",
+        _ => "Nav_About",
+    };
+
+    public static string Glyph(SettingsPage page) => page switch
+    {
+        SettingsPage.Overview => "\uE80F",
+        SettingsPage.StartMenu => "\uE8FC",
+        SettingsPage.Taskbar => "\uE90E",
+        SettingsPage.Appearance => "\uE790",
+        SettingsPage.Search => "\uE721",
+        SettingsPage.General => "\uE713",
+        _ => "\uE946",
+    };
+}
+
+/// <summary>A ready-made look on the overview page, with a small drawn preview.</summary>
+public sealed partial class PresetItem : ObservableObject
+{
+    private readonly SettingsViewModel _owner;
+    private readonly AppSettings _sample = new();
+
+    public PresetItem(Preset preset, SettingsViewModel owner)
+    {
+        Preset = preset;
+        _owner = owner;
+        preset.Apply(_sample);
+    }
+
+    public Preset Preset { get; }
+    public string Name => Loc.Get(Preset.NameKey);
+    public string Description => Loc.Get(Preset.DescriptionKey);
+    public bool IsActive => Preset.IsActive(IdxMenu.App.App.Current.Settings);
+
+    /// <summary>"Windows", "Islands", "Dock" or "Full": which bar the preview draws.</summary>
+    public string BarShape => _sample.Taskbar.Mode == TaskbarMode.Windows ? "Windows" : _sample.Taskbar.Bar.Layout.ToString();
+    public System.Windows.CornerRadius MenuCorner => new(Math.Min(6, _sample.Appearance.CornerRadius / 2));
+    public System.Windows.CornerRadius BarCorner => new(_sample.Taskbar.Bar.Rounded && BarShape != "Full" ? 4 : 0);
+    /// <summary>Menu fill of the preview: glass is clear, solid is opaque.</summary>
+    public double MenuOpacity => Preset.Backdrop switch
+    {
+        BackdropKind.Glass => 0.35,
+        BackdropKind.Solid => 1,
+        BackdropKind.Blur => 0.6,
+        _ => 0.25 + _sample.Appearance.TintOpacity * 0.6,
+    };
+    public bool IsGlass => Preset.Backdrop == BackdropKind.Glass;
+    public bool TwoColumns => Preset.Style is MenuStyle.Windows7 or MenuStyle.Kickoff;
+    public bool HasTiles => Preset.Style == MenuStyle.Windows10;
+
+    [RelayCommand] private void Apply() => _owner.ApplyPreset(Preset);
+
+    public void RefreshActive() => OnPropertyChanged(nameof(IsActive));
+    public void Refresh() => OnPropertyChanged(string.Empty);
 }
 
 /// <summary>A row in an editable list (pins, hidden apps).</summary>

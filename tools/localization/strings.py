@@ -365,4 +365,12 @@ S = {
 "Color_Pink": ("Pink", "Pink"),
 "Color_Purple": ("Purple", "Lila"),
 "Color_Gray": ("Gray", "Grau"),
+"Set_BarImported": ("{0} apps added.", "{0} Apps hinzugefügt."),
+"Page_StartMenu_Desc": ("Choose how Start looks and what it shows.", "Wählen Sie, wie Start aussieht und was es zeigt."),
+"Page_Taskbar_Desc": ("Keep the Windows taskbar or replace it with the IDX bar.", "Die Windows-Taskleiste behalten oder durch die IDX-Leiste ersetzen."),
+"Page_Appearance_Desc": ("Colors, material and size of Start and the taskbar.", "Farben, Material und Größe von Start und Taskleiste."),
+"Page_Search_Desc": ("What the search box in Start finds.", "Was das Suchfeld in Start findet."),
+"Page_General_Desc": ("Language, start-up and keyboard.", "Sprache, Autostart und Tastatur."),
+"Set_ThemeQuick": ("Light or dark", "Hell oder dunkel"),
+"Set_BarItemsHint": ("Pin apps from Start (right-click → “Pin to taskbar”) or from the bar itself.", "Apps aus Start anheften (Rechtsklick → „An Taskleiste anheften“) oder direkt in der Leiste."),
 }

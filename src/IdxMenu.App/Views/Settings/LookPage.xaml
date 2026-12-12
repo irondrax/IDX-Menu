@@ -1,0 +1,103 @@
+<UserControl x:Class="IdxMenu.App.Views.Settings.LookPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
+    <StackPanel>
+        <s:SettingCard Key="Set_Theme" Glyph="&#xE793;">
+            <ComboBox Width="240" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Theme}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </s:SettingCard>
+
+        <s:SettingCard Key="Set_Backdrop" DescriptionKey="Set_Backdrop_Desc" Glyph="&#xF5EF;">
+            <s:SettingCard.Footer>
+                <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding Backdrops}" SelectedItem="{Binding Backdrop}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="150" Margin="0,0,16,0">
+                                <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Backdrop}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Backdrop:Desc}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+
+        <s:SettingCard Key="Set_TintOpacity" DescriptionKey="Set_TintOpacity_Desc" Glyph="&#xEF1F;">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding TintOpacity}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding TintOpacity, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+
+        <TextBlock Text="{loc:Tr Set_Colors}" Style="{StaticResource GroupTitle}" />
+        <s:SettingCard Key="Set_AccentColor" Glyph="&#xE790;">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{loc:Tr Set_UseSystemAccent}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding UseSystemAccent}" />
+            </StackPanel>
+            <s:SettingCard.Footer>
+                <s:ColorSwatchPicker SelectedColor="{Binding AccentColor}"
+                                     Visibility="{Binding UseSystemAccent, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_TintColor" Glyph="&#xE771;">
+            <s:SettingCard.Footer>
+                <s:ColorSwatchPicker SelectedColor="{Binding TintColor}" AllowAutomatic="True" />
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_ShowBorder" Glyph="&#xE91F;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowBorder}" />
+        </s:SettingCard>
+
+        <TextBlock Text="{loc:Tr Set_Shape}" Style="{StaticResource GroupTitle}" />
+        <s:SettingCard Key="Set_MenuScale" Glyph="&#xE740;">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0.7" Maximum="1.6" SmallChange="0.05" LargeChange="0.1" Value="{Binding MenuScale}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding MenuScale, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_Placement" Glyph="&#xE8A0;">
+            <ComboBox Width="240" ItemsSource="{Binding Placements}" SelectedItem="{Binding Placement}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Placement}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_FontScale" Glyph="&#xE8D2;">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0.8" Maximum="1.5" SmallChange="0.05" LargeChange="0.1" Value="{Binding FontScale}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding FontScale, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_CornerRadius" Glyph="&#xF5ED;" IsAdvanced="True">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding CornerRadius}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CornerRadius}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_IconSize" Glyph="&#xE8B9;" IsAdvanced="True">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="16" Maximum="48" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding IconSize}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding IconSize}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_GridIconSize" Glyph="&#xE8B9;" IsAdvanced="True">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="16" Maximum="64" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding GridIconSize}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding GridIconSize}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_Animations" Glyph="&#xE916;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Animations}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_SettingsGlass" DescriptionKey="Set_SettingsGlass_Desc" Glyph="&#xE713;" IsAdvanced="True">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SettingsGlass}" />
+        </s:SettingCard>
+    </StackPanel>
+</UserControl>

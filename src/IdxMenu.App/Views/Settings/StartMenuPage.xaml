@@ -1,0 +1,132 @@
+<UserControl x:Class="IdxMenu.App.Views.Settings.StartMenuPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
+    <StackPanel>
+        <s:SettingCard Key="Set_MenuStyle" DescriptionKey="Set_MenuStyle_Desc" Glyph="&#xE8A9;">
+            <s:SettingCard.Footer>
+                <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding Styles}" SelectedItem="{Binding Style}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="196" Margin="0,0,16,0">
+                                <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style:Desc}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+
+        <TextBlock Text="{loc:Tr Set_Behavior}" Style="{StaticResource GroupTitle}" />
+        <s:SettingCard Key="Set_ShowRecommended" Glyph="&#xE734;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecommended}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_AllAppsView" Glyph="&#xE71D;">
+            <ComboBox Width="200" ItemsSource="{Binding AllAppsViews}" SelectedItem="{Binding AllAppsView}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=AllAppsView}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_ShowRecent" Glyph="&#xE81C;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecentFiles}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_ShowMostUsed" Glyph="&#xE734;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowMostUsed}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_SwitchOnHover" Glyph="&#xE8B0;" IsAdvanced="True">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SwitchCategoryOnHover}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_HideUninstallers" Glyph="&#xE74D;" IsAdvanced="True">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideUninstallers}" />
+        </s:SettingCard>
+
+        <s:SettingCard Key="Set_Layout" Glyph="&#xF0E2;" IsAdvanced="True">
+            <s:SettingCard.Footer>
+                <StackPanel>
+                    <DockPanel Margin="0,2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding PinnedColumns}" Style="{StaticResource ValueText}" />
+                        <Slider DockPanel.Dock="Right" Width="200" Minimum="3" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PinnedColumns}" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Set_PinnedColumns}" Style="{StaticResource Label}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding PinnedRows}" Style="{StaticResource ValueText}" />
+                        <Slider DockPanel.Dock="Right" Width="200" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PinnedRows}" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Set_PinnedRows}" Style="{StaticResource Label}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding RecentCount}" Style="{StaticResource ValueText}" />
+                        <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding RecentCount}" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Set_RecentCount}" Style="{StaticResource Label}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding MostUsedCount}" Style="{StaticResource ValueText}" />
+                        <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MostUsedCount}" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Set_MostUsedCount}" Style="{StaticResource Label}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding DashboardIconSize}" Style="{StaticResource ValueText}" />
+                        <Slider DockPanel.Dock="Right" Width="200" Minimum="32" Maximum="128" TickFrequency="8" IsSnapToTickEnabled="True" Value="{Binding DashboardIconSize}" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Set_DashboardIconSize}" Style="{StaticResource Label}" />
+                    </DockPanel>
+                </StackPanel>
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+
+        <s:SettingCard Key="Set_QuickLinks" Glyph="&#xE8B7;">
+            <s:SettingCard.Footer>
+                <ItemsControl ItemsSource="{Binding QuickLinkItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:QuickLinkItem}">
+                            <DockPanel Margin="0,3">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Visible}" Margin="12,0,0,0" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Style="{StaticResource SmallButton}" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
+                                            Visibility="{Binding CanMoveUp, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
+                                    </Button>
+                                    <Button Style="{StaticResource SmallButton}" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
+                                            Visibility="{Binding CanMoveDown, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+
+        <s:SettingCard Key="Set_Pins" Glyph="&#xE718;" IsAdvanced="True">
+            <Button Content="{loc:Tr Btn_ResetPins}" Command="{Binding ResetPinsCommand}" />
+            <s:SettingCard.Footer>
+                <ItemsControl ItemsSource="{Binding Pins}" ItemTemplate="{StaticResource EditableRow}" />
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+
+        <s:SettingCard Key="Set_HiddenApps" Glyph="&#xED1A;" IsAdvanced="True">
+            <s:SettingCard.Footer>
+                <StackPanel>
+                    <TextBlock Text="{loc:Tr Set_NoHiddenApps}" Style="{StaticResource Hint}"
+                               Visibility="{Binding HasHiddenApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                    <ItemsControl ItemsSource="{Binding HiddenApps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:EditableItem}">
+                                <DockPanel Margin="0,3">
+                                    <Button DockPanel.Dock="Right" Content="{loc:Tr Btn_Show}" Command="{Binding RemoveCommand}" />
+                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
+                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+    </StackPanel>
+</UserControl>

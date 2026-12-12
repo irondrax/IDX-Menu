@@ -163,6 +163,11 @@
   <data name="Nav_StartMenu" xml:space="preserve"><value>Startmenü</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menüstil</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskleiste</value></data>
+  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe von Start und Taskleiste.</value></data>
+  <data name="Page_General_Desc" xml:space="preserve"><value>Sprache, Autostart und Tastatur.</value></data>
+  <data name="Page_Search_Desc" xml:space="preserve"><value>Was das Suchfeld in Start findet.</value></data>
+  <data name="Page_StartMenu_Desc" xml:space="preserve"><value>Wählen Sie, wie Start aussieht und was es zeigt.</value></data>
+  <data name="Page_Taskbar_Desc" xml:space="preserve"><value>Die Windows-Taskleiste behalten oder durch die IDX-Leiste ersetzen.</value></data>
   <data name="Placement_Center" xml:space="preserve"><value>Mitte</value></data>
   <data name="Placement_FollowTaskbar" xml:space="preserve"><value>Wie Taskleisten-Ausrichtung</value></data>
   <data name="Placement_Left" xml:space="preserve"><value>Links</value></data>
@@ -229,6 +234,8 @@
   <data name="Set_BarGroups_Desc" xml:space="preserve"><value>Tipp: Apps in der Leiste aufeinanderziehen oder Rechtsklick auf eine App → „Zu Gruppe hinzufügen“.</value></data>
   <data name="Set_BarIconSize" xml:space="preserve"><value>Symbolgröße</value></data>
   <data name="Set_BarImportPins" xml:space="preserve"><value>Angeheftete Apps der Windows-Taskleiste übernehmen</value></data>
+  <data name="Set_BarImported" xml:space="preserve"><value>{0} Apps hinzugefügt.</value></data>
+  <data name="Set_BarItemsHint" xml:space="preserve"><value>Apps aus Start anheften (Rechtsklick → „An Taskleiste anheften“) oder direkt in der Leiste.</value></data>
   <data name="Set_BarLayout" xml:space="preserve"><value>Form</value></data>
   <data name="Set_BarLayout_Desc" xml:space="preserve"><value>Wie die Leiste auf dem Bildschirm sitzt.</value></data>
   <data name="Set_BarMargin" xml:space="preserve"><value>Abstand zum Bildschirmrand</value></data>
@@ -321,6 +328,7 @@
   <data name="Set_TaskbarUseHelper" xml:space="preserve"><value>Windows-Taskleistenhintergrund ausblenden (Explorer-Erweiterung)</value></data>
   <data name="Set_TaskbarUseHelper_Desc" xml:space="preserve"><value>Seit Windows 11 22H2 malt die Taskleiste ihren eigenen Hintergrund über jeden Effekt. IDX-Menu lädt dann eine kleine Erweiterung in den Explorer (dieselbe Technik wie TranslucentTB), die diesen Hintergrund durchsichtig macht. Beim Beenden von IDX-Menu wird das automatisch rückgängig gemacht.</value></data>
   <data name="Set_Theme" xml:space="preserve"><value>Design</value></data>
+  <data name="Set_ThemeQuick" xml:space="preserve"><value>Hell oder dunkel</value></data>
   <data name="Set_TintColor" xml:space="preserve"><value>Tönungsfarbe (leer = automatisch)</value></data>
   <data name="Set_TintOpacity" xml:space="preserve"><value>Deckkraft der Tönung</value></data>
   <data name="Set_TintOpacity_Desc" xml:space="preserve"><value>Niedrig = durchsichtiger, hoch = mehr Farbe.</value></data>

@@ -337,11 +337,16 @@ public partial class App : Application
     }
 
     // ------------------------------------------------------------------ windows & tray
-    public void ShowSettings()
+    public void ShowSettings() => ShowSettings(null);
+
+    /// <summary>Opens the settings window, optionally on a given page.</summary>
+    public void ShowSettings(SettingsPage? page)
     {
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(new SettingsViewModel(this));
+            var vm = new SettingsViewModel(this);
+            if (page is { } p) vm.PageIndex = (int)p;
+            _settingsWindow = new SettingsWindow(vm);
             _settingsWindow.Closed += (_, _) =>
             {
                 _settingsWindow = null;
@@ -349,6 +354,10 @@ public partial class App : Application
                 ScheduleTrim();
             };
             _settingsWindow.Show();
+        }
+        else if (page is { } p && _settingsWindow.DataContext is SettingsViewModel open)
+        {
+            open.PageIndex = (int)p;
         }
         if (_settingsWindow.WindowState == WindowState.Minimized) _settingsWindow.WindowState = WindowState.Normal;
         _settingsWindow.Activate();

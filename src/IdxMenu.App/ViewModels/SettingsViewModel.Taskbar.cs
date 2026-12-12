@@ -1,0 +1,148 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using IdxMenu.Core.Localization;
+using IdxMenu.Core.Settings;
+using IdxMenu.Core.Taskbar.Bar;
+
+namespace IdxMenu.App.ViewModels;
+
+/// <summary>Taskbar page: Windows taskbar effects or the IDX bar.</summary>
+public sealed partial class SettingsViewModel
+{
+    public IReadOnlyList<TaskbarMode> TaskbarModes { get; } = Enum.GetValues<TaskbarMode>();
+    public IReadOnlyList<BarLayoutKind> BarLayouts { get; } = Enum.GetValues<BarLayoutKind>();
+    public IReadOnlyList<BarEdge> BarEdges { get; } = Enum.GetValues<BarEdge>();
+    public IReadOnlyList<BarAlignment> BarAlignments { get; } = Enum.GetValues<BarAlignment>();
+
+    private BarSettings B => S.Taskbar.Bar;
+
+    public TaskbarMode TaskbarMode
+    {
+        get => S.Taskbar.Mode;
+        set
+        {
+            Set(value, s => s.Taskbar.Mode, (s, v) => s.Taskbar.Mode = v, rebuild: false);
+            OnPropertyChanged(nameof(IsIdxBar));
+            OnPropertyChanged(nameof(IsWindowsTaskbar));
+            RebuildBarItems(); // the first start imports the Windows pins
+        }
+    }
+
+    public bool IsIdxBar => S.Taskbar.Mode == TaskbarMode.IdxBar;
+    public bool IsWindowsTaskbar => !IsIdxBar;
+
+    public BarLayoutKind BarLayout
+    {
+        get => B.Layout;
+        set
+        {
+            Set(value, s => s.Taskbar.Bar.Layout, (s, v) => s.Taskbar.Bar.Layout = v, rebuild: false);
+            OnPropertyChanged(nameof(BarHasIslands));
+        }
+    }
+
+    /// <summary>The gap between islands only matters for the island layout.</summary>
+    public bool BarHasIslands => B.Layout == BarLayoutKind.Islands;
+
+    public BarEdge BarEdge { get => B.Edge; set => Set(value, s => s.Taskbar.Bar.Edge, (s, v) => s.Taskbar.Bar.Edge = v, rebuild: false); }
+    public BarAlignment BarAlignment { get => B.Alignment; set => Set(value, s => s.Taskbar.Bar.Alignment, (s, v) => s.Taskbar.Bar.Alignment = v, rebuild: false); }
+    public int BarSize { get => B.Size; set => Set(value, s => s.Taskbar.Bar.Size, (s, v) => s.Taskbar.Bar.Size = v, rebuild: false); }
+    public int BarIconSize { get => B.IconSize; set => Set(value, s => s.Taskbar.Bar.IconSize, (s, v) => s.Taskbar.Bar.IconSize = v, rebuild: false); }
+    public int BarMargin { get => B.Margin; set => Set(value, s => s.Taskbar.Bar.Margin, (s, v) => s.Taskbar.Bar.Margin = v, rebuild: false); }
+    public int BarSpacing { get => B.Spacing; set => Set(value, s => s.Taskbar.Bar.Spacing, (s, v) => s.Taskbar.Bar.Spacing = v, rebuild: false); }
+    public bool BarRounded { get => B.Rounded; set => Set(value, s => s.Taskbar.Bar.Rounded, (s, v) => s.Taskbar.Bar.Rounded = v, rebuild: false); }
+    public bool BarAutoHide { get => B.AutoHide; set => Set(value, s => s.Taskbar.Bar.AutoHide, (s, v) => s.Taskbar.Bar.AutoHide = v, rebuild: false); }
+    public bool BarReserve { get => B.ReserveSpace; set => Set(value, s => s.Taskbar.Bar.ReserveSpace, (s, v) => s.Taskbar.Bar.ReserveSpace = v, rebuild: false); }
+    public bool BarAllMonitors { get => B.AllMonitors; set => Set(value, s => s.Taskbar.Bar.AllMonitors, (s, v) => s.Taskbar.Bar.AllMonitors = v, rebuild: false); }
+    public bool BarOnlyMonitorWindows { get => B.OnlyWindowsOfMonitor; set => Set(value, s => s.Taskbar.Bar.OnlyWindowsOfMonitor, (s, v) => s.Taskbar.Bar.OnlyWindowsOfMonitor = v, rebuild: false); }
+    public bool BarShowTitles { get => B.ShowTitles; set => Set(value, s => s.Taskbar.Bar.ShowTitles, (s, v) => s.Taskbar.Bar.ShowTitles = v, rebuild: false); }
+    public bool BarGroupWindows { get => B.GroupWindows; set => Set(value, s => s.Taskbar.Bar.GroupWindows, (s, v) => s.Taskbar.Bar.GroupWindows = v, rebuild: false); }
+    public bool BarPreviews { get => B.Previews; set => Set(value, s => s.Taskbar.Bar.Previews, (s, v) => s.Taskbar.Bar.Previews = v, rebuild: false); }
+    public bool BarShowStart { get => B.ShowStartButton; set => Set(value, s => s.Taskbar.Bar.ShowStartButton, (s, v) => s.Taskbar.Bar.ShowStartButton = v, rebuild: false); }
+    public bool BarShowTrayIcons { get => B.ShowTrayIcons; set => Set(value, s => s.Taskbar.Bar.ShowTrayIcons, (s, v) => s.Taskbar.Bar.ShowTrayIcons = v, rebuild: false); }
+    public bool BarShowSystemIcons { get => B.ShowSystemIcons; set => Set(value, s => s.Taskbar.Bar.ShowSystemIcons, (s, v) => s.Taskbar.Bar.ShowSystemIcons = v, rebuild: false); }
+    public bool BarShowClock { get => B.ShowClock; set => Set(value, s => s.Taskbar.Bar.ShowClock, (s, v) => s.Taskbar.Bar.ShowClock = v, rebuild: false); }
+    public bool BarShowDate { get => B.ShowDate; set => Set(value, s => s.Taskbar.Bar.ShowDate, (s, v) => s.Taskbar.Bar.ShowDate = v, rebuild: false); }
+
+    public string BarStartLabel
+    {
+        get => B.StartLabel ?? string.Empty;
+        set => Set(string.IsNullOrWhiteSpace(value) ? null : value.Trim(), s => s.Taskbar.Bar.StartLabel, (s, v) => s.Taskbar.Bar.StartLabel = v, rebuild: false);
+    }
+
+    // ------------------------------------------------------------------ pinned apps and groups
+    public ObservableCollection<BarItemRow> BarItems { get; } = new();
+    public bool HasBarItems => BarItems.Count > 0;
+
+    [ObservableProperty] public partial string BarImportResult { get; set; } = string.Empty;
+
+    private void RebuildBarItems()
+    {
+        BarItems.Clear();
+        foreach (var item in B.Items) BarItems.Add(new BarItemRow(item, this));
+        OnPropertyChanged(nameof(HasBarItems));
+    }
+
+    internal string TitleOf(BarItem item)
+    {
+        if (item.Kind == BarItemKind.Group) return item.Title ?? Loc.Get("Default_GroupName");
+        return item.Title
+               ?? _app.Services.Catalog.Find(item.AppId)?.Name
+               ?? (item.Path is null ? item.AppId : Path.GetFileNameWithoutExtension(item.Path))
+               ?? "?";
+    }
+
+    internal void RemoveBarItem(BarItem item)
+    {
+        BarItemsEditor.Remove(B.Items, item.Id);
+        BarItemsChanged();
+    }
+
+    internal void UngroupBarItem(BarItem group)
+    {
+        BarItemsEditor.Ungroup(B.Items, group.Id);
+        BarItemsChanged();
+    }
+
+    internal void MoveBarItem(BarItem item, int delta)
+    {
+        var list = BarItemsEditor.Find(B.Items, item.Id, out var group) is null ? null : group?.Children ?? B.Items;
+        if (list is null) return;
+        var index = list.IndexOf(item);
+        var target = index + delta;
+        if (index < 0 || target < 0 || target >= list.Count) return;
+        (list[index], list[target]) = (list[target], list[index]);
+        BarItemsChanged();
+    }
+
+    private void BarItemsChanged()
+    {
+        _app.OnSettingsChanged(rebuildMenu: false);
+        RebuildBarItems();
+    }
+
+    [RelayCommand]
+    private void ImportBarPins()
+    {
+        var added = _app.Bar?.ImportWindowsPins() ?? 0;
+        BarImportResult = Loc.Format("Set_BarImported", added);
+        RebuildBarItems();
+    }
+}
+
+/// <summary>A pinned app or group in the list on the taskbar page.</summary>
+public sealed partial class BarItemRow(BarItem item, SettingsViewModel owner) : ObservableObject
+{
+    public string Title => owner.TitleOf(item);
+    public bool IsGroup => item.Kind == BarItemKind.Group;
+    public string Glyph => IsGroup ? "" : "";
+    public string? Color => item.Color;
+    public IReadOnlyList<BarItemRow> Children { get; } =
+        item.Children?.Select(c => new BarItemRow(c, owner)).ToList() ?? (IReadOnlyList<BarItemRow>)Array.Empty<BarItemRow>();
+
+    [RelayCommand] private void Remove() => owner.RemoveBarItem(item);
+    [RelayCommand] private void Ungroup() => owner.UngroupBarItem(item);
+    [RelayCommand] private void MoveUp() => owner.MoveBarItem(item, -1);
+    [RelayCommand] private void MoveDown() => owner.MoveBarItem(item, 1);
+}

@@ -485,7 +485,7 @@ public sealed class BarController : IDisposable
 
     internal void HoverLeave() => _preview.ScheduleHide();
 
-    public void OpenSettings() => _services.OpenSettings();
+    public void OpenSettings() => App.Current.ShowSettings(Core.Settings.SettingsPage.Taskbar);
 
     public void Dispose()
     {
