@@ -228,6 +228,28 @@ public sealed class BarShell : IDisposable
         return (int)NativeMethods.SHAppBarMessage(NativeMethods.ABM_GETSTATE, ref data).ToInt64();
     }
 
+    /// <summary>
+    /// Sets the ABS_* state of the Explorer taskbar directly. Call it only while no <see cref="BarShell"/> exists:
+    /// ManagedShell's own Shell_TrayWnd receives app bar messages while it runs and does not pass this one on to
+    /// Explorer in a way it accepts – the taskbar then never switches to auto-hide and keeps its space reserved.
+    /// </summary>
+    public static void SetExplorerTaskbarState(int state)
+    {
+        var explorer = Taskbar.WindowInfo.FindExplorerTray();
+        if (explorer == IntPtr.Zero) return;
+        var data = new NativeMethods.APPBARDATA
+        {
+            cbSize = System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.APPBARDATA>(),
+            hWnd = explorer,
+            lParam = (IntPtr)state,
+        };
+        NativeMethods.SHAppBarMessage(NativeMethods.ABM_SETSTATE, ref data);
+        BarDiagnostics.Write($"Explorer taskbar state set to {state}; now {ReadExplorerTaskbarState()}; {BarDiagnostics.TaskbarState()}");
+    }
+
+    /// <summary>Auto-hide keeps the always-on-top flag of the original state.</summary>
+    public static int AutoHideState(int original) => NativeMethods.ABS_AUTOHIDE | (original & NativeMethods.ABS_ALWAYSONTOP);
+
     // ------------------------------------------------------------------ system flyouts
     public static void ShowQuickSettings() => ShellHelper.ShowActionCenter();
     public static void ShowNotifications() => ShellHelper.ShowNotificationCenter();

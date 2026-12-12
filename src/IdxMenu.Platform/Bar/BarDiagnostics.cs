@@ -41,18 +41,38 @@ public static class BarDiagnostics
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    /// <summary>Position, auto-hide state and visibility of the Windows taskbar.</summary>
+    /// <summary>
+    /// Window, visibility and saved settings (StuckRects3: edge, auto-hide) of Explorer's taskbar. Read from the
+    /// window and the registry: while the IDX bar runs, app bar queries are answered by ManagedShell instead.
+    /// </summary>
     public static string TaskbarState()
     {
-        var data = new APPBARDATA { cbSize = Marshal.SizeOf<APPBARDATA>() };
-        var pos = SHAppBarMessage(ABM_GETTASKBARPOS, ref data) != IntPtr.Zero
-            ? $"edge {data.uEdge} rect {data.rc.Left},{data.rc.Top}-{data.rc.Right},{data.rc.Bottom}"
-            : "position unknown";
-        var state = new APPBARDATA { cbSize = Marshal.SizeOf<APPBARDATA>() };
-        var flags = SHAppBarMessage(ABM_GETSTATE, ref state).ToInt64();
-        var tray = FindWindow("Shell_TrayWnd", null);
-        var visible = tray != IntPtr.Zero && IsWindowVisible(tray);
-        return $"Windows taskbar: {pos}, state {flags} (1 = auto-hide), visible {visible}";
+        var tray = Taskbar.WindowInfo.FindExplorerTray();
+        if (tray == IntPtr.Zero) return "Windows taskbar: not found";
+        GetWindowRect(tray, out var r);
+        var saved = "?";
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3");
+            if (key?.GetValue("Settings") is byte[] { Length: > 12 } bytes)
+                saved = $"auto-hide {((bytes[8] & 1) != 0 ? "on" : "off")}, edge {bytes[12]} (0 left, 1 top, 2 right, 3 bottom)";
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException) { }
+        return $"Windows taskbar: window {r.Left},{r.Top}-{r.Right},{r.Bottom}, visible {IsWindowVisible(tray)}, saved {saved}";
+    }
+
+    private static int s_workAreaChanges;
+    private static DateTime s_countSince = DateTime.UtcNow;
+
+    /// <summary>Counts work area changes and logs how many there were every 10 seconds (a storm means a fight).</summary>
+    public static void CountWorkAreaChange()
+    {
+        s_workAreaChanges++;
+        var now = DateTime.UtcNow;
+        if (now - s_countSince < TimeSpan.FromSeconds(10)) return;
+        Write($"work area changed {s_workAreaChanges} times in {(now - s_countSince).TotalSeconds:0} s");
+        s_workAreaChanges = 0;
+        s_countSince = now;
     }
 
     private static string KnownTools()

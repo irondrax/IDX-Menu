@@ -60,6 +60,7 @@ public sealed class BarController : IDisposable
     public void Apply()
     {
         var wanted = _services.Settings.Taskbar.Mode == TaskbarMode.IdxBar;
+        if (!wanted && !_running) RestoreExplorerStateIfLeft();
         if (wanted && !_running) Start();
         else if (!wanted && _running) Stop();
         else if (_running)
@@ -91,7 +92,13 @@ public sealed class BarController : IDisposable
         {
             BarDiagnostics.Begin();
             AdoptWindowsEdgeOnce();
-            _originalTaskbarState = BarShell.ReadExplorerTaskbarState();
+            // After an unexpected end the taskbar is still in our auto-hide state: the saved value is the real one.
+            _originalTaskbarState = Settings.SavedExplorerState ?? BarShell.ReadExplorerTaskbarState();
+            Settings.SavedExplorerState = _originalTaskbarState;
+            _services.SaveSettings();
+            // Auto-hide frees the taskbar's space for maximized windows. It must be set before ManagedShell
+            // starts (see SetExplorerTaskbarState).
+            BarShell.SetExplorerTaskbarState(BarShell.AutoHideState(_originalTaskbarState));
             Shell = new BarShell(_dispatcher, pinnedTrayIcons: null, largeIcons: true);
             Shell.WindowsChanged += (_, _) => UpdateEntries();
             Shell.FullScreenChanged += (_, _) => UpdateFullScreen();
@@ -126,6 +133,15 @@ public sealed class BarController : IDisposable
         }
     }
 
+    /// <summary>IDX-Menu ended while the bar had the Windows taskbar on auto-hide: give it its old state back.</summary>
+    private void RestoreExplorerStateIfLeft()
+    {
+        if (Settings.SavedExplorerState is not { } state) return;
+        BarShell.SetExplorerTaskbarState(state);
+        Settings.SavedExplorerState = null;
+        _services.SaveSettings();
+    }
+
     /// <summary>
     /// The first time the IDX bar starts it goes where the Windows taskbar was (e.g. on the right), unless an
     /// edge was chosen already.
@@ -154,6 +170,7 @@ public sealed class BarController : IDisposable
         _hosts.Clear();
         Tray?.Dispose();
         Tray = null;
+        var hadShell = Shell is not null;
         try
         {
             Shell?.Dispose(); // shows the Explorer taskbar again
@@ -161,6 +178,13 @@ public sealed class BarController : IDisposable
         finally
         {
             Shell = null;
+            // ManagedShell is gone now, so this reaches Explorer (see SetExplorerTaskbarState).
+            if (hadShell) BarShell.SetExplorerTaskbarState(_originalTaskbarState);
+            if (Settings.SavedExplorerState is not null)
+            {
+                Settings.SavedExplorerState = null;
+                _services.SaveSettings();
+            }
             _styler.SetCrashGuard(false, _originalTaskbarState);
         }
     }
@@ -230,7 +254,7 @@ public sealed class BarController : IDisposable
     public void OnExplorerRestarted()
     {
         if (!_running || Shell is null) return;
-        _originalTaskbarState = BarShell.ReadExplorerTaskbarState();
+        // The new Explorer comes up with its saved state (auto-hide, set by us): keep the remembered original.
         Shell.HideExplorerTaskbar = false;
         Shell.HideExplorerTaskbar = true;
         Rebuild();

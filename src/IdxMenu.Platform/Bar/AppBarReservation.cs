@@ -152,7 +152,8 @@ public sealed class AppBarReservation : IDisposable
         }
         if (++_corrections > 5)
         {
-            BarDiagnostics.Write($"work area: giving up after 5 corrections (something keeps resetting it to {Format(work)})");
+            if (_corrections == 6)
+                BarDiagnostics.Write($"work area: giving up after 5 corrections (something keeps resetting it to {Format(work)})");
             return;
         }
         BarDiagnostics.Write($"work area {Format(work)} → {Format(wanted)} (monitor {Format(b)}, edge {_edge}, band {_thickness}px); {BarDiagnostics.TaskbarState()}");
@@ -190,6 +191,7 @@ public sealed class AppBarReservation : IDisposable
         }
         else if (msg == WM_SETTINGCHANGE && wParam.ToInt64() == SPI_SETWORKAREA && !_applying)
         {
+            BarDiagnostics.CountWorkAreaChange();
             EnsureWorkArea(); // someone changed the work area: still reaching the bar?
         }
         return IntPtr.Zero;

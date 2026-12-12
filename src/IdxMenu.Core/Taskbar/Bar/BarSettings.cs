@@ -63,6 +63,12 @@ public sealed class BarSettings
 
     /// <summary>The edge of the Windows taskbar was taken over (once, on the first start of the IDX bar).</summary>
     public bool AdoptedWindowsEdge { get; set; }
+
+    /// <summary>
+    /// ABS_* state of the Windows taskbar before the IDX bar switched it to auto-hide; set while the bar runs.
+    /// If IDX-Menu ended without restoring it, the next start does.
+    /// </summary>
+    public int? SavedExplorerState { get; set; }
     public BarLayoutKind Layout { get; set; } = BarLayoutKind.Islands;
     public BarAlignment Alignment { get; set; } = BarAlignment.Center;
 

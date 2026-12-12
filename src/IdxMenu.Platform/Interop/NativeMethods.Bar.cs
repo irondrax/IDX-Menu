@@ -6,7 +6,8 @@ namespace IdxMenu.Platform.Interop;
 internal static partial class NativeMethods
 {
     // ---------------------------------------------------------------- app bars
-    public const uint ABM_NEW = 0x0, ABM_REMOVE = 0x1, ABM_QUERYPOS = 0x2, ABM_SETPOS = 0x3, ABM_GETSTATE = 0x4;
+    public const uint ABM_NEW = 0x0, ABM_REMOVE = 0x1, ABM_QUERYPOS = 0x2, ABM_SETPOS = 0x3, ABM_GETSTATE = 0x4, ABM_SETSTATE = 0xA;
+    public const int ABS_AUTOHIDE = 0x1, ABS_ALWAYSONTOP = 0x2;
     public const int ABN_STATECHANGE = 0x0, ABN_POSCHANGED = 0x1, ABN_FULLSCREENAPP = 0x2;
     public const int WM_SETTINGCHANGE = 0x001A;
     public const uint SPI_SETWORKAREA = 0x002F, SPIF_SENDCHANGE = 0x2;
