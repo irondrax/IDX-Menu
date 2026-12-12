@@ -30,6 +30,14 @@ public sealed class AppBarReservation : IDisposable
     private int _rechecks;
     private string? _lastLog;
 
+    /// <summary>
+    /// Pixels that others reserve at the edge beyond what the bar needs: with a bar thinner than the hidden Windows
+    /// taskbar, maximized windows stop this far before the bar. Only Windows can free it (auto-hide).
+    /// </summary>
+    public int Gap { get; private set; }
+
+    public event EventHandler? GapChanged;
+
     /// <summary>Raised when a full screen app opens (true) or closes (false) on any monitor (only while a band is reserved).</summary>
     public event EventHandler<bool>? FullScreenChanged;
 
@@ -86,6 +94,12 @@ public sealed class AppBarReservation : IDisposable
         var w = info.rcWork;
         var deficit = EdgeReserve.Deficit(_edge, (m.Left, m.Top, m.Right, m.Bottom), (w.Left, w.Top, w.Right, w.Bottom));
         var needed = EdgeReserve.Needed(_wanted, deficit, _reserved);
+        var gap = Math.Max(0, deficit - _reserved - _wanted);
+        if (gap != Gap)
+        {
+            Gap = gap;
+            GapChanged?.Invoke(this, EventArgs.Empty);
+        }
 
         var log = $"edge {_edge} on monitor {m.Left},{m.Top}-{m.Right},{m.Bottom}: others reserve {Math.Max(0, deficit - _reserved)} px, IDX bar reserves {needed} px (wants {_wanted})";
         if (log != _lastLog)
@@ -161,6 +175,11 @@ public sealed class AppBarReservation : IDisposable
         _recheck.Stop();
         _wanted = 0;
         SetBand(0);
+        if (Gap != 0)
+        {
+            Gap = 0;
+            GapChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private APPBARDATA NewData() => new() { cbSize = Marshal.SizeOf<APPBARDATA>(), hWnd = _window.Handle };

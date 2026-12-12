@@ -88,7 +88,11 @@ internal sealed class BarHost : IDisposable
                 break;
         }
 
-        if (s.ReserveSpace && !s.AutoHide) _reservation = new AppBarReservation(monitor);
+        if (s.ReserveSpace && !s.AutoHide)
+        {
+            _reservation = new AppBarReservation(monitor);
+            _reservation.GapChanged += (_, _) => _bar.OnSpaceGapChanged();
+        }
 
         _layoutTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(30) };
         _layoutTimer.Tick += (_, _) =>
@@ -217,6 +221,9 @@ internal sealed class BarHost : IDisposable
         _reservation?.Reserve(s.Edge, (int)Math.Round(result.Reserve * scale));
         if (Monitor.IsPrimary && all is { } bar) _bar.Shell?.SetBarPosition(s.Edge, bar);
     }
+
+    /// <summary>Pixels between maximized windows and this bar that only Windows can free (see AppBarReservation.Gap).</summary>
+    public int SpaceGap => _reservation?.Gap ?? 0;
 
     /// <summary>Unconstrained length of island content along the bar, plus padding (DIP).</summary>
     private double Length(FrameworkElement? element)

@@ -62,11 +62,24 @@ public sealed partial class SettingsViewModel
     /// The hidden Windows taskbar keeps its space on another edge than the IDX bar (some Windows versions ignore the
     /// auto-hide request): maximized windows leave a strip there, which only the Windows setting can free.
     /// </summary>
-    public bool ShowExplorerSpaceHint =>
-        IsIdxBar && Platform.Visuals.TaskbarInfo.Saved is { AutoHide: false } t && t.Edge.ToString() != B.Edge.ToString();
+    public bool ShowExplorerSpaceHint => IsIdxBar && (ExplorerOnOtherEdge || ExplorerGap > 0);
+
+    private bool ExplorerOnOtherEdge =>
+        Platform.Visuals.TaskbarInfo.Saved is { AutoHide: false } t && t.Edge.ToString() != B.Edge.ToString();
+
+    /// <summary>Same edge, but the hidden Windows taskbar is wider than the IDX bar: the difference stays empty.</summary>
+    private int ExplorerGap => _app.Bar?.SpaceGap ?? 0;
 
     public string ExplorerSpaceHint =>
-        Platform.Visuals.TaskbarInfo.Saved is { } t ? Loc.Format("Set_BarExplorerSpace", Loc.Get("BarEdge_" + t.Edge)) : string.Empty;
+        ExplorerOnOtherEdge && Platform.Visuals.TaskbarInfo.Saved is { } t
+            ? Loc.Format("Set_BarExplorerSpace", Loc.Get("BarEdge_" + t.Edge))
+            : ExplorerGap > 0 ? Loc.Format("Set_BarExplorerGap", ExplorerGap) : string.Empty;
+
+    private void OnSpaceGapChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(ShowExplorerSpaceHint));
+        OnPropertyChanged(nameof(ExplorerSpaceHint));
+    }
 
     [RelayCommand]
     private void OpenWindowsTaskbarSettings() => Platform.Shell.Launcher.Launch("ms-settings:taskbar");

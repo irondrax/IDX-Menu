@@ -33,6 +33,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             .ToList();
         _app.Taskbar.HelperStateChanged += OnHelperStateChanged;
         _app.Updates.PropertyChanged += OnUpdatesChanged;
+        if (_app.Bar is { } bar) bar.SpaceGapChanged += OnSpaceGapChanged;
         PresetItems = Presets.All.Select(p => new PresetItem(p, this)).ToList();
         RebuildLists();
         RebuildBarItems();
@@ -281,6 +282,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         _app.Taskbar.HelperStateChanged -= OnHelperStateChanged;
         _app.Updates.PropertyChanged -= OnUpdatesChanged;
+        if (_app.Bar is { } bar) bar.SpaceGapChanged -= OnSpaceGapChanged;
     }
 
     // ------------------------------------------------------------------ updates

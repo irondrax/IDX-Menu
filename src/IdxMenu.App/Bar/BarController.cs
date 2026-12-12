@@ -44,6 +44,17 @@ public sealed class BarController : IDisposable
 
     /// <summary>The start button of a bar was clicked.</summary>
     public event EventHandler? StartRequested;
+    /// <summary>The strip that the hidden Windows taskbar keeps beyond the bar changed (see <see cref="SpaceGap"/>).</summary>
+    public event EventHandler? SpaceGapChanged;
+
+    /// <summary>
+    /// Physical pixels the hidden Windows taskbar keeps reserved beyond the IDX bar (largest over all monitors):
+    /// maximized windows stop that far before the bar.
+    /// </summary>
+    public int SpaceGap => _hosts.Count == 0 ? 0 : _hosts.Max(h => h.SpaceGap);
+
+    internal void OnSpaceGapChanged() => SpaceGapChanged?.Invoke(this, EventArgs.Empty);
+
     /// <summary>Opening the bar failed; the Windows taskbar stays.</summary>
     public event EventHandler<string>? Failed;
 
