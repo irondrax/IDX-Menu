@@ -32,6 +32,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             .Select(c => new TaskbarStateItem(c, () => S.Taskbar, () => _app.OnSettingsChanged(rebuildMenu: false)))
             .ToList();
         _app.Taskbar.HelperStateChanged += OnHelperStateChanged;
+        _app.Updates.PropertyChanged += OnUpdatesChanged;
         PresetItems = Presets.All.Select(p => new PresetItem(p, this)).ToList();
         RebuildLists();
         RebuildBarItems();
@@ -114,7 +115,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Search keys of cards that only show in the advanced view.</summary>
     private static bool IsAdvancedKey(string key) => key is "Set_Layout" or "Set_HiddenApps" or "Set_CornerRadius"
-        or "Set_FontScale" or "Set_TrimMemory" or "Set_OriginalModifier" or "Set_Pins";
+        or "Set_FontScale" or "Set_TrimMemory" or "Set_OriginalModifier" or "Set_Pins" or "Set_IncludePrereleases";
 
     public bool CanResetPage => SettingsDefaults.CanReset(Page);
 
@@ -276,7 +277,58 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void OnHelperStateChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(TaskbarHelperStatus));
 
     /// <summary>Stops listening to the (long-lived) taskbar styler when the settings window closes.</summary>
-    public void Detach() => _app.Taskbar.HelperStateChanged -= OnHelperStateChanged;
+    public void Detach()
+    {
+        _app.Taskbar.HelperStateChanged -= OnHelperStateChanged;
+        _app.Updates.PropertyChanged -= OnUpdatesChanged;
+    }
+
+    // ------------------------------------------------------------------ updates
+    public bool CheckForUpdates { get => S.General.CheckForUpdates; set => Set(value, s => s.General.CheckForUpdates, (s, v) => s.General.CheckForUpdates = v, rebuild: false); }
+    public bool IncludePrereleases { get => S.General.IncludePrereleases; set => Set(value, s => s.General.IncludePrereleases, (s, v) => s.General.IncludePrereleases = v, rebuild: false); }
+
+    private Services.UpdateService Updates => _app.Updates;
+
+    public string UpdateStatus => Updates.State switch
+    {
+        Services.UpdateState.Checking => Loc.Get("Update_Checking"),
+        Services.UpdateState.UpToDate => Loc.Format("Update_UpToDate", Services.UpdateService.CurrentVersion),
+        Services.UpdateState.Available or Services.UpdateState.Idle when Updates.Available is { } a => Loc.Format("Update_Available", a.Version),
+        Services.UpdateState.Downloading => Loc.Format("Update_Downloading", Updates.Progress),
+        Services.UpdateState.Installing => Loc.Get("Update_Installing"),
+        Services.UpdateState.Failed => Updates.Error ?? string.Empty,
+        _ => Loc.Format("Update_StatusIdle", Services.UpdateService.CurrentVersion),
+    };
+
+    public bool HasUpdate => Updates.Available is not null;
+    public string UpdateButtonText => Updates.Available is { } a ? Loc.Format("Update_Install", a.Version) : string.Empty;
+    public string UpdateBanner => Updates.Available is { } a ? Loc.Format("Update_Banner", a.Version) : string.Empty;
+    public bool IsDownloading => Updates.State == Services.UpdateState.Downloading;
+    public double UpdateProgress => Updates.Progress;
+    public bool CanCheckUpdates => !Updates.IsBusy;
+    public bool CanInstallUpdate => HasUpdate && !Updates.IsBusy;
+
+    private void OnUpdatesChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(UpdateStatus));
+        OnPropertyChanged(nameof(HasUpdate));
+        OnPropertyChanged(nameof(UpdateButtonText));
+        OnPropertyChanged(nameof(UpdateBanner));
+        OnPropertyChanged(nameof(IsDownloading));
+        OnPropertyChanged(nameof(UpdateProgress));
+        OnPropertyChanged(nameof(CanCheckUpdates));
+        OnPropertyChanged(nameof(CanInstallUpdate));
+    }
+
+    [RelayCommand] private Task CheckUpdates() => Updates.CheckAsync();
+    [RelayCommand] private Task InstallUpdate() => Updates.InstallAsync();
+
+    [RelayCommand]
+    private void OpenReleaseNotes()
+    {
+        var url = Updates.Available?.PageUrl ?? "https://github.com/irondrax/IDX-Menu/releases";
+        if (Core.Update.UpdateFeed.IsTrustedUrl(url)) Launcher.Launch(url);
+    }
 
     // ------------------------------------------------------------------ pins, places, hidden apps
     public ObservableCollection<EditableItem> Pins { get; } = new();

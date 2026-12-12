@@ -144,6 +144,17 @@
     </UserControl.Resources>
 
     <StackPanel>
+        <Border Style="{StaticResource Card}" Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}"
+                        IsEnabled="{Binding CanInstallUpdate}" Style="{DynamicResource AccentButtonStyle}" />
+                <TextBlock Text="&#xE895;" Style="{StaticResource GlyphText}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding UpdateBanner}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding UpdateStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
         <s:SettingCard Key="Set_Presets" DescriptionKey="Set_Presets_Desc" Glyph="&#xE771;">
             <s:SettingCard.Footer>
                 <ItemsControl ItemsSource="{Binding PresetItems}" ItemTemplate="{StaticResource PresetCard}">

@@ -69,6 +69,15 @@ Taskleiste mit schwebenden Inseln, benannten App-Gruppen und Live-Vorschau.
 4. Auf der Seite *Übersicht* eine Vorlage wählen – oder unter *Taskleiste* zwischen Windows-Taskleiste
    (mit Effekten) und IDX-Leiste wechseln.
 
+### Updates
+
+Ab Version 0.3.1 aktualisiert sich IDX-Menu selbst: Einmal am Tag fragt es bei GitHub nach einer neuen
+Version (abschaltbar unter *Allgemein*). Ist eine da, erscheint sie auf der Seite *Übersicht*, unter *Info*
+und im Tray-Menü. Ein Klick auf „Version … installieren“ lädt das ZIP, prüft es gegen `SHA256SUMS.txt`,
+ersetzt die Programmdateien und startet IDX-Menu neu. Einstellungen bleiben erhalten. Nichts wird ohne
+Ihren Klick installiert. Liegt IDX-Menu in einem Ordner ohne Schreibrechte (z. B. `C:\Program Files`),
+erscheint ein Hinweis – dann das ZIP wie oben von Hand entpacken.
+
 ### Hinweis zur Taskleiste (Windows 11 22H2 und neuer)
 
 Seit 22H2 zeichnet Windows den Taskleistenhintergrund selbst (XAML) und überdeckt damit jeden Effekt.
@@ -144,6 +153,8 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Infobereich: App-Symbole (Klick, Rechtsklick), ausgeblendete Symbole, Akku/Netzwerk/Lautstärke, Uhr
 - [ ] Vollbild-Video/Spiel → Leiste verschwindet; Explorer neu starten → Leiste bleibt, Windows-Leiste bleibt verborgen
 - [ ] IDX-Menu per Task-Manager „Task beenden“ → Windows-Taskleiste erscheint wieder
+- [ ] Info → „Nach Updates suchen“ (aktuell bzw. neue Version); „Version … installieren“ → Neustart mit neuer Version,
+      `*.old-update`-Dateien sind nach dem Start verschwunden; Tray-Menü zeigt das Update ebenfalls
 - [ ] Arbeitsspeicher im Task-Manager nach einigen Minuten Leerlauf (Ziel: unter ~90 MB)
 
 ## Projektstruktur

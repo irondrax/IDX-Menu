@@ -18,6 +18,12 @@
         <s:SettingCard Key="Set_ReplaceWinKey" Glyph="&#xE765;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ReplaceWinKey}" />
         </s:SettingCard>
+        <s:SettingCard Key="Set_CheckForUpdates" DescriptionKey="Set_CheckForUpdates_Desc" Glyph="&#xE895;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CheckForUpdates}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_IncludePrereleases" Glyph="&#xE7BA;" IsAdvanced="True">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IncludePrereleases}" />
+        </s:SettingCard>
         <s:SettingCard Key="Set_ReplaceStartButton" Glyph="&#xE7C9;" IsAdvanced="True">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ReplaceStartButton}" />
         </s:SettingCard>

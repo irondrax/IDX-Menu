@@ -45,6 +45,7 @@ public partial class App : Application
     private StartMenuWatcher? _watcher;
     private ITaskbarStyler _taskbar = new NullTaskbarStyler();
     private BarController? _bar;
+    private UpdateService? _updates;
     private StartMenuWindow _menuWindow = null!;
     private StartMenuViewModel _menu = null!;
     private SettingsWindow? _settingsWindow;
@@ -58,10 +59,24 @@ public partial class App : Application
     public ITaskbarStyler Taskbar => _taskbar;
     /// <summary>The IDX bar (own taskbar); runs only while <c>Taskbar.Mode</c> is <c>IdxBar</c>.</summary>
     public BarController? Bar => _bar;
+    /// <summary>Update check and installation (see Info page and tray menu).</summary>
+    public UpdateService Updates => _updates!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Started by an update: wait until the old version has ended, then take over.
+        var wait = Array.IndexOf(e.Args, "--wait-for");
+        if (wait >= 0 && wait + 1 < e.Args.Length && int.TryParse(e.Args[wait + 1], out var oldPid))
+        {
+            try
+            {
+                using var old = Process.GetProcessById(oldPid);
+                old.WaitForExit(TimeSpan.FromSeconds(20));
+            }
+            catch (ArgumentException) { } // already gone
+        }
 
         _singleInstance = new Mutex(true, MutexName, out var isFirst);
         if (!isFirst)
@@ -186,6 +201,9 @@ public partial class App : Application
         AppDomain.CurrentDomain.ProcessExit += (_, _) => _bar?.EmergencyRestore();
         AppDomain.CurrentDomain.UnhandledException += (_, _) => _bar?.EmergencyRestore();
         _bar.Apply();
+
+        _updates = new UpdateService(_settings, ScheduleSave, ExitApp, Dispatcher);
+        _updates.Start();
 
         _showSettingsSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSettingsEventName);
         var signalThread = new Thread(() =>
@@ -379,6 +397,13 @@ public partial class App : Application
 
     private IReadOnlyList<TrayMenuItem?> BuildTrayMenu() =>
     [
+        .. (_updates?.Available is { } update
+            ? new TrayMenuItem?[]
+            {
+                new TrayMenuItem(Loc.Format("Tray_InstallUpdate", update.Version), () => _ = _updates.InstallAsync(), IsEnabled: !_updates.IsBusy),
+                null,
+            }
+            : []),
         new TrayMenuItem(Loc.Get("Tray_OpenMenu"), () => _menuWindow.ShowMenu(MenuTrigger.Tray)),
         new TrayMenuItem(Loc.Get("Tray_OpenWindowsStart"), Launcher.OpenWindowsStartMenu),
         null,

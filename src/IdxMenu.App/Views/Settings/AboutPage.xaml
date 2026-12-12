@@ -15,6 +15,20 @@
                 </StackPanel>
             </StackPanel>
         </Border>
+        <s:SettingCard Key="Update_Title" Glyph="&#xE895;" Description="{Binding UpdateStatus}">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" IsEnabled="{Binding CanInstallUpdate}"
+                        Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,0"
+                        Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="{loc:Tr Update_WhatsNew}" Command="{Binding OpenReleaseNotesCommand}" Margin="0,0,8,0"
+                        Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="{loc:Tr Update_CheckNow}" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding CanCheckUpdates}" />
+            </StackPanel>
+            <s:SettingCard.Footer>
+                <ProgressBar Height="4" Maximum="1" Value="{Binding UpdateProgress, Mode=OneWay}" Margin="0,4,0,0"
+                             Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
+            </s:SettingCard.Footer>
+        </s:SettingCard>
         <s:SettingCard Key="Nav_About" Glyph="&#xE964;" Description="{Binding MemoryText}">
             <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding RefreshMemoryCommand}">
                 <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" />

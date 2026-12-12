@@ -260,6 +260,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Infobereich und Uhr</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Verhalten</value></data>
   <data name="Set_Brightness" xml:space="preserve"><value>Helligkeit</value></data>
+  <data name="Set_CheckForUpdates" xml:space="preserve"><value>Automatisch nach Updates suchen</value></data>
+  <data name="Set_CheckForUpdates_Desc" xml:space="preserve"><value>Einmal am Tag, nur bei GitHub. Installiert wird erst nach Ihrem Klick.</value></data>
   <data name="Set_CloseOnFocusLoss" xml:space="preserve"><value>Menü schließen, wenn es den Fokus verliert</value></data>
   <data name="Set_Color" xml:space="preserve"><value>Farbe</value></data>
   <data name="Set_Colors" xml:space="preserve"><value>Farben</value></data>
@@ -273,6 +275,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_HideUninstallers" xml:space="preserve"><value>Deinstallations-, Liesmich- und Hilfe-Verknüpfungen ausblenden</value></data>
   <data name="Set_Hue" xml:space="preserve"><value>Farbton</value></data>
   <data name="Set_IconSize" xml:space="preserve"><value>Symbolgröße in Listen</value></data>
+  <data name="Set_IncludePrereleases" xml:space="preserve"><value>Vorabversionen anbieten</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximale Anzahl Treffer</value></data>
@@ -376,10 +379,25 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Hell</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Systemeinstellung verwenden</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Beenden</value></data>
+  <data name="Tray_InstallUpdate" xml:space="preserve"><value>Update auf Version {0} installieren</value></data>
   <data name="Tray_OpenMenu" xml:space="preserve"><value>IDX-Menu öffnen</value></data>
   <data name="Tray_OpenWindowsStart" xml:space="preserve"><value>Windows-Startmenü öffnen</value></data>
   <data name="Tray_Pause" xml:space="preserve"><value>Pausieren (Windows-Start verwenden)</value></data>
   <data name="Tray_Reload" xml:space="preserve"><value>App-Liste neu laden</value></data>
   <data name="Tray_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
   <data name="Tray_Tooltip" xml:space="preserve"><value>IDX-Menu</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Version {0} ist verfügbar. Die Installation dauert wenige Sekunden, danach startet IDX-Menu neu.</value></data>
+  <data name="Update_Banner" xml:space="preserve"><value>Neue Version {0} verfügbar</value></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>Die Suche nach Updates ist fehlgeschlagen: {0}</value></data>
+  <data name="Update_CheckNow" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Suche nach Updates …</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Wird heruntergeladen … {0:P0}</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Das Update ist fehlgeschlagen: {0}. Die bisherige Version bleibt erhalten.</value></data>
+  <data name="Update_Install" xml:space="preserve"><value>Version {0} installieren</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Wird installiert – IDX-Menu startet gleich neu.</value></data>
+  <data name="Update_NoAccess" xml:space="preserve"><value>IDX-Menu darf den Ordner {0} nicht ändern. Bitte das neue ZIP von Hand entpacken oder IDX-Menu in einen eigenen Ordner legen (z. B. unter %LocalAppData%\Programs).</value></data>
+  <data name="Update_StatusIdle" xml:space="preserve"><value>Installiert: Version {0}</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>Updates</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>IDX-Menu ist aktuell (Version {0}).</value></data>
+  <data name="Update_WhatsNew" xml:space="preserve"><value>Was ist neu?</value></data>
 </root>

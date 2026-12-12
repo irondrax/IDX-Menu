@@ -43,6 +43,8 @@ public static class SettingsIndex
         new(SettingsPage.General, "Set_ReplaceWinKey", "windows taste key tastatur keyboard"),
         new(SettingsPage.General, "Set_OriginalModifier", "original startmenü umschalt shift"),
         new(SettingsPage.General, "Set_TrimMemory", "speicher memory ram"),
+        new(SettingsPage.General, "Set_CheckForUpdates", "update aktualisieren automatisch"),
+        new(SettingsPage.About, "Update_Title", "update aktualisieren neue version installieren new"),
         new(SettingsPage.About, "Nav_About", "version info über about hilfe help"),
     ];
 

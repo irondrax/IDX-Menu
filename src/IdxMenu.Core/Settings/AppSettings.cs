@@ -71,6 +71,15 @@ public sealed class GeneralSettings
 
     /// <summary>Release caches when the menu was hidden for this many seconds (0 = never).</summary>
     public int TrimMemoryAfterSeconds { get; set; } = 30;
+
+    /// <summary>Look for a new version on GitHub once a day.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>Also offer pre-releases (all versions below 1.0 are pre-releases).</summary>
+    public bool IncludePrereleases { get; set; } = true;
+
+    /// <summary>When the last automatic check ran (UTC).</summary>
+    public DateTime? LastUpdateCheck { get; set; }
 }
 
 public sealed class AppearanceSettings

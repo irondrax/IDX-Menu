@@ -45,6 +45,13 @@ Platform independent and covered by `tests/IdxMenu.Core.Tests`.
   `SetWindowCompositionAttribute` blur fallback), `SystemTheme`, `TaskbarInfo`, `TrayIcon`,
   `ShellMessageWindow` (WM_SETTINGCHANGE, display changes, TaskbarCreated).
 - **Taskbar** – see below.
+- **Update** – `Updater` asks the GitHub releases API (`UpdateFeed` in Core picks the newest release with
+  an `IDX-Menu-<tag>.zip` asset on a github.com / githubusercontent.com URL), downloads the ZIP, checks it
+  against `SHA256SUMS.txt` (required) and unpacks it to `%LocalAppData%\IDX-Menu\update`. Installing
+  needs no helper process: Windows lets a running program rename its own files, so each file is renamed to
+  `*.old-update` and the new one copied in its place (rolled back on any error). The new process is started
+  with `--wait-for <pid>` and removes the old files on start-up. `UpdateService` (App) schedules the daily
+  check and drives the settings UI and the tray entry.
 
 ## Taskbar customisation
 
