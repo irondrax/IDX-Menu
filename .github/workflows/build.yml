@@ -41,6 +41,7 @@ jobs:
         run: dotnet test tests/IdxMenu.Core.Tests -c Release --no-build
 
       - name: Test views (load every XAML page once)
+        timeout-minutes: 10
         run: dotnet test tests/IdxMenu.App.Tests -c Release --no-build
 
       - name: Publish

@@ -1,7 +1,7 @@
 using System.Reflection;
-using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using IdxMenu.App.Views.Settings;
 
 namespace IdxMenu.App.Tests;
@@ -14,7 +14,6 @@ namespace IdxMenu.App.Tests;
 public class XamlLoadTests
 {
     private static readonly Assembly AppAssembly = typeof(IdxMenu.App.App).Assembly;
-    private static readonly object Gate = new();
 
     public static IEnumerable<object[]> Views() =>
         AppAssembly.GetTypes()
@@ -46,34 +45,41 @@ public class XamlLoadTests
     /// <summary>The app resources as App.xaml has them, plus the settings styles (as the settings window adds them).</summary>
     private static void EnsureApplication()
     {
-        lock (Gate)
-        {
-            if (Application.Current is not null) return;
-            Application.ResourceAssembly ??= AppAssembly;
-            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-            app.Resources.MergedDictionaries.Add(Load("Themes/Templates.xaml"));
-            app.Resources.MergedDictionaries.Add(Load("Views/Settings/SettingsStyles.xaml"));
-        }
+        if (Application.Current is not null) return;
+        Application.ResourceAssembly ??= AppAssembly;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Resources.MergedDictionaries.Add(Load("Themes/Templates.xaml"));
+        app.Resources.MergedDictionaries.Add(Load("Views/Settings/SettingsStyles.xaml"));
     }
 
     private static ResourceDictionary Load(string path) =>
         new() { Source = new Uri($"pack://application:,,,/IDX-Menu;component/{path}", UriKind.Absolute) };
 
-    /// <summary>WPF needs an STA thread; all tests share one Application, so they run one after another.</summary>
+    /// <summary>
+    /// WPF objects belong to the thread that made them, and all tests share one Application – so every test
+    /// runs on the same STA thread, one after another (the dispatcher queues them).
+    /// </summary>
+    private static readonly Lazy<Dispatcher> UiThread = new(() =>
+    {
+        Dispatcher? dispatcher = null;
+        using var ready = new ManualResetEventSlim();
+        var thread = new Thread(() =>
+        {
+            dispatcher = Dispatcher.CurrentDispatcher;
+            ready.Set();
+            Dispatcher.Run();
+        }) { IsBackground = true, Name = "WPF test thread" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        ready.Wait();
+        return dispatcher!;
+    });
+
     private static void RunSta(Action action)
     {
-        ExceptionDispatchInfo? error = null;
-        lock (Gate)
-        {
-            var thread = new Thread(() =>
-            {
-                try { action(); }
-                catch (Exception ex) { error = ExceptionDispatchInfo.Capture(ex); }
-            });
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-        }
-        error?.Throw();
+        var call = UiThread.Value.InvokeAsync(action);
+        if (!call.Task.Wait(TimeSpan.FromMinutes(1)))
+            throw new TimeoutException("The view did not load within a minute.");
+        call.Task.GetAwaiter().GetResult();
     }
 }
