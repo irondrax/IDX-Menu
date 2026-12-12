@@ -4,14 +4,17 @@
 // contains the rectangles "BackgroundFill" and "BackgroundStroke"). That background covers any accent
 // effect applied to Shell_TrayWnd, so IDX-Menu loads this DLL into explorer.exe through the documented
 // XAML diagnostics entry point InitializeXamlDiagnosticsEx. The DLL watches the visual tree and, on request,
-// makes those two rectangles transparent. Everything else (blur, acrylic, colors) is still done by
+// makes those two rectangles transparent. While the IDX bar replaces the taskbar it also acts as a crash
+// guard: if IDX-Menu ends without restoring the hidden Windows taskbar, the DLL shows it again. Everything else (blur, acrylic, colors) is still done by
 // IDX-Menu itself with SetWindowCompositionAttribute.
 //
 // Control protocol (posted by IDX-Menu to the message-only window of class kWindowClass):
 //   WM_TAP_APPLY  wParam = TapFlags   – 0 restores the original Windows look
+//                 lParam = app bar state (ABS_*) to restore when TapHideTaskbar is cleared
 //   WM_TAP_OWNER  wParam = process id – restore automatically when that process exits
 
 #include <windows.h>
+#include <shellapi.h>
 #include <unknwn.h>
 #include <objbase.h>
 #include <ocidl.h>
@@ -50,6 +53,8 @@ namespace
     {
         TapClearFill = 1,
         TapHideStroke = 2,
+        // IDX-Menu hid the Explorer taskbar (IDX bar): show it again when the flag is cleared or IDX-Menu exits.
+        TapHideTaskbar = 4,
     };
 
     HMODULE g_module = nullptr;
@@ -162,6 +167,7 @@ namespace
         winrt::com_ptr<Tap> m_self;
         HWND m_window = nullptr;
         WPARAM m_flags = 0;
+        LPARAM m_restoreState = ABS_ALWAYSONTOP;
         DWORD m_pendingOwner = 0;
         HANDLE m_ownerProcess = nullptr;
         HANDLE m_ownerWait = nullptr;
@@ -260,6 +266,29 @@ namespace
             }, m_window, INFINITE, WT_EXECUTEONLYONCE);
         }
 
+        // Shows Explorer's own taskbars again (the IDX bar's tray window in IDX-Menu has the same class name).
+        void RestoreTaskbars() noexcept
+        {
+            const DWORD self = GetCurrentProcessId();
+            for (HWND h = nullptr; (h = FindWindowExW(nullptr, h, L"Shell_TrayWnd", nullptr)) != nullptr;)
+            {
+                DWORD pid = 0;
+                GetWindowThreadProcessId(h, &pid);
+                if (pid != self) continue;
+                APPBARDATA abd{ sizeof(abd) };
+                abd.hWnd = h;
+                abd.lParam = m_restoreState;
+                SHAppBarMessage(ABM_SETSTATE, &abd);
+                ShowWindow(h, SW_SHOWNA);
+            }
+            for (HWND h = nullptr; (h = FindWindowExW(nullptr, h, L"Shell_SecondaryTrayWnd", nullptr)) != nullptr;)
+            {
+                DWORD pid = 0;
+                GetWindowThreadProcessId(h, &pid);
+                if (pid == self) ShowWindow(h, SW_SHOWNA);
+            }
+        }
+
         static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) noexcept
         {
             if (message == WM_NCCREATE)
@@ -274,9 +303,14 @@ namespace
                 switch (message)
                 {
                 case WM_TAP_APPLY:
-                    self->m_flags = wParam & (TapClearFill | TapHideStroke);
+                {
+                    const WPARAM previous = self->m_flags;
+                    self->m_flags = wParam & (TapClearFill | TapHideStroke | TapHideTaskbar);
+                    if (self->m_flags & TapHideTaskbar) self->m_restoreState = lParam & (ABS_AUTOHIDE | ABS_ALWAYSONTOP);
+                    else if (previous & TapHideTaskbar) self->RestoreTaskbars();
                     self->UpdateAll();
                     return 0;
+                }
                 case WM_TAP_OWNER:
                     self->WatchOwner(static_cast<DWORD>(wParam));
                     return 0;

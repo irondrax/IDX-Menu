@@ -50,6 +50,14 @@ public static class WindowActivator
     public static void PlaceTopmost(IntPtr hwnd, int x, int y, int width, int height) =>
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, width, height, NativeMethods.SWP_NOACTIVATE);
 
+    /// <summary>Moves a window (physical pixels) above normal windows, keeping its size.</summary>
+    public static void MoveTopmost(IntPtr hwnd, int x, int y) =>
+        NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0, NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_NOSIZE);
+
+    /// <summary>Shows or hides a window without activating it.</summary>
+    public static void SetVisible(IntPtr hwnd, bool visible) =>
+        NativeMethods.ShowWindow(hwnd, visible ? NativeMethods.SW_SHOWNA : NativeMethods.SW_HIDE);
+
     public static (int X, int Y) CursorPosition()
     {
         GetCursorPos(out var p);

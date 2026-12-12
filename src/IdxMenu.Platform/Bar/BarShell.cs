@@ -1,0 +1,254 @@
+using System.Collections;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Platform.Interop;
+using ManagedShell;
+using ManagedShell.Common.Enums;
+using ManagedShell.Common.Helpers;
+using ManagedShell.WindowsTasks;
+using MsNative = ManagedShell.Interop.NativeMethods;
+using MsNotifyIcon = ManagedShell.WindowsTray.NotifyIcon;
+
+namespace IdxMenu.Platform.Bar;
+
+public enum TrayMouseAction { Enter, Leave, Move, Down, Up }
+
+/// <summary>
+/// The shell services of the IDX bar: running windows, notification area icons and hiding the Explorer taskbar.
+/// Wraps ManagedShell (Apache-2.0) – the only place that talks to it, so it is only loaded while the IDX bar is on.
+/// Create and use on the UI thread.
+/// </summary>
+public sealed class BarShell : IDisposable
+{
+    private readonly ShellManager _shell;
+    private readonly ICollectionView _windows;
+    private readonly HashSet<ApplicationWindow> _observed = new();
+    private readonly Dictionary<long, ApplicationWindow> _byHandle = new();
+    private readonly DispatcherTimer _debounce;
+    private bool _disposed;
+
+    /// <summary>Raised (debounced, UI thread) when windows open, close, change title, state or monitor.</summary>
+    public event EventHandler? WindowsChanged;
+
+    public BarShell(Dispatcher dispatcher, IEnumerable<string>? pinnedTrayIcons, bool largeIcons)
+    {
+        EnvironmentHelper.IsAppRunningAsShell = false;
+
+        var config = ShellManager.DefaultShellConfig;
+        config.EnableTasksService = true;
+        config.AutoStartTasksService = true;
+        config.MultiMonAwareTasksService = true;
+        config.TaskIconSize = largeIcons ? IconSize.Large : IconSize.Small;
+        config.EnableTrayService = true;
+        config.AutoStartTrayService = true;
+        if (pinnedTrayIcons is not null) config.PinnedNotifyIcons = pinnedTrayIcons.ToArray();
+        _shell = new ShellManager(config);
+
+        _debounce = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(50) };
+        _debounce.Tick += (_, _) =>
+        {
+            _debounce.Stop();
+            if (!_disposed) WindowsChanged?.Invoke(this, EventArgs.Empty);
+        };
+
+        _shell.FullScreenHelper.FullScreenApps.CollectionChanged += OnFullScreenAppsChanged;
+        _windows = _shell.Tasks.GroupedWindows;
+        if (_windows is INotifyCollectionChanged changes) changes.CollectionChanged += OnWindowsCollectionChanged;
+        SyncObserved();
+    }
+
+    // ------------------------------------------------------------------ windows
+    /// <summary>The windows that belong on a taskbar, in the order they were opened.</summary>
+    public IReadOnlyList<RunningWindow> Windows()
+    {
+        var result = new List<RunningWindow>();
+        foreach (var item in _windows)
+        {
+            if (item is not ApplicationWindow w || !w.ShowInTaskbar) continue;
+            result.Add(new RunningWindow(
+                w.Handle.ToInt64(),
+                w.Title ?? string.Empty,
+                string.IsNullOrEmpty(w.AppUserModelID) ? null : w.AppUserModelID,
+                string.IsNullOrEmpty(w.WinFileName) ? null : w.WinFileName,
+                w.HMonitor.ToInt64(),
+                w.State == ApplicationWindow.WindowState.Active,
+                w.IsMinimized,
+                w.State == ApplicationWindow.WindowState.Flashing));
+        }
+        return result;
+    }
+
+    /// <summary>The window icon (loaded by ManagedShell in the configured size).</summary>
+    public ImageSource? IconOf(long handle) => _byHandle.TryGetValue(handle, out var w) ? w.Icon : null;
+
+    /// <summary>Taskbar click: minimizes the active window, otherwise restores and activates it.</summary>
+    public void Click(long handle)
+    {
+        if (!_byHandle.TryGetValue(handle, out var w)) return;
+        if (w.State == ApplicationWindow.WindowState.Active && !w.IsMinimized && w.CanMinimize) w.Minimize();
+        else w.BringToFront();
+    }
+
+    public void Activate(long handle)
+    {
+        if (_byHandle.TryGetValue(handle, out var w)) w.BringToFront();
+    }
+
+    public void Minimize(long handle)
+    {
+        if (_byHandle.TryGetValue(handle, out var w) && w.CanMinimize) w.Minimize();
+    }
+
+    public void Close(long handle)
+    {
+        if (_byHandle.TryGetValue(handle, out var w)) _shell.TasksService.CloseWindow(w);
+    }
+
+    private void OnWindowsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        SyncObserved();
+        Changed();
+    }
+
+    private void SyncObserved()
+    {
+        var current = new HashSet<ApplicationWindow>(_windows.Cast<object>().OfType<ApplicationWindow>());
+        foreach (var gone in _observed.Where(w => !current.Contains(w)).ToList())
+        {
+            gone.PropertyChanged -= OnWindowPropertyChanged;
+            _observed.Remove(gone);
+        }
+        foreach (var added in current.Where(w => !_observed.Contains(w)))
+        {
+            added.PropertyChanged += OnWindowPropertyChanged;
+            _observed.Add(added);
+        }
+        _byHandle.Clear();
+        foreach (var w in current) _byHandle[w.Handle.ToInt64()] = w;
+    }
+
+    private void OnWindowPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(ApplicationWindow.Title):
+            case nameof(ApplicationWindow.State):
+            case nameof(ApplicationWindow.IsMinimized):
+            case nameof(ApplicationWindow.HMonitor):
+            case nameof(ApplicationWindow.ShowInTaskbar):
+            case nameof(ApplicationWindow.Icon):
+            case nameof(ApplicationWindow.AppUserModelID):
+            case null:
+                Changed();
+                break;
+        }
+    }
+
+    private void Changed()
+    {
+        if (!_debounce.IsEnabled) _debounce.Start();
+    }
+
+    // ------------------------------------------------------------------ notification area
+    /// <summary>Icons always shown in the tray (bind Icon / Title).</summary>
+    public IEnumerable PinnedTrayIcons => _shell.NotificationArea.PinnedIcons;
+
+    /// <summary>Icons behind the "show hidden icons" arrow.</summary>
+    public IEnumerable HiddenTrayIcons => _shell.NotificationArea.UnpinnedIcons;
+
+    public bool TrayFailed => _shell.NotificationArea.IsFailed;
+
+    /// <summary>Forwards mouse input on a tray icon (an item of <see cref="PinnedTrayIcons"/>) to its app.</summary>
+    /// <param name="placement">Icon rectangle in physical screen pixels (used by apps to place their menus).</param>
+    public static void TrayMouse(object icon, TrayMouseAction action, MouseButton button, ScreenRect placement)
+    {
+        if (icon is not MsNotifyIcon n) return;
+        var position = MouseHelper.GetCursorPositionParam();
+        var doubleClick = (int)NativeMethods.GetDoubleClickTime();
+        switch (action)
+        {
+            case TrayMouseAction.Enter:
+                n.Placement = new MsNative.Rect { Left = placement.Left, Top = placement.Top, Right = placement.Width, Bottom = placement.Height };
+                n.IconMouseEnter(position);
+                break;
+            case TrayMouseAction.Leave: n.IconMouseLeave(position); break;
+            case TrayMouseAction.Move: n.IconMouseMove(position); break;
+            case TrayMouseAction.Down: n.IconMouseDown(button, position, doubleClick); break;
+            case TrayMouseAction.Up: n.IconMouseUp(button, position, doubleClick); break;
+        }
+    }
+
+    /// <summary>Tells apps where the bar is (answers ABM_GETTASKBARPOS for menus and toasts).</summary>
+    public void SetBarPosition(BarEdge edge, ScreenRect rect)
+    {
+        _shell.NotificationArea.SetTrayHostSizeData(new ManagedShell.WindowsTray.TrayHostSizeData
+        {
+            edge = edge switch
+            {
+                BarEdge.Top => MsNative.ABEdge.ABE_TOP,
+                BarEdge.Left => MsNative.ABEdge.ABE_LEFT,
+                BarEdge.Right => MsNative.ABEdge.ABE_RIGHT,
+                _ => MsNative.ABEdge.ABE_BOTTOM,
+            },
+            rc = new MsNative.Rect { Left = rect.Left, Top = rect.Top, Right = rect.Right, Bottom = rect.Bottom },
+        });
+    }
+
+    // ------------------------------------------------------------------ full screen apps
+    /// <summary>Raised when a full screen app (game, video) appears or goes away.</summary>
+    public event EventHandler? FullScreenChanged;
+
+    /// <summary>True when a full screen app covers the monitor: the bar hides there.</summary>
+    public bool HasFullScreenApp(IntPtr monitor) =>
+        _shell.FullScreenHelper.FullScreenApps.Any(a => BarMonitors.FromWindow(a.hWnd) == monitor);
+
+    private void OnFullScreenAppsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        FullScreenChanged?.Invoke(this, EventArgs.Empty);
+
+    // ------------------------------------------------------------------ Explorer taskbar
+    /// <summary>Hides the Windows taskbar (and frees its screen space) while the IDX bar is shown.</summary>
+    public bool HideExplorerTaskbar
+    {
+        get => _shell.ExplorerHelper.HideExplorerTaskbar;
+        set => _shell.ExplorerHelper.HideExplorerTaskbar = value;
+    }
+
+    /// <summary>ABS_* state (auto-hide / always on top) of the Explorer taskbar, read before hiding it.</summary>
+    public static int ReadExplorerTaskbarState()
+    {
+        var data = new NativeMethods.APPBARDATA
+        {
+            cbSize = System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.APPBARDATA>(),
+            hWnd = Taskbar.WindowInfo.FindExplorerTray(),
+        };
+        return (int)NativeMethods.SHAppBarMessage(NativeMethods.ABM_GETSTATE, ref data).ToInt64();
+    }
+
+    // ------------------------------------------------------------------ system flyouts
+    public static void ShowQuickSettings() => ShellHelper.ShowActionCenter();
+    public static void ShowNotifications() => ShellHelper.ShowNotificationCenter();
+    public static void StartTaskManager() => ShellHelper.StartTaskManager();
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _debounce.Stop();
+        _shell.FullScreenHelper.FullScreenApps.CollectionChanged -= OnFullScreenAppsChanged;
+        if (_windows is INotifyCollectionChanged changes) changes.CollectionChanged -= OnWindowsCollectionChanged;
+        foreach (var w in _observed) w.PropertyChanged -= OnWindowPropertyChanged;
+        _observed.Clear();
+        try
+        {
+            _shell.ExplorerHelper.HideExplorerTaskbar = false;
+        }
+        finally
+        {
+            _shell.Dispose();
+        }
+    }
+}

@@ -13,4 +13,8 @@
   <ItemGroup>
     <ProjectReference Include="..\IdxMenu.Core\IdxMenu.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Window list and notification area of the IDX bar (Apache-2.0, https://github.com/cairoshell/ManagedShell). -->
+    <PackageReference Include="ManagedShell" Version="0.0.379" />
+  </ItemGroup>
 </Project>

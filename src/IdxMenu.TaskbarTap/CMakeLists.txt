@@ -11,6 +11,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_library(IdxMenu.TaskbarTap SHARED TaskbarTap.cpp TaskbarTap.def)
 target_compile_definitions(IdxMenu.TaskbarTap PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
 target_compile_options(IdxMenu.TaskbarTap PRIVATE /W4 /permissive- /EHsc /utf-8 /bigobj)
-target_link_libraries(IdxMenu.TaskbarTap PRIVATE windowsapp)
+target_link_libraries(IdxMenu.TaskbarTap PRIVATE windowsapp shell32)
 # Static CRT: Explorer must not depend on a Visual C++ redistributable being installed.
 set_property(TARGET IdxMenu.TaskbarTap PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")

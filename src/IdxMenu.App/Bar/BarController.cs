@@ -1,0 +1,495 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using IdxMenu.App.Services;
+using IdxMenu.App.Views.Bar;
+using IdxMenu.Core.Localization;
+using IdxMenu.Core.Settings;
+using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Platform.Bar;
+using IdxMenu.Platform.Interop;
+using IdxMenu.Platform.Shell;
+using IdxMenu.Platform.Taskbar;
+
+namespace IdxMenu.App.Bar;
+
+/// <summary>Where the start menu should open when the IDX bar is shown.</summary>
+public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor);
+
+/// <summary>
+/// The IDX bar: replaces the Windows taskbar with own island windows on every monitor (see <see cref="BarHost"/>).
+/// Owns the shell services (<see cref="BarShell"/>), keeps pinned apps / groups in the settings and turns
+/// clicks, drags and context menu commands into actions.
+/// </summary>
+public sealed class BarController : IDisposable
+{
+    private readonly AppServices _services;
+    private readonly ITaskbarStyler _styler;
+    private readonly Dispatcher _dispatcher;
+    private readonly List<BarHost> _hosts = new();
+    private readonly PreviewController _preview;
+    private int _originalTaskbarState = 2; // ABS_ALWAYSONTOP
+    private bool _running;
+    private BarLookWatcher? _looks;
+
+    public BarController(AppServices services, ITaskbarStyler styler, Dispatcher dispatcher)
+    {
+        _services = services;
+        _styler = styler;
+        _dispatcher = dispatcher;
+        _preview = new PreviewController(this, dispatcher);
+    }
+
+    /// <summary>The start button of a bar was clicked.</summary>
+    public event EventHandler? StartRequested;
+    /// <summary>Opening the bar failed; the Windows taskbar stays.</summary>
+    public event EventHandler<string>? Failed;
+
+    public BarSettings Settings => _services.Settings.Taskbar.Bar;
+    public bool IsRunning => _running;
+    public BarShell? Shell { get; private set; }
+    public TrayViewModel? Tray { get; private set; }
+    public IconCache Icons => _services.Icons;
+    internal AppServices Services => _services;
+    internal IReadOnlyList<BarHost> Hosts => _hosts;
+
+    // ------------------------------------------------------------------ lifecycle
+    /// <summary>Starts, updates or stops the bar according to the settings.</summary>
+    public void Apply()
+    {
+        var wanted = _services.Settings.Taskbar.Mode == TaskbarMode.IdxBar;
+        if (wanted && !_running) Start();
+        else if (!wanted && _running) Stop();
+        else if (_running)
+        {
+            // Settings change on every click in the settings window: only recreate the windows when the
+            // bar itself changed, otherwise just refresh its contents.
+            if (Signature() != _signature) Rebuild();
+            else UpdateEntries();
+        }
+    }
+
+    private string? _signature;
+
+    /// <summary>All bar settings except the items, as text (items only need <see cref="UpdateEntries"/>).</summary>
+    private string Signature()
+    {
+        var parts = typeof(BarSettings).GetProperties()
+            .Where(p => p.Name is not (nameof(BarSettings.Items) or nameof(BarSettings.ImportedWindowsPins)))
+            .Select(p => p.Name + "=" + p.GetValue(Settings));
+        var appearance = _services.Settings.Appearance;
+        return string.Join(";", parts) + $";{appearance.Backdrop};{appearance.Theme};{_services.Settings.Language}";
+    }
+
+    private void Start()
+    {
+        try
+        {
+            _originalTaskbarState = BarShell.ReadExplorerTaskbarState();
+            Shell = new BarShell(_dispatcher, pinnedTrayIcons: null, largeIcons: true);
+            Shell.WindowsChanged += (_, _) => UpdateEntries();
+            Shell.FullScreenChanged += (_, _) => UpdateFullScreen();
+            Tray = new TrayViewModel(this, _dispatcher);
+            _running = true;
+            ImportWindowsPinsOnce();
+            Shell.HideExplorerTaskbar = true;
+            _styler.SetCrashGuard(true, _originalTaskbarState);
+            Rebuild();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Debug.WriteLine("IDX bar failed: " + ex);
+            Stop();
+            _services.Settings.Taskbar.Mode = TaskbarMode.Windows;
+            _services.SaveSettings();
+            Failed?.Invoke(this, Loc.Get("Bar_Failed"));
+        }
+    }
+
+    private void Stop()
+    {
+        _running = false;
+        _preview.Hide();
+        _looks?.Dispose();
+        _looks = null;
+        foreach (var host in _hosts) host.Dispose();
+        _hosts.Clear();
+        Tray?.Dispose();
+        Tray = null;
+        try
+        {
+            Shell?.Dispose(); // shows the Explorer taskbar again
+        }
+        finally
+        {
+            Shell = null;
+            _styler.SetCrashGuard(false, _originalTaskbarState);
+        }
+    }
+
+    /// <summary>Recreates the island windows (layout, monitors or appearance changed).</summary>
+    public void Rebuild()
+    {
+        if (!_running) return;
+        _signature = Signature();
+        _preview.Hide();
+        foreach (var host in _hosts) host.Dispose();
+        _hosts.Clear();
+
+        UpdateLookWatcher();
+        var monitors = BarMonitors.All();
+        foreach (var monitor in Settings.AllMonitors ? monitors : monitors.Take(1))
+            _hosts.Add(new BarHost(this, monitor));
+        Tray?.Refresh();
+        UpdateEntries();
+        foreach (var host in _hosts) host.Show();
+        UpdateFullScreen();
+    }
+
+    private void UpdateFullScreen()
+    {
+        if (Shell is null) return;
+        foreach (var host in _hosts) host.SetFullScreen(Shell.HasFullScreenApp(host.Monitor.Handle));
+    }
+
+    /// <summary>"Appearance by situation" needs the desktop watcher; it only runs while enabled.</summary>
+    private void UpdateLookWatcher()
+    {
+        if (_services.Settings.Taskbar.Enabled)
+        {
+            if (_looks is null)
+            {
+                _looks = new BarLookWatcher(_dispatcher);
+                _looks.Changed += (_, _) =>
+                {
+                    foreach (var host in _hosts) host.UpdateLook();
+                };
+            }
+            _looks.Start();
+        }
+        else
+        {
+            _looks?.Dispose();
+            _looks = null;
+        }
+    }
+
+    internal Core.Taskbar.TaskbarLook? LookFor(BarMonitor monitor) =>
+        _looks?.LookFor(_services.Settings.Taskbar, monitor.Handle);
+
+    internal bool IsPreviewOpen => _preview.IsOpen;
+
+    /// <summary>The start menu opened (window) or closed (IntPtr.Zero): may change the situation look.</summary>
+    public void SetStartMenuOpen(IntPtr menuWindow) =>
+        _looks?.SetStartMenuMonitor(menuWindow == IntPtr.Zero ? IntPtr.Zero : BarMonitors.FromWindow(menuWindow));
+
+    public void OnDisplayChanged()
+    {
+        if (_running) _dispatcher.BeginInvoke(Rebuild, DispatcherPriority.Background);
+    }
+
+    /// <summary>Explorer restarted: hide its new taskbar again.</summary>
+    public void OnExplorerRestarted()
+    {
+        if (!_running || Shell is null) return;
+        _originalTaskbarState = BarShell.ReadExplorerTaskbarState();
+        Shell.HideExplorerTaskbar = false;
+        Shell.HideExplorerTaskbar = true;
+        Rebuild();
+    }
+
+    /// <summary>Appearance (material, colors) changed.</summary>
+    public void ApplyAppearance()
+    {
+        UpdateLookWatcher();
+        foreach (var host in _hosts) host.ApplyAppearance();
+    }
+
+    /// <summary>Last resort when IDX-Menu is going down unexpectedly: give the user the Windows taskbar back.</summary>
+    public void EmergencyRestore()
+    {
+        try
+        {
+            if (Shell is not null) Shell.HideExplorerTaskbar = false;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Debug.WriteLine(ex);
+        }
+    }
+
+    // ------------------------------------------------------------------ entries
+    private void UpdateEntries()
+    {
+        if (!_running || Shell is null) return;
+        var windows = Shell.Windows();
+        var perMonitor = Settings.OnlyWindowsOfMonitor && _hosts.Count > 1;
+        foreach (var host in _hosts)
+        {
+            var mine = perMonitor ? WindowsFor(host, windows) : windows;
+            host.ViewModel.Update(BarModel.Build(Settings.Items, mine, Settings.GroupWindows));
+            host.RequestLayout();
+        }
+        _preview.Refresh();
+    }
+
+    /// <summary>Windows on this monitor; the primary bar also takes windows of monitors without a bar.</summary>
+    private IReadOnlyList<RunningWindow> WindowsFor(BarHost host, IReadOnlyList<RunningWindow> windows)
+    {
+        var known = _hosts.Select(h => h.Monitor.Key).ToHashSet();
+        return windows.Where(w => w.Monitor == host.Monitor.Key || (host.Monitor.IsPrimary && !known.Contains(w.Monitor))).ToList();
+    }
+
+    internal string TitleOf(BarEntry entry)
+    {
+        if (entry.Pin?.Title is { Length: > 0 } t) return t;
+        var appId = entry.Pin?.AppId ?? entry.Windows.FirstOrDefault()?.AppId;
+        if (appId is not null && _services.Catalog.Find(appId) is { } app) return app.Name;
+        if (entry.Windows.Count > 0) return entry.Windows[0].Title;
+        return entry.Pin?.Path is { } p ? Path.GetFileNameWithoutExtension(p) : string.Empty;
+    }
+
+    /// <summary>Shell parsing name and pixel size for the icon of an entry (null = use the window icon).</summary>
+    internal (string? Source, int Pixels) IconSourceOf(BarEntry entry)
+    {
+        var scale = _hosts.Count > 0 ? _hosts.Max(h => h.Monitor.Scale) : 1.0;
+        var pixels = (int)Math.Round(Settings.IconSize * scale);
+        var appId = entry.Pin?.AppId ?? entry.Windows.FirstOrDefault()?.AppId;
+        if (appId is not null && _services.Catalog.Find(appId) is { } app) return (app.LaunchTarget, pixels);
+        if (entry.Pin?.Path is { } path) return (path, pixels);
+        if (entry.Pin?.AppId is { } id && id.Contains('!')) return (@"shell:AppsFolder\" + id, pixels);
+        return (null, pixels);
+    }
+
+    internal ImageSource? WindowIcon(long handle) => Shell?.IconOf(handle);
+
+    internal Color GroupColor(string? hex)
+    {
+        if (hex is not null && ColorUtil.TryParse(hex, out var c)) return Color.FromRgb(c.R, c.G, c.B);
+        var rgb = _services.Theme.AccentRgb;
+        return Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+    }
+
+    internal IReadOnlyList<BarGroupChoice> GroupChoices(BarButtonViewModel vm) =>
+        vm.IsGroup
+            ? Array.Empty<BarGroupChoice>()
+            : Settings.Items
+                .Where(i => i.Kind == BarItemKind.Group && i.Id != vm.Group?.Pin?.Id)
+                .Select(i => new BarGroupChoice(i.Id, i.Title ?? Loc.Get("Default_GroupName"), vm))
+                .ToList();
+
+    // ------------------------------------------------------------------ actions
+    public void StartClicked() => StartRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Where the menu opens: above the start island of the monitor under the pointer.</summary>
+    public MenuAnchor? AnchorAt(int x, int y)
+    {
+        var host = _hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault();
+        if (host is null) return null;
+        return new MenuAnchor(Settings.Edge, host.StartBounds ?? host.BarBounds, host.Monitor.Bounds);
+    }
+
+    internal void Click(BarButtonViewModel vm)
+    {
+        if (Shell is null || vm.IsGroup) return;
+        _preview.Hide();
+        var windows = vm.Windows;
+        switch (windows.Count)
+        {
+            case 0:
+                Launch(vm);
+                break;
+            case 1:
+                Shell.Click(windows[0].Handle);
+                break;
+            default:
+            {
+                // Several windows: cycle through them (like the Windows taskbar with Ctrl+click).
+                var active = windows.ToList().FindIndex(w => w.IsActive);
+                var next = windows[(active + 1) % windows.Count];
+                Shell.Activate(next.Handle);
+                break;
+            }
+        }
+    }
+
+    internal void Launch(BarButtonViewModel vm)
+    {
+        var pin = vm.Pin;
+        var appId = pin?.AppId ?? vm.Windows.FirstOrDefault()?.AppId;
+        var path = pin?.Path ?? vm.Windows.FirstOrDefault()?.ExePath;
+        if (appId is not null && _services.Catalog.Find(appId) is { } app)
+        {
+            Launcher.Launch(app);
+            _services.Usage.RecordLaunch(app.Id);
+        }
+        else if (appId is not null && appId.Contains('!')) Launcher.Launch(@"shell:AppsFolder\" + appId);
+        else if (path is not null) Launcher.Launch(path);
+    }
+
+    internal void TogglePin(BarButtonViewModel vm)
+    {
+        if (vm.IsPinned && vm.Pin is { } pin) BarItemsEditor.Remove(Settings.Items, pin.Id);
+        else PinRunning(vm);
+        SaveAndUpdate();
+    }
+
+    /// <summary>Pins an app from the start menu.</summary>
+    public void PinApp(string appId)
+    {
+        var app = _services.Catalog.Find(appId);
+        BarItemsEditor.Pin(Settings.Items, BarItem.ForApp(appId, app?.TargetPath));
+        SaveAndUpdate();
+    }
+
+    /// <summary>Removes an app pinned from the start menu.</summary>
+    public void UnpinApp(string appId)
+    {
+        foreach (var pin in BarItemsEditor.AllApps(Settings.Items)
+                     .Where(p => string.Equals(p.AppId, appId, StringComparison.OrdinalIgnoreCase)).ToList())
+            BarItemsEditor.Remove(Settings.Items, pin.Id);
+        SaveAndUpdate();
+    }
+
+    public bool IsAppPinned(string appId) =>
+        BarItemsEditor.AllApps(Settings.Items).Any(p => string.Equals(p.AppId, appId, StringComparison.OrdinalIgnoreCase));
+
+    private BarItem PinRunning(BarButtonViewModel vm)
+    {
+        if (vm.Pin is { } existing) return existing;
+        var w = vm.Windows.FirstOrDefault();
+        var appId = w?.AppId;
+        var app = appId is null ? null : _services.Catalog.Find(appId);
+        return BarItemsEditor.Pin(Settings.Items, BarItem.ForApp(app?.Id ?? appId, w?.ExePath ?? app?.TargetPath));
+    }
+
+    internal void NewGroup(BarButtonViewModel vm)
+    {
+        var name = GroupNameDialog.Ask(Loc.Get("Default_GroupName"));
+        if (name is null) return;
+        var pin = PinRunning(vm);
+        BarItemsEditor.CreateGroup(Settings.Items, pin.Id, name, null);
+        SaveAndUpdate();
+    }
+
+    internal void AddToGroup(BarButtonViewModel vm, string groupId)
+    {
+        var pin = PinRunning(vm);
+        BarItemsEditor.MoveToGroup(Settings.Items, pin.Id, groupId);
+        SaveAndUpdate();
+    }
+
+    internal void RemoveFromGroup(BarButtonViewModel vm)
+    {
+        if (vm.Pin is { } pin) BarItemsEditor.MoveOutOfGroup(Settings.Items, pin.Id);
+        SaveAndUpdate();
+    }
+
+    internal void RenameGroup(BarButtonViewModel vm)
+    {
+        if (vm.Pin is not { } group) return;
+        var name = GroupNameDialog.Ask(group.Title ?? Loc.Get("Default_GroupName"));
+        if (name is null) return;
+        group.Title = name;
+        SaveAndUpdate();
+    }
+
+    internal void SetGroupColor(BarButtonViewModel vm, string? hex)
+    {
+        if (vm.Pin is not { } group) return;
+        group.Color = hex;
+        SaveAndUpdate();
+    }
+
+    internal void Ungroup(BarButtonViewModel vm)
+    {
+        if (vm.Pin is { } group) BarItemsEditor.Ungroup(Settings.Items, group.Id);
+        SaveAndUpdate();
+    }
+
+    internal void CloseWindows(BarButtonViewModel vm)
+    {
+        foreach (var w in vm.Windows) Shell?.Close(w.Handle);
+    }
+
+    internal void CloseWindow(long handle) => Shell?.Close(handle);
+    internal void ActivateWindow(long handle) => Shell?.Activate(handle);
+
+    /// <summary>Drag and drop: reorder, drop onto an app = new group, drop onto/into a group = add to it.</summary>
+    internal void Drop(BarButtonViewModel dragged, BarButtonViewModel? target, bool into)
+    {
+        var item = PinRunning(dragged);
+        if (target is null)
+        {
+            BarItemsEditor.Move(Settings.Items, item.Id, null);
+        }
+        else if (target.IsGroup && !dragged.IsGroup)
+        {
+            BarItemsEditor.MoveToGroup(Settings.Items, item.Id, target.Pin!.Id);
+        }
+        else if (into && !dragged.IsGroup && !target.IsGroup && !target.InGroup)
+        {
+            var other = PinRunning(target);
+            var group = BarItemsEditor.CreateGroup(Settings.Items, other.Id, Loc.Get("Default_GroupName"), null);
+            if (group is not null) BarItemsEditor.MoveToGroup(Settings.Items, item.Id, group.Id);
+        }
+        else
+        {
+            // Before a running app that is not pinned = after all pins.
+            BarItemsEditor.Move(Settings.Items, item.Id, target.Pin?.Id);
+        }
+        SaveAndUpdate();
+    }
+
+    private void SaveAndUpdate()
+    {
+        SettingsStore.Sanitize(_services.Settings);
+        _services.SaveSettings();
+        UpdateEntries();
+    }
+
+    /// <summary>Imports the Windows taskbar pins the first time the IDX bar starts.</summary>
+    private void ImportWindowsPinsOnce()
+    {
+        if (Settings.ImportedWindowsPins) return;
+        Settings.ImportedWindowsPins = true;
+        ImportWindowsPins();
+    }
+
+    /// <summary>Adds the pins of the Windows taskbar (skips apps that are pinned already).</summary>
+    public int ImportWindowsPins()
+    {
+        var added = 0;
+        foreach (var pin in TaskbarPinImport.Read())
+        {
+            var app = (pin.AppUserModelId is null ? null : _services.Catalog.Find(pin.AppUserModelId))
+                      ?? _services.Catalog.Apps.FirstOrDefault(a =>
+                          (pin.TargetPath is not null && string.Equals(a.TargetPath, pin.TargetPath, StringComparison.OrdinalIgnoreCase))
+                          || string.Equals(a.Name, pin.Title, StringComparison.CurrentCultureIgnoreCase));
+            var item = BarItem.ForApp(app?.Id ?? pin.AppUserModelId, pin.TargetPath ?? app?.TargetPath ?? pin.LinkPath,
+                app is null ? pin.Title : null);
+            var before = Settings.Items.Count + Settings.Items.Sum(i => i.Children?.Count ?? 0);
+            BarItemsEditor.Pin(Settings.Items, item);
+            if (Settings.Items.Count + Settings.Items.Sum(i => i.Children?.Count ?? 0) > before) added++;
+        }
+        SaveAndUpdate();
+        return added;
+    }
+
+    // ------------------------------------------------------------------ preview
+    internal void HoverEnter(BarButtonViewModel vm, FrameworkElement element)
+    {
+        if (Settings.Previews && vm.Windows.Count > 0) _preview.ScheduleShow(vm, element);
+    }
+
+    internal void HoverLeave() => _preview.ScheduleHide();
+
+    public void OpenSettings() => _services.OpenSettings();
+
+    public void Dispose()
+    {
+        if (_running) Stop();
+        _preview.Dispose();
+    }
+}

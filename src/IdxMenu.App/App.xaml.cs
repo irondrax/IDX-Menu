@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using IdxMenu.App.Bar;
 using IdxMenu.App.Services;
 using IdxMenu.App.ViewModels;
 using IdxMenu.App.Views;
@@ -11,6 +12,7 @@ using IdxMenu.Core.Models;
 using IdxMenu.Core.Search;
 using IdxMenu.Core.Search.Providers;
 using IdxMenu.Core.Settings;
+using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Input;
 using IdxMenu.Platform.Interop;
 using IdxMenu.Platform.Session;
@@ -42,6 +44,7 @@ public partial class App : Application
     private readonly StartButtonLocator _locator = new();
     private StartMenuWatcher? _watcher;
     private ITaskbarStyler _taskbar = new NullTaskbarStyler();
+    private BarController? _bar;
     private StartMenuWindow _menuWindow = null!;
     private StartMenuViewModel _menu = null!;
     private SettingsWindow? _settingsWindow;
@@ -53,6 +56,8 @@ public partial class App : Application
     public AppSettings Settings => _settings;
     public AppServices Services => _services;
     public ITaskbarStyler Taskbar => _taskbar;
+    /// <summary>The IDX bar (own taskbar); runs only while <c>Taskbar.Mode</c> is <c>IdxBar</c>.</summary>
+    public BarController? Bar => _bar;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -117,9 +122,15 @@ public partial class App : Application
         _menuWindow.Hidden += (_, _) =>
         {
             _taskbar.SetStartMenuOpen(false, IntPtr.Zero);
+            _bar?.SetStartMenuOpen(IntPtr.Zero);
             ScheduleTrim();
         };
-        _menuWindow.Shown += (_, _) => _taskbar.SetStartMenuOpen(true, new WindowInteropHelper(_menuWindow).Handle);
+        _menuWindow.Shown += (_, _) =>
+        {
+            var handle = new WindowInteropHelper(_menuWindow).Handle;
+            _taskbar.SetStartMenuOpen(true, handle);
+            _bar?.SetStartMenuOpen(handle);
+        };
 
         _messageWindow = new ShellMessageWindow();
         _messageWindow.SettingsChanged += OnSystemSettingsChanged;
@@ -127,11 +138,13 @@ public partial class App : Application
         {
             _locator.RefreshAsync();
             _taskbar.Refresh();
+            _bar?.OnDisplayChanged();
         };
         _messageWindow.TaskbarCreated += (_, _) =>
         {
             _locator.RefreshAsync();
             _taskbar.Refresh(); // Explorer restarted: new taskbar windows, helper must be loaded again
+            _bar?.OnExplorerRestarted();
         };
 
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "idx.ico");
@@ -160,6 +173,19 @@ public partial class App : Application
             Path.Combine(AppContext.BaseDirectory, TaskbarStyler.HelperDllName),
             Path.Combine(SettingsStore.CacheDirectory, "helper"));
         _taskbar.Apply(_settings.Taskbar);
+
+        _bar = new BarController(_services, _taskbar, Dispatcher);
+        _bar.StartRequested += (_, _) => _menuWindow.Toggle(MenuTrigger.StartButton);
+        _bar.Failed += (_, message) =>
+        {
+            ApplyHookOptions();
+            _services.ShowError(message);
+        };
+        _menuWindow.AnchorProvider = (x, y) => _bar.IsRunning ? _bar.AnchorAt(x, y) : null;
+        // Whatever happens, the Windows taskbar must come back when IDX-Menu goes away.
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => _bar?.EmergencyRestore();
+        AppDomain.CurrentDomain.UnhandledException += (_, _) => _bar?.EmergencyRestore();
+        _bar.Apply();
 
         _showSettingsSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSettingsEventName);
         var signalThread = new Thread(() =>
@@ -238,6 +264,8 @@ public partial class App : Application
         ApplyHookOptions();
         Autostart.Apply(_settings.General.StartWithWindows, Environment.ProcessPath ?? string.Empty);
         _taskbar.Apply(_settings.Taskbar);
+        _bar?.Apply();
+        _bar?.ApplyAppearance();
         _services.Catalog.Reapply();
         if (rebuildMenu)
         {
@@ -251,7 +279,8 @@ public partial class App : Application
     private void ApplyHookOptions()
     {
         _hookOptions.ReplaceWinKey = _settings.General.ReplaceWinKey;
-        _hookOptions.ReplaceStartButton = _settings.General.ReplaceStartButton;
+        // With the IDX bar there is no Windows start button to intercept.
+        _hookOptions.ReplaceStartButton = _settings.General.ReplaceStartButton && _settings.Taskbar.Mode == TaskbarMode.Windows;
         _hookOptions.ReplaceCtrlEsc = _settings.General.ReplaceCtrlEsc;
         _hookOptions.OriginalModifier = _settings.General.OriginalMenuModifier;
     }
@@ -278,6 +307,7 @@ public partial class App : Application
         {
             _services.Theme.Apply(_settings);
             _menuWindow.ApplyAppearance();
+            _bar?.ApplyAppearance();
         }
         if (area is "TraySettings" or null) _locator.RefreshAsync();
     }
@@ -338,6 +368,7 @@ public partial class App : Application
         {
             ReloadApps();
             _taskbar.Refresh(); // also retries the Explorer helper
+            _bar?.Rebuild();
         }),
         new TrayMenuItem(Loc.Get("Tray_Pause"), () => _hookOptions.Paused = !_hookOptions.Paused, IsChecked: _hookOptions.Paused),
         null,
@@ -355,6 +386,7 @@ public partial class App : Application
         _hook?.Dispose();
         _tray?.Dispose();
         _watcher?.Dispose();
+        _bar?.Dispose(); // shows the Windows taskbar again before the styler restores its look
         _taskbar.Restore();
         _taskbar.Dispose();
         _services?.Icons.Dispose();

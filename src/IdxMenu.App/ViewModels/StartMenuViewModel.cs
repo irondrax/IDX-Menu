@@ -355,6 +355,9 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         KickoffTab = KickoffTab.Applications;
         IsPowerMenuOpen = false;
         SelectedCategory = DefaultCategory();
+        // The bar pins may have changed from the bar itself.
+        if (IdxMenu.App.App.Current?.Bar?.IsRunning == true)
+            foreach (var app in AllApps) app.RefreshState();
     }
 
     /// <summary>Forget all icons (memory trim). They reload lazily on the next show.</summary>

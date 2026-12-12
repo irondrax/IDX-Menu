@@ -23,6 +23,11 @@ public interface ITaskbarStyler : IDisposable
     void Refresh();
     /// <summary>Restores the original Windows appearance.</summary>
     void Restore();
+    /// <summary>
+    /// The IDX bar hid the Explorer taskbar (<paramref name="originalState"/> = its ABS_* state before):
+    /// keeps the Explorer helper loaded so it can show the taskbar again should IDX-Menu crash.
+    /// </summary>
+    void SetCrashGuard(bool taskbarHidden, int originalState);
 }
 
 /// <summary>Keeps the Windows default appearance (used when the styler cannot run).</summary>
@@ -36,6 +41,7 @@ public sealed class NullTaskbarStyler : ITaskbarStyler
     public void SetStartMenuOpen(bool open, IntPtr window) { }
     public void Refresh() { }
     public void Restore() { }
+    public void SetCrashGuard(bool taskbarHidden, int originalState) { }
     public void Dispose() { }
 }
 
@@ -59,6 +65,9 @@ public sealed class TaskbarStyler : ITaskbarStyler
     private TaskbarSettings _settings = new();
     private IntPtr _menuMonitor;
     private bool _active;
+    private bool _guard;
+    private int _guardState;
+    private int _lookFlags;
 
     /// <param name="helperDll">Full path of IdxMenu.TaskbarTap.dll (next to IDX-Menu.exe).</param>
     /// <param name="cacheDirectory">Writable folder the helper is copied to before loading it into Explorer.</param>
@@ -84,7 +93,7 @@ public sealed class TaskbarStyler : ITaskbarStyler
     {
         var wasEnabled = _settings.Enabled;
         _settings = settings;
-        if (!settings.Enabled || !IsSupported)
+        if (!settings.Enabled || settings.Mode != Core.Taskbar.Bar.TaskbarMode.Windows || !IsSupported)
         {
             if (_active) Restore();
             return;
@@ -110,7 +119,11 @@ public sealed class TaskbarStyler : ITaskbarStyler
     {
         _applied.Clear();
         _tap.Reset();
-        if (!_active) return;
+        if (!_active)
+        {
+            if (_guard) SendTap(0); // reload the crash guard into the new Explorer
+            return;
+        }
         _taskbars = DesktopWatcher.FindTaskbars();
         Evaluate();
     }
@@ -120,7 +133,7 @@ public sealed class TaskbarStyler : ITaskbarStyler
         _active = false;
         _watcher.Stop();
         _refresh.Stop();
-        _tap.Apply(0);
+        SendTap(0);
         foreach (var (hwnd, look) in _applied)
         {
             if (look.IsDefault) continue;
@@ -156,7 +169,7 @@ public sealed class TaskbarStyler : ITaskbarStyler
         var anyCustom = looks.Values.Any(l => !l.IsDefault);
         var useHelper = _settings.UseExplorerHelper && ExplorerTap.IsRequired;
         var flags = useHelper ? (anyCustom ? ExplorerTap.ClearFill : 0) | (_settings.HideBorderLine ? ExplorerTap.HideStroke : 0) : 0;
-        _tap.Apply(flags);
+        SendTap(flags);
         var backgroundHidden = (flags & ExplorerTap.ClearFill) != 0;
 
         foreach (var (hwnd, look) in looks)
@@ -168,6 +181,22 @@ public sealed class TaskbarStyler : ITaskbarStyler
 
         if (anyCustom && _settings.RefreshIntervalMs > 0) _refresh.Start();
         else _refresh.Stop();
+    }
+
+    public void SetCrashGuard(bool taskbarHidden, int originalState)
+    {
+        // Without the XAML taskbar (Windows 11 21H2) the helper cannot be loaded.
+        if (!ExplorerTap.IsRequired) return;
+        if (_guard == taskbarHidden && _guardState == originalState) return;
+        _guard = taskbarHidden;
+        _guardState = originalState;
+        SendTap(_lookFlags);
+    }
+
+    private void SendTap(int lookFlags)
+    {
+        _lookFlags = lookFlags;
+        _tap.Apply(lookFlags | (_guard ? ExplorerTap.HideTaskbar : 0), _guardState);
     }
 
     /// <summary>Explorer resets the accent now and then (hover, theme changes): put ours back.</summary>

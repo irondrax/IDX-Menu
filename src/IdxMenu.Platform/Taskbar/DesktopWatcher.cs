@@ -84,7 +84,7 @@ internal sealed class DesktopWatcher : IDisposable
     public static List<TaskbarWindow> FindTaskbars()
     {
         var result = new List<TaskbarWindow>();
-        var primary = FindWindow("Shell_TrayWnd", null);
+        var primary = WindowInfo.FindExplorerTray();
         if (primary != IntPtr.Zero) result.Add(new(primary, MonitorFromWindow(primary, MONITOR_DEFAULTTONEAREST)));
         var secondary = IntPtr.Zero;
         while ((secondary = FindWindowEx(IntPtr.Zero, secondary, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero)

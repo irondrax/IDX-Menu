@@ -45,6 +45,19 @@ internal static class WindowInfo
         }
     }
 
+    /// <summary>
+    /// Explorer's primary taskbar. The IDX bar's notification area creates its own "Shell_TrayWnd" in this
+    /// process (so tray icons register with us), which must not be mistaken for Explorer's.
+    /// </summary>
+    public static IntPtr FindExplorerTray()
+    {
+        var own = (uint)Environment.ProcessId;
+        var hwnd = IntPtr.Zero;
+        while ((hwnd = FindWindowEx(IntPtr.Zero, hwnd, "Shell_TrayWnd", null)) != IntPtr.Zero)
+            if (ProcessId(hwnd) != own) return hwnd;
+        return IntPtr.Zero;
+    }
+
     public static ScreenRect MonitorRect(IntPtr monitor)
     {
         var info = new MONITORINFO { cbSize = System.Runtime.InteropServices.Marshal.SizeOf<MONITORINFO>() };

@@ -8,7 +8,8 @@ public sealed record RunningWindow(
     string? ExePath,
     long Monitor,
     bool IsActive = false,
-    bool IsMinimized = false);
+    bool IsMinimized = false,
+    bool IsFlashing = false);
 
 public enum BarEntryKind { App, Group }
 

@@ -33,6 +33,8 @@ internal sealed class ExplorerTap
 
     public const int ClearFill = 1;
     public const int HideStroke = 2;
+    /// <summary>The IDX bar hid the Explorer taskbar: the helper shows it again if IDX-Menu dies.</summary>
+    public const int HideTaskbar = 4;
 
     private readonly Dispatcher _dispatcher;
     private readonly string _sourceDll;
@@ -40,6 +42,8 @@ internal sealed class ExplorerTap
     private IntPtr _window;
     private int _sentFlags = -1;
     private int _wantedFlags;
+    private int _restoreState;
+    private int _sentRestoreState = -1;
     private bool _loading;
     private uint _failedForExplorer;
 
@@ -58,9 +62,11 @@ internal sealed class ExplorerTap
     public static bool IsRequired => Environment.OSVersion.Version.Build >= 22621;
 
     /// <summary>Sets the wanted flags (0 = original look). Loads the helper on first use.</summary>
-    public void Apply(int flags)
+    /// <param name="restoreState">App bar state (ABS_*) of the Explorer taskbar to restore after <see cref="HideTaskbar"/>.</param>
+    public void Apply(int flags, int restoreState = 0)
     {
         _wantedFlags = flags;
+        _restoreState = restoreState;
         var window = FindHelperWindow();
         if (window != IntPtr.Zero)
         {
@@ -71,10 +77,11 @@ internal sealed class ExplorerTap
                 PostMessage(window, WM_TAP_OWNER, (IntPtr)Environment.ProcessId, IntPtr.Zero);
                 SetState(TaskbarHelperState.Active);
             }
-            if (_sentFlags != flags)
+            if (_sentFlags != flags || _sentRestoreState != restoreState)
             {
-                PostMessage(window, WM_TAP_APPLY, (IntPtr)flags, IntPtr.Zero);
+                PostMessage(window, WM_TAP_APPLY, (IntPtr)flags, (IntPtr)restoreState);
                 _sentFlags = flags;
+                _sentRestoreState = restoreState;
             }
             return;
         }
@@ -121,7 +128,7 @@ internal sealed class ExplorerTap
                 LastError = t.Result;
                 if (t.Result == 0 && FindHelperWindow() != IntPtr.Zero)
                 {
-                    Apply(_wantedFlags);
+                    Apply(_wantedFlags, _restoreState);
                 }
                 else
                 {
@@ -183,7 +190,7 @@ internal sealed class ExplorerTap
 
     private static uint ExplorerProcessId()
     {
-        var tray = FindWindow("Shell_TrayWnd", null);
+        var tray = WindowInfo.FindExplorerTray();
         return tray == IntPtr.Zero ? 0 : WindowInfo.ProcessId(tray);
     }
 

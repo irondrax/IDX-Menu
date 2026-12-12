@@ -19,6 +19,10 @@
                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
         <MenuItem Header="{loc:Tr Ctx_Unpin}" Command="{Binding TogglePinCommand}" Icon="&#xE77A;"
                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}}" />
+        <MenuItem Header="{loc:Tr Bar_Pin}" Command="{Binding TogglePinToBarCommand}" Icon="&#xE75B;"
+                  Visibility="{Binding CanPinToBar, Converter={StaticResource BoolToVisibility}}" />
+        <MenuItem Header="{loc:Tr Bar_Unpin}" Command="{Binding TogglePinToBarCommand}" Icon="&#xE75B;"
+                  Visibility="{Binding CanUnpinFromBar, Converter={StaticResource BoolToVisibility}}" />
         <MenuItem Header="{loc:Tr Ctx_PinTile}" Command="{Binding ToggleTileCommand}" Icon="&#xECA5;"
                   Visibility="{Binding IsTile, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
         <MenuItem Header="{loc:Tr Ctx_UnpinTile}" Command="{Binding ToggleTileCommand}" Icon="&#xECA5;"
@@ -318,5 +322,40 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- ============================================================ IDX bar -->
+
+    <!-- Square app button with hover/press background; content centered. -->
+    <Style x:Key="BarButton" TargetType="ButtonBase" BasedOn="{StaticResource ItemButton}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="600" />
+        <Setter Property="ToolTipService.Placement" Value="Top" />
+    </Style>
+
+    <!-- Wider button for text (clock, start label). -->
+    <Style x:Key="BarTextButton" TargetType="ButtonBase" BasedOn="{StaticResource BarButton}">
+        <Setter Property="Padding" Value="8,0" />
+    </Style>
+
+    <!-- Running indicator below an app icon. -->
+    <Style x:Key="BarIndicator" TargetType="Border">
+        <Setter Property="Height" Value="3" />
+        <Setter Property="Width" Value="6" />
+        <Setter Property="CornerRadius" Value="1.5" />
+        <Setter Property="Margin" Value="0,0,0,3" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource Text.Secondary}" />
+    </Style>
+
+    <Style x:Key="BarGlyph" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="4,0" />
     </Style>
 </ResourceDictionary>

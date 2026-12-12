@@ -92,6 +92,33 @@ public static class Backdrop
         }
     }
 
+    /// <summary>
+    /// Applies a taskbar look (clear / blur / acrylic / opaque with tint) to one of IDX-Menu's own windows – used by
+    /// the IDX bar for the "appearance by situation" rules.
+    /// </summary>
+    public static void ApplyLook(IntPtr hwnd, Core.Taskbar.TaskbarLook look)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        SetSystemBackdropNone(hwnd);
+        ExtendFrame(hwnd, false);
+        var state = look.Effect switch
+        {
+            TaskbarEffect.Clear => AccentState.ACCENT_ENABLE_TRANSPARENTGRADIENT,
+            TaskbarEffect.Opaque => AccentState.ACCENT_ENABLE_GRADIENT,
+            TaskbarEffect.Blur => AccentState.ACCENT_ENABLE_BLURBEHIND,
+            TaskbarEffect.Acrylic => AccentState.ACCENT_ENABLE_ACRYLICBLURBEHIND,
+            _ => AccentState.ACCENT_DISABLED,
+        };
+        SetAccent(hwnd, state, look.AccentColor);
+    }
+
+    /// <summary>Makes a window click-through-safe for focus: it never takes activation (bars, previews).</summary>
+    public static void MakeNoActivate(IntPtr hwnd)
+    {
+        var style = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
+        SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style | WS_EX_NOACTIVATE));
+    }
+
     /// <summary>Hides a window from Alt+Tab and the taskbar.</summary>
     public static void MakeToolWindow(IntPtr hwnd)
     {

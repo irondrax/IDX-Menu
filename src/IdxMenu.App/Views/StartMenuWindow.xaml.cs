@@ -46,6 +46,12 @@ public partial class StartMenuWindow : Window
         _hwnd = new WindowInteropHelper(this).EnsureHandle();
     }
 
+    /// <summary>
+    /// Set while the IDX bar replaces the taskbar: where the menu should open for a pointer position
+    /// (physical pixels). Null = follow the Windows taskbar.
+    /// </summary>
+    public Func<int, int, IdxMenu.App.Bar.MenuAnchor?>? AnchorProvider { get; set; }
+
     /// <summary>Raised after the menu was hidden (used to schedule memory trimming).</summary>
     public event EventHandler? Hidden;
     public event EventHandler? Shown;
@@ -149,8 +155,32 @@ public partial class StartMenuWindow : Window
         var (work, monitor, scale) = WindowActivator.MonitorAt(cx, cy);
         _vm.DpiScale = scale;
 
-        var taskbar = TaskbarInfo.Primary;
-        _edge = taskbar?.Edge ?? TaskbarEdge.Bottom;
+        var anchor = AnchorProvider?.Invoke(cx, cy);
+        if (anchor is { } a)
+        {
+            (work, monitor, scale) = WindowActivator.MonitorAt((a.Start.Left + a.Start.Right) / 2, (a.Start.Top + a.Start.Bottom) / 2);
+            _vm.DpiScale = scale;
+            _edge = a.Edge switch
+            {
+                Core.Taskbar.Bar.BarEdge.Top => TaskbarEdge.Top,
+                Core.Taskbar.Bar.BarEdge.Left => TaskbarEdge.Left,
+                Core.Taskbar.Bar.BarEdge.Right => TaskbarEdge.Right,
+                _ => TaskbarEdge.Bottom,
+            };
+            // The work area may include the bar (auto-hide, no reserved space): keep clear of it.
+            switch (_edge)
+            {
+                case TaskbarEdge.Top: work.Top = Math.Max(work.Top, a.Start.Bottom); break;
+                case TaskbarEdge.Left: work.Left = Math.Max(work.Left, a.Start.Right); break;
+                case TaskbarEdge.Right: work.Right = Math.Min(work.Right, a.Start.Left); break;
+                default: work.Bottom = Math.Min(work.Bottom, a.Start.Top); break;
+            }
+        }
+        else
+        {
+            var taskbar = TaskbarInfo.Primary;
+            _edge = taskbar?.Edge ?? TaskbarEdge.Bottom;
+        }
 
         int x, y, w, h;
         if (_view.IsFullScreen)
@@ -171,14 +201,17 @@ public partial class StartMenuWindow : Window
             {
                 MenuPlacement.Center => true,
                 MenuPlacement.Left => false,
+                // With the IDX bar: above the start island, except for a centered dock.
+                _ when anchor is not null => settings.Taskbar.Bar.Layout == Core.Taskbar.Bar.BarLayoutKind.Dock,
                 _ => TaskbarInfo.IsCentered,
             };
+            var startX = anchor is { } sa ? Math.Max(work.Left + gap, sa.Start.Left) : work.Left + gap;
 
             switch (_edge)
             {
                 case TaskbarEdge.Top:
                     y = work.Top + gap;
-                    x = centered ? work.Left + (work.Width - w) / 2 : work.Left + gap;
+                    x = centered ? work.Left + (work.Width - w) / 2 : startX;
                     break;
                 case TaskbarEdge.Left:
                     x = work.Left + gap;
@@ -190,7 +223,7 @@ public partial class StartMenuWindow : Window
                     break;
                 default:
                     y = work.Bottom - h - gap;
-                    x = centered ? work.Left + (work.Width - w) / 2 : work.Left + gap;
+                    x = centered ? work.Left + (work.Width - w) / 2 : startX;
                     break;
             }
             x = Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - w));

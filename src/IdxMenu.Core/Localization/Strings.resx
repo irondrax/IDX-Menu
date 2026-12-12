@@ -82,6 +82,16 @@
   <data name="Category_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Category_System" xml:space="preserve"><value>System</value></data>
   <data name="Category_Utilities" xml:space="preserve"><value>Utilities</value></data>
+  <data name="Color_Accent" xml:space="preserve"><value>Accent color</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Color_Gray" xml:space="preserve"><value>Gray</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Color_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Color_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Color_Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Color_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Color_Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Color_Yellow" xml:space="preserve"><value>Yellow</value></data>
   <data name="Ctx_ChangeCategory" xml:space="preserve"><value>Change category</value></data>
   <data name="Ctx_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Ctx_DissolveFolder" xml:space="preserve"><value>Dissolve folder</value></data>

@@ -95,7 +95,7 @@ public sealed class StartButtonLocator
     private static List<IntPtr> FindTaskbars()
     {
         var list = new List<IntPtr>();
-        var primary = NativeMethods.FindWindow("Shell_TrayWnd", null);
+        var primary = Taskbar.WindowInfo.FindExplorerTray();
         if (primary != IntPtr.Zero) list.Add(primary);
         var buffer = new char[64];
         NativeMethods.EnumWindows((hwnd, _) =>

@@ -66,7 +66,7 @@ public static class Launcher
     /// <summary>Opens the original Windows start menu.</summary>
     public static void OpenWindowsStartMenu()
     {
-        var tray = NativeMethods.FindWindow("Shell_TrayWnd", null);
+        var tray = Taskbar.WindowInfo.FindExplorerTray();
         if (tray != IntPtr.Zero)
             NativeMethods.PostMessage(tray, NativeMethods.WM_SYSCOMMAND, NativeMethods.SC_TASKLIST, IntPtr.Zero);
     }

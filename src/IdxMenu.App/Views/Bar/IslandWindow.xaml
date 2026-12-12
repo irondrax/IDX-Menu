@@ -1,0 +1,38 @@
+<Window x:Class="IdxMenu.App.Views.Bar.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+        Title="IDX bar"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        Background="Transparent"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="{StaticResource TextFont}"
+        Foreground="{DynamicResource Text.Primary}"
+        Width="48" Height="48"
+        WindowStartupLocation="Manual"
+        Left="-32000" Top="-32000">
+    <!-- One island of the IDX bar (start, apps, tray – or the whole bar for dock / full width). -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="{loc:Tr Bar_Settings}" Icon="&#xE713;" Click="OnSettings" />
+            <MenuItem Header="{loc:Tr Bar_TaskManager}" Icon="&#xE9D9;" Click="OnTaskManager" />
+        </ContextMenu>
+    </Window.ContextMenu>
+    <Border x:Name="Root" Background="{DynamicResource Menu.Tint}" ClipToBounds="True">
+        <Grid>
+            <Border x:Name="GlassBack" Style="{StaticResource GlassBackLayer}" />
+            <!-- Islands that size to their content use the canvas (it never constrains the content). -->
+            <Canvas x:Name="FreeHost" />
+            <ContentControl x:Name="Host" Focusable="False" />
+            <Border x:Name="GlassEdge" Style="{StaticResource GlassEdgeLayer}" />
+        </Grid>
+    </Border>
+</Window>

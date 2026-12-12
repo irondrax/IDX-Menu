@@ -22,6 +22,9 @@ public sealed partial class AppItemViewModel(StartMenuViewModel menu, AppEntry a
 
     public bool IsPinned => Menu.IsPinned(App.Id);
     public bool IsTile => Menu.IsTile(App.Id);
+    /// <summary>"Pin to taskbar" is offered while the IDX bar runs.</summary>
+    public bool CanPinToBar => IdxMenu.App.App.Current?.Bar is { IsRunning: true } bar && !bar.IsAppPinned(App.Id);
+    public bool CanUnpinFromBar => IdxMenu.App.App.Current?.Bar is { IsRunning: true } bar && bar.IsAppPinned(App.Id);
     public bool CanRunAsAdmin => Launcher.CanRunAsAdmin(App);
     public bool CanOpenLocation => Launcher.CanOpenLocation(App);
     public bool CanUninstall => App.Kind is AppKind.Desktop or AppKind.Packaged;
@@ -37,12 +40,21 @@ public sealed partial class AppItemViewModel(StartMenuViewModel menu, AppEntry a
     [RelayCommand] private void TogglePin() { if (IsPinned) Menu.Unpin(App.Id); else Menu.Pin(App.Id); }
     [RelayCommand] private void ToggleTile() { if (IsTile) Menu.RemoveTile(App.Id); else Menu.AddTile(App.Id); }
     [RelayCommand] private void Hide() => Menu.HideApp(App.Id);
+    [RelayCommand]
+    private void TogglePinToBar()
+    {
+        if (IdxMenu.App.App.Current?.Bar is not { IsRunning: true } bar) return;
+        if (bar.IsAppPinned(App.Id)) bar.UnpinApp(App.Id); else bar.PinApp(App.Id);
+        RefreshState();
+    }
 
     /// <summary>Re-evaluates the computed flags used by context menus.</summary>
     public void RefreshState()
     {
         OnPropertyChanged(nameof(IsPinned));
         OnPropertyChanged(nameof(IsTile));
+        OnPropertyChanged(nameof(CanPinToBar));
+        OnPropertyChanged(nameof(CanUnpinFromBar));
     }
 }
 
