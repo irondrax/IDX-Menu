@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using IdxMenu.App.Views.Behaviors;
 
 namespace IdxMenu.App.Views.Styles;
@@ -16,6 +17,13 @@ public partial class AllAppsList : UserControl
     {
         InitializeComponent();
         _ = new ScrollLetter((FrameworkElement)Content);
+        // The list starts at its beginning whenever it is opened.
+        IsVisibleChanged += (_, _) =>
+        {
+            DependencyObject? up = this;
+            while (up is not null and not ScrollViewer) up = VisualTreeHelper.GetParent(up);
+            (up as ScrollViewer)?.ScrollToTop();
+        };
     }
 
     /// <summary>Apps side by side in the grid.</summary>

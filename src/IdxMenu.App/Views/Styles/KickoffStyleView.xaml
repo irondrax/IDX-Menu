@@ -97,7 +97,7 @@
             </Border>
 
             <!-- Search results cover both columns -->
-            <ItemsControl Grid.ColumnSpan="2" Style="{StaticResource VirtualList}" ItemsSource="{Binding SearchResults}"
+            <ItemsControl Grid.ColumnSpan="2" Style="{StaticResource ResultList}" ItemsSource="{Binding SearchResults}"
                           ItemTemplate="{StaticResource SearchResultRow}" Background="{DynamicResource Menu.TintSolid}"
                           Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
         </Grid>

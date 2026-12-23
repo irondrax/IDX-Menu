@@ -62,7 +62,7 @@
             </StackPanel>
 
             <Grid>
-                <ListBox SelectedIndex="{Binding PageIndex}" BorderThickness="0" Background="Transparent"
+                <ListBox SelectedIndex="{Binding PageIndex}" ItemContainerStyle="{StaticResource NavItem}" BorderThickness="0" Background="Transparent"
                          Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
                     <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE80F;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Overview}" /></StackPanel></ListBoxItem>
                     <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE8FC;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_StartMenu}" /></StackPanel></ListBoxItem>

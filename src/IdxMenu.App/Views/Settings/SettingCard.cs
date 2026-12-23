@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Threading;
@@ -59,6 +60,14 @@ public sealed class SettingCard : ContentControl
     public object? Footer { get => GetValue(FooterProperty); set => SetValue(FooterProperty, value); }
     public bool IsAdvanced { get => (bool)GetValue(IsAdvancedProperty); set => SetValue(IsAdvancedProperty, value); }
     public bool IsHighlighted { get => (bool)GetValue(IsHighlightedProperty); set => SetValue(IsHighlightedProperty, value); }
+
+    /// <summary>Screen readers read the title of the card for its switch, list or slider.</summary>
+    protected override void OnContentChanged(object oldContent, object newContent)
+    {
+        base.OnContentChanged(oldContent, newContent);
+        if (newContent is Control control && string.IsNullOrEmpty(AutomationProperties.GetName(control)))
+            control.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(Header)) { Source = this });
+    }
 
     private void BindText(DependencyProperty target, string? key)
     {

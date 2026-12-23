@@ -84,6 +84,19 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Without the indent of the usual group. -->
+        <Style x:Key="LetterGroup" TargetType="GroupItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GroupItem">
+                        <StackPanel>
+                            <ContentPresenter />
+                            <ItemsPresenter />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
@@ -101,7 +114,7 @@
                       b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
                       Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.Grid}}">
             <ItemsControl.GroupStyle>
-                <GroupStyle HeaderTemplate="{StaticResource LetterHeader}" />
+                <GroupStyle HeaderTemplate="{StaticResource LetterHeader}" ContainerStyle="{StaticResource LetterGroup}" />
             </ItemsControl.GroupStyle>
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -114,7 +127,7 @@
                       b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
                       Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.List}}">
             <ItemsControl.GroupStyle>
-                <GroupStyle HeaderTemplate="{StaticResource LetterHeader}" />
+                <GroupStyle HeaderTemplate="{StaticResource LetterHeader}" ContainerStyle="{StaticResource LetterGroup}" />
             </ItemsControl.GroupStyle>
         </ItemsControl>
 

@@ -142,7 +142,7 @@
             </Grid>
 
             <!-- Search results -->
-            <ItemsControl Grid.Row="1" Margin="0,16,0,0" Style="{StaticResource VirtualList}" ItemsSource="{Binding SearchResults}"
+            <ItemsControl Grid.Row="1" Margin="0,16,0,0" Style="{StaticResource ResultList}" ItemsSource="{Binding SearchResults}"
                           ItemTemplate="{StaticResource SearchResultRow}" Padding="0,0,10,0"
                           Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
 

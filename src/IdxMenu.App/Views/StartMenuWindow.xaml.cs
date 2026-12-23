@@ -405,6 +405,9 @@ public partial class StartMenuWindow : Window
                 _vm.ExecuteSelectedCommand.Execute(null);
                 e.Handled = true;
                 break;
+            case Key.Up or Key.Down or Key.Left or Key.Right:
+                e.Handled = ArrowKeys.Move(e.Key, Host, _view?.SearchBox, _vm);
+                break;
             case Key.PageDown when !_vm.IsSearching:
                 _vm.ChangePinPage(1);
                 break;

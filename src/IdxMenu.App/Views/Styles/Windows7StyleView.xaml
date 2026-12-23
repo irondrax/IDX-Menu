@@ -50,7 +50,7 @@
                 </ScrollViewer>
 
                 <!-- Search results replace everything while typing -->
-                <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding SearchResults}" ItemTemplate="{StaticResource SearchResultRow}"
+                <ItemsControl Style="{StaticResource ResultList}" ItemsSource="{Binding SearchResults}" ItemTemplate="{StaticResource SearchResultRow}"
                               Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" Background="{DynamicResource Menu.TintSolid}" />
 
                 <s:FolderOverlay />
@@ -78,11 +78,11 @@
             </StackPanel>
             <DockPanel DockPanel.Dock="Bottom" Margin="4,8,4,0">
                 <s:PowerButton DockPanel.Dock="Right" />
-                <Button Style="{StaticResource PillButton}" HorizontalAlignment="Stretch" Command="{Binding OpenSettingsCommand}" Margin="0,0,6,0">
-                    <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource PillButton}" HorizontalAlignment="Stretch" ToolTip="{loc:Tr Ctx_MenuSettings}" Command="{Binding OpenSettingsCommand}" Margin="0,0,6,0">
+                    <DockPanel>
                         <ui:SmoothText Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,8,0" />
-                        <ui:SmoothText Text="{loc:Tr Ctx_MenuSettings}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
+                        <ui:SmoothText Text="{loc:Tr Ctx_MenuSettings}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
                 </Button>
             </DockPanel>
             <ScrollViewer Style="{StaticResource MenuScroll}">

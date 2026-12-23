@@ -311,6 +311,21 @@ public class XamlLoadTests
         Assert.Equal(Visibility.Collapsed, clear.Visibility);
         box.Text = "abc";
         Assert.Equal(Visibility.Visible, clear.Visibility);
+
+        // Nothing found: the list says so. The button beside the results leads to the list of all apps.
+        shown!.UpdateLayout();
+        Assert.Empty(menu.SearchResults);
+        Assert.Contains(Loc.Get("Search_NoResults"), Texts(shown));
+        menu.ShowAllApps = false;
+        menu.ToggleAllAppsCommand.Execute(null);
+        Assert.True(menu.ShowAllApps);
+        Assert.False(menu.IsSearching);
+        shown.UpdateLayout();
+        Assert.DoesNotContain(Loc.Get("Search_NoResults"), Texts(shown));
+
+        // The arrow keys start at an app, a folder or a category in every style.
+        Assert.NotNull(ArrowKeys.FirstItem(shown));
+        box.Text = "abc";
         clear.Command.Execute(clear.CommandParameter);
         Assert.Equal("", box.Text);
         Assert.Equal("", menu.SearchText);

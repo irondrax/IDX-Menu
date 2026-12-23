@@ -11,7 +11,8 @@
                 <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding Styles}" SelectedItem="{Binding Style}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Width="196" Margin="0,0,16,0">
+                            <StackPanel Width="188">
+                                <s:StylePreview Menu="{Binding Mode=OneTime}" Height="100" Margin="0,0,0,10" />
                                 <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style}" FontWeight="SemiBold" />
                                 <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style:Desc}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
                             </StackPanel>

@@ -489,7 +489,13 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     }
 
     [RelayCommand] private void Close() => RequestHide?.Invoke(this, EventArgs.Empty);
-    [RelayCommand] private void ToggleAllApps() => ShowAllApps = !ShowAllApps;
+    [RelayCommand]
+    private void ToggleAllApps()
+    {
+        // While searching the button leads out of the results, to the list its caption names or that was open before.
+        ShowAllApps = IsSearching || !ShowAllApps;
+        SearchText = string.Empty;
+    }
     [RelayCommand] private void ToggleAllPrograms() => ShowAllPrograms = !ShowAllPrograms;
     [RelayCommand] private void TogglePowerMenu() => IsPowerMenuOpen = !IsPowerMenuOpen;
     [RelayCommand] private void CloseFolder() => OpenFolder = null;

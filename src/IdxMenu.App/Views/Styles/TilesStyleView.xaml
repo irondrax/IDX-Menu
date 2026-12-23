@@ -161,7 +161,7 @@
         </Grid>
 
         <!-- Search results -->
-        <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding SearchResults}"
+        <ItemsControl Style="{StaticResource ResultList}" ItemsSource="{Binding SearchResults}"
                       ItemTemplate="{StaticResource SearchResultRow}" Padding="0,0,10,0"
                       Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
 

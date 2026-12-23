@@ -74,7 +74,7 @@ public sealed class ThemeManager
         Set(r, "Card.Border", WithAlpha(overlayBase, darkSurface ? 0.08 : 0.08));
         Set(r, "Input.Background", WithAlpha(darkSurface ? Colors.Black : Colors.White, darkSurface ? 0.28 : 0.80));
         Set(r, "Divider", WithAlpha(overlayBase, darkSurface ? 0.10 : 0.10));
-        Set(r, "Overlay.Background", WithAlpha(darkSurface ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Color.FromRgb(0xF9, 0xF9, 0xF9), 0.97));
+        Set(r, "Overlay.Background", darkSurface ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Color.FromRgb(0xF9, 0xF9, 0xF9));
         Set(r, "Accent", accentFill);
         Set(r, "Accent.Base", accentBase);
         Set(r, "Accent.Foreground", onAccent);

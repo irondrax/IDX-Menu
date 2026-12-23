@@ -3,6 +3,7 @@
                     xmlns:ui="clr-namespace:IdxMenu.App.Views"
                     xmlns:system="clr-namespace:System;assembly=System.Runtime"
                     xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+                    xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
                     xmlns:loc="clr-namespace:IdxMenu.App.Localization">
     <!-- Item templates and context menus shared by all menu styles. -->
     <ResourceDictionary.MergedDictionaries>
@@ -298,12 +299,33 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ItemsControl">
-                    <ScrollViewer Style="{StaticResource MenuScroll}" CanContentScroll="True" Padding="{TemplateBinding Padding}">
-                        <ItemsPresenter />
-                    </ScrollViewer>
+                    <Grid Background="{TemplateBinding Background}">
+                        <ScrollViewer Style="{StaticResource MenuScroll}" CanContentScroll="True" Padding="{TemplateBinding Padding}">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                        <!-- Tag: what an empty list says. -->
+                        <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
+                            <ui:SmoothText Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="28" Foreground="{DynamicResource Text.Disabled}" HorizontalAlignment="Center" />
+                            <ui:SmoothText Text="{TemplateBinding Tag}" Style="{StaticResource Text}" Foreground="{DynamicResource Text.Secondary}" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Empty" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter TargetName="Empty" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- Search results: the one chosen with the arrow keys stays in view. -->
+    <Style x:Key="ResultList" TargetType="ItemsControl" BasedOn="{StaticResource VirtualList}">
+        <Setter Property="b:ScrollToItem.Item" Value="{Binding SelectedResult}" />
+        <Setter Property="Tag" Value="{loc:Tr Search_NoResults}" />
     </Style>
 
     <!-- ============================================================ IDX bar -->
