@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using IdxMenu.App.Services;
+using IdxMenu.App.ViewModels;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.Core.Localization;
 using IdxMenu.Core.Models;
@@ -40,7 +41,8 @@ public sealed class BarController : IDisposable
     private BarLookWatcher? _looks;
     private readonly DispatcherTimer _rebuildTimer;
     private bool _settingsInUse;
-    private QuickSettingsWindow? _quickSettings;
+    private BarPopupWindow? _quickSettings, _calendar;
+    private QuickSettingsViewModel? _quickSettingsModel;
 
     private readonly bool _isRestart;
     private bool _restartRequested;
@@ -132,6 +134,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
         nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
+        nameof(BarSettings.OwnCalendar), nameof(BarSettings.ReminderMinutes),
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
     ];
@@ -247,7 +250,9 @@ public sealed class BarController : IDisposable
         _rebuildTimer.Stop();
         _preview.Hide();
         _quickSettings?.Close();
-        _quickSettings = null;
+        _calendar?.Close();
+        _quickSettings = _calendar = null;
+        _quickSettingsModel = null;
         _looks?.Dispose();
         _looks = null;
         foreach (var host in _hosts) host.Dispose();
@@ -481,10 +486,11 @@ public sealed class BarController : IDisposable
                 .ToList();
 
     // ------------------------------------------------------------------ actions
-    /// <param name="onStatus">On the status symbols: their button opens and closes the quick settings itself.</param>
-    internal void OnClicked(bool onStatus)
+    /// <param name="button">The clicked button that opens and closes its window itself; everything else closes them.</param>
+    internal void OnClicked(string? button)
     {
-        if (!onStatus) _quickSettings?.Leave();
+        if (button != TrayIslandView.StatusButtonName) _quickSettings?.Leave();
+        if (button != TrayIslandView.ClockButtonName) _calendar?.Leave();
         Clicked?.Invoke(this, EventArgs.Empty);
     }
 
@@ -496,24 +502,52 @@ public sealed class BarController : IDisposable
             BarShell.ShowQuickSettings();
             return;
         }
-        if (_quickSettings is { IsOpen: true })
-        {
-            _quickSettings.Leave();
-            return;
-        }
-        _quickSettings?.Hide(); // still on its way out: finish that first
-        var (x, y) = WindowActivator.CursorPosition();
-        if ((_hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault()) is not { } host) return;
         if (_quickSettings is null)
         {
-            _quickSettings = new QuickSettingsWindow(_services);
-            _quickSettings.IsVisibleChanged += (_, e) =>
-            {
-                if (e.NewValue is false) foreach (var h in _hosts) h.ViewModel.IsQuickSettingsOpen = false;
-            };
+            _quickSettingsModel = new QuickSettingsViewModel(_dispatcher, () => Settings, _services.SaveSettings);
+            _quickSettings = Popup("IDX quick settings", new QuickSettingsView(), _quickSettingsModel, (vm, open) => vm.IsQuickSettingsOpen = open);
         }
-        host.ViewModel.IsQuickSettingsOpen = true;
-        _quickSettings.Open(new MenuAnchor(Settings.Edge, host.BarBounds, host.Monitor.Bounds, false, IsSolid(host.Monitor)));
+        Toggle(_quickSettings);
+    }
+
+    /// <summary>A click on the clock.</summary>
+    internal void ToggleCalendar()
+    {
+        if (!Settings.OwnCalendar)
+        {
+            BarShell.ShowNotifications();
+            return;
+        }
+        _calendar ??= Popup("IDX calendar", new CalendarView(),
+            new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings.Edge == BarEdge.Top, OpenSettings),
+            (vm, open) => vm.IsCalendarOpen = open);
+        Toggle(_calendar);
+    }
+
+    private BarPopupWindow Popup(string title, FrameworkElement view, IBarPopupContent content, Action<BarViewModel, bool> mark)
+    {
+        var window = new BarPopupWindow(_services, title, view, content);
+        window.IsVisibleChanged += (_, e) =>
+        {
+            foreach (var host in _hosts) mark(host.ViewModel, e.NewValue is true && host == _popupHost);
+        };
+        return window;
+    }
+
+    private BarHost? _popupHost;
+
+    private void Toggle(BarPopupWindow window)
+    {
+        if (window.IsOpen)
+        {
+            window.Leave();
+            return;
+        }
+        window.Hide(); // still on its way out: finish that first
+        var (x, y) = WindowActivator.CursorPosition();
+        if ((_hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault()) is not { } host) return;
+        _popupHost = host;
+        window.Open(new MenuAnchor(Settings.Edge, host.BarBounds, host.Monitor.Bounds, false, IsSolid(host.Monitor)));
     }
 
     /// <summary>Opens the own quick settings to arrange their buttons.</summary>
@@ -521,7 +555,7 @@ public sealed class BarController : IDisposable
     {
         if (!Settings.OwnQuickSettings) return;
         if (_quickSettings is not { IsOpen: true }) ToggleQuickSettings();
-        _quickSettings?.Edit();
+        if (_quickSettingsModel is { } model) model.IsEditing = true;
     }
 
     private bool IsSolid(BarMonitor monitor) => Settings.OpaqueWhenMaximized && HasMaximizedWindow(monitor);

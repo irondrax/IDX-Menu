@@ -491,4 +491,52 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Update_Title" xml:space="preserve"><value>Updates</value></data>
   <data name="Update_UpToDate" xml:space="preserve"><value>IDX-Menu ist aktuell (Version {0}).</value></data>
   <data name="Update_WhatsNew" xml:space="preserve"><value>Was ist neu?</value></data>
+  <data name="Cal_Add" xml:space="preserve"><value>Google-Kalender verbinden</value></data>
+  <data name="Cal_AddSteps" xml:space="preserve"><value>In Google Kalender am Computer: Einstellungen → links deinen Kalender wählen → „Kalender integrieren“ → „Privatadresse im iCal-Format“ kopieren und hier einfügen. Für jeden Kalender wiederholen.</value></data>
+  <data name="Cal_Address" xml:space="preserve"><value>Privatadresse im iCal-Format</value></data>
+  <data name="Cal_AllDay" xml:space="preserve"><value>Ganztägig</value></data>
+  <data name="Cal_Allow" xml:space="preserve"><value>Erlauben</value></data>
+  <data name="Cal_BadTime" xml:space="preserve"><value>Bitte gib die Uhrzeit so ein: 18:30.</value></data>
+  <data name="Cal_ClearAll" xml:space="preserve"><value>Alle löschen</value></data>
+  <data name="Cal_Connect" xml:space="preserve"><value>Google Kalender verbinden, um deine Termine hier zu sehen</value></data>
+  <data name="Cal_ConnectButton" xml:space="preserve"><value>Verbinden</value></data>
+  <data name="Cal_Connecting" xml:space="preserve"><value>Verbinde …</value></data>
+  <data name="Cal_Create" xml:space="preserve"><value>Weiter in Google Kalender</value></data>
+  <data name="Cal_CreateHint" xml:space="preserve"><value>Dein Browser öffnet sich mit dem ausgefüllten Termin. Speichere ihn dort.</value></data>
+  <data name="Cal_Disconnect" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Cal_Failed" xml:space="preserve"><value>Kalender konnte nicht aktualisiert werden.</value></data>
+  <data name="Cal_From" xml:space="preserve"><value>Von</value></data>
+  <data name="Cal_Locked" xml:space="preserve"><value>Windows erlaubt IDX-Menu nicht, die Benachrichtigungen zu lesen.</value></data>
+  <data name="Cal_New" xml:space="preserve"><value>Neuer Termin</value></data>
+  <data name="Cal_Next" xml:space="preserve"><value>Nächster Monat</value></data>
+  <data name="Cal_NoAppointments" xml:space="preserve"><value>Keine Termine</value></data>
+  <data name="Cal_NoNotifications" xml:space="preserve"><value>Keine neuen Benachrichtigungen</value></data>
+  <data name="Cal_NoTitle" xml:space="preserve"><value>(Ohne Titel)</value></data>
+  <data name="Cal_Notifications" xml:space="preserve"><value>Benachrichtigungen</value></data>
+  <data name="Cal_OpenGoogle" xml:space="preserve"><value>Diesen Tag in Google Kalender öffnen</value></data>
+  <data name="Cal_OpenGoogleSettings" xml:space="preserve"><value>Einstellungen von Google Kalender öffnen</value></data>
+  <data name="Cal_Previous" xml:space="preserve"><value>Vorheriger Monat</value></data>
+  <data name="Cal_Remind" xml:space="preserve"><value>An Termine erinnern</value></data>
+  <data name="Cal_Remind_Day" xml:space="preserve"><value>1 Tag vorher</value></data>
+  <data name="Cal_Remind_Hour" xml:space="preserve"><value>1 Stunde vorher</value></data>
+  <data name="Cal_Remind_Hours" xml:space="preserve"><value>{0} Stunden vorher</value></data>
+  <data name="Cal_Remind_Minutes" xml:space="preserve"><value>{0} Minuten vorher</value></data>
+  <data name="Cal_Remind_Never" xml:space="preserve"><value>Nie</value></data>
+  <data name="Cal_Remind_Start" xml:space="preserve"><value>Bei Beginn</value></data>
+  <data name="Cal_Result_Address" xml:space="preserve"><value>Das ist keine gültige Adresse. Sie beginnt mit https:// und endet meist auf .ics.</value></data>
+  <data name="Cal_Result_Known" xml:space="preserve"><value>Dieser Kalender ist schon verbunden.</value></data>
+  <data name="Cal_Result_NoCalendar" xml:space="preserve"><value>Unter dieser Adresse liegt kein Kalender. Bitte kopiere die „Privatadresse im iCal-Format“.</value></data>
+  <data name="Cal_Result_None" xml:space="preserve"><value>Verbunden.</value></data>
+  <data name="Cal_Result_Offline" xml:space="preserve"><value>Der Kalender war nicht erreichbar. Bitte prüfe die Internetverbindung.</value></data>
+  <data name="Cal_Result_Refused" xml:space="preserve"><value>Google kennt diese Adresse nicht. Bitte kopiere sie noch einmal.</value></data>
+  <data name="Cal_Result_Storage" xml:space="preserve"><value>Der Kalender ließ sich nicht speichern. Es wurde nichts geändert.</value></data>
+  <data name="Cal_Secret" xml:space="preserve"><value>Die Adresse ist wie ein Passwort: Wer sie hat, kann deine Termine lesen. Sie wird nur auf diesem Computer verschlüsselt gespeichert und gehört nicht zu gespeicherten Einstellungen.</value></data>
+  <data name="Cal_Title" xml:space="preserve"><value>Titel</value></data>
+  <data name="Cal_To" xml:space="preserve"><value>Bis</value></data>
+  <data name="Cal_Today" xml:space="preserve"><value>Heute</value></data>
+  <data name="Cal_Tomorrow" xml:space="preserve"><value>Morgen</value></data>
+  <data name="Cal_Until" xml:space="preserve"><value>bis {0}</value></data>
+  <data name="Cal_Windows" xml:space="preserve"><value>Benachrichtigungen von Windows, mit Fokus-Timer</value></data>
+  <data name="Set_BarCalendar" xml:space="preserve"><value>Eigene Benachrichtigungen und Kalender</value></data>
+  <data name="Set_BarCalendar_Desc" xml:space="preserve"><value>Ein Klick auf die Uhr öffnet ein Fenster von IDX-Menu, das nur so hoch ist wie nötig, mit Benachrichtigungen, Kalender und deinen Terminen.</value></data>
 </root>

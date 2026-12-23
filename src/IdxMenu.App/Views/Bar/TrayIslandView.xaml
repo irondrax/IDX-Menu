@@ -14,6 +14,13 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="ClockButton" TargetType="Button" BasedOn="{StaticResource TrayTextButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCalendarOpen}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Bar.Active}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <!-- The status symbols fill their cells, the button adds nothing around them. -->
         <Style x:Key="StatusButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
             <Setter Property="Padding" Value="4,0" />
@@ -135,7 +142,7 @@
         </bar:EdgeButton>
 
         <!-- Clock → notifications and calendar -->
-        <bar:EdgeButton Style="{StaticResource TrayTextButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
+        <bar:EdgeButton x:Name="Clock" Style="{StaticResource ClockButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
                 ToolTip="{Binding Tray.LongDate}"
                 Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
             <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits. -->

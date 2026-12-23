@@ -138,10 +138,14 @@ public partial class App : Application
             // Not on the shell worker: it is busy for seconds while the apps are indexed.
             Recent = new RecentFiles(_recentWorker),
             Theme = theme,
+            Calendar = new CalendarService(Dispatcher, SettingsStore.DefaultDirectory, SettingsStore.CacheDirectory,
+                () => _settings.Taskbar.Bar.OwnCalendar ? _settings.Taskbar.Bar.ReminderMinutes : -1),
             SaveSettings = ScheduleSave,
             OpenSettings = ShowSettings,
             ShowError = message => MessageBox.Show(message, "IDX-Menu", MessageBoxButton.OK, MessageBoxImage.Warning),
         };
+
+        _ = _services.Calendar.StartAsync();
 
         _menu = new StartMenuViewModel(_services);
         _menu.Rebuild();
@@ -554,6 +558,7 @@ public partial class App : Application
         if (_bar is not null) SaveNow();
         _taskbar.Restore();
         _taskbar.Dispose();
+        _services?.Calendar.Dispose();
         _services?.Icons.Dispose();
         _shellWorker?.Dispose();
         _recentWorker?.Dispose();

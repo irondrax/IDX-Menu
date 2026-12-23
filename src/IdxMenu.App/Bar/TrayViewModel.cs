@@ -146,7 +146,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand] private void OpenQuickSettings() => _bar.ToggleQuickSettings();
-    [RelayCommand] private static void OpenNotifications() => BarShell.ShowNotifications();
+    [RelayCommand] private void OpenNotifications() => _bar.ToggleCalendar();
 
     public void Dispose()
     {

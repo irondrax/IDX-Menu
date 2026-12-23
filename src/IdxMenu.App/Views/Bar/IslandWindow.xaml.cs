@@ -30,19 +30,19 @@ public partial class IslandWindow : Window
     public IntPtr Handle => _hwnd;
     public event EventHandler? SettingsRequested;
     public event EventHandler? TaskManagerRequested;
-    /// <summary>A click anywhere but on the Start button, raised after the button under it did its work. True = on the status symbols.</summary>
-    public event EventHandler<bool>? Clicked;
+    /// <summary>A click anywhere but on the Start button, raised after the button under it did its work. The name of the button that opens a window itself, or null.</summary>
+    public event EventHandler<string?>? Clicked;
 
     protected override void OnPreviewMouseUp(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseUp(e);
-        var status = false;
+        string? button = null;
         for (var d = e.OriginalSource as DependencyObject; d is Visual; d = VisualTreeHelper.GetParent(d))
         {
             if (d is StartIslandView) return;
-            status |= d is FrameworkElement { Name: TrayIslandView.StatusButtonName };
+            if (d is FrameworkElement { Name: TrayIslandView.StatusButtonName or TrayIslandView.ClockButtonName } own) button = own.Name;
         }
-        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Clicked?.Invoke(this, status));
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Clicked?.Invoke(this, button));
     }
 
     protected override void OnSourceInitialized(EventArgs e)

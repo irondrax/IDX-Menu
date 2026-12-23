@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using IdxMenu.App.Views.Bar;
 using IdxMenu.Core.Localization;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
@@ -80,7 +81,7 @@ public sealed partial class QuickTile(QuickSettingsViewModel owner, QuickButton 
 public sealed record PowerChoice(PowerAction Action, string Title, string Glyph);
 
 /// <summary>IDX-Menu's own quick settings (see <see cref="BarSettings.OwnQuickSettings"/>).</summary>
-public sealed partial class QuickSettingsViewModel : ObservableObject, IDisposable, IDragDropHost
+public sealed partial class QuickSettingsViewModel : ObservableObject, IBarPopupContent, IDragDropHost
 {
     private readonly Dispatcher _dispatcher;
     private readonly AudioVolume _audio = new();

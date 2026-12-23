@@ -14,6 +14,7 @@ public sealed class AppServices
     public required IconCache Icons { get; init; }
     public required SearchService Search { get; init; }
     public required RecentFiles Recent { get; init; }
+    public required CalendarService Calendar { get; init; }
     public required ThemeManager Theme { get; init; }
 
     /// <summary>Saves the settings (debounced by the owner).</summary>

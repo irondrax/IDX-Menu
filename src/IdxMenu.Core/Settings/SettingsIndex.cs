@@ -38,6 +38,7 @@ public static class SettingsIndex
         new(SettingsPage.Taskbar, "Set_BarTrayPins", "infobereich tray symbole icons ausblenden einklappen pfeil hide overflow"),
         new(SettingsPage.Taskbar, "Set_BarTray", "uhr clock datum date infobereich tray symbole icons"),
         new(SettingsPage.Taskbar, "Set_BarQuickSettings", "schnelleinstellungen quick settings gnome wlan bluetooth helligkeit lautstärke volume brightness schaltflächen buttons anordnen"),
+        new(SettingsPage.Taskbar, "Set_BarCalendar", "kalender calendar google termine appointments erinnerung reminder benachrichtigungen notifications uhr ical"),
         new(SettingsPage.Taskbar, "Set_TaskbarStates", "transparent durchsichtig acryl blur effekt translucent maximiert"),
         new(SettingsPage.Appearance, "Set_Theme", "hell dunkel light dark modus mode"),
         new(SettingsPage.Appearance, "Set_MenuMatchBar", "taskleiste taskbar gleich same design look farbe color"),

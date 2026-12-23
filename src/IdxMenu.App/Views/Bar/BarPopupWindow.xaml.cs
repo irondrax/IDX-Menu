@@ -5,28 +5,39 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using IdxMenu.App.Bar;
 using IdxMenu.App.Services;
-using IdxMenu.App.ViewModels;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Views.Bar;
 
-/// <summary>IDX-Menu's own quick settings beside the bar, in the look of the start menu.</summary>
-public partial class QuickSettingsWindow : Window
+/// <summary>What a window beside the bar shows.</summary>
+public interface IBarPopupContent : IDisposable
+{
+    event EventHandler? CloseRequested;
+
+    /// <summary>Called before the window opens.</summary>
+    Task OpenAsync();
+    bool IsOpen { set; }
+}
+
+/// <summary>A window beside the bar in the look of the start menu: quick settings, notifications and calendar.</summary>
+public partial class BarPopupWindow : Window
 {
     private readonly AppServices _services;
-    private readonly QuickSettingsViewModel _vm;
+    private readonly IBarPopupContent _vm;
     private readonly FocusGuard _focus;
     private readonly EdgeSlide _slide;
     private IntPtr _hwnd;
     private MenuAnchor _anchor;
 
-    public QuickSettingsWindow(AppServices services)
+    public BarPopupWindow(AppServices services, string title, FrameworkElement view, IBarPopupContent content)
     {
         InitializeComponent();
         _services = services;
-        _vm = new QuickSettingsViewModel(Dispatcher, () => services.Settings.Taskbar.Bar, services.SaveSettings);
+        Title = title;
+        _vm = content;
+        Host.Content = view;
         // At once: something else follows, e.g. a screenshot.
         _vm.CloseRequested += (_, _) => Hide();
         DataContext = _vm;
@@ -75,6 +86,8 @@ public partial class QuickSettingsWindow : Window
         Backdrop.Apply(_hwnd, MenuAppearance.LookFor(settings).Backdrop, _services.Theme.IsDark, a.CornerRadius,
             a.ShowBorder ? _services.Theme.AccentRgb : null);
         StartMenuWindow.ShowSolid(this, anchor.BarIsSolid && MenuAppearance.FollowsBar(settings));
+        var scale = WindowActivator.MonitorAt((anchor.Start.Left + anchor.Start.Right) / 2, (anchor.Start.Top + anchor.Start.Bottom) / 2).Scale;
+        MaxHeight = Math.Max(200, anchor.Monitor.Height / scale - 2 * a.MenuGap);
         _ = _vm.OpenAsync();
         UpdateLayout();
         _focus.Open(() =>
@@ -85,8 +98,6 @@ public partial class QuickSettingsWindow : Window
         });
         _slide.In(EdgeSlide.EdgeOf(anchor.Edge));
     }
-
-    internal void Edit() => _vm.IsEditing = true;
 
     /// <summary>Beside the bar, at the end where the symbols are.</summary>
     private void Place()

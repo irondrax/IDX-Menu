@@ -1,10 +1,9 @@
-<Window x:Class="IdxMenu.App.Views.Bar.QuickSettingsWindow"
+<Window x:Class="IdxMenu.App.Views.Bar.BarPopupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:IdxMenu.App.Views"
         xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-        xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
-        Title="IDX quick settings"
+        Title="IDX popup"
         WindowStyle="None"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
@@ -29,7 +28,7 @@
     <Border x:Name="Root" Background="{DynamicResource Menu.Tint}">
         <Grid>
             <Border Style="{StaticResource GlassBackLayer}" />
-            <bar:QuickSettingsView />
+            <ScrollViewer x:Name="Host" Style="{StaticResource MenuScroll}" />
             <Border Style="{StaticResource GlassEdgeLayer}" />
         </Grid>
     </Border>

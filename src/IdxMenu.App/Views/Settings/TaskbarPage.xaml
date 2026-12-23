@@ -236,6 +236,46 @@
                 </StackPanel>
             </s:SettingCard>
 
+            <s:SettingCard Key="Set_BarCalendar" DescriptionKey="Set_BarCalendar_Desc" Glyph="&#xE787;">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOwnCalendar}" />
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Calendars}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <Button DockPanel.Dock="Right" Content="{loc:Tr Cal_Disconnect}" CommandParameter="{Binding}"
+                                                Command="{Binding DataContext.DisconnectCalendarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        <ui:SmoothText DockPanel.Dock="Right" Text="{loc:Tr Cal_Failed}" Style="{StaticResource Hint}" Margin="0,0,12,0" VerticalAlignment="Center"
+                                                       Visibility="{Binding HasFailed, Converter={StaticResource BoolToVisibility}}" />
+                                        <ui:SmoothText Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Style="{StaticResource Row}">
+                            <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding ReminderChoices}" SelectedItem="{Binding Reminder}"
+                                      AutomationProperties.Name="{loc:Tr Cal_Remind}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate><ui:SmoothText Text="{Binding Text}" /></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ui:SmoothText Text="{loc:Tr Cal_Remind}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ui:SmoothText Text="{loc:Tr Cal_Add}" Margin="0,12,0,2" FontWeight="SemiBold" />
+                        <ui:SmoothText Text="{loc:Tr Cal_AddSteps}" Style="{StaticResource Hint}" TextWrapping="Wrap" />
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Right" Content="{loc:Tr Cal_ConnectButton}" Command="{Binding ConnectCalendarCommand}" Margin="8,0,0,0" />
+                            <TextBox Text="{Binding CalendarAddress, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Cal_Address}" />
+                        </DockPanel>
+                        <ui:SmoothText Text="{Binding CalendarResult}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Visibility="{Binding CalendarResult, Converter={StaticResource NullToVisibility}}" />
+                        <Button Content="{loc:Tr Cal_OpenGoogleSettings}" Command="{Binding OpenGoogleSettingsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        <ui:SmoothText Text="{loc:Tr Cal_Secret}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+
             <s:SettingCard Key="Set_BarGroups" DescriptionKey="Set_BarGroups_Desc" Glyph="&#xE718;">
                 <Button Content="{loc:Tr Set_BarImportPins}" Command="{Binding ImportBarPinsCommand}" />
                 <s:SettingCard.Footer>

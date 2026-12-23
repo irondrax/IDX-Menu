@@ -16,6 +16,7 @@ namespace IdxMenu.App.Views.Bar;
 public partial class TrayIslandView : UserControl
 {
     internal const string StatusButtonName = "StatusSymbols";
+    internal const string ClockButtonName = "Clock";
 
     private const string DragFormat = "IDX-Menu.TrayIcon";
 

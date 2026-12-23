@@ -182,6 +182,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Taskleiste → Eigene Schnelleinstellungen: Panel neben der Leiste, jeder Schalter wirkt und zeigt den Zustand von Windows; Flugmodus und zurück; zweiter Monitor
 - [ ] Schnelleinstellungen → Stift: Schaltflächen ziehen (auch zwischen runden Knöpfen und Kacheln), entfernen, hinzufügen, auf Standard zurücksetzen; bleibt nach Neustart
 - [ ] Schnelleinstellungen: WLAN zeigt den Namen des Netzes, Bluetooth das verbundene Gerät bzw. bei mehreren die Anzahl; Gerät bei offenem Fenster verbinden und trennen
+- [ ] Taskleiste → Eigene Benachrichtigungen und Kalender: Klick auf die Uhr öffnet ein Fenster so hoch wie sein Inhalt; Benachrichtigung öffnen, einzeln und alle löschen; Google-Kalender über die Privatadresse verbinden und entfernen; Erinnerung kommt; neuer Termin öffnet Google ausgefüllt; Leiste oben: Monat steht oben
 - [ ] Taskleiste → Markierung der Apps: jede Auswahl für aktiv, im Hintergrund geöffnet und geschlossen wirkt sofort; blinkende App bleibt erkennbar
 - [ ] Hinweise stehen neben der Leiste und nicht darauf; Startknopf und Netzwerk/Ton/Akku bleiben hervorgehoben, solange ihr Fenster offen ist
 - [ ] Allgemein → Einstellungen speichern und laden: speichern, etwas ändern, laden, rückgängig machen; eine fremde Datei wird abgelehnt

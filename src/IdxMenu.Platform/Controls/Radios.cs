@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using IdxMenu.Platform.Interop;
 
 namespace IdxMenu.Platform.Controls;
 
@@ -12,8 +13,6 @@ public static unsafe class Radios
 {
     private const int StateOn = 1, StateOff = 2;
     private static readonly Guid StaticsId = new("5FB6A12E-67CB-46AE-AAE9-65919F86EFF4");
-    private static readonly Guid AsyncInfoId = new("00000036-0000-0000-C000-000000000046");
-    private static int _ready;
 
     /// <summary>The radios of this computer that can be switched, and whether they are on.</summary>
     public static IReadOnlyDictionary<RadioKind, bool> Read()
@@ -54,13 +53,8 @@ public static unsafe class Radios
         IntPtr factory = default, operation = default, list = default;
         try
         {
-            if (Interlocked.Exchange(ref _ready, 1) == 0) _ = CoIncrementMTAUsage(out _);
-            const string name = "Windows.Devices.Radios.Radio";
-            if (WindowsCreateString(name, name.Length, out var id) < 0) return;
-            var iid = StaticsId;
-            var created = RoGetActivationFactory(id, ref iid, out factory);
-            _ = WindowsDeleteString(id);
-            if (created < 0) return;
+            factory = WinRt.Factory("Windows.Devices.Radios.Radio", StaticsId);
+            if (factory == default) return;
 
             // IRadioStatics.GetRadiosAsync → IAsyncOperation.GetResults → IVectorView
             if (((delegate* unmanaged[Stdcall]<IntPtr, IntPtr*, int>)Slot(factory, 6))(factory, &operation) < 0 || !Wait(operation)) return;
@@ -90,32 +84,6 @@ public static unsafe class Radios
         }
     }
 
-    /// <summary>Waits for a WinRT operation; false when it failed or took too long.</summary>
-    private static bool Wait(IntPtr operation)
-    {
-        var iid = AsyncInfoId;
-        if (Marshal.QueryInterface(operation, in iid, out var info) < 0) return false;
-        try
-        {
-            for (var i = 0; i < 400; i++)
-            {
-                int status;
-                if (((delegate* unmanaged[Stdcall]<IntPtr, int*, int>)Slot(info, 7))(info, &status) < 0) return false;
-                if (status != 0) return status == 1; // 0 = running, 1 = completed
-                Thread.Sleep(15);
-            }
-            return false;
-        }
-        finally
-        {
-            Marshal.Release(info);
-        }
-    }
-
-    private static void* Slot(IntPtr instance, int index) => (*(void***)instance)[index];
-
-    [DllImport("combase.dll")] private static extern int CoIncrementMTAUsage(out IntPtr cookie);
-    [DllImport("combase.dll", CharSet = CharSet.Unicode)] private static extern int WindowsCreateString(string source, int length, out IntPtr text);
-    [DllImport("combase.dll")] private static extern int WindowsDeleteString(IntPtr text);
-    [DllImport("combase.dll")] private static extern int RoGetActivationFactory(IntPtr classId, ref Guid iid, out IntPtr factory);
+    private static bool Wait(IntPtr operation) => WinRt.Wait(operation);
+    private static void* Slot(IntPtr instance, int index) => WinRt.Slot(instance, index);
 }

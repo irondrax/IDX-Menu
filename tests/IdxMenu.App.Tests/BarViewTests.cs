@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using IdxMenu.App.ViewModels;
 using IdxMenu.App.Views.Bar;
 
 namespace IdxMenu.App.Tests;
@@ -75,6 +76,49 @@ public sealed partial class XamlLoadTests
         Assert.Contains("30 %", Texts(view));
         Assert.Contains("70 %", Texts(view));
     });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CalendarIsAsHighAsItsContent_AndTheMonthStaysAtTheBar(bool top) => RunSta(() =>
+    {
+        EnsureApplication();
+        double Height(CalendarSample sample)
+        {
+            var view = new CalendarView { Width = 400, DataContext = sample };
+            view.Measure(new Size(400, 2000));
+            view.Arrange(new Rect(view.DesiredSize));
+            view.UpdateLayout();
+            var texts = Texts(view).ToList();
+            var number = Descendants<Button>(view).First(b => b.DataContext is CalendarDay { Number: "15" });
+            Assert.Equal(42, Descendants<Button>(view).Count(b => b.DataContext is CalendarDay && b.ActualHeight > 0));
+            var y = number.TranslatePoint(default, view).Y;
+            Assert.True(top ? y < 300 : view.ActualHeight - y < 300, $"{y} of {view.ActualHeight}");
+            foreach (var n in sample.Notifications) Assert.Contains(n.Title, texts);
+            return view.ActualHeight;
+        }
+        NotificationItem Note(uint id) => new(new IdxMenu.Platform.Shell.WindowsNotification(id, "", "App", "Titel " + id, "Text", DateTime.Now), "16:28");
+        var none = Height(new CalendarSample { IsBarOnTop = top });
+        var one = Height(new CalendarSample { IsBarOnTop = top, Notifications = [Note(1)] });
+        var many = Height(new CalendarSample { IsBarOnTop = top, Notifications = [.. Enumerable.Range(1, 20).Select(i => Note((uint)i))] });
+        Assert.InRange(one - none, 40, 100);
+        Assert.InRange(many - none, 200, 310);
+    });
+
+    private sealed class CalendarSample
+    {
+        public bool IsBarOnTop { get; init; }
+        public IReadOnlyList<NotificationItem> Notifications { get; init; } = [];
+        public bool HasNotifications => Notifications.Count > 0;
+        public bool IsEmpty => !HasNotifications;
+        public bool IsQuiet { get; set; }
+        public bool IsConnected => true;
+        public bool IsAdding { get; set; }
+        public bool HasNoAppointments => true;
+        public string DayTitle => "Heute";
+        public IReadOnlyList<string> WeekDays { get; } = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+        public IReadOnlyList<CalendarDay> Days { get; } = [.. Enumerable.Range(1, 42).Select(i => new CalendarDay { Number = i.ToString() })];
+    }
 
     private sealed class Sliders
     {

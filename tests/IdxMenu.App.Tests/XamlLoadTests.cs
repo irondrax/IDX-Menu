@@ -193,6 +193,7 @@ public sealed partial class XamlLoadTests
         usage.RecordLaunch("app3");
         var menu = new StartMenuViewModel(new AppServices
         {
+            Calendar = NoCalendar(),
             Settings = settings, Catalog = catalog, Usage = usage, Icons = new IconCache(), Search = new SearchService([]),
             Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
         });
@@ -348,6 +349,7 @@ public sealed partial class XamlLoadTests
         var usage = new UsageStore(null);
         var menu = new StartMenuViewModel(new AppServices
         {
+            Calendar = NoCalendar(),
             Settings = settings, Catalog = catalog, Usage = usage, Icons = new IconCache(), Search = new SearchService([]),
             Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
         });
@@ -439,6 +441,7 @@ public sealed partial class XamlLoadTests
         usage.RecordLaunch("app3");
         var menu = new StartMenuViewModel(new AppServices
         {
+            Calendar = NoCalendar(),
             Settings = settings, Catalog = catalog, Usage = usage, Icons = new IconCache(), Search = new SearchService([]),
             Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
         });
@@ -509,6 +512,7 @@ public sealed partial class XamlLoadTests
         catalog.Set(Enumerable.Range(0, 3).Select(i => new AppEntry { Id = $"app{i}", Name = $"App {i}", LaunchTarget = "x" }).ToList(), save: false);
         var menu = new StartMenuViewModel(new AppServices
         {
+            Calendar = NoCalendar(),
             Settings = settings, Catalog = catalog, Usage = new UsageStore(null), Icons = new IconCache(), Search = new SearchService([]),
             Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
         });

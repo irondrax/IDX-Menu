@@ -491,4 +491,52 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Update_Title" xml:space="preserve"><value>Updates</value></data>
   <data name="Update_UpToDate" xml:space="preserve"><value>IDX-Menu is up to date (version {0}).</value></data>
   <data name="Update_WhatsNew" xml:space="preserve"><value>What's new?</value></data>
+  <data name="Cal_Add" xml:space="preserve"><value>Connect a Google calendar</value></data>
+  <data name="Cal_AddSteps" xml:space="preserve"><value>In Google Calendar on the computer: Settings → choose your calendar on the left → “Integrate calendar” → copy the “Secret address in iCal format” and paste it here. Repeat this for each calendar.</value></data>
+  <data name="Cal_Address" xml:space="preserve"><value>Secret address in iCal format</value></data>
+  <data name="Cal_AllDay" xml:space="preserve"><value>All day</value></data>
+  <data name="Cal_Allow" xml:space="preserve"><value>Allow</value></data>
+  <data name="Cal_BadTime" xml:space="preserve"><value>Please enter the time like 18:30.</value></data>
+  <data name="Cal_ClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Cal_Connect" xml:space="preserve"><value>Connect Google Calendar to see your appointments here</value></data>
+  <data name="Cal_ConnectButton" xml:space="preserve"><value>Connect</value></data>
+  <data name="Cal_Connecting" xml:space="preserve"><value>Connecting …</value></data>
+  <data name="Cal_Create" xml:space="preserve"><value>Continue in Google Calendar</value></data>
+  <data name="Cal_CreateHint" xml:space="preserve"><value>Your browser opens with the filled in appointment. Save it there.</value></data>
+  <data name="Cal_Disconnect" xml:space="preserve"><value>Remove</value></data>
+  <data name="Cal_Failed" xml:space="preserve"><value>The calendar could not be updated.</value></data>
+  <data name="Cal_From" xml:space="preserve"><value>From</value></data>
+  <data name="Cal_Locked" xml:space="preserve"><value>Windows does not let IDX-Menu read the notifications.</value></data>
+  <data name="Cal_New" xml:space="preserve"><value>New appointment</value></data>
+  <data name="Cal_Next" xml:space="preserve"><value>Next month</value></data>
+  <data name="Cal_NoAppointments" xml:space="preserve"><value>No appointments</value></data>
+  <data name="Cal_NoNotifications" xml:space="preserve"><value>No new notifications</value></data>
+  <data name="Cal_NoTitle" xml:space="preserve"><value>(No title)</value></data>
+  <data name="Cal_Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Cal_OpenGoogle" xml:space="preserve"><value>Open this day in Google Calendar</value></data>
+  <data name="Cal_OpenGoogleSettings" xml:space="preserve"><value>Open the settings of Google Calendar</value></data>
+  <data name="Cal_Previous" xml:space="preserve"><value>Previous month</value></data>
+  <data name="Cal_Remind" xml:space="preserve"><value>Remind me of appointments</value></data>
+  <data name="Cal_Remind_Day" xml:space="preserve"><value>1 day before</value></data>
+  <data name="Cal_Remind_Hour" xml:space="preserve"><value>1 hour before</value></data>
+  <data name="Cal_Remind_Hours" xml:space="preserve"><value>{0} hours before</value></data>
+  <data name="Cal_Remind_Minutes" xml:space="preserve"><value>{0} minutes before</value></data>
+  <data name="Cal_Remind_Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Cal_Remind_Start" xml:space="preserve"><value>When they begin</value></data>
+  <data name="Cal_Result_Address" xml:space="preserve"><value>This is not a valid address. It begins with https:// and usually ends with .ics.</value></data>
+  <data name="Cal_Result_Known" xml:space="preserve"><value>This calendar is already connected.</value></data>
+  <data name="Cal_Result_NoCalendar" xml:space="preserve"><value>There is no calendar at this address. Please copy the “Secret address in iCal format”.</value></data>
+  <data name="Cal_Result_None" xml:space="preserve"><value>Connected.</value></data>
+  <data name="Cal_Result_Offline" xml:space="preserve"><value>The calendar could not be reached. Please check the internet connection.</value></data>
+  <data name="Cal_Result_Refused" xml:space="preserve"><value>Google does not know this address. Please copy it again.</value></data>
+  <data name="Cal_Result_Storage" xml:space="preserve"><value>The calendar could not be stored. Nothing was changed.</value></data>
+  <data name="Cal_Secret" xml:space="preserve"><value>The address is like a password: whoever has it can read your appointments. It is stored encrypted on this computer only and is not part of saved settings.</value></data>
+  <data name="Cal_Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Cal_To" xml:space="preserve"><value>To</value></data>
+  <data name="Cal_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Cal_Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="Cal_Until" xml:space="preserve"><value>until {0}</value></data>
+  <data name="Cal_Windows" xml:space="preserve"><value>Notifications of Windows, with focus timer</value></data>
+  <data name="Set_BarCalendar" xml:space="preserve"><value>Own notifications and calendar</value></data>
+  <data name="Set_BarCalendar_Desc" xml:space="preserve"><value>A click on the clock opens a window of IDX-Menu that is only as high as needed, with notifications, calendar and your appointments.</value></data>
 </root>

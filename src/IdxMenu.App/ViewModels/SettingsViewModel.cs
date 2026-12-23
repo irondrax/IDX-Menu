@@ -33,6 +33,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             .ToList();
         _app.Taskbar.HelperStateChanged += OnHelperStateChanged;
         _app.Updates.PropertyChanged += OnUpdatesChanged;
+        Calendar.Changed += OnCalendarsChanged;
         if (_app.Bar is { } bar)
         {
             bar.SpaceGapChanged += OnSpaceGapChanged;
@@ -313,6 +314,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         _app.Taskbar.HelperStateChanged -= OnHelperStateChanged;
         _app.Updates.PropertyChanged -= OnUpdatesChanged;
+        Calendar.Changed -= OnCalendarsChanged;
         if (_app.Bar is not { } bar) return;
         bar.SpaceGapChanged -= OnSpaceGapChanged;
         bar.TrayIconsChanged -= OnTrayIconsChanged;

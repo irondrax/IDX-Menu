@@ -44,6 +44,7 @@ public sealed class SettingsStore
 
     private static void SanitizeBar(BarSettings b)
     {
+        if (!Calendars.ReminderPlan.Choices.Contains(b.ReminderMinutes)) b.ReminderMinutes = 10;
         b.AppSpacing = Math.Clamp(b.AppSpacing, 0, 40);
         b.TraySpacing = Math.Clamp(b.TraySpacing, 4, 40);
         b.Size = Math.Clamp(b.Size, 32, 80);

@@ -185,6 +185,12 @@ public sealed class BarSettings
     /// <summary>The status symbols open IDX-Menu's own quick settings instead of those of Windows.</summary>
     public bool OwnQuickSettings { get; set; }
 
+    /// <summary>The clock opens IDX-Menu's own window with notifications and calendar instead of that of Windows.</summary>
+    public bool OwnCalendar { get; set; }
+
+    /// <summary>Minutes before an appointment at which to remind; -1 = never.</summary>
+    public int ReminderMinutes { get; set; } = 10;
+
     /// <summary>Round buttons in the first row of the own quick settings, in order.</summary>
     public List<QuickButton> QuickTop { get; set; } = QuickButtons.DefaultTop();
 
