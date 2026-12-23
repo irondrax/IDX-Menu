@@ -77,6 +77,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public IReadOnlyList<RecentFileViewModel> RecentTop => Recent.Take(Settings.Layout.RecentCount).ToList();
 
     public bool HasPins => Pins.Count > 0;
+    /// <summary>Columns of the tiles style, which follow the number of pins.</summary>
+    public int TileColumns => TileGrid.Columns(Pins.Count, Settings.Layout.PinnedColumns);
     public bool HasRecent => Recent.Count > 0;
     public bool ShowRecent => Settings.General.ShowRecentFiles;
     public bool ShowRecommended => Settings.General.ShowRecentFiles && Settings.Layout is { ShowRecommended: true, RecentCount: > 0 };
@@ -209,6 +211,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         FillVisiblePins();
         OnPropertyChanged(nameof(CanExpandPins));
         OnPropertyChanged(nameof(HasPins));
+        OnPropertyChanged(nameof(TileColumns));
         OnPropertyChanged(nameof(PinPageCount));
         OnPropertyChanged(nameof(HasMultiplePinPages));
         foreach (var app in AllApps) app.RefreshState();

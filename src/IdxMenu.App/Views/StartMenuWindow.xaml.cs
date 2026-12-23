@@ -55,6 +55,9 @@ public partial class StartMenuWindow : Window
         // The app list changed (raised at the end of a rebuild): lay the menu out again before it is needed.
         vm.PropertyChanged += (_, e) =>
         {
+            // Pinned or unpinned while the menu is open: the tiles style grows or shrinks with the pins.
+            if (e.PropertyName == nameof(StartMenuViewModel.TileColumns) && IsVisible && _viewStyle == MenuStyle.Tiles)
+                Dispatcher.BeginInvoke(() => { if (IsVisible) PositionWindow(); }, DispatcherPriority.Loaded);
             if (e.PropertyName != nameof(StartMenuViewModel.IsLoading)) return;
             _refresh.Stop();
             _refresh.Start();
@@ -222,6 +225,7 @@ public partial class StartMenuWindow : Window
             MenuStyle.Windows11Current => new Windows11StyleView(),
             MenuStyle.Windows7 => new Windows7StyleView(),
             MenuStyle.Kickoff => new KickoffStyleView(),
+            MenuStyle.Tiles => new TilesStyleView(),
             _ => new ModernStyleView(),
         };
         view.DataContext = _vm;

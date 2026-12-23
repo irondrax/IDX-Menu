@@ -341,7 +341,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_IncludePrereleases" xml:space="preserve"><value>Vorabversionen anbieten</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
-  <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 und Kickoff zeigen Angeheftetes als Liste, Spalten und Zeilen wirken dort nicht.</value></data>
+  <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 und Kickoff zeigen Angeheftetes als Liste, Spalten und Zeilen wirken dort nicht. Der Kachel-Stil wird so groß wie nötig, mit höchstens so vielen Spalten.</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximale Anzahl Treffer</value></data>
   <data name="Set_MenuGap" xml:space="preserve"><value>Abstand zur Taskleiste</value></data>
   <data name="Set_MenuHeight" xml:space="preserve"><value>Menühöhe</value></data>
@@ -419,6 +419,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Style_Kickoff_Desc" xml:space="preserve"><value>Von KDE Plasma inspiriert: Kategorienleiste, Favoriten, Orte und Verlauf.</value></data>
   <data name="Style_Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, verbessert: angeheftete Seiten mit Ordnern, alle Apps und empfohlene Dateien.</value></data>
+  <data name="Style_Tiles" xml:space="preserve"><value>Kacheln</value></data>
+  <data name="Style_Tiles_Desc" xml:space="preserve"><value>Jede App auf einer eigenen Karte, Suchfeld unten; Meistverwendet und Empfohlen auf Wunsch.</value></data>
   <data name="Style_Windows11Current" xml:space="preserve"><value>Windows 11 (aktuell)</value></data>
   <data name="Style_Windows11Current_Desc" xml:space="preserve"><value>Das neue Windows‑11‑Start: eine scrollbare Seite mit Angeheftet, Empfohlen und allen Apps als Kategorien, Raster oder Liste.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>

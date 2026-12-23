@@ -24,7 +24,7 @@
                     <TextBox Style="{StaticResource InlineEdit}" Text="{Binding OpenFolder.Title, UpdateSourceTrigger=LostFocus}"
                              HorizontalAlignment="Center" MinWidth="120" TextAlignment="Center" KeyDown="OnTitleKeyDown" />
                 </DockPanel>
-                <ItemsControl ItemsSource="{Binding OpenFolder.Children}" ItemTemplate="{StaticResource PinCell}"
+                <ItemsControl ItemsSource="{Binding OpenFolder.Children}" ItemTemplate="{DynamicResource PinCell}"
                               b:DragReorder.Host="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
                               b:DragReorder.Zone="folder" Focusable="False" MinHeight="90">
                     <ItemsControl.ItemsPanel>

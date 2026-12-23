@@ -97,7 +97,7 @@
         </ItemsControl>
 
         <!-- Grid: the apps of each letter side by side below their letter. -->
-        <ItemsControl ItemsSource="{Binding AllAppsView}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
+        <ItemsControl ItemsSource="{Binding AllAppsView}" ItemTemplate="{DynamicResource AppCell}" Focusable="False"
                       b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
                       Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.Grid}}">
             <ItemsControl.GroupStyle>

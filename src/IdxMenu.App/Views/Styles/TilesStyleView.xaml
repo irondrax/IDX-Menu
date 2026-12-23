@@ -1,0 +1,205 @@
+<UserControl x:Class="IdxMenu.App.Views.Styles.TilesStyleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
+    <!-- Every app on a card of its own, the search box at the bottom. -->
+    <UserControl.Resources>
+        <!-- A card with a fine edge that lights up under the pointer. -->
+        <Style x:Key="Tile" TargetType="Button" BasedOn="{StaticResource ItemButton}">
+            <Setter Property="Background" Value="{DynamicResource Card.Background}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Card.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Padding" Value="6,9,6,7" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Card.CornerRadius}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <Border x:Name="Light" CornerRadius="{DynamicResource Card.CornerRadius}">
+                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Light" Property="Background" Value="{DynamicResource Item.Hover}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Light" Property="Background" Value="{DynamicResource Item.Pressed}" />
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TileName" TargetType="ui:SmoothText" BasedOn="{StaticResource Text}">
+            <Setter Property="FontSize" Value="{DynamicResource Font.Small}" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,7,0,0" />
+        </Style>
+
+        <!-- Same keys as the shared cells: the lists and overlays below this view show cards as well. -->
+        <DataTemplate x:Key="AppCell" DataType="{x:Type vm:AppItemViewModel}">
+            <Button Style="{StaticResource Tile}" Command="{Binding LaunchCommand}" ContextMenu="{StaticResource AppContextMenu}"
+                    ToolTip="{Binding Name}" ToolTipService.InitialShowDelay="900">
+                <StackPanel>
+                    <ContentPresenter ContentTemplate="{StaticResource LargeIconTemplate}" Content="{Binding}" HorizontalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding Name}" Style="{StaticResource TileName}" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+        <DataTemplate x:Key="PinCell" DataType="{x:Type vm:PinItemViewModel}">
+            <Button Style="{StaticResource Tile}" Command="{Binding OpenCommand}" ContextMenu="{StaticResource PinContextMenu}"
+                    ToolTip="{Binding Title}" ToolTipService.InitialShowDelay="900">
+                <StackPanel>
+                    <Grid HorizontalAlignment="Center">
+                        <ContentPresenter ContentTemplate="{StaticResource LargeIconTemplate}" Content="{Binding}"
+                                          Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                        <!-- A folder: its first four apps; the card is the frame. -->
+                        <ItemsControl ItemsSource="{Binding Preview}" Focusable="False"
+                                      Width="{DynamicResource Icon.Grid}" Height="{DynamicResource Icon.Grid}"
+                                      Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" Rows="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Image Source="{Binding SmallIcon}" Margin="1" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                    <ui:SmoothText Text="{Binding Title}" Style="{StaticResource TileName}" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+        <DataTemplate x:Key="RecentTile" DataType="{x:Type vm:RecentFileViewModel}">
+            <Button Style="{StaticResource Tile}" Command="{Binding OpenCommand}" ContextMenu="{StaticResource RecentContextMenu}"
+                    Padding="10,6" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="900">
+                <DockPanel>
+                    <ContentPresenter ContentTemplate="{StaticResource SmallIconTemplate}" Content="{Binding}" Margin="0,0,12,0" />
+                    <StackPanel>
+                        <ui:SmoothText Text="{Binding Name}" Style="{StaticResource Text}" />
+                        <ui:SmoothText Text="{Binding TimeText}" Style="{StaticResource SecondaryText}" />
+                    </StackPanel>
+                </DockPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="16,16,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Start page -->
+        <Grid Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+            <!-- All pins at once: the menu is as large as they need (PreferredSize) and scrolls when the screen is too low. -->
+            <ScrollViewer x:Name="Page" Style="{StaticResource MenuScroll}"
+                          Visibility="{Binding ShowAllApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                <StackPanel>
+                    <Grid>
+                        <ItemsControl ItemsSource="{Binding Pins}" ItemTemplate="{StaticResource PinCell}"
+                                      b:DragReorder.Host="{Binding}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{Binding TileColumns}" VerticalAlignment="Top" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <ui:SmoothText Text="{loc:Tr Menu_NoPins}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" Margin="0,16"
+                                       Visibility="{Binding HasPins, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                    </Grid>
+                    <!-- Most used and recommended, both optional -->
+                    <StackPanel Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}">
+                        <ui:SmoothText Text="{loc:Tr Menu_MostUsed}" Style="{StaticResource SectionHeader}" Margin="6,12,0,6" />
+                        <ItemsControl ItemsSource="{Binding MostUsed}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
+                                      b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{Binding TileColumns}" VerticalAlignment="Top" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding ShowRecommended, Converter={StaticResource BoolToVisibility}}">
+                        <ui:SmoothText Text="{loc:Tr Menu_Recommended}" Style="{StaticResource SectionHeader}" Margin="6,12,0,6" />
+                        <ItemsControl ItemsSource="{Binding RecentTop}" ItemTemplate="{StaticResource RecentTile}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" VerticalAlignment="Top" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <ui:SmoothText Text="{loc:Tr Menu_NoRecent}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" Margin="0,8"
+                                       Visibility="{Binding HasRecent, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- All apps -->
+            <DockPanel Visibility="{Binding ShowAllApps, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel DockPanel.Dock="Top" Margin="6,0,4,8">
+                    <s:AllAppsSwitch DockPanel.Dock="Right" />
+                    <ui:SmoothText Text="{loc:Tr Menu_AllApps}" Style="{StaticResource SectionHeader}" />
+                </DockPanel>
+                <ScrollViewer Style="{StaticResource MenuScroll}" Padding="0,0,10,0">
+                    <s:AllAppsList GridColumns="{Binding TileColumns}" />
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+
+        <!-- Search results -->
+        <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding SearchResults}"
+                      ItemTemplate="{StaticResource SearchResultRow}" Padding="0,0,10,0"
+                      Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
+
+        <s:FolderOverlay />
+        <s:CategoryOverlay Columns="{Binding TileColumns}" />
+
+        <!-- User, all apps, places, power -->
+        <DockPanel Grid.Row="1" Margin="4,8,4,0" Height="40">
+            <s:PowerButton DockPanel.Dock="Right" />
+            <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding QuickLinks}" ItemTemplate="{StaticResource PlaceIcon}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <Button Style="{StaticResource ItemButton}" Command="{Binding OpenUserAccountCommand}" Padding="4" ToolTip="{Binding UserName}"
+                    AutomationProperties.Name="{Binding UserName}">
+                <s:UserBadge Size="28" />
+            </Button>
+            <Button Command="{Binding ToggleAllAppsCommand}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource PillButton}" />
+                </Button.Style>
+                <Grid>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding ShowAllApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                        <ui:SmoothText Text="{loc:Tr Menu_AllApps}" VerticalAlignment="Center" />
+                        <ui:SmoothText Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="10" Margin="8,1,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding ShowAllApps, Converter={StaticResource BoolToVisibility}}">
+                        <ui:SmoothText Text="&#xE76B;" Style="{StaticResource Glyph}" FontSize="10" Margin="0,1,8,0" />
+                        <ui:SmoothText Text="{loc:Tr Menu_Back}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DockPanel>
+
+        <TextBox x:Name="Search" Grid.Row="2" Margin="4,8,4,0" Style="{StaticResource SearchBox}" Tag="{loc:Tr Search_Placeholder}"
+                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+    </Grid>
+</UserControl>

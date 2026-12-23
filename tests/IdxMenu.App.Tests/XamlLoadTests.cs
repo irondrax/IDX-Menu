@@ -205,6 +205,7 @@ public class XamlLoadTests
                 MenuStyle.Windows11Current => new Windows11StyleView(),
                 MenuStyle.Windows7 => new Windows7StyleView(),
                 MenuStyle.Kickoff => new KickoffStyleView(),
+                MenuStyle.Tiles => new TilesStyleView(),
                 _ => new ModernStyleView(),
             };
             shown = view;
@@ -229,7 +230,7 @@ public class XamlLoadTests
         if (style == MenuStyle.Kickoff) Assert.DoesNotContain(mostUsed, Shown(Places));
         else Assert.False(menu.ShowMostUsed);
         var without = Shown(() => menu.KickoffTab = KickoffTab.Applications);
-        if (style is MenuStyle.Modern or MenuStyle.Windows7) Assert.DoesNotContain("D-App", without);
+        if (style is MenuStyle.Modern or MenuStyle.Windows7 or MenuStyle.Tiles) Assert.DoesNotContain("D-App", without);
 
         var recommended = Loc.Get("Menu_Recommended");
         Assert.Contains(recommended, without);
@@ -326,6 +327,52 @@ public class XamlLoadTests
         var normal = Drawn(FontWeights.Normal);
         Assert.NotEqual(normal.Width, Drawn(FontWeights.Bold).Width, 0.5);
         Assert.Equal(normal, Drawn(FontWeights.Normal));
+    });
+
+    /// <summary>The computed size of the tiles style must fit what it really shows: no scrolling, no large gap.</summary>
+    [Theory]
+    [InlineData(16, 1.0, 32)]
+    [InlineData(21, 1.0, 32)]
+    [InlineData(30, 1.3, 48)]
+    public void TilesMenuIsAsLargeAsItsPins(int pins, double fontScale, int iconSize) => RunSta(() =>
+    {
+        EnsureApplication();
+        var settings = new AppSettings { Style = MenuStyle.Tiles };
+        settings.Appearance.FontScale = fontScale;
+        settings.Appearance.GridIconSize = iconSize;
+        settings.General.ShowRecentFiles = false;
+        using var worker = new StaWorker("test");
+        var catalog = new AppCatalog(new NoApps(), null, () => settings);
+        catalog.Set(Enumerable.Range(0, pins).Select(i => new AppEntry { Id = $"app{i}", Name = $"App {i}", LaunchTarget = "x" }).ToList(), save: false);
+        settings.Pins.AddRange(Enumerable.Range(0, pins).Select(i => PinEntry.ForApp($"app{i}")));
+        var usage = new UsageStore(null);
+        usage.RecordLaunch("app3");
+        var menu = new StartMenuViewModel(new AppServices
+        {
+            Settings = settings, Catalog = catalog, Usage = usage, Icons = new IconCache(), Search = new SearchService([]),
+            Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
+        });
+        Application.Current.Resources["Icon.Grid"] = (double)iconSize;
+        Application.Current.Resources["Font.Small"] = 12 * fontScale;
+        Application.Current.Resources["Font.Base"] = 14 * fontScale;
+        try
+        {
+            menu.Rebuild();
+            var view = new TilesStyleView { DataContext = menu };
+            var size = view.PreferredSize(settings);
+            view.Measure(size);
+            view.Arrange(new Rect(size));
+            view.UpdateLayout();
+            var page = (ScrollViewer)view.FindName("Page");
+            Assert.Equal(pins, menu.Pins.Count);
+            Assert.InRange(page.ViewportHeight - ((FrameworkElement)page.Content).DesiredSize.Height, 0, 16);
+        }
+        finally
+        {
+            Application.Current.Resources.Remove("Icon.Grid");
+            Application.Current.Resources.Remove("Font.Small");
+            Application.Current.Resources.Remove("Font.Base");
+        }
     });
 
     /// <summary>Plain text of context menus and tooltips is drawn smooth, too.</summary>

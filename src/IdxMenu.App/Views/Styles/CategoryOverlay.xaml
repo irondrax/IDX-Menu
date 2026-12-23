@@ -26,7 +26,7 @@
                     <ui:SmoothText Text="{Binding OpenCategory.Name}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                 </DockPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                    <ItemsControl ItemsSource="{Binding OpenCategory.Items}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
+                    <ItemsControl ItemsSource="{Binding OpenCategory.Items}" ItemTemplate="{DynamicResource AppCell}" Focusable="False"
                                   b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

@@ -11,6 +11,8 @@ public enum MenuStyle
     Windows7,
     /// <summary>KDE Plasma Kickoff: category sidebar, favorites, places.</summary>
     Kickoff,
+    /// <summary>Every app on a card of its own, search box at the bottom.</summary>
+    Tiles,
 }
 
 public enum ThemeMode { System, Light, Dark }

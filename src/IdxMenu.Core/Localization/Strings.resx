@@ -341,7 +341,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_IncludePrereleases" xml:space="preserve"><value>Offer pre-release versions</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
-  <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 and Kickoff show pinned apps as a list; columns and rows have no effect there.</value></data>
+  <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 and Kickoff show pinned apps as a list; columns and rows have no effect there. The tiles style is as large as its pinned apps need, with at most this many columns.</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximum number of results</value></data>
   <data name="Set_MenuGap" xml:space="preserve"><value>Distance to the taskbar</value></data>
   <data name="Set_MenuHeight" xml:space="preserve"><value>Menu height</value></data>
@@ -419,6 +419,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Style_Kickoff_Desc" xml:space="preserve"><value>KDE Plasma inspired: category sidebar, favorites, places and history.</value></data>
   <data name="Style_Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, improved: pinned pages with folders, all apps and recommended files.</value></data>
+  <data name="Style_Tiles" xml:space="preserve"><value>Tiles</value></data>
+  <data name="Style_Tiles_Desc" xml:space="preserve"><value>Every app on a card of its own, search box at the bottom; most used and recommended if wanted.</value></data>
   <data name="Style_Windows11Current" xml:space="preserve"><value>Windows 11 (current)</value></data>
   <data name="Style_Windows11Current_Desc" xml:space="preserve"><value>The new Windows 11 Start: one scrolling page with pinned, recommended and all apps as categories, grid or list.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>

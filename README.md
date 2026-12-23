@@ -13,13 +13,14 @@ Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
 - **Ersetzt das Original-Startmenü**: Die Win-Taste, ein Klick auf den Startknopf und Strg+Esc öffnen IDX-Menu.
   Tastenkombinationen wie Win+E oder Win+R funktionieren weiterhin. **Umschalt+Win** (einstellbar) oder der
   Eintrag im Tray-Menü öffnen das Original.
-- **Vier Menü-Stile**, live umschaltbar:
+- **Fünf Menü-Stile**, live umschaltbar:
   | Stil | Beschreibung |
   |---|---|
   | Windows 11 (aktuell) | Wie das neue Startmenü: eine scrollbare Seite mit Angeheftet, Empfohlen und „Alle“ als Kategorien, Raster oder Liste |
   | Modern | Windows 11, verbessert: Pin-Seiten, Ordner, „Alle Apps“, Empfohlen/zuletzt verwendet |
   | Windows 7 | Zweispaltig: Programme + „Alle Programme“-Baum, rechts Orte und Systemlinks |
   | KDE Kickoff | Kategorien-Seitenleiste, Favoriten, Orte-Tab, Fußleiste mit Benutzer und Energie |
+  | Kacheln | Jede App auf einer eigenen Karte, Suchfeld unten; so groß wie die angehefteten Apps brauchen, Meistverwendet und Empfohlen auf Wunsch |
 - **Suche wie KRunner**: Fuzzy-Suche über Apps, Windows-Einstellungsseiten und Systemsteuerung,
   Rechner (`=2*21` oder einfach `2*21`), Befehle (`>ipconfig`), Pfade und URLs, Websuche.
   Komplett per Tastatur bedienbar (Pfeiltasten, Enter, Esc).
