@@ -139,7 +139,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         }
     }
 
-    [RelayCommand] private static void OpenQuickSettings() => BarShell.ShowQuickSettings();
+    [RelayCommand] private void OpenQuickSettings() => _bar.ToggleQuickSettings();
     [RelayCommand] private static void OpenNotifications() => BarShell.ShowNotifications();
 
     public void Dispose()

@@ -8,15 +8,23 @@ using IdxMenu.App.Bar;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Interop;
+using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Views.Bar;
 
 /// <summary>Forwards mouse input on notification area icons to the apps that own them.</summary>
 public partial class TrayIslandView : UserControl
 {
+    internal const string StatusButtonName = "StatusSymbols";
+
+    private readonly DispatcherTimer _overflowWatch;
+
     public TrayIslandView()
     {
         InitializeComponent();
+        _overflowWatch = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(40) };
+        _overflowWatch.Tick += (_, _) => CloseOverflowOnClickElsewhere();
+        Unloaded += (_, _) => _overflowWatch.Stop();
     }
 
     private static void Forward(object sender, TrayMouseAction action, MouseButton button = MouseButton.Left)
@@ -89,5 +97,28 @@ public partial class TrayIslandView : UserControl
         ];
     }
 
-    private void OnOverflowClosed(object sender, EventArgs e) => Overflow.IsChecked = false;
+    private void OnOverflowOpened(object sender, EventArgs e)
+    {
+        _ = WindowActivator.MouseWasPressed(); // the click that opened it
+        _overflowWatch.Start();
+    }
+
+    private void OnOverflowClosed(object sender, EventArgs e)
+    {
+        _overflowWatch.Stop();
+        Overflow.IsChecked = false;
+    }
+
+    /// <summary>The arrow itself is left out: its own click closes the popup.</summary>
+    private void CloseOverflowOnClickElsewhere()
+    {
+        if (!WindowActivator.MouseWasPressed() || Overflow.IsMouseOver) return;
+        if (OverflowPopup.Child is FrameworkElement child && PresentationSource.FromVisual(child) is not null)
+        {
+            var bounds = ScreenBounds(child);
+            var (x, y) = WindowActivator.CursorPosition();
+            if (bounds.Contains(x, y)) return;
+        }
+        Overflow.IsChecked = false;
+    }
 }

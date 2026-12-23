@@ -181,6 +181,10 @@
                 </s:SettingCard.Footer>
             </s:SettingCard>
 
+            <s:SettingCard Key="Set_BarQuickSettings" DescriptionKey="Set_BarQuickSettings_Desc" Glyph="&#xE9E9;">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOwnQuickSettings}" />
+            </s:SettingCard>
+
             <s:SettingCard Key="Set_BarGroups" DescriptionKey="Set_BarGroups_Desc" Glyph="&#xE718;">
                 <Button Content="{loc:Tr Set_BarImportPins}" Command="{Binding ImportBarPinsCommand}" />
                 <s:SettingCard.Footer>

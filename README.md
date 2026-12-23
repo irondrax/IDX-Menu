@@ -168,6 +168,8 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Menü-Aussehen → „Gleiches Design wie die Taskleiste“: Menü folgt Material, Farbe und Deckkraft der Leiste
 - [ ] Startmenü öffnen, leere Stelle der Leiste oder Desktop anklicken: es schließt sich; danach öffnet der nächste Klick auf Start es wieder (mehrmals)
 - [ ] Taskleiste → Abstand der Symbole: beide Regler wirken sofort, ohne Flackern
+- [ ] Pfeil für ausgeblendete Symbole, Netzwerk/Ton/Akku und Uhr: ein zweiter Klick darauf oder ein Klick auf die Leiste schließt das Fenster wieder
+- [ ] Taskleiste → Eigene Schnelleinstellungen: Panel neben der Leiste, jeder Schalter wirkt und zeigt den Zustand von Windows; Flugmodus und zurück; zweiter Monitor
 - [ ] Rechtsklick auf das IDX-Symbol hinter dem Pfeil → Einstellungen: Seitenleiste reagiert sofort
 - [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
       kein Flackern; `bar.log` zeigt „others reserve … px“

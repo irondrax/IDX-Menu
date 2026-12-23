@@ -75,6 +75,12 @@ public static class WindowActivator
         NativeMethods.ShowWindow(hwnd, visible ? NativeMethods.SW_SHOWNA : NativeMethods.SW_HIDE);
     }
 
+    /// <summary>The left or right mouse button is down or was pressed since the last call, in any window.</summary>
+    public static bool MouseWasPressed() => (GetAsyncKeyState(1) | GetAsyncKeyState(2)) != 0;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int key);
+
     public static (int X, int Y) CursorPosition()
     {
         GetCursorPos(out var p);

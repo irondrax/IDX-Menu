@@ -1,0 +1,28 @@
+<Window x:Class="IdxMenu.App.Views.Bar.QuickSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
+        Title="IDX quick settings"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent"
+        Width="400"
+        SizeToContent="Height"
+        UseLayoutRounding="True"
+        FontFamily="{StaticResource TextFont}"
+        Foreground="{DynamicResource Text.Primary}"
+        WindowStartupLocation="Manual"
+        Left="-32000" Top="-32000">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Border Background="{DynamicResource Menu.Tint}">
+        <Grid>
+            <Border Style="{StaticResource GlassBackLayer}" />
+            <bar:QuickSettingsView />
+            <Border Style="{StaticResource GlassEdgeLayer}" />
+        </Grid>
+    </Border>
+</Window>

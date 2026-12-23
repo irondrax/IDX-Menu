@@ -7,6 +7,7 @@ using System.Windows.Threading;
 using IdxMenu.Core.Models;
 using IdxMenu.Core.Taskbar;
 using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Interop;
 using IdxMenu.Platform.Visuals;
 
@@ -29,15 +30,19 @@ public partial class IslandWindow : Window
     public IntPtr Handle => _hwnd;
     public event EventHandler? SettingsRequested;
     public event EventHandler? TaskManagerRequested;
-    /// <summary>A click anywhere but on the Start button, raised after the button under it did its work.</summary>
-    public event EventHandler? Clicked;
+    /// <summary>A click anywhere but on the Start button, raised after the button under it did its work. True = on the status symbols.</summary>
+    public event EventHandler<bool>? Clicked;
 
     protected override void OnPreviewMouseUp(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseUp(e);
+        var status = false;
         for (var d = e.OriginalSource as DependencyObject; d is Visual; d = VisualTreeHelper.GetParent(d))
+        {
             if (d is StartIslandView) return;
-        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Clicked?.Invoke(this, EventArgs.Empty));
+            status |= d is FrameworkElement { Name: TrayIslandView.StatusButtonName };
+        }
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Clicked?.Invoke(this, status));
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -105,6 +110,7 @@ public partial class IslandWindow : Window
     {
         const int WM_MOUSEACTIVATE = 0x0021, MA_NOACTIVATE = 3;
         if (msg != WM_MOUSEACTIVATE) return IntPtr.Zero;
+        WindowsFlyout.OnBarPressed(hwnd);
         handled = true;
         return MA_NOACTIVATE;
     }

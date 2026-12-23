@@ -32,6 +32,7 @@ public static class SettingsIndex
         new(SettingsPage.Taskbar, "Set_BarStartIcon", "start startknopf symbol icon logo windows bild picture"),
         new(SettingsPage.Taskbar, "Set_BarGroups", "gruppe group apps anheften pin"),
         new(SettingsPage.Taskbar, "Set_BarTray", "uhr clock datum date infobereich tray symbole icons"),
+        new(SettingsPage.Taskbar, "Set_BarQuickSettings", "schnelleinstellungen quick settings gnome wlan bluetooth helligkeit lautstärke volume brightness"),
         new(SettingsPage.Taskbar, "Set_TaskbarStates", "transparent durchsichtig acryl blur effekt translucent maximiert"),
         new(SettingsPage.Appearance, "Set_Theme", "hell dunkel light dark modus mode"),
         new(SettingsPage.Appearance, "Set_MenuMatchBar", "taskleiste taskbar gleich same design look farbe color"),

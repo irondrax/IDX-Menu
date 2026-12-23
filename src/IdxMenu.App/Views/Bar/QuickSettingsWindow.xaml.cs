@@ -1,0 +1,94 @@
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using IdxMenu.App.Bar;
+using IdxMenu.App.Services;
+using IdxMenu.App.ViewModels;
+using IdxMenu.Core.Settings;
+using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Platform.Visuals;
+
+namespace IdxMenu.App.Views.Bar;
+
+/// <summary>IDX-Menu's own quick settings beside the bar, in the look of the start menu.</summary>
+public partial class QuickSettingsWindow : Window
+{
+    private readonly AppServices _services;
+    private readonly QuickSettingsViewModel _vm;
+    private readonly FocusGuard _focus;
+    private IntPtr _hwnd;
+    private MenuAnchor _anchor;
+
+    public QuickSettingsWindow(AppServices services)
+    {
+        InitializeComponent();
+        _services = services;
+        _vm = new QuickSettingsViewModel(Dispatcher);
+        _vm.CloseRequested += (_, _) => Hide();
+        DataContext = _vm;
+        _focus = new FocusGuard(this, Hide);
+        SizeChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded); };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape) return;
+            e.Handled = true;
+            Hide();
+        };
+        _hwnd = new WindowInteropHelper(this).EnsureHandle();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _hwnd = new WindowInteropHelper(this).Handle;
+        if (HwndSource.FromHwnd(_hwnd) is { CompositionTarget: { } target })
+            target.BackgroundColor = Colors.Transparent;
+        Backdrop.MakeToolWindow(_hwnd);
+    }
+
+    internal void Open(MenuAnchor anchor)
+    {
+        _anchor = anchor;
+        var settings = _services.Settings;
+        var a = settings.Appearance;
+        Backdrop.Apply(_hwnd, MenuAppearance.LookFor(settings).Backdrop, _services.Theme.IsDark, a.CornerRadius,
+            a.ShowBorder ? _services.Theme.AccentRgb : null);
+        StartMenuWindow.ShowSolid(this, anchor.BarIsSolid && MenuAppearance.FollowsBar(settings));
+        _ = _vm.OpenAsync();
+        UpdateLayout();
+        _focus.Open(() =>
+        {
+            Place();
+            Show();
+            Place(); // second pass: the DPI may have changed on another monitor
+        });
+    }
+
+    /// <summary>Beside the bar, at the end where the symbols are.</summary>
+    private void Place()
+    {
+        if (WindowActivator.BoundsOf(_hwnd) is not { } own) return;
+        var (bar, monitor) = (_anchor.Start, _anchor.Monitor);
+        var scale = WindowActivator.MonitorAt((bar.Left + bar.Right) / 2, (bar.Top + bar.Bottom) / 2).Scale;
+        var gap = (int)Math.Round(_services.Settings.Appearance.MenuGap * scale);
+        var (x, y) = _anchor.Edge switch
+        {
+            BarEdge.Left => (bar.Right + gap, bar.Bottom - own.Height),
+            BarEdge.Right => (bar.Left - gap - own.Width, bar.Bottom - own.Height),
+            BarEdge.Top => (bar.Right - own.Width, bar.Bottom + gap),
+            _ => (bar.Right - own.Width, bar.Top - gap - own.Height),
+        };
+        if (_anchor.Edge is BarEdge.Left or BarEdge.Right) y = Math.Min(y, monitor.Bottom - gap - own.Height);
+        else x = Math.Min(x, monitor.Right - gap - own.Width);
+        WindowActivator.MoveTopmost(_hwnd, Math.Max(monitor.Left, x), Math.Max(monitor.Top, y));
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _focus.Stop();
+        _vm.Dispose();
+        base.OnClosed(e);
+    }
+}

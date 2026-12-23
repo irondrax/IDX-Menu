@@ -117,6 +117,7 @@ public sealed partial class SettingsViewModel
     public bool BarShowStart { get => B.ShowStartButton; set => Set(value, s => s.Taskbar.Bar.ShowStartButton, (s, v) => s.Taskbar.Bar.ShowStartButton = v, rebuild: false); }
     public bool BarShowTrayIcons { get => B.ShowTrayIcons; set => Set(value, s => s.Taskbar.Bar.ShowTrayIcons, (s, v) => s.Taskbar.Bar.ShowTrayIcons = v, rebuild: false); }
     public bool BarShowSystemIcons { get => B.ShowSystemIcons; set => Set(value, s => s.Taskbar.Bar.ShowSystemIcons, (s, v) => s.Taskbar.Bar.ShowSystemIcons = v, rebuild: false); }
+    public bool BarOwnQuickSettings { get => B.OwnQuickSettings; set => Set(value, s => s.Taskbar.Bar.OwnQuickSettings, (s, v) => s.Taskbar.Bar.OwnQuickSettings = v, rebuild: false); }
     public bool BarShowClock { get => B.ShowClock; set => Set(value, s => s.Taskbar.Bar.ShowClock, (s, v) => s.Taskbar.Bar.ShowClock = v, rebuild: false); }
     public bool BarShowDate { get => B.ShowDate; set => Set(value, s => s.Taskbar.Bar.ShowDate, (s, v) => s.Taskbar.Bar.ShowDate = v, rebuild: false); }
 

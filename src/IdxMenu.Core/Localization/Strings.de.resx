@@ -220,6 +220,24 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="QuickLink_TaskManager" xml:space="preserve"><value>Task-Manager</value></data>
   <data name="QuickLink_ThisPC" xml:space="preserve"><value>Dieser PC</value></data>
   <data name="QuickLink_Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Quick_Airplane" xml:space="preserve"><value>Flugmodus</value></data>
+  <data name="Quick_AudioDevice" xml:space="preserve"><value>Wiedergabegerät</value></data>
+  <data name="Quick_Bluetooth" xml:space="preserve"><value>Bluetooth</value></data>
+  <data name="Quick_Brightness" xml:space="preserve"><value>Helligkeit</value></data>
+  <data name="Quick_DarkStyle" xml:space="preserve"><value>Dunkler Stil</value></data>
+  <data name="Quick_DoNotDisturb" xml:space="preserve"><value>Nicht stören</value></data>
+  <data name="Quick_More" xml:space="preserve"><value>Mehr in den Windows-Einstellungen</value></data>
+  <data name="Quick_Mute" xml:space="preserve"><value>Stummschalten</value></data>
+  <data name="Quick_NightLight" xml:space="preserve"><value>Nachtmodus</value></data>
+  <data name="Quick_PowerMode" xml:space="preserve"><value>Energiemodus</value></data>
+  <data name="Quick_PowerMode_Balanced" xml:space="preserve"><value>Ausgewogen</value></data>
+  <data name="Quick_PowerMode_Efficiency" xml:space="preserve"><value>Effizienz</value></data>
+  <data name="Quick_PowerMode_Performance" xml:space="preserve"><value>Leistung</value></data>
+  <data name="Quick_Screenshot" xml:space="preserve"><value>Screenshot</value></data>
+  <data name="Quick_Settings" xml:space="preserve"><value>Windows-Einstellungen</value></data>
+  <data name="Quick_Volume" xml:space="preserve"><value>Lautstärke</value></data>
+  <data name="Quick_Wifi" xml:space="preserve"><value>WLAN</value></data>
+  <data name="Quick_Windows" xml:space="preserve"><value>Windows …</value></data>
   <data name="Search_App" xml:space="preserve"><value>App</value></data>
   <data name="Search_CopyResult" xml:space="preserve"><value>Eingabetaste kopiert das Ergebnis</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>Keine Treffer</value></data>
@@ -265,6 +283,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarOpaqueMaximized" xml:space="preserve"><value>Deckend, solange ein Fenster maximiert ist</value></data>
   <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>Die Leiste zeigt dann die gewählte Farbe ohne Transparenz. Solange du dieses Fenster benutzt, zeigt sie immer das gewählte Aussehen.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live-Vorschau beim Darüberfahren</value></data>
+  <data name="Set_BarQuickSettings" xml:space="preserve"><value>Eigene Schnelleinstellungen</value></data>
+  <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>Ein Klick auf Netzwerk, Ton oder Akku öffnet die Schnelleinstellungen von IDX-Menu (im Stil von GNOME) statt der von Windows.</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Fenster überdecken die Leiste nicht</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Uhr anzeigen</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Datum anzeigen</value></data>

@@ -111,7 +111,7 @@ internal sealed class BarHost : IDisposable
         var window = new IslandWindow(content, ViewModel);
         window.Resources["Bar.EdgeReach"] = EdgeReach(_bar.Settings.Edge);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
-        window.Clicked += (_, _) => _bar.OnClicked();
+        window.Clicked += (_, status) => _bar.OnClicked(status);
         window.TaskManagerRequested += (_, _) => BarShell.StartTaskManager();
         window.DpiChanged += (_, _) => RequestLayout();
         _windows[kind] = window;

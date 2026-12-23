@@ -220,6 +220,24 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="QuickLink_TaskManager" xml:space="preserve"><value>Task Manager</value></data>
   <data name="QuickLink_ThisPC" xml:space="preserve"><value>This PC</value></data>
   <data name="QuickLink_Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Quick_Airplane" xml:space="preserve"><value>Airplane mode</value></data>
+  <data name="Quick_AudioDevice" xml:space="preserve"><value>Playback device</value></data>
+  <data name="Quick_Bluetooth" xml:space="preserve"><value>Bluetooth</value></data>
+  <data name="Quick_Brightness" xml:space="preserve"><value>Brightness</value></data>
+  <data name="Quick_DarkStyle" xml:space="preserve"><value>Dark style</value></data>
+  <data name="Quick_DoNotDisturb" xml:space="preserve"><value>Do not disturb</value></data>
+  <data name="Quick_More" xml:space="preserve"><value>More in the Windows settings</value></data>
+  <data name="Quick_Mute" xml:space="preserve"><value>Mute</value></data>
+  <data name="Quick_NightLight" xml:space="preserve"><value>Night light</value></data>
+  <data name="Quick_PowerMode" xml:space="preserve"><value>Power mode</value></data>
+  <data name="Quick_PowerMode_Balanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Quick_PowerMode_Efficiency" xml:space="preserve"><value>Efficiency</value></data>
+  <data name="Quick_PowerMode_Performance" xml:space="preserve"><value>Performance</value></data>
+  <data name="Quick_Screenshot" xml:space="preserve"><value>Screenshot</value></data>
+  <data name="Quick_Settings" xml:space="preserve"><value>Windows settings</value></data>
+  <data name="Quick_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Quick_Wifi" xml:space="preserve"><value>Wi-Fi</value></data>
+  <data name="Quick_Windows" xml:space="preserve"><value>Windows …</value></data>
   <data name="Search_App" xml:space="preserve"><value>App</value></data>
   <data name="Search_CopyResult" xml:space="preserve"><value>Press Enter to copy the result</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>No results</value></data>
@@ -265,6 +283,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarOpaqueMaximized" xml:space="preserve"><value>Solid while a window is maximized</value></data>
   <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>The bar shows the chosen color without transparency then. While you use this window it always shows the chosen look.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live preview when hovering</value></data>
+  <data name="Set_BarQuickSettings" xml:space="preserve"><value>Own quick settings</value></data>
+  <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>A click on network, volume or battery opens the quick settings of IDX-Menu (in the manner of GNOME) instead of those of Windows.</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Show the date</value></data>

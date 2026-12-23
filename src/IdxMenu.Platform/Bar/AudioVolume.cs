@@ -32,9 +32,21 @@ public sealed class AudioVolume : IDisposable
         }
     }
 
+    public void SetLevel(int percent)
+    {
+        if (Read().Percent is null) return;
+        _ = _volume!.SetMasterVolumeLevelScalar(Math.Clamp(percent, 0, 100) / 100f, IntPtr.Zero);
+    }
+
+    public void SetMuted(bool muted)
+    {
+        if (Read().Percent is null) return;
+        _ = _volume!.SetMute(muted, IntPtr.Zero);
+    }
+
     private void Attach()
     {
-        var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+        var enumerator = CoreAudio.CreateEnumerator();
         IMMDevice? device = null;
         try
         {
@@ -77,24 +89,6 @@ public sealed class AudioVolume : IDisposable
             owner.Changed?.Invoke(owner, EventArgs.Empty);
             return 0;
         }
-    }
-
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
-    private class MMDeviceEnumerator;
-
-    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IMMDeviceEnumerator
-    {
-        [PreserveSig] int EnumAudioEndpoints(int flow, uint states, out IntPtr devices);
-        [PreserveSig] int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice? device);
-    }
-
-    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IMMDevice
-    {
-        [PreserveSig] int Activate(ref Guid iid, int context, IntPtr parameters, [MarshalAs(UnmanagedType.IUnknown)] out object instance);
-        [PreserveSig] int OpenPropertyStore(int access, out IntPtr store);
-        [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id);
     }
 
     [ComImport, Guid("657804FA-D6AD-4496-8A60-352752AF4F89"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

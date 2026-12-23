@@ -291,8 +291,16 @@ public sealed class BarShell : IDisposable
     public static int AutoHideState(int original) => NativeMethods.ABS_AUTOHIDE | (original & NativeMethods.ABS_ALWAYSONTOP);
 
     // ------------------------------------------------------------------ system flyouts
-    public static void ShowQuickSettings() => ShellHelper.ShowActionCenter();
-    public static void ShowNotifications() => ShellHelper.ShowNotificationCenter();
+    public static void ShowQuickSettings()
+    {
+        if (!WindowsFlyout.WasClosed(WindowsFlyoutKind.QuickSettings)) ShellHelper.ShowActionCenter();
+    }
+
+    public static void ShowNotifications()
+    {
+        if (!WindowsFlyout.WasClosed(WindowsFlyoutKind.Notifications)) ShellHelper.ShowNotificationCenter();
+    }
+
     public static void StartTaskManager() => ShellHelper.StartTaskManager();
 
     public void Dispose()

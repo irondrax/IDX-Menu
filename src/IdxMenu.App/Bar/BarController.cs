@@ -40,6 +40,7 @@ public sealed class BarController : IDisposable
     private BarLookWatcher? _looks;
     private readonly DispatcherTimer _rebuildTimer;
     private bool _settingsInUse;
+    private QuickSettingsWindow? _quickSettings;
 
     private readonly bool _isRestart;
     private bool _restartRequested;
@@ -117,7 +118,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.Items), nameof(BarSettings.ImportedWindowsPins), nameof(BarSettings.Fill),
         nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
-        nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing),
+        nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
     ];
 
     /// <summary>
@@ -228,6 +229,8 @@ public sealed class BarController : IDisposable
         _running = false;
         _rebuildTimer.Stop();
         _preview.Hide();
+        _quickSettings?.Close();
+        _quickSettings = null;
         _looks?.Dispose();
         _looks = null;
         foreach (var host in _hosts) host.Dispose();
@@ -457,7 +460,34 @@ public sealed class BarController : IDisposable
                 .ToList();
 
     // ------------------------------------------------------------------ actions
-    internal void OnClicked() => Clicked?.Invoke(this, EventArgs.Empty);
+    /// <param name="onStatus">On the status symbols: their button opens and closes the quick settings itself.</param>
+    internal void OnClicked(bool onStatus)
+    {
+        if (!onStatus) _quickSettings?.Hide();
+        Clicked?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>A click on network, volume or battery.</summary>
+    internal void ToggleQuickSettings()
+    {
+        if (!Settings.OwnQuickSettings)
+        {
+            BarShell.ShowQuickSettings();
+            return;
+        }
+        if (_quickSettings is { IsVisible: true })
+        {
+            _quickSettings.Hide();
+            return;
+        }
+        var (x, y) = WindowActivator.CursorPosition();
+        if ((_hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault()) is not { } host) return;
+        _quickSettings ??= new QuickSettingsWindow(_services);
+        _quickSettings.Open(new MenuAnchor(Settings.Edge, host.BarBounds, host.Monitor.Bounds, false, IsSolid(host.Monitor)));
+    }
+
+    private bool IsSolid(BarMonitor monitor) => Settings.OpaqueWhenMaximized && HasMaximizedWindow(monitor);
+
     public void StartClicked() => StartRequested?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Where the menu opens: above the start island of the monitor under the pointer.</summary>
@@ -469,7 +499,7 @@ public sealed class BarController : IDisposable
         // Among centered apps the button moves with every opened app; the menu stays in the middle of the bar.
         var start = button is { } b && Settings.Alignment == BarAlignment.Start ? b : host.BarBounds;
         return new MenuAnchor(Settings.Edge, start, host.Monitor.Bounds, button is not null,
-            Settings.OpaqueWhenMaximized && HasMaximizedWindow(host.Monitor));
+            IsSolid(host.Monitor));
     }
 
     internal void Click(BarButtonViewModel vm)

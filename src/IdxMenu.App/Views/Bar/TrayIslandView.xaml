@@ -70,9 +70,10 @@
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
             <TextBlock Text="{Binding OverflowGlyph, Mode=OneTime}" Style="{StaticResource Glyph}" FontSize="11" />
         </bar:EdgeToggleButton>
-        <Popup IsOpen="{Binding IsChecked, ElementName=Overflow}" PlacementTarget="{Binding ElementName=Overflow}"
-               Placement="Custom" CustomPopupPlacementCallback="PlaceOverflow" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
-               Closed="OnOverflowClosed">
+        <!-- It never gets the focus and the bar neither, so OnOverflowOpened watches for clicks elsewhere. -->
+        <Popup x:Name="OverflowPopup" IsOpen="{Binding IsChecked, ElementName=Overflow}" PlacementTarget="{Binding ElementName=Overflow}"
+               Placement="Custom" CustomPopupPlacementCallback="PlaceOverflow" StaysOpen="True" AllowsTransparency="True" PopupAnimation="Fade"
+               Opened="OnOverflowOpened" Closed="OnOverflowClosed">
             <Grid>
             <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
                     CornerRadius="8" Padding="8" Margin="8">
@@ -101,7 +102,7 @@
         </ItemsControl>
 
         <!-- Network, volume, battery → quick settings -->
-        <bar:EdgeButton Style="{StaticResource StatusButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
+        <bar:EdgeButton x:Name="StatusSymbols" Style="{StaticResource StatusButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
                 ToolTip="{loc:Tr Bar_QuickSettings}"
                 Visibility="{Binding Tray.ShowSystemIcons, Converter={StaticResource BoolToVisibility}}">
             <StackPanel Orientation="{Binding Orientation}">

@@ -173,6 +173,9 @@ public sealed class BarSettings
     /// <summary>Optional text next to the start button (e.g. "Start").</summary>
     public string? StartLabel { get; set; }
 
+    /// <summary>The status symbols open IDX-Menu's own quick settings instead of those of Windows.</summary>
+    public bool OwnQuickSettings { get; set; }
+
     public bool ShowTrayIcons { get; set; } = true;
     public bool ShowSystemIcons { get; set; } = true;
     public bool ShowClock { get; set; } = true;
