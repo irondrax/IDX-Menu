@@ -6,10 +6,17 @@ namespace IdxMenu.Platform.Session;
 public static class MemoryTrimmer
 {
     /// <summary>
-    /// Collects in the background. The working set is left alone on purpose: emptying it makes the number in Task
-    /// Manager small, but Windows may then have to read the whole menu back from disk at the next open.
+    /// Collects everything and gives the free memory back to Windows: without "aggressive" .NET keeps it, and a few
+    /// changes in the settings left hundreds of MB. Twice, because pictures and drawings are only released by their
+    /// finalizers. The working set is left alone on purpose: emptying it makes the number in Task Manager small, but
+    /// Windows may then have to read the whole menu back from disk at the next open.
     /// </summary>
-    public static void Trim() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Optimized, blocking: false);
+    public static Task Trim() => Task.Run(() =>
+    {
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        GC.WaitForPendingFinalizers();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+    });
 
     /// <summary>Private working set in MB (what Task Manager shows as "Memory").</summary>
     public static double CurrentMegabytes()

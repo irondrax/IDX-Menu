@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -30,10 +31,10 @@ public partial class StartMenuWindow : Window
     private IntPtr _hwnd;
     private IMenuView? _view;
     private MenuStyle _viewStyle;
+    private string? _viewKey;
     private TaskbarEdge _edge = TaskbarEdge.Bottom;
     private DateTime _hiddenAt;
     private readonly DispatcherTimer _refresh;
-    private bool _viewOutdated;
     private readonly FocusGuard _focus;
     private Window? _previewOwner;
 
@@ -87,7 +88,7 @@ public partial class StartMenuWindow : Window
         ApplyAppearance();
     }
 
-    /// <summary>Re-applies material/colors and builds the view again (shortly after) so layout changes take effect.</summary>
+    /// <summary>Re-applies material/colors; when the change concerns the view, it is built again shortly after.</summary>
     public void ApplyAppearance()
     {
         if (_hwnd == IntPtr.Zero) return;
@@ -95,7 +96,6 @@ public partial class StartMenuWindow : Window
         Backdrop.Apply(_hwnd, MenuAppearance.LookFor(_services.Settings).Backdrop, _services.Theme.IsDark, a.CornerRadius, a.ShowBorder ? _services.Theme.AccentRgb : null);
 
         // Not on every step of a slider: the old view stays until the changes pause for a moment.
-        _viewOutdated = true;
         _refresh.Stop();
         _refresh.Start();
     }
@@ -214,12 +214,27 @@ public partial class StartMenuWindow : Window
         Hidden?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// The settings a view is built from. All others (the bar, the keyboard, updates …) leave it alone: a new view
+    /// costs time and leaves several MB behind until the next collection.
+    /// </summary>
+    public static string ViewKey(AppSettings s)
+    {
+        var layout = JsonSerializer.SerializeToNode(s.Layout)!.AsObject();
+        layout.Remove(nameof(s.Layout.AllAppsView)); // chosen in the menu itself, every view follows it
+        return JsonSerializer.Serialize(new
+        {
+            s.Style, s.Language, layout, s.Appearance, s.General.ShowRecentFiles, s.General.ShowMostUsed,
+        });
+    }
+
     private void EnsureView()
     {
         var style = _services.Settings.Style;
-        if (_view is not null && _viewStyle == style && !_viewOutdated) return;
+        var key = ViewKey(_services.Settings);
+        if (_view is not null && _viewKey == key) return;
         _viewStyle = style;
-        _viewOutdated = false;
+        _viewKey = key;
         UserControl view = style switch
         {
             MenuStyle.Windows11Current => new Windows11StyleView(),
@@ -231,6 +246,9 @@ public partial class StartMenuWindow : Window
         view.DataContext = _vm;
         Host.Content = view;
         _view = (IMenuView)view;
+        // What is hidden is only known once the bindings have run. A layout before that would create everything there
+        // is: all apps in each of their four views, with all their icons.
+        Dispatcher.Invoke(() => { }, DispatcherPriority.DataBind);
     }
 
     private void FocusSearch()

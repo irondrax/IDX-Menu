@@ -449,6 +449,36 @@ public sealed partial class XamlLoadTests
         }
     });
 
+    /// <summary>Every new view leaves several MB behind: only settings the menu shows may lead to one.</summary>
+    [Fact]
+    public void OnlyMenuSettingsBuildANewView()
+    {
+        var settings = new AppSettings();
+        var before = StartMenuWindow.ViewKey(settings);
+
+        settings.General.CheckForUpdates = !settings.General.CheckForUpdates;
+        settings.Taskbar.Bar.Size += 4;
+        settings.Pins.Add(PinEntry.ForApp("app"));
+        settings.Layout.AllAppsView = settings.Layout.AllAppsView == AllAppsView.Grid ? AllAppsView.List : AllAppsView.Grid;
+        Assert.Equal(before, StartMenuWindow.ViewKey(settings));
+
+        Action<AppSettings>[] changes =
+        [
+            s => s.Style = s.Style == MenuStyle.Kickoff ? MenuStyle.Tiles : MenuStyle.Kickoff,
+            s => s.Language = "en",
+            s => s.Layout.PinnedColumns++,
+            s => s.Appearance.GridIconSize += 8,
+            s => s.General.ShowRecentFiles = !s.General.ShowRecentFiles,
+            s => s.General.ShowMostUsed = !s.General.ShowMostUsed,
+        ];
+        foreach (var change in changes)
+        {
+            var key = StartMenuWindow.ViewKey(settings);
+            change(settings);
+            Assert.NotEqual(key, StartMenuWindow.ViewKey(settings));
+        }
+    }
+
     /// <summary>Plain text of context menus and tooltips is drawn smooth, too.</summary>
     [Fact]
     public void MenusAndToolTipsUseSmoothText() => RunSta(() =>

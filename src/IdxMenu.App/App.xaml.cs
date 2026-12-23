@@ -230,6 +230,7 @@ public partial class App : Application
         signalThread.Start();
 
         _ = RefreshCatalogAsync();
+        ScheduleTrim(); // reading all apps and starting the bar leaves a lot behind
 
         var firstStart = !e.Args.Contains("--autostart", StringComparer.OrdinalIgnoreCase);
         var page = Array.IndexOf(e.Args, "--show-settings");
@@ -298,12 +299,17 @@ public partial class App : Application
         _services.Catalog.Reapply();
         if (rebuildMenu)
         {
-            _menu.ReleaseIcons(); // icon sizes may have changed
+            var sizes = (_settings.Appearance.IconSize, _settings.Appearance.GridIconSize);
+            if (_iconSizes != sizes) _menu.ReleaseIcons();
+            _iconSizes = sizes;
             _menu.Rebuild();
         }
         _menuWindow.ApplyAppearance();
         ScheduleSave();
+        ScheduleTrim();
     }
+
+    private (int Small, int Grid) _iconSizes;
 
     private void ApplyHookOptions()
     {
@@ -353,7 +359,13 @@ public partial class App : Application
 
     private void TrimMemory()
     {
-        if (_menuWindow.IsVisible || _settingsWindow is not null) return;
+        if (_menuWindow.IsVisible) return; // when it closes, the time starts again
+        if (_settingsWindow is not null)
+        {
+            // Changing settings leaves the most behind, but the icons are still needed.
+            MemoryTrimmer.Trim();
+            return;
+        }
         // Keep icons of the start page so it opens instantly; everything else reloads lazily.
         var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var pin in _settings.Pins)
