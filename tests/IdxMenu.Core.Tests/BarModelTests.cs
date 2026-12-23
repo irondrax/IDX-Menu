@@ -41,6 +41,18 @@ public class BarModelTests
     }
 
     [Fact]
+    public void FolderWindowsBelongToThePinnedExplorer()
+    {
+        const string exe = @"C:\WINDOWS\Explorer.EXE";
+        var pin = BarItem.ForApp("Microsoft.Windows.Explorer", "::{52205FD8-5DFB-447D-801A-D0B52F2E83E1}");
+        var windows = new[] { Win(1, RunningWindow.AppIdOf("", exe), exe), Win(2, RunningWindow.AppIdOf("Microsoft.Windows.ControlPanel", exe), exe) };
+        var entries = BarModel.Build([pin], windows, groupWindows: true);
+        Assert.Equal([1L], entries[0].Windows.Select(w => w.Handle));
+        Assert.Equal([2L], Assert.Single(entries.Skip(1)).Windows.Select(w => w.Handle));
+        Assert.Null(RunningWindow.AppIdOf(null, @"C:\Tools\MyExplorer.exe"));
+    }
+
+    [Fact]
     public void UnpinnedWindowsAreGroupedPerAppOrListedSingly()
     {
         var windows = new[] { Win(1, appId: "A"), Win(2, appId: "a"), Win(3, exe: "x.exe"), Win(4) };

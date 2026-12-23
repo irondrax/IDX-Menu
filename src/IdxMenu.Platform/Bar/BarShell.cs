@@ -87,7 +87,7 @@ public sealed class BarShell : IDisposable
             result.Add(new RunningWindow(
                 w.Handle.ToInt64(),
                 w.Title ?? string.Empty,
-                string.IsNullOrEmpty(w.AppUserModelID) ? null : w.AppUserModelID,
+                RunningWindow.AppIdOf(w.AppUserModelID, w.WinFileName),
                 string.IsNullOrEmpty(w.WinFileName) ? null : w.WinFileName,
                 w.HMonitor.ToInt64(),
                 w.State == ApplicationWindow.WindowState.Active,

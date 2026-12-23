@@ -9,7 +9,17 @@ public sealed record RunningWindow(
     long Monitor,
     bool IsActive = false,
     bool IsMinimized = false,
-    bool IsFlashing = false);
+    bool IsFlashing = false)
+{
+    /// <summary>
+    /// The app id of a window. Folder windows of the Explorer name none, unlike those of the control panel, which
+    /// belong to the same program.
+    /// </summary>
+    public static string? AppIdOf(string? appId, string? exePath) =>
+        !string.IsNullOrEmpty(appId) ? appId
+        : exePath is not null && exePath.EndsWith(@"\explorer.exe", StringComparison.OrdinalIgnoreCase) ? "Microsoft.Windows.Explorer"
+        : null;
+}
 
 public enum BarEntryKind { App, Group, Start }
 
