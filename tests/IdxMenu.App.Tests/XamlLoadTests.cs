@@ -288,6 +288,23 @@ public class XamlLoadTests
             }
         }
 
+        // Kickoff: clicking the current category, tab or place again keeps it highlighted.
+        if (style == MenuStyle.Kickoff)
+        {
+            foreach (var navigate in new Action[] { AllApps, Places })
+            {
+                Shown(navigate);
+                var before = Descendants<SelectButton>(shown!).Where(b => b.IsChecked == true).ToList();
+                Assert.True(before.Count >= 2);
+                foreach (var button in before)
+                {
+                    typeof(System.Windows.Controls.Primitives.ButtonBase).GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(button, null);
+                    Assert.True(button.IsChecked);
+                }
+            }
+            Shown(AllApps);
+        }
+
         // The x empties the search box and is only there while it has text.
         var box = ((IMenuView)shown!).SearchBox!;
         var clear = Descendants<Button>(box).Single();

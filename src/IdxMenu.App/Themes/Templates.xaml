@@ -259,14 +259,14 @@
 
     <!-- ============================================================ categories -->
     <DataTemplate x:Key="CategoryRow" DataType="{x:Type vm:CategoryViewModel}">
-        <ToggleButton x:Name="Btn" Style="{StaticResource ItemButton}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+        <ui:SelectButton x:Name="Btn" Style="{StaticResource ItemButton}" IsChecked="{Binding IsSelected, Mode=OneWay}"
                       Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                       CommandParameter="{Binding}">
             <StackPanel Orientation="Horizontal">
                 <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource Glyph}" Margin="0,0,12,0" />
                 <ui:SmoothText Text="{Binding Name}" Style="{StaticResource Text}" />
             </StackPanel>
-        </ToggleButton>
+        </ui:SelectButton>
     </DataTemplate>
 
     <!-- Items of a category: apps, pins or recent files. -->

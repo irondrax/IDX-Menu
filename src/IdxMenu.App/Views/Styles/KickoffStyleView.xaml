@@ -60,29 +60,29 @@
 
             <!-- Places tab -->
             <StackPanel Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Places}">
-                <ToggleButton Style="{StaticResource ItemButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.Computer}"
+                <ui:SelectButton Style="{StaticResource ItemButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.Computer}"
                               IsChecked="{Binding PlacesSection, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Computer}">
                     <StackPanel Orientation="Horizontal">
                         <ui:SmoothText Text="&#xE7F8;" Style="{StaticResource Glyph}" Margin="0,0,12,0" />
                         <ui:SmoothText Text="{loc:Tr Menu_Computer}" Style="{StaticResource Text}" />
                     </StackPanel>
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ItemButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.History}"
+                </ui:SelectButton>
+                <ui:SelectButton Style="{StaticResource ItemButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.History}"
                               Visibility="{Binding ShowRecent, Converter={StaticResource BoolToVisibility}}"
                               IsChecked="{Binding PlacesSection, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=History}">
                     <StackPanel Orientation="Horizontal">
                         <ui:SmoothText Text="&#xE81C;" Style="{StaticResource Glyph}" Margin="0,0,12,0" />
                         <ui:SmoothText Text="{loc:Tr Menu_History}" Style="{StaticResource Text}" />
                     </StackPanel>
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ItemButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.Frequent}"
+                </ui:SelectButton>
+                <ui:SelectButton Style="{StaticResource ItemButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.Frequent}"
                               Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}"
                               IsChecked="{Binding PlacesSection, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Frequent}">
                     <StackPanel Orientation="Horizontal">
                         <ui:SmoothText Text="&#xE734;" Style="{StaticResource Glyph}" Margin="0,0,12,0" />
                         <ui:SmoothText Text="{loc:Tr Menu_FrequentlyUsed}" Style="{StaticResource Text}" />
                     </StackPanel>
-                </ToggleButton>
+                </ui:SelectButton>
             </StackPanel>
             <Border Grid.Column="1" BorderBrush="{DynamicResource Divider}" BorderThickness="1,0,0,0" Padding="8,0,0,0"
                     Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Places}">
@@ -106,22 +106,22 @@
         <Border Grid.Row="2" Background="{DynamicResource Card.Background}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="10,6">
             <DockPanel>
                 <StackPanel Orientation="Horizontal">
-                    <ToggleButton Style="{StaticResource ItemButton}" Padding="12,8" Command="{Binding SelectKickoffTabCommand}"
+                    <ui:SelectButton Style="{StaticResource ItemButton}" Padding="12,8" Command="{Binding SelectKickoffTabCommand}"
                                   CommandParameter="{x:Static vm:KickoffTab.Applications}"
                                   IsChecked="{Binding KickoffTab, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Applications}">
                         <StackPanel Orientation="Horizontal">
                             <ui:SmoothText Text="&#xE71D;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
                             <ui:SmoothText Text="{loc:Tr Menu_Applications}" Style="{StaticResource Text}" />
                         </StackPanel>
-                    </ToggleButton>
-                    <ToggleButton Style="{StaticResource ItemButton}" Padding="12,8" Margin="4,0,0,0" Command="{Binding SelectKickoffTabCommand}"
+                    </ui:SelectButton>
+                    <ui:SelectButton Style="{StaticResource ItemButton}" Padding="12,8" Margin="4,0,0,0" Command="{Binding SelectKickoffTabCommand}"
                                   CommandParameter="{x:Static vm:KickoffTab.Places}"
                                   IsChecked="{Binding KickoffTab, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Places}">
                         <StackPanel Orientation="Horizontal">
                             <ui:SmoothText Text="&#xE8B7;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
                             <ui:SmoothText Text="{loc:Tr Menu_Places}" Style="{StaticResource Text}" />
                         </StackPanel>
-                    </ToggleButton>
+                    </ui:SelectButton>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Style="{StaticResource IconButton}" Command="{Binding OpenSettingsCommand}" ToolTip="{loc:Tr Ctx_MenuSettings}">
