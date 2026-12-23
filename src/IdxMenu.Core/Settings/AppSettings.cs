@@ -61,7 +61,7 @@ public sealed class GeneralSettings
     /// <summary>Show recently opened files ("Recommended").</summary>
     public bool ShowRecentFiles { get; set; } = true;
 
-    /// <summary>Show most used apps (Windows 7 style, Kickoff "Frequently used").</summary>
+    /// <summary>Show most used apps (Kickoff: "Frequently used").</summary>
     public bool ShowMostUsed { get; set; } = true;
 
     /// <summary>Kickoff: switch category when hovering it (KDE default).</summary>
@@ -145,23 +145,23 @@ public sealed class SearchSettings
 
 public sealed class LayoutSettings
 {
-    /// <summary>Columns of the pinned grid (Modern style).</summary>
+    /// <summary>Columns of the pinned grid (Windows 11 and Modern style).</summary>
     public int PinnedColumns { get; set; } = 6;
 
-    /// <summary>Rows of the pinned grid per page (Modern style).</summary>
+    /// <summary>Rows of the pinned grid (Modern: per page, Windows 11: before "Show all").</summary>
     public int PinnedRows { get; set; } = 3;
 
     /// <summary>Number of recent files shown.</summary>
     public int RecentCount { get; set; } = 6;
 
-    /// <summary>Number of most used apps shown (Windows 7 / Kickoff).</summary>
+    /// <summary>Number of most used apps shown.</summary>
     public int MostUsedCount { get; set; } = 8;
 
 
-    /// <summary>Windows 11 (current) style: how the "All" section shows the apps.</summary>
+    /// <summary>How all apps are shown, in every style.</summary>
     public AllAppsView AllAppsView { get; set; } = AllAppsView.Category;
 
-    /// <summary>Windows 11 (current) style: show the "Recommended" section.</summary>
+    /// <summary>Show the "Recommended" section (recent files), in every style.</summary>
     public bool ShowRecommended { get; set; } = true;
 }
 

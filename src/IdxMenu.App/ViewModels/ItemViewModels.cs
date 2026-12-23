@@ -178,6 +178,8 @@ public sealed partial class CategoryViewModel(string name, string glyph, IReadOn
     /// <summary>Up to four apps for the 2x2 icon preview of a category tile (most used first).</summary>
     public IReadOnlyList<object> Preview { get; init; } = Array.Empty<object>();
     public int Count => Items.Count;
+    /// <summary>"All applications": shown as chosen in the settings (categories, grid, list, folders).</summary>
+    public bool IsAllApps { get; init; }
 
     [ObservableProperty] public partial bool IsSelected { get; set; }
 }
@@ -206,7 +208,7 @@ public sealed partial class PowerItemViewModel(StartMenuViewModel menu, PowerAct
     [RelayCommand] private void Execute() => menu.Power(Action);
 }
 
-/// <summary>Node of the "All programs" tree (Windows 7 style).</summary>
+/// <summary>Node of the folder view of all apps.</summary>
 public sealed partial class ProgramNodeViewModel : ObservableObject
 {
     public ProgramNodeViewModel(string name, AppItemViewModel? app, IReadOnlyList<ProgramNodeViewModel>? children)

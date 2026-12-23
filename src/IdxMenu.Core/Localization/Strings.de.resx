@@ -11,6 +11,7 @@
   <data name="About_OpenSettingsFolder" xml:space="preserve"><value>Einstellungsordner öffnen</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AllAppsView_Category" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="AllAppsView_Folders" xml:space="preserve"><value>Ordner</value></data>
   <data name="AllAppsView_Grid" xml:space="preserve"><value>Raster</value></data>
   <data name="AllAppsView_List" xml:space="preserve"><value>Liste</value></data>
   <data name="App_Name" xml:space="preserve"><value>IDX-Menu</value></data>
@@ -165,7 +166,6 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Menu_Recommended" xml:space="preserve"><value>Empfohlen</value></data>
   <data name="Menu_ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
   <data name="Menu_ShowLess" xml:space="preserve"><value>Weniger anzeigen</value></data>
-  <data name="Menu_View" xml:space="preserve"><value>Ansicht</value></data>
   <data name="Mod_Control" xml:space="preserve"><value>Strg + Win</value></data>
   <data name="Mod_None" xml:space="preserve"><value>Nie</value></data>
   <data name="Mod_Shift" xml:space="preserve"><value>Umschalt + Win</value></data>
@@ -324,6 +324,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_IncludePrereleases" xml:space="preserve"><value>Vorabversionen anbieten</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 und Kickoff zeigen Angeheftetes als Liste, Spalten und Zeilen wirken dort nicht.</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximale Anzahl Treffer</value></data>
   <data name="Set_MenuGap" xml:space="preserve"><value>Abstand zur Taskleiste</value></data>
   <data name="Set_MenuHeight" xml:space="preserve"><value>Menühöhe</value></data>
@@ -340,7 +341,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_OriginalModifier" xml:space="preserve"><value>Windows-Startmenü öffnen mit</value></data>
   <data name="Set_Percent" xml:space="preserve"><value>{0} %</value></data>
   <data name="Set_PinnedColumns" xml:space="preserve"><value>Spalten angehefteter Apps</value></data>
-  <data name="Set_PinnedRows" xml:space="preserve"><value>Zeilen angehefteter Apps pro Seite</value></data>
+  <data name="Set_PinnedRows" xml:space="preserve"><value>Zeilen angehefteter Apps</value></data>
   <data name="Set_Pins" xml:space="preserve"><value>Angeheftete Elemente</value></data>
   <data name="Set_Pixels" xml:space="preserve"><value>{0} px</value></data>
   <data name="Set_Placement" xml:space="preserve"><value>Position</value></data>
@@ -369,7 +370,9 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Rahmen in Akzentfarbe</value></data>
   <data name="Set_ShowMostUsed" xml:space="preserve"><value>Meistverwendete Apps anzeigen</value></data>
   <data name="Set_ShowRecent" xml:space="preserve"><value>Zuletzt geöffnete Dateien anzeigen</value></data>
+  <data name="Set_ShowRecent_Desc" xml:space="preserve"><value>Aus: Weder „Empfohlen“ noch der Verlauf in Kickoff zeigen Dateien.</value></data>
   <data name="Set_ShowRecommended" xml:space="preserve"><value>Bereich „Empfohlen“ anzeigen</value></data>
+  <data name="Set_ShowRecommended_Desc" xml:space="preserve"><value>Zuletzt geöffnete Dateien auf der Startseite; in Kickoff als Eintrag in der Seitenleiste.</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Mit Windows starten</value></data>
   <data name="Set_SwitchOnHover" xml:space="preserve"><value>Kickoff: Kategorie beim Darüberfahren wechseln</value></data>
   <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Taskleiste anpassen</value></data>

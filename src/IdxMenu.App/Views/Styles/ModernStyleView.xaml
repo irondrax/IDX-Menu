@@ -28,7 +28,6 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                         <RowDefinition />
                     </Grid.RowDefinitions>
 
@@ -86,20 +85,37 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- Recommended -->
-                    <TextBlock Grid.Row="3" Text="{loc:Tr Menu_Recommended}" Style="{StaticResource SectionHeader}" Margin="8,18,0,8"
-                               Visibility="{Binding ShowRecent, Converter={StaticResource BoolToVisibility}}" />
-                    <Grid Grid.Row="4" Visibility="{Binding ShowRecent, Converter={StaticResource BoolToVisibility}}">
-                        <ItemsControl ItemsSource="{Binding RecentTop}" ItemTemplate="{StaticResource RecentRow}" Focusable="False" VerticalAlignment="Top">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Columns="2" VerticalAlignment="Top" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                        <TextBlock Text="{loc:Tr Menu_NoRecent}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0"
-                                   Visibility="{Binding HasRecent, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
-                    </Grid>
+                    <!-- Most used and recommended; scrolls when the screen is too low -->
+                    <ScrollViewer Grid.Row="3" Style="{StaticResource MenuScroll}">
+                        <StackPanel>
+                        <!-- Most used -->
+                        <StackPanel Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{loc:Tr Menu_MostUsed}" Style="{StaticResource SectionHeader}" Margin="8,18,0,8" />
+                            <ItemsControl ItemsSource="{Binding MostUsed}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
+                                          b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="{Binding Settings.Layout.PinnedColumns}" VerticalAlignment="Top" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Recommended -->
+                        <StackPanel Visibility="{Binding ShowRecommended, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{loc:Tr Menu_Recommended}" Style="{StaticResource SectionHeader}" Margin="8,18,0,6" />
+                            <ItemsControl ItemsSource="{Binding RecentTop}" ItemTemplate="{StaticResource RecentRow}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" VerticalAlignment="Top" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <TextBlock Text="{loc:Tr Menu_NoRecent}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" Margin="0,8"
+                                       Visibility="{Binding HasRecent, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                        </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Grid>
 
                 <!-- All apps -->
@@ -115,15 +131,12 @@
                                 <TextBlock Text="{loc:Tr Menu_Back}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
+                        <s:AllAppsSwitch DockPanel.Dock="Right" Margin="0,0,12,0" />
                         <TextBlock Text="{loc:Tr Menu_AllApps}" Style="{StaticResource SectionHeader}" />
                     </DockPanel>
-                    <ItemsControl Grid.Row="1" Style="{StaticResource VirtualList}" ItemsSource="{Binding AllAppsView}"
-                                  ItemTemplate="{StaticResource AppRow}" b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
-                                  Padding="0,0,10,0">
-                        <ItemsControl.GroupStyle>
-                            <GroupStyle HeaderTemplate="{StaticResource LetterHeader}" />
-                        </ItemsControl.GroupStyle>
-                    </ItemsControl>
+                    <ScrollViewer Grid.Row="1" Style="{StaticResource MenuScroll}" Padding="0,0,10,0">
+                        <s:AllAppsList GridColumns="{Binding Settings.Layout.PinnedColumns}" />
+                    </ScrollViewer>
                 </Grid>
             </Grid>
 
@@ -134,6 +147,9 @@
 
             <!-- Open folder -->
             <s:FolderOverlay Grid.Row="1" Margin="0,8,0,0" />
+
+            <!-- Open category -->
+            <s:CategoryOverlay Grid.Row="1" Columns="{Binding Settings.Layout.PinnedColumns}" />
         </Grid>
 
         <!-- Footer: user, places, power -->

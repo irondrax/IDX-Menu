@@ -5,7 +5,7 @@ namespace IdxMenu.Core.Settings;
 
 /// <summary>
 /// A ready-made look ("Vorlage"): menu style, material, colors and – for some – the IDX bar. Applying a preset
-/// never touches pins, groups, hidden apps or behavior settings.
+/// never touches pins, groups, hidden apps or behavior settings (except how the classic menu lists all programs).
 /// </summary>
 public sealed class Preset
 {
@@ -69,7 +69,11 @@ public static class Presets
         new()
         {
             Id = "Classic7", Style = MenuStyle.Windows7, Backdrop = BackdropKind.Glass,
-            Configure = s => Look(s, tint: 0.30, corner: 4, border: true),
+            Configure = s =>
+            {
+                Look(s, tint: 0.30, corner: 4, border: true);
+                s.Layout.AllAppsView = AllAppsView.Folders;
+            },
         },
         new()
         {

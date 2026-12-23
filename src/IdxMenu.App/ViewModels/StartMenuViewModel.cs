@@ -64,25 +64,23 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public ObservableCollection<AppItemViewModel> MostUsed { get; } = new();
     public ObservableCollection<RecentFileViewModel> Recent { get; } = new();
     public ObservableCollection<QuickLinkViewModel> QuickLinks { get; } = new();
-    public ObservableCollection<QuickLinkViewModel> AllPlaces { get; } = new();
     public ObservableCollection<CategoryViewModel> Categories { get; } = new();
-    /// <summary>Real categories only (no favorites / all), with icon previews – "Windows 11 (current)" style.</summary>
+    /// <summary>Real categories only (no favorites / all), with icon previews.</summary>
     public ObservableCollection<CategoryViewModel> CategoryTiles { get; } = new();
-    /// <summary>The first two rows of pins, or all pins when expanded ("Windows 11 (current)" style).</summary>
+    /// <summary>The first rows of pins, or all pins when expanded ("Windows 11 (current)" style).</summary>
     public ObservableCollection<PinItemViewModel> VisiblePins { get; } = new();
     public ObservableCollection<ProgramNodeViewModel> ProgramTree { get; } = new();
     public ObservableCollection<SearchResultViewModel> SearchResults { get; } = new();
     public IReadOnlyList<PowerItemViewModel> PowerItems { get; private set; }
 
-    /// <summary>The first n recent files (Modern "Recommended" section).</summary>
+    /// <summary>The first n recent files ("Recommended").</summary>
     public IReadOnlyList<RecentFileViewModel> RecentTop => Recent.Take(Settings.Layout.RecentCount).ToList();
 
     public bool HasPins => Pins.Count > 0;
     public bool HasRecent => Recent.Count > 0;
     public bool ShowRecent => Settings.General.ShowRecentFiles;
-    public bool ShowRecommended => Settings.General.ShowRecentFiles && Settings.Layout.ShowRecommended;
-    public bool CanExpandPins => Pins.Count > PinsInTwoRows;
-    private int PinsInTwoRows => Math.Max(1, Settings.Layout.PinnedColumns * 2);
+    public bool ShowRecommended => Settings.General.ShowRecentFiles && Settings.Layout is { ShowRecommended: true, RecentCount: > 0 };
+    public bool CanExpandPins => Pins.Count > PinsPerPage;
     public bool ShowMostUsed => Settings.General.ShowMostUsed && MostUsed.Count > 0;
     public bool IsLoading => AllApps.Count == 0;
 
@@ -102,7 +100,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
 
     public bool IsCategoryOpen => OpenCategory is not null;
 
-    /// <summary>How "All apps" is shown in the "Windows 11 (current)" style; remembered in the settings.</summary>
+    /// <summary>How "All apps" is shown; remembered in the settings.</summary>
     public AllAppsView AllAppsMode
     {
         get => Settings.Layout.AllAppsView;
@@ -121,7 +119,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     private void FillVisiblePins()
     {
         VisiblePins.Clear();
-        foreach (var p in PinsExpanded ? Pins : Pins.Take(PinsInTwoRows)) VisiblePins.Add(p);
+        foreach (var p in PinsExpanded ? Pins : Pins.Take(PinsPerPage)) VisiblePins.Add(p);
     }
 
     public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
@@ -187,6 +185,9 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         OnPropertyChanged(nameof(ShowRecent));
         OnPropertyChanged(nameof(ShowRecommended));
         OnPropertyChanged(nameof(AllAppsMode));
+        // The number of files may have changed, or they were not wanted until now.
+        ShowRecentTop();
+        if (ShowRecent && Recent.Count < Settings.Layout.RecentCount) _ = RefreshRecentAsync();
         if (IsSearching) RunSearch();
     }
 
@@ -231,19 +232,14 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
             if (MostUsed.Count >= Settings.Layout.MostUsedCount) break;
         }
         OnPropertyChanged(nameof(ShowMostUsed));
+        LeaveHiddenPlaces();
     }
 
     private void RebuildQuickLinks()
     {
         QuickLinks.Clear();
-        AllPlaces.Clear();
         foreach (var q in Settings.QuickLinks)
-        {
-            var vm = new QuickLinkViewModel(this, q.Kind);
-            if (q.Visible) QuickLinks.Add(vm);
-            if (q.Kind is not (QuickLinkKind.TaskManager or QuickLinkKind.Run or QuickLinkKind.Settings or QuickLinkKind.ControlPanel))
-                AllPlaces.Add(vm);
-        }
+            if (q.Visible) QuickLinks.Add(new QuickLinkViewModel(this, q.Kind));
     }
 
     private void RebuildCategories()
@@ -253,7 +249,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
 
         var favorites = Pins.SelectMany(p => p.IsFolder ? p.Children! : [p]).Cast<object>().ToList();
         Categories.Add(new CategoryViewModel(Loc.Get("Menu_Favorites"), "", favorites, null));
-        Categories.Add(new CategoryViewModel(Loc.Get("Menu_AllApplications"), "", AllApps.Cast<object>().ToList(), null));
+        Categories.Add(new CategoryViewModel(Loc.Get("Menu_AllApplications"), "", AllApps.Cast<object>().ToList(), null) { IsAllApps = true });
+        if (ShowRecommended) Categories.Add(new CategoryViewModel(Loc.Get("Menu_Recommended"), "\uE81C", _recentItems, null));
 
         var groups = new Dictionary<AppCategory, List<object>>();
         foreach (var app in AllApps)
@@ -316,6 +313,27 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     }
 
     private IReadOnlyList<RecentFile> _recentFiles = [];
+    /// <summary>The same as <see cref="RecentTop"/>, for the category list of Kickoff.</summary>
+    private readonly ObservableCollection<object> _recentItems = [];
+
+    private void ShowRecentTop()
+    {
+        var top = RecentTop;
+        if (!_recentItems.SequenceEqual(top))
+        {
+            _recentItems.Clear();
+            foreach (var file in top) _recentItems.Add(file);
+        }
+        OnPropertyChanged(nameof(RecentTop));
+    }
+
+    /// <summary>Kickoff: the history or the frequently used apps were switched off while they are shown.</summary>
+    private void LeaveHiddenPlaces()
+    {
+        if (PlacesSection == PlacesSection.History && !ShowRecent || PlacesSection == PlacesSection.Frequent && !ShowMostUsed)
+            PlacesSection = PlacesSection.Computer;
+    }
+
     private DateTime _recentDay;
 
     public async Task RefreshRecentAsync()
@@ -325,14 +343,14 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
             Recent.Clear();
             _recentFiles = [];
             OnPropertyChanged(nameof(HasRecent));
-            OnPropertyChanged(nameof(RecentTop));
+            ShowRecentTop();
             return;
         }
         var files = await _services.Recent.GetAsync(Math.Max(Settings.Layout.RecentCount, 12));
         // Usually nothing changed since the last open: keep the items and their icons (the day is part of the texts).
         if (_recentDay == DateTime.Today && _recentFiles.SequenceEqual(files))
         {
-            OnPropertyChanged(nameof(RecentTop));
+            ShowRecentTop();
             return;
         }
         _recentFiles = files;
@@ -340,7 +358,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         Recent.Clear();
         foreach (var f in files) Recent.Add(new RecentFileViewModel(this, f));
         OnPropertyChanged(nameof(HasRecent));
-        OnPropertyChanged(nameof(RecentTop));
+        ShowRecentTop();
     }
 
     /// <summary>Called whenever the menu is hidden: back to the start page.</summary>

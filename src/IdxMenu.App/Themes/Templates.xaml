@@ -268,12 +268,16 @@
         </ToggleButton>
     </DataTemplate>
 
-    <!-- Items of a category: apps or pins. -->
+    <!-- Items of a category: apps, pins or recent files. -->
     <DataTemplate DataType="{x:Type vm:AppItemViewModel}">
         <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource AppRowDetailed}" />
     </DataTemplate>
     <DataTemplate DataType="{x:Type vm:PinItemViewModel}">
         <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PinRow}" />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:RecentFileViewModel}">
+        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource RecentRow}" />
     </DataTemplate>
 
     <!-- Panel for long virtualized lists. -->

@@ -1,0 +1,129 @@
+<UserControl x:Class="IdxMenu.App.Views.Styles.AllAppsList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
+             xmlns:m="clr-namespace:IdxMenu.Core.Models;assembly=IdxMenu.Core"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
+    <!-- All apps as categories, grid, list or start menu folders (setting "Show all apps as"); used by every style.
+         Does not scroll by itself. DataContext: StartMenuViewModel. -->
+    <UserControl.Resources>
+        <!-- Category tile: 2x2 icon preview of the most used apps, name below. -->
+        <DataTemplate x:Key="CategoryTile">
+            <Button Style="{StaticResource ItemButton}" Padding="6,10,6,8" ToolTip="{Binding Name}"
+                    Command="{Binding DataContext.OpenCategoryTileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}">
+                <StackPanel>
+                    <Border Background="{DynamicResource Card.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
+                            CornerRadius="{DynamicResource Card.CornerRadius}" Padding="8" HorizontalAlignment="Center">
+                        <ItemsControl ItemsSource="{Binding Preview}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" Rows="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Image Source="{Binding SmallIcon}" Margin="3" Width="{DynamicResource Icon.Small}" Height="{DynamicResource Icon.Small}"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}"
+                               TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+
+        <Style x:Key="ProgramTreeItem" TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <StackPanel>
+                            <Button x:Name="Btn" Style="{StaticResource ItemButton}" Command="{Binding ActivateCommand}" Padding="8,5">
+                                <Button.ContextMenu>
+                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext.App, RelativeSource={RelativeSource Self}}"
+>
+                                        <MenuItem Header="{loc:Tr Ctx_Open}" Command="{Binding LaunchCommand}" Icon="&#xE8A7;" FontWeight="SemiBold" />
+                                        <MenuItem Header="{loc:Tr Ctx_RunAsAdmin}" Command="{Binding RunAsAdminCommand}" Icon="&#xE7EF;"
+                                                  Visibility="{Binding CanRunAsAdmin, Converter={StaticResource BoolToVisibility}}" />
+                                        <MenuItem Header="{loc:Tr Ctx_OpenLocation}" Command="{Binding OpenLocationCommand}" Icon="&#xED25;"
+                                                  Visibility="{Binding CanOpenLocation, Converter={StaticResource BoolToVisibility}}" />
+                                        <MenuItem Header="{loc:Tr Ctx_Pin}" Command="{Binding TogglePinCommand}" Icon="&#xE718;"
+                                                  Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                                        <MenuItem Header="{loc:Tr Ctx_Unpin}" Command="{Binding TogglePinCommand}" Icon="&#xE77A;"
+                                                  Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}}" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <StackPanel Orientation="Horizontal">
+                                    <Grid Width="{DynamicResource Icon.Small}" Height="{DynamicResource Icon.Small}" Margin="0,0,10,0">
+                                        <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" Foreground="{DynamicResource Accent}"
+                                                   Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}}" />
+                                        <ContentPresenter Content="{Binding App}" ContentTemplate="{StaticResource SmallIconTemplate}"
+                                                          Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text}" />
+                                </StackPanel>
+                            </Button>
+                            <ItemsPresenter x:Name="Children" Margin="18,0,0,0" Visibility="Collapsed" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="Children" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                                <Setter TargetName="Btn" Property="ContextMenuService.IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <ItemsControl ItemsSource="{Binding CategoryTiles}" ItemTemplate="{StaticResource CategoryTile}" Focusable="False"
+                      Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.Category}}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="{Binding TileColumns, RelativeSource={RelativeSource AncestorType=s:AllAppsList}}" VerticalAlignment="Top" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
+
+        <ItemsControl ItemsSource="{Binding AllApps}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
+                      b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
+                      Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.Grid}}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="{Binding GridColumns, RelativeSource={RelativeSource AncestorType=s:AllAppsList}}" VerticalAlignment="Top" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
+
+        <ItemsControl ItemsSource="{Binding AllAppsView}" ItemTemplate="{StaticResource AppRow}" Focusable="False"
+                      b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
+                      Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.List}}">
+            <ItemsControl.GroupStyle>
+                <GroupStyle HeaderTemplate="{StaticResource LetterHeader}" />
+            </ItemsControl.GroupStyle>
+        </ItemsControl>
+
+        <TreeView ItemsSource="{Binding ProgramTree}" ItemContainerStyle="{StaticResource ProgramTreeItem}" Background="Transparent"
+                  BorderThickness="0" Focusable="False" VirtualizingPanel.IsVirtualizing="False"
+                  Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.Folders}}">
+            <TreeView.Template>
+                <ControlTemplate TargetType="TreeView">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </TreeView.Template>
+            <TreeView.ItemTemplate>
+                <HierarchicalDataTemplate DataType="{x:Type vm:ProgramNodeViewModel}" ItemsSource="{Binding Children}" />
+            </TreeView.ItemTemplate>
+        </TreeView>
+    </Grid>
+</UserControl>

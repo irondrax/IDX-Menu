@@ -44,8 +44,16 @@
                           Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Applications}" />
             <Border Grid.Column="1" BorderBrush="{DynamicResource Divider}" BorderThickness="1,0,0,0" Padding="8,0,0,0"
                     Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Applications}">
-                <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding SelectedCategory.Items}" Padding="0,0,8,0"
-                              b:DragReorder.Host="{Binding}" />
+                <Grid>
+                    <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding SelectedCategory.Items}" Padding="0,0,8,0"
+                                  b:DragReorder.Host="{Binding}"
+                                  Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                    <ScrollViewer Style="{StaticResource MenuScroll}" Padding="0,0,8,0"
+                                  Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                        <s:AllAppsList GridColumns="4" />
+                    </ScrollViewer>
+                    <s:CategoryOverlay Columns="4" />
+                </Grid>
             </Border>
 
             <!-- Places tab -->
@@ -58,6 +66,7 @@
                     </StackPanel>
                 </ToggleButton>
                 <ToggleButton Style="{StaticResource ItemButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.History}"
+                              Visibility="{Binding ShowRecent, Converter={StaticResource BoolToVisibility}}"
                               IsChecked="{Binding PlacesSection, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=History}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE81C;" Style="{StaticResource Glyph}" Margin="0,0,12,0" />
@@ -65,6 +74,7 @@
                     </StackPanel>
                 </ToggleButton>
                 <ToggleButton Style="{StaticResource ItemButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.Frequent}"
+                              Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}"
                               IsChecked="{Binding PlacesSection, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Frequent}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE734;" Style="{StaticResource Glyph}" Margin="0,0,12,0" />
@@ -75,9 +85,9 @@
             <Border Grid.Column="1" BorderBrush="{DynamicResource Divider}" BorderThickness="1,0,0,0" Padding="8,0,0,0"
                     Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Places}">
                 <Grid>
-                    <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding AllPlaces}" ItemTemplate="{StaticResource PlaceRow}"
+                    <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding QuickLinks}" ItemTemplate="{StaticResource PlaceRow}"
                                   Visibility="{Binding PlacesSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Computer}" />
-                    <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource RecentRow}"
+                    <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding RecentTop}" ItemTemplate="{StaticResource RecentRow}"
                                   Visibility="{Binding PlacesSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter=History}" />
                     <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding MostUsed}" ItemTemplate="{StaticResource AppRowDetailed}"
                                   Visibility="{Binding PlacesSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Frequent}" />

@@ -21,7 +21,7 @@
         </s:SettingCard>
 
         <TextBlock Text="{loc:Tr Set_Behavior}" Style="{StaticResource GroupTitle}" />
-        <s:SettingCard Key="Set_ShowRecommended" Glyph="&#xE734;">
+        <s:SettingCard Key="Set_ShowRecommended" DescriptionKey="Set_ShowRecommended_Desc" Glyph="&#xE734;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecommended}" />
         </s:SettingCard>
         <s:SettingCard Key="Set_AllAppsView" Glyph="&#xE71D;">
@@ -31,7 +31,7 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </s:SettingCard>
-        <s:SettingCard Key="Set_ShowRecent" Glyph="&#xE81C;">
+        <s:SettingCard Key="Set_ShowRecent" DescriptionKey="Set_ShowRecent_Desc" Glyph="&#xE81C;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecentFiles}" />
         </s:SettingCard>
         <s:SettingCard Key="Set_ShowMostUsed" Glyph="&#xE734;">
@@ -44,7 +44,7 @@
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideUninstallers}" />
         </s:SettingCard>
 
-        <s:SettingCard Key="Set_Layout" Glyph="&#xF0E2;" IsAdvanced="True">
+        <s:SettingCard Key="Set_Layout" DescriptionKey="Set_Layout_Desc" Glyph="&#xF0E2;" IsAdvanced="True">
             <s:SettingCard.Footer>
                 <StackPanel>
                     <DockPanel Margin="0,2">

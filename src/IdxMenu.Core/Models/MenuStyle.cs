@@ -42,4 +42,4 @@ public enum OriginalMenuModifier { Shift, Control, None }
 public enum TaskbarEffect { Default, Clear, Blur, Acrylic, Opaque }
 
 /// <summary>How the "All" section of the current Windows 11 style shows the apps.</summary>
-public enum AllAppsView { Category, Grid, List }
+public enum AllAppsView { Category, Grid, List, Folders }

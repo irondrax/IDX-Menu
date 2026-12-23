@@ -11,6 +11,7 @@
   <data name="About_OpenSettingsFolder" xml:space="preserve"><value>Open settings folder</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AllAppsView_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="AllAppsView_Folders" xml:space="preserve"><value>Folders</value></data>
   <data name="AllAppsView_Grid" xml:space="preserve"><value>Grid</value></data>
   <data name="AllAppsView_List" xml:space="preserve"><value>List</value></data>
   <data name="App_Name" xml:space="preserve"><value>IDX-Menu</value></data>
@@ -165,7 +166,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Menu_Recommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="Menu_ShowAll" xml:space="preserve"><value>Show all</value></data>
   <data name="Menu_ShowLess" xml:space="preserve"><value>Show less</value></data>
-  <data name="Menu_View" xml:space="preserve"><value>View</value></data>
   <data name="Mod_Control" xml:space="preserve"><value>Ctrl + Win</value></data>
   <data name="Mod_None" xml:space="preserve"><value>Never</value></data>
   <data name="Mod_Shift" xml:space="preserve"><value>Shift + Win</value></data>
@@ -324,6 +324,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_IncludePrereleases" xml:space="preserve"><value>Offer pre-release versions</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 and Kickoff show pinned apps as a list; columns and rows have no effect there.</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximum number of results</value></data>
   <data name="Set_MenuGap" xml:space="preserve"><value>Distance to the taskbar</value></data>
   <data name="Set_MenuHeight" xml:space="preserve"><value>Menu height</value></data>
@@ -340,7 +341,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_OriginalModifier" xml:space="preserve"><value>Open the Windows Start menu with</value></data>
   <data name="Set_Percent" xml:space="preserve"><value>{0} %</value></data>
   <data name="Set_PinnedColumns" xml:space="preserve"><value>Columns of pinned apps</value></data>
-  <data name="Set_PinnedRows" xml:space="preserve"><value>Rows of pinned apps per page</value></data>
+  <data name="Set_PinnedRows" xml:space="preserve"><value>Rows of pinned apps</value></data>
   <data name="Set_Pins" xml:space="preserve"><value>Pinned items</value></data>
   <data name="Set_Pixels" xml:space="preserve"><value>{0} px</value></data>
   <data name="Set_Placement" xml:space="preserve"><value>Position</value></data>
@@ -369,7 +370,9 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Accent colored border</value></data>
   <data name="Set_ShowMostUsed" xml:space="preserve"><value>Show most used apps</value></data>
   <data name="Set_ShowRecent" xml:space="preserve"><value>Show recently opened files</value></data>
+  <data name="Set_ShowRecent_Desc" xml:space="preserve"><value>Off: neither “Recommended” nor the history in Kickoff shows files.</value></data>
   <data name="Set_ShowRecommended" xml:space="preserve"><value>Show the Recommended section</value></data>
+  <data name="Set_ShowRecommended_Desc" xml:space="preserve"><value>Recent files on the start page; in Kickoff as an entry of the sidebar.</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="Set_SwitchOnHover" xml:space="preserve"><value>Kickoff: switch categories on hover</value></data>
   <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Customize the taskbar</value></data>

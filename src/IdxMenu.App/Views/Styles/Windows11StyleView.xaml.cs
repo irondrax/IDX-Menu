@@ -22,8 +22,8 @@ public partial class Windows11StyleView : UserControl, IMenuView
         var cellWidth = 64 + s.Appearance.GridIconSize;
         var cellHeight = 66 + s.Appearance.GridIconSize * s.Appearance.FontScale;
         var width = Math.Max(600, s.Layout.PinnedColumns * cellWidth + 54);
-        // Search, two rows of pins, a peek at the next section; the rest scrolls.
-        var height = 24 + 40 + 16 + 34 + 2 * cellHeight + 8 + 61;
+        // Search, the pins, a peek at the next section; the rest scrolls.
+        var height = 24 + 40 + 16 + 34 + s.Layout.PinnedRows * cellHeight + 8 + 61;
         height += s.General.ShowRecentFiles && s.Layout.ShowRecommended
             ? 52 + Math.Ceiling(Math.Min(s.Layout.RecentCount, 6) / 2.0) * 50 * s.Appearance.FontScale
             : 0;
@@ -31,10 +31,4 @@ public partial class Windows11StyleView : UserControl, IMenuView
         return new Size(width, Math.Max(height, 640));
     }
 
-    private void OnCategoryBackgroundClick(object sender, MouseButtonEventArgs e)
-    {
-        if (DataContext is StartMenuViewModel vm) vm.OpenCategory = null;
-    }
-
-    private void OnCategoryCardClick(object sender, MouseButtonEventArgs e) => e.Handled = true;
 }

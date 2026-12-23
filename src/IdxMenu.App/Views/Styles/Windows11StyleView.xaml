@@ -3,46 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
-             xmlns:m="clr-namespace:IdxMenu.Core.Models;assembly=IdxMenu.Core"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
-    <!-- The current Windows 11 Start: one scrolling page with pinned, recommended and all apps
-         (categories, grid or list). -->
-    <UserControl.Resources>
-        <!-- Category tile: 2x2 icon preview of the most used apps, name below. -->
-        <DataTemplate x:Key="CategoryTile">
-            <Button Style="{StaticResource ItemButton}" Padding="6,10,6,8" ToolTip="{Binding Name}"
-                    Command="{Binding DataContext.OpenCategoryTileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    CommandParameter="{Binding}">
-                <StackPanel>
-                    <Border Background="{DynamicResource Card.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
-                            CornerRadius="{DynamicResource Card.CornerRadius}" Padding="8" HorizontalAlignment="Center">
-                        <ItemsControl ItemsSource="{Binding Preview}" Focusable="False">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Columns="2" Rows="2" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Image Source="{Binding SmallIcon}" Margin="3" Width="{DynamicResource Icon.Small}" Height="{DynamicResource Icon.Small}"
-                                           RenderOptions.BitmapScalingMode="HighQuality" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
-                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}"
-                               TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-            </Button>
-        </DataTemplate>
-
-        <Style x:Key="ViewSwitch" TargetType="RadioButton" BasedOn="{StaticResource ItemButton}">
-            <Setter Property="Padding" Value="10,4" />
-            <Setter Property="FontSize" Value="{DynamicResource Font.Small}" />
-            <Setter Property="GroupName" Value="AllAppsView" />
-        </Style>
-    </UserControl.Resources>
-
+    <!-- The current Windows 11 Start: one scrolling page with pinned, recommended and all apps. -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition />
@@ -94,6 +56,19 @@
                                    Visibility="{Binding HasPins, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
                     </Grid>
 
+                    <!-- Most used -->
+                    <StackPanel Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{loc:Tr Menu_MostUsed}" Style="{StaticResource SectionHeader}" Margin="8,18,0,6" />
+                        <ItemsControl ItemsSource="{Binding MostUsed}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
+                                      b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{Binding Settings.Layout.PinnedColumns}" VerticalAlignment="Top" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+
                     <!-- Recommended -->
                     <StackPanel Visibility="{Binding ShowRecommended, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="{loc:Tr Menu_Recommended}" Style="{StaticResource SectionHeader}" Margin="8,18,0,6" />
@@ -110,44 +85,11 @@
 
                     <!-- All apps with view switch -->
                     <DockPanel Margin="8,18,0,6">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <TextBlock Text="{loc:Tr Menu_View}" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <RadioButton Style="{StaticResource ViewSwitch}" Content="{loc:Tr AllAppsView_Category}"
-                                         IsChecked="{Binding AllAppsMode, Converter={StaticResource EqualsConverter}, ConverterParameter={x:Static m:AllAppsView.Category}}" />
-                            <RadioButton Style="{StaticResource ViewSwitch}" Content="{loc:Tr AllAppsView_Grid}"
-                                         IsChecked="{Binding AllAppsMode, Converter={StaticResource EqualsConverter}, ConverterParameter={x:Static m:AllAppsView.Grid}}" />
-                            <RadioButton Style="{StaticResource ViewSwitch}" Content="{loc:Tr AllAppsView_List}"
-                                         IsChecked="{Binding AllAppsMode, Converter={StaticResource EqualsConverter}, ConverterParameter={x:Static m:AllAppsView.List}}" />
-                        </StackPanel>
+                        <s:AllAppsSwitch DockPanel.Dock="Right" />
                         <TextBlock Text="{loc:Tr Menu_All}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                     </DockPanel>
 
-                    <ItemsControl ItemsSource="{Binding CategoryTiles}" ItemTemplate="{StaticResource CategoryTile}" Focusable="False"
-                                  Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.Category}}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="4" VerticalAlignment="Top" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-
-                    <ItemsControl ItemsSource="{Binding AllApps}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
-                                  b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
-                                  Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.Grid}}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="{Binding Settings.Layout.PinnedColumns}" VerticalAlignment="Top" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-
-                    <ItemsControl ItemsSource="{Binding AllAppsView}" ItemTemplate="{StaticResource AppRow}" Focusable="False"
-                                  b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
-                                  Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.List}}">
-                        <ItemsControl.GroupStyle>
-                            <GroupStyle HeaderTemplate="{StaticResource LetterHeader}" />
-                        </ItemsControl.GroupStyle>
-                    </ItemsControl>
+                    <s:AllAppsList GridColumns="{Binding Settings.Layout.PinnedColumns}" />
                 </StackPanel>
             </ScrollViewer>
 
@@ -160,36 +102,7 @@
             <s:FolderOverlay Grid.Row="1" Margin="0,8,0,0" />
 
             <!-- Open category -->
-            <Grid Grid.Row="1" Background="Transparent" MouseLeftButtonDown="OnCategoryBackgroundClick"
-                  Visibility="{Binding IsCategoryOpen, Converter={StaticResource BoolToVisibility}}">
-                <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
-                        CornerRadius="{DynamicResource Card.CornerRadius}" Padding="16" Margin="8"
-                        MouseLeftButtonDown="OnCategoryCardClick">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" />
-                    </Border.Effect>
-                    <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="32" Height="32"
-                                    Command="{Binding CloseCategoryCommand}" ToolTip="{loc:Tr Btn_Close}">
-                                <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="12" />
-                            </Button>
-                            <TextBlock Text="{Binding OpenCategory.Glyph}" Style="{StaticResource Glyph}" FontSize="16" Margin="4,0,10,0" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding OpenCategory.Name}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
-                        </DockPanel>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                            <ItemsControl ItemsSource="{Binding OpenCategory.Items}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
-                                          b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="{Binding Settings.Layout.PinnedColumns}" VerticalAlignment="Top" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </DockPanel>
-                </Border>
-            </Grid>
+            <s:CategoryOverlay Grid.Row="1" Columns="{Binding Settings.Layout.PinnedColumns}" />
         </Grid>
 
         <!-- Footer: user, places, power -->

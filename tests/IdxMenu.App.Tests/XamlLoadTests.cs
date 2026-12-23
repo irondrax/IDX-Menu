@@ -11,6 +11,15 @@ using IdxMenu.App.Views;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.App.Views.Settings;
 using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Platform.Interop;
+using IdxMenu.Platform.Shell;
+using IdxMenu.Core.Settings;
+using IdxMenu.Core.Search;
+using IdxMenu.Core.Models;
+using IdxMenu.Core.Localization;
+using IdxMenu.Core.Catalog;
+using IdxMenu.App.Views.Styles;
+using IdxMenu.App.ViewModels;
 
 namespace IdxMenu.App.Tests;
 
@@ -165,6 +174,97 @@ public class XamlLoadTests
             window.Close();
         }
     });
+
+    public static IEnumerable<object[]> Styles() => Enum.GetValues<MenuStyle>().Select(s => new object[] { s });
+
+    /// <summary>The settings under "Behavior" must work in every menu style, not only in the one they were made for.</summary>
+    [Theory]
+    [MemberData(nameof(Styles))]
+    public void BehaviorSettingsWorkInEveryStyle(MenuStyle style) => RunSta(() =>
+    {
+        EnsureApplication();
+        var settings = new AppSettings { Style = style };
+        using var worker = new StaWorker("test");
+        var catalog = new AppCatalog(new NoApps(), null, () => settings);
+        catalog.Set(Enumerable.Range(0, 12).Select(i => new AppEntry { Id = $"app{i}", Name = $"{(char)('A' + i)}-App", LaunchTarget = "x", Folder = "Ordner" + i % 2 }).ToList(), save: false);
+        var usage = new UsageStore(null);
+        usage.RecordLaunch("app3");
+        var menu = new StartMenuViewModel(new AppServices
+        {
+            Settings = settings, Catalog = catalog, Usage = usage, Icons = new IconCache(), Search = new SearchService([]),
+            Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
+        });
+
+        string Shown(Action? navigate = null)
+        {
+            menu.Rebuild();
+            navigate?.Invoke();
+            UserControl view = style switch
+            {
+                MenuStyle.Windows11Current => new Windows11StyleView(),
+                MenuStyle.Windows7 => new Windows7StyleView(),
+                MenuStyle.Kickoff => new KickoffStyleView(),
+                _ => new ModernStyleView(),
+            };
+            view.DataContext = menu;
+            view.Measure(new Size(800, 1600));
+            view.Arrange(new Rect(0, 0, 800, 1600));
+            view.UpdateLayout();
+            return string.Join("|", Texts(view));
+        }
+        void Places() => menu.KickoffTab = KickoffTab.Places;
+        void AllApps()
+        {
+            menu.KickoffTab = KickoffTab.Applications;
+            menu.ShowAllApps = menu.ShowAllPrograms = true;
+            menu.SelectedCategory = menu.Categories.First(c => c.IsAllApps);
+        }
+
+        var mostUsed = Loc.Get("Menu_FrequentlyUsed");
+        if (style == MenuStyle.Kickoff) Assert.Contains(mostUsed, Shown(Places));
+        else Assert.Contains("D-App", Shown());
+        settings.General.ShowMostUsed = false;
+        if (style == MenuStyle.Kickoff) Assert.DoesNotContain(mostUsed, Shown(Places));
+        else Assert.False(menu.ShowMostUsed);
+        var without = Shown(() => menu.KickoffTab = KickoffTab.Applications);
+        if (style is MenuStyle.Modern or MenuStyle.Windows7) Assert.DoesNotContain("D-App", without);
+
+        var recommended = Loc.Get("Menu_Recommended");
+        Assert.Contains(recommended, without);
+        settings.Layout.ShowRecommended = false;
+        Assert.DoesNotContain(recommended, Shown());
+        settings.Layout.ShowRecommended = true;
+        settings.General.ShowRecentFiles = false;
+        Assert.DoesNotContain(recommended, Shown());
+
+        var views = new HashSet<string>();
+        foreach (var mode in Enum.GetValues<AllAppsView>())
+        {
+            settings.Layout.AllAppsView = mode;
+            var text = Shown(AllApps);
+            Assert.True(views.Add(text), $"{mode} looks like another view");
+            Assert.Equal(mode is AllAppsView.Grid or AllAppsView.List, text.Contains("L-App"));
+            Assert.Equal(mode == AllAppsView.Folders, text.Contains("Ordner1"));
+        }
+
+        settings.QuickLinks = [new() { Kind = QuickLinkKind.Music, Visible = false }, new() { Kind = QuickLinkKind.Videos }];
+        menu.Rebuild();
+        Assert.Equal(QuickLinkKind.Videos, Assert.Single(menu.QuickLinks).Kind);
+    });
+
+    private sealed class NoApps : IAppIndexer
+    {
+        public IReadOnlyList<AppEntry> Index(CancellationToken cancellationToken) => [];
+    }
+
+    /// <summary>The texts that are not hidden.</summary>
+    private static IEnumerable<string> Texts(DependencyObject parent)
+    {
+        if (parent is UIElement { Visibility: not Visibility.Visible }) yield break;
+        if (parent is TextBlock text) yield return text.Text;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            foreach (var found in Texts(VisualTreeHelper.GetChild(parent, i))) yield return found;
+    }
 
     /// <summary>The app resources as App.xaml has them, plus the settings styles (as the settings window adds them).</summary>
     private static void EnsureApplication()
