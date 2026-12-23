@@ -57,6 +57,8 @@ public sealed class BarShell : IDisposable
         config.AutoStartTrayService = true;
         if (pinnedTrayIcons is not null) config.PinnedNotifyIcons = pinnedTrayIcons.ToArray();
         _shell = new ShellManager(config);
+        FilterStatusIcons(_shell.NotificationArea.PinnedIcons);
+        FilterStatusIcons(_shell.NotificationArea.UnpinnedIcons);
 
         _debounce = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(50) };
         _debounce.Tick += (_, _) =>
@@ -169,6 +171,29 @@ public sealed class BarShell : IDisposable
 
     /// <summary>Icons behind the "show hidden icons" arrow.</summary>
     public IEnumerable HiddenTrayIcons => _shell.NotificationArea.UnpinnedIcons;
+
+    /// <summary>Leaves out the volume, network and battery icon of Windows, because the bar shows its own.</summary>
+    public bool HideStatusIcons
+    {
+        get => _hideStatusIcons;
+        set
+        {
+            if (_hideStatusIcons == value) return;
+            _hideStatusIcons = value;
+            _shell.NotificationArea.PinnedIcons?.Refresh();
+            _shell.NotificationArea.UnpinnedIcons?.Refresh();
+        }
+    }
+
+    private bool _hideStatusIcons;
+
+    private void FilterStatusIcons(ICollectionView? icons)
+    {
+        if (icons is null) return;
+        var original = icons.Filter;
+        icons.Filter = item => (original is null || original(item))
+                               && !(_hideStatusIcons && item is MsNotifyIcon icon && SystemTrayIcons.IsStatusIcon(icon.GUID));
+    }
 
     public bool TrayFailed => _shell.NotificationArea.IsFailed;
 

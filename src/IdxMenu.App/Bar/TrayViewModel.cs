@@ -50,6 +50,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     /// <summary>Settings or the shell changed.</summary>
     public void Refresh()
     {
+        if (_bar.Shell is { } shell) shell.HideStatusIcons = ShowSystemIcons; // never the same symbol twice
         OnPropertyChanged(nameof(PinnedIcons));
         OnPropertyChanged(nameof(HiddenIcons));
         OnPropertyChanged(nameof(ShowTrayIcons));
