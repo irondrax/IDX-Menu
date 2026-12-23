@@ -119,6 +119,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
         nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
+        nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles),
     ];
 
     /// <summary>
@@ -484,6 +485,14 @@ public sealed class BarController : IDisposable
         if ((_hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault()) is not { } host) return;
         _quickSettings ??= new QuickSettingsWindow(_services);
         _quickSettings.Open(new MenuAnchor(Settings.Edge, host.BarBounds, host.Monitor.Bounds, false, IsSolid(host.Monitor)));
+    }
+
+    /// <summary>Opens the own quick settings to arrange their buttons.</summary>
+    internal void EditQuickSettings()
+    {
+        if (!Settings.OwnQuickSettings) return;
+        if (_quickSettings is not { IsVisible: true }) ToggleQuickSettings();
+        _quickSettings?.Edit();
     }
 
     private bool IsSolid(BarMonitor monitor) => Settings.OpaqueWhenMaximized && HasMaximizedWindow(monitor);

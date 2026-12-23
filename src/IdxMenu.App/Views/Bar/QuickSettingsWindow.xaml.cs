@@ -25,7 +25,7 @@ public partial class QuickSettingsWindow : Window
     {
         InitializeComponent();
         _services = services;
-        _vm = new QuickSettingsViewModel(Dispatcher);
+        _vm = new QuickSettingsViewModel(Dispatcher, () => services.Settings.Taskbar.Bar, services.SaveSettings);
         _vm.CloseRequested += (_, _) => Hide();
         DataContext = _vm;
         _focus = new FocusGuard(this, Hide);
@@ -65,6 +65,8 @@ public partial class QuickSettingsWindow : Window
             Place(); // second pass: the DPI may have changed on another monitor
         });
     }
+
+    internal void Edit() => _vm.IsEditing = true;
 
     /// <summary>Beside the bar, at the end where the symbols are.</summary>
     private void Place()

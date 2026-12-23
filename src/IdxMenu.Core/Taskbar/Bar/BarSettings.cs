@@ -176,6 +176,12 @@ public sealed class BarSettings
     /// <summary>The status symbols open IDX-Menu's own quick settings instead of those of Windows.</summary>
     public bool OwnQuickSettings { get; set; }
 
+    /// <summary>Round buttons in the first row of the own quick settings, in order.</summary>
+    public List<QuickButton> QuickTop { get; set; } = QuickButtons.DefaultTop();
+
+    /// <summary>Tiles of the own quick settings, in order.</summary>
+    public List<QuickButton> QuickTiles { get; set; } = QuickButtons.DefaultTiles();
+
     public bool ShowTrayIcons { get; set; } = true;
     public bool ShowSystemIcons { get; set; } = true;
     public bool ShowClock { get; set; } = true;

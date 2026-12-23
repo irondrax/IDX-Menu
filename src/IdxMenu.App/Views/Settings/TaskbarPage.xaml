@@ -182,7 +182,11 @@
             </s:SettingCard>
 
             <s:SettingCard Key="Set_BarQuickSettings" DescriptionKey="Set_BarQuickSettings_Desc" Glyph="&#xE9E9;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOwnQuickSettings}" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="{loc:Tr Set_BarQuickSettings_Edit}" Command="{Binding EditQuickSettingsCommand}" Margin="0,0,12,0"
+                            Visibility="{Binding BarOwnQuickSettings, Converter={StaticResource BoolToVisibility}}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOwnQuickSettings}" />
+                </StackPanel>
             </s:SettingCard>
 
             <s:SettingCard Key="Set_BarGroups" DescriptionKey="Set_BarGroups_Desc" Glyph="&#xE718;">

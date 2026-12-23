@@ -220,12 +220,20 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="QuickLink_TaskManager" xml:space="preserve"><value>Task-Manager</value></data>
   <data name="QuickLink_ThisPC" xml:space="preserve"><value>Dieser PC</value></data>
   <data name="QuickLink_Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Quick_Accessibility" xml:space="preserve"><value>Barrierefreiheit</value></data>
+  <data name="Quick_Add" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="Quick_Airplane" xml:space="preserve"><value>Flugmodus</value></data>
   <data name="Quick_AudioDevice" xml:space="preserve"><value>Wiedergabegerät</value></data>
   <data name="Quick_Bluetooth" xml:space="preserve"><value>Bluetooth</value></data>
   <data name="Quick_Brightness" xml:space="preserve"><value>Helligkeit</value></data>
+  <data name="Quick_Calculator" xml:space="preserve"><value>Rechner</value></data>
+  <data name="Quick_Cast" xml:space="preserve"><value>Übertragen</value></data>
   <data name="Quick_DarkStyle" xml:space="preserve"><value>Dunkler Stil</value></data>
   <data name="Quick_DoNotDisturb" xml:space="preserve"><value>Nicht stören</value></data>
+  <data name="Quick_Done" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Quick_Edit" xml:space="preserve"><value>Schaltflächen anpassen</value></data>
+  <data name="Quick_EditHint" xml:space="preserve"><value>Schaltflächen zum Anordnen ziehen, × entfernt sie.</value></data>
+  <data name="Quick_Hotspot" xml:space="preserve"><value>Mobiler Hotspot</value></data>
   <data name="Quick_More" xml:space="preserve"><value>Mehr in den Windows-Einstellungen</value></data>
   <data name="Quick_Mute" xml:space="preserve"><value>Stummschalten</value></data>
   <data name="Quick_NightLight" xml:space="preserve"><value>Nachtmodus</value></data>
@@ -233,8 +241,11 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Quick_PowerMode_Balanced" xml:space="preserve"><value>Ausgewogen</value></data>
   <data name="Quick_PowerMode_Efficiency" xml:space="preserve"><value>Effizienz</value></data>
   <data name="Quick_PowerMode_Performance" xml:space="preserve"><value>Leistung</value></data>
+  <data name="Quick_Project" xml:space="preserve"><value>Projizieren</value></data>
+  <data name="Quick_Remove" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Quick_Screenshot" xml:space="preserve"><value>Screenshot</value></data>
   <data name="Quick_Settings" xml:space="preserve"><value>Windows-Einstellungen</value></data>
+  <data name="Quick_TaskManager" xml:space="preserve"><value>Task-Manager</value></data>
   <data name="Quick_Volume" xml:space="preserve"><value>Lautstärke</value></data>
   <data name="Quick_Wifi" xml:space="preserve"><value>WLAN</value></data>
   <data name="Quick_Windows" xml:space="preserve"><value>Windows …</value></data>
@@ -285,6 +296,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live-Vorschau beim Darüberfahren</value></data>
   <data name="Set_BarQuickSettings" xml:space="preserve"><value>Eigene Schnelleinstellungen</value></data>
   <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>Ein Klick auf Netzwerk, Ton oder Akku öffnet die Schnelleinstellungen von IDX-Menu (im Stil von GNOME) statt der von Windows.</value></data>
+  <data name="Set_BarQuickSettings_Edit" xml:space="preserve"><value>Schaltflächen anpassen</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Fenster überdecken die Leiste nicht</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Uhr anzeigen</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Datum anzeigen</value></data>
