@@ -295,6 +295,12 @@ public sealed class BarShell : IDisposable
         }
     }
 
+    /// <summary>Brings the window the app of this icon opens next beside the bar, if it opens at the wrong edge.</summary>
+    public static void WatchWindowOf(object icon, BarEdge edge, double thickness, ScreenRect placement)
+    {
+        if (icon is MsNotifyIcon n) TrayWindowPlacer.Watch(n.HWnd, edge, thickness, placement);
+    }
+
     /// <summary>Tells apps where the bar is (answers ABM_GETTASKBARPOS for menus and toasts).</summary>
     public void SetBarPosition(BarEdge edge, ScreenRect rect)
     {

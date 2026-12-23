@@ -129,7 +129,7 @@ public partial class TrayIslandView : UserControl
         _pressed = null;
         if (Overflow.IsChecked != true || e.ChangedButton is not (MouseButton.Left or MouseButton.Right))
         {
-            Forward(sender, TrayMouseAction.Up, e.ChangedButton);
+            if (sender is FrameworkElement { DataContext: { } own } on) Release(own, e.ChangedButton, ScreenBounds(on));
             return;
         }
         // An icon in the overflow popup usually opens a menu or a window. Close the popup first: it holds the mouse
@@ -138,7 +138,15 @@ public partial class TrayIslandView : UserControl
         var bounds = ScreenBounds(element);
         var button = e.ChangedButton;
         Overflow.IsChecked = false;
-        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => BarShell.TrayMouse(icon, TrayMouseAction.Up, button, bounds));
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Release(icon, button, bounds));
+    }
+
+    /// <summary>The click that makes the app open its window; see <see cref="TrayWindowPlacer"/>.</summary>
+    private void Release(object icon, MouseButton button, ScreenRect bounds)
+    {
+        if (button == MouseButton.Left && DataContext is BarViewModel { Settings: { } settings })
+            BarShell.WatchWindowOf(icon, settings.Edge, settings.Size, bounds);
+        BarShell.TrayMouse(icon, TrayMouseAction.Up, button, bounds);
     }
 
     /// <summary>

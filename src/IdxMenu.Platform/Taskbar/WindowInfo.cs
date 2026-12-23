@@ -26,6 +26,23 @@ internal static class WindowInfo
         return pid;
     }
 
+    /// <summary>The process that started this one; 0 = unknown.</summary>
+    public static uint ParentProcessId(uint pid)
+    {
+        var process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+        if (process == IntPtr.Zero) return 0;
+        try
+        {
+            var info = new PROCESS_BASIC_INFORMATION();
+            return NtQueryInformationProcess(process, 0, ref info, System.Runtime.InteropServices.Marshal.SizeOf<PROCESS_BASIC_INFORMATION>(), out _) == 0
+                ? (uint)info.ParentProcessId : 0;
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
+    }
+
     /// <summary>File name (without path) of a process, e.g. "StartMenuExperienceHost.exe".</summary>
     public static string ProcessName(uint pid)
     {

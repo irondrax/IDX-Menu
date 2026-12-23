@@ -719,7 +719,7 @@ public sealed partial class XamlLoadTests
         return dispatcher!;
     });
 
-    private static void RunSta(Action action)
+    internal static void RunSta(Action action)
     {
         var call = UiThread.Value.InvokeAsync(action);
         if (!call.Task.Wait(TimeSpan.FromMinutes(1)))
