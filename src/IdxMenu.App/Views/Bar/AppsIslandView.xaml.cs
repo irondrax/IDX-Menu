@@ -30,12 +30,18 @@ public partial class AppsIslandView : UserControl
     }
 }
 
-/// <summary>Chooses the app button or the group pill template.</summary>
+/// <summary>Chooses the template of an app button, a group pill or the Start button.</summary>
 public sealed class BarItemTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? App { get; set; }
     public DataTemplate? Group { get; set; }
+    public DataTemplate? Start { get; set; }
 
     public override DataTemplate? SelectTemplate(object item, DependencyObject container) =>
-        item is BarButtonViewModel { IsGroup: true } ? Group : App;
+        item switch
+        {
+            BarButtonViewModel { IsGroup: true } => Group,
+            BarButtonViewModel { IsStart: true } => Start,
+            _ => App,
+        };
 }

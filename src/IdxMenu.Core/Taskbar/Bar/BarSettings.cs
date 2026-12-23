@@ -38,7 +38,29 @@ public enum BarFill
 /// <summary>Where the apps sit along the bar.</summary>
 public enum BarAlignment { Center, Start }
 
-public enum BarItemKind { App, Group }
+/// <summary>Where the Start button is.</summary>
+public enum BarStartPlacement
+{
+    /// <summary>At the beginning of the bar (left or top).</summary>
+    Beginning,
+    /// <summary>In the row of the apps, movable like them (see <see cref="BarItemKind.Start"/>).</summary>
+    WithApps,
+}
+
+/// <summary>Picture of the Start button.</summary>
+public enum BarStartIcon
+{
+    Idx,
+    Windows,
+    /// <summary>The Windows logo in the text color of the bar.</summary>
+    WindowsPlain,
+    Dots,
+    /// <summary>An own picture (<see cref="BarSettings.StartIconFile"/>).</summary>
+    Custom,
+}
+
+/// <summary><see cref="Start"/> marks the place of the Start button between the apps; at most one, never in a group.</summary>
+public enum BarItemKind { App, Group, Start }
 
 /// <summary>A pinned app or a named group of pinned apps on the IDX bar.</summary>
 public sealed class BarItem
@@ -132,6 +154,12 @@ public sealed class BarSettings
     public bool Previews { get; set; } = true;
 
     public bool ShowStartButton { get; set; } = true;
+
+    public BarStartPlacement StartPlacement { get; set; } = BarStartPlacement.Beginning;
+    public BarStartIcon StartIcon { get; set; } = BarStartIcon.Idx;
+
+    /// <summary>File name of the own Start icon, in the settings folder.</summary>
+    public string? StartIconFile { get; set; }
 
     /// <summary>Optional text next to the start button (e.g. "Start").</summary>
     public string? StartLabel { get; set; }

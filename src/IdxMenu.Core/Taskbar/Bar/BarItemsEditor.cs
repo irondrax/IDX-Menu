@@ -107,7 +107,7 @@ public static class BarItemsEditor
 
     /// <summary>
     /// Moves an item before <paramref name="beforeId"/> (in the target's container); null = to the end of the bar.
-    /// Groups can only be moved at the top level.
+    /// Groups and the Start button can only be moved at the top level.
     /// </summary>
     public static bool Move(List<BarItem> items, string id, string? beforeId)
     {
@@ -119,7 +119,7 @@ public static class BarItemsEditor
         if (beforeId is not null)
         {
             if (Find(items, beforeId, out targetGroup) is null) return false;
-            if (item.Kind == BarItemKind.Group && targetGroup is not null)
+            if (item.Kind != BarItemKind.App && targetGroup is not null)
             {
                 beforeId = targetGroup.Id; // a group goes before the group of the target
                 targetGroup = null;
@@ -132,6 +132,33 @@ public static class BarItemsEditor
         if (index < 0) list.Add(item);
         else list.Insert(index, item);
         return true;
+    }
+
+    /// <summary>
+    /// Moves an item to the place of the target: before it, or after it when it comes from before – so it can be
+    /// moved in both directions by dropping it on a neighbor.
+    /// </summary>
+    public static bool MoveToPlaceOf(List<BarItem> items, string id, string targetId)
+    {
+        if (Find(items, targetId, out var group) is not { } target || Find(items, id, out _) is not { } item) return false;
+        var from = items.IndexOf(item);
+        var to = items.IndexOf(group ?? target);
+        if (from < 0 || from == to) return false;
+        items.RemoveAt(from);
+        items.Insert(to, item);
+        return true;
+    }
+
+    /// <summary>
+    /// Makes sure there is exactly one Start item when the Start button stands with the apps (first, until it is
+    /// moved), and none otherwise.
+    /// </summary>
+    public static void PlaceStart(List<BarItem> items, BarStartPlacement placement)
+    {
+        var start = items.Find(i => i.Kind == BarItemKind.Start);
+        items.RemoveAll(i => i.Kind == BarItemKind.Start && (placement != BarStartPlacement.WithApps || i != start));
+        if (placement == BarStartPlacement.WithApps && start is null)
+            items.Insert(0, new BarItem { Kind = BarItemKind.Start });
     }
 
     private static void Detach(List<BarItem> items, BarItem item, BarItem? keepEmptyGroup)

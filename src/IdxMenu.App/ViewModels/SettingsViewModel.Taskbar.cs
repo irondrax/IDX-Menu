@@ -121,6 +121,59 @@ public sealed partial class SettingsViewModel
         set => Set(string.IsNullOrWhiteSpace(value) ? null : value.Trim(), s => s.Taskbar.Bar.StartLabel, (s, v) => s.Taskbar.Bar.StartLabel = v, rebuild: false);
     }
 
+    public IReadOnlyList<BarStartPlacement> BarStartPlacements { get; } = Enum.GetValues<BarStartPlacement>();
+
+    public BarStartPlacement BarStartPlacement
+    {
+        get => B.StartPlacement;
+        set
+        {
+            Set(value, s => s.Taskbar.Bar.StartPlacement, (s, v) =>
+            {
+                s.Taskbar.Bar.StartPlacement = v;
+                BarItemsEditor.PlaceStart(s.Taskbar.Bar.Items, v);
+            }, rebuild: false);
+            RebuildBarItems(); // the Start button is part of the list while it stands with the apps
+        }
+    }
+
+    /// <summary>The icons to choose from; the own picture once there is one.</summary>
+    public IReadOnlyList<BarStartIconChoice> BarStartIcons =>
+        Enum.GetValues<BarStartIcon>()
+            .Where(i => i != BarStartIcon.Custom || B.StartIconFile is not null)
+            .Select(i => new BarStartIconChoice(i, i == BarStartIcon.Custom ? B.StartIconFile : null))
+            .ToList();
+
+    public BarStartIconChoice? SelectedBarStartIcon
+    {
+        get => BarStartIcons.FirstOrDefault(i => i.Icon == B.StartIcon);
+        set
+        {
+            if (value is not null) Set(value.Icon, s => s.Taskbar.Bar.StartIcon, (s, v) => s.Taskbar.Bar.StartIcon = v, rebuild: false);
+        }
+    }
+
+    [RelayCommand]
+    private void ChooseStartIcon()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = Loc.Get("Set_BarStartIcon_Choose"),
+            Filter = $"{Loc.Get("Set_BarStartIcon_Files")}|{Services.StartIconStore.Extensions}",
+        };
+        if (dialog.ShowDialog() != true) return;
+        if (Services.StartIconStore.Import(dialog.FileName) is not { } name)
+        {
+            System.Windows.MessageBox.Show(Loc.Get("Set_BarStartIcon_Invalid"), "IDX-Menu", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            return;
+        }
+        B.StartIconFile = name;
+        B.StartIcon = BarStartIcon.Custom;
+        _app.OnSettingsChanged(rebuildMenu: false);
+        OnPropertyChanged(nameof(BarStartIcons));
+        OnPropertyChanged(nameof(SelectedBarStartIcon));
+    }
+
     // ------------------------------------------------------------------ pinned apps and groups
     public ObservableCollection<BarItemRow> BarItems { get; } = new();
     public bool HasBarItems => BarItems.Count > 0;
@@ -136,6 +189,7 @@ public sealed partial class SettingsViewModel
 
     internal string TitleOf(BarItem item)
     {
+        if (item.Kind == BarItemKind.Start) return Loc.Get("Bar_Start");
         if (item.Kind == BarItemKind.Group) return item.Title ?? Loc.Get("Default_GroupName");
         return item.Title
                ?? _app.Services.Catalog.Find(item.AppId)?.Name
@@ -181,11 +235,20 @@ public sealed partial class SettingsViewModel
     }
 }
 
+/// <summary>A Start icon to choose from.</summary>
+public sealed record BarStartIconChoice(BarStartIcon Icon, string? File)
+{
+    public string Name => Loc.Get("BarStartIcon_" + Icon);
+    public override string ToString() => Name; // read by screen readers
+}
+
 /// <summary>A pinned app or group in the list on the taskbar page.</summary>
 public sealed partial class BarItemRow(BarItem item, SettingsViewModel owner) : ObservableObject
 {
     public string Title => owner.TitleOf(item);
     public bool IsGroup => item.Kind == BarItemKind.Group;
+    /// <summary>The Start button is only moved here; its own switch hides it.</summary>
+    public bool CanRemove => item.Kind != BarItemKind.Start;
     public string Glyph => IsGroup ? "" : "";
     public string? Color => item.Color;
     public IReadOnlyList<BarItemRow> Children { get; } =

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -5,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using IdxMenu.App.Services;
 using IdxMenu.App.Views;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.App.Views.Settings;
@@ -59,6 +61,44 @@ public class XamlLoadTests
         var theme = SettingsWindow.LoadFluent(file);
         Assert.IsType<Style>(theme[typeof(Window)]);
         Assert.NotNull(theme["TextFillColorPrimaryBrush"]);
+    });
+
+    /// <summary>Every Start icon draws something; an own picture is copied, a missing one falls back to the IDX icon.</summary>
+    [Fact]
+    public void StartIconsAreDrawn() => RunSta(() =>
+    {
+        EnsureApplication();
+        var folder = Directory.CreateTempSubdirectory("idx-start-icon").FullName;
+        try
+        {
+            var source = Path.Combine(folder, "original.png");
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(600, 300, 96, 96, PixelFormats.Bgra32, null,
+                Enumerable.Repeat((byte)255, 600 * 300 * 4).ToArray(), 600 * 4)));
+            using (var file = File.Create(source)) encoder.Save(file);
+            var name = StartIconStore.Import(source, folder);
+            File.Delete(source);
+            Assert.Equal(256, StartIconStore.Load(name, folder)!.PixelWidth);
+            File.WriteAllText(source, "not a picture");
+            Assert.Null(StartIconStore.Import(source, folder));
+
+            foreach (var kind in Enum.GetValues<BarStartIcon>())
+            {
+                var view = new StartIconView { Kind = kind, File = "missing.png", Width = 26, Height = 26, Foreground = Brushes.White };
+                view.Measure(new Size(26, 26));
+                view.Arrange(new Rect(0, 0, 26, 26));
+                view.UpdateLayout();
+                var bitmap = new RenderTargetBitmap(26, 26, 96, 96, PixelFormats.Pbgra32);
+                bitmap.Render(view);
+                var pixels = new byte[26 * 26 * 4];
+                bitmap.CopyPixels(pixels, 26 * 4, 0);
+                Assert.True(pixels.Where((_, i) => i % 4 == 3).Count(a => a > 128) > 80, kind.ToString());
+            }
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     });
 
     /// <summary>

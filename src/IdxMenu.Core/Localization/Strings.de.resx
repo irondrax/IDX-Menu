@@ -36,6 +36,13 @@
   <data name="BarFill_Solid_Desc" xml:space="preserve"><value>Deckend in der gewählten Farbe.</value></data>
   <data name="BarFill_Transparent" xml:space="preserve"><value>Transparent</value></data>
   <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>Der Desktop scheint durch, auf Wunsch leicht getönt.</value></data>
+  <data name="BarStartIcon_Custom" xml:space="preserve"><value>Eigenes Bild</value></data>
+  <data name="BarStartIcon_Dots" xml:space="preserve"><value>Punkte</value></data>
+  <data name="BarStartIcon_Idx" xml:space="preserve"><value>IDX-Menu</value></data>
+  <data name="BarStartIcon_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="BarStartIcon_WindowsPlain" xml:space="preserve"><value>Windows, einfarbig</value></data>
+  <data name="BarStartPlacement_Beginning" xml:space="preserve"><value>Am Anfang der Leiste</value></data>
+  <data name="BarStartPlacement_WithApps" xml:space="preserve"><value>Mittig bei den Apps</value></data>
   <data name="Bar_AddToGroup" xml:space="preserve"><value>Zu Gruppe hinzufügen</value></data>
   <data name="Bar_Battery" xml:space="preserve"><value>Akku: {0} %</value></data>
   <data name="Bar_BatteryCharging" xml:space="preserve"><value>Akku: {0} % (wird geladen)</value></data>
@@ -262,7 +269,14 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarShowTrayIcons" xml:space="preserve"><value>App-Symbole im Infobereich anzeigen</value></data>
   <data name="Set_BarSize" xml:space="preserve"><value>Höhe der Leiste</value></data>
   <data name="Set_BarStart" xml:space="preserve"><value>Start-Schaltfläche</value></data>
+  <data name="Set_BarStartIcon" xml:space="preserve"><value>Startsymbol</value></data>
+  <data name="Set_BarStartIcon_Choose" xml:space="preserve"><value>Eigenes Bild…</value></data>
+  <data name="Set_BarStartIcon_Desc" xml:space="preserve"><value>Wähle ein Symbol oder nimm ein eigenes Bild.</value></data>
+  <data name="Set_BarStartIcon_Files" xml:space="preserve"><value>Bilder und Symbole</value></data>
+  <data name="Set_BarStartIcon_Invalid" xml:space="preserve"><value>Diese Datei lässt sich nicht als Symbol verwenden. Wähle ein Bild (PNG, ICO, JPG, BMP oder GIF) mit höchstens 20 MB.</value></data>
   <data name="Set_BarStartLabel" xml:space="preserve"><value>Beschriftung neben dem Start-Symbol (optional)</value></data>
+  <data name="Set_BarStartPlacement" xml:space="preserve"><value>Position des Startsymbols</value></data>
+  <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>Bei den Apps steht es zusammen mit ihnen in der Mitte. Die Reihenfolge änderst du durch Ziehen auf der Leiste oder mit den Pfeilen in der Liste unten.</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Infobereich und Uhr</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Verhalten</value></data>
   <data name="Set_Brightness" xml:space="preserve"><value>Helligkeit</value></data>

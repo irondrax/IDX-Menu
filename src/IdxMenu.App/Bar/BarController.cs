@@ -17,7 +17,8 @@ using IdxMenu.Platform.Visuals;
 namespace IdxMenu.App.Bar;
 
 /// <summary>Where the start menu should open when the IDX bar is shown.</summary>
-public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor);
+/// <param name="CenterOnStart">Center the menu at the Start button (it stands between the apps, not at the beginning).</param>
+public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor, bool CenterOnStart);
 
 /// <summary>
 /// The IDX bar: replaces the Windows taskbar with own island windows on every monitor (see <see cref="BarHost"/>).
@@ -390,11 +391,13 @@ public sealed class BarController : IDisposable
     {
         if (!_running || Shell is null) return;
         var windows = Shell.Windows();
+        BarItemsEditor.PlaceStart(Settings.Items, Settings.StartPlacement);
+        var showStart = Settings.ShowStartButton && Settings.StartPlacement == BarStartPlacement.WithApps;
         var perMonitor = Settings.OnlyWindowsOfMonitor && _hosts.Count > 1;
         foreach (var host in _hosts)
         {
             var mine = perMonitor ? WindowsFor(host, windows) : windows;
-            host.ViewModel.Update(BarModel.Build(Settings.Items, mine, Settings.GroupWindows));
+            host.ViewModel.Update(BarModel.Build(Settings.Items, mine, Settings.GroupWindows, showStart));
         }
         _preview.Refresh();
     }
@@ -452,12 +455,13 @@ public sealed class BarController : IDisposable
     {
         var host = _hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault();
         if (host is null) return null;
-        return new MenuAnchor(Settings.Edge, host.StartBounds ?? host.BarBounds, host.Monitor.Bounds);
+        var button = host.StartButtonBounds();
+        return new MenuAnchor(Settings.Edge, button ?? host.BarBounds, host.Monitor.Bounds, button is not null);
     }
 
     internal void Click(BarButtonViewModel vm)
     {
-        if (Shell is null || vm.IsGroup) return;
+        if (Shell is null || !vm.IsApp) return;
         _preview.Hide();
         var windows = vm.Windows;
         switch (windows.Count)
@@ -589,11 +593,17 @@ public sealed class BarController : IDisposable
         {
             BarItemsEditor.Move(Settings.Items, item.Id, null);
         }
-        else if (target.IsGroup && !dragged.IsGroup)
+        else if ((dragged.IsStart || target.IsStart) && target.Pin is { } place)
+        {
+            // An app out of a group is not at the top level yet: it goes before the Start button.
+            if (!BarItemsEditor.MoveToPlaceOf(Settings.Items, item.Id, place.Id) && !dragged.IsStart)
+                BarItemsEditor.Move(Settings.Items, item.Id, place.Id);
+        }
+        else if (target.IsGroup && dragged.IsApp)
         {
             BarItemsEditor.MoveToGroup(Settings.Items, item.Id, target.Pin!.Id);
         }
-        else if (into && !dragged.IsGroup && !target.IsGroup && !target.InGroup)
+        else if (into && dragged.IsApp && target.IsApp && !target.InGroup)
         {
             var other = PinRunning(target);
             var group = BarItemsEditor.CreateGroup(Settings.Items, other.Id, Loc.Get("Default_GroupName"), null);

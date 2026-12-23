@@ -57,7 +57,11 @@ public sealed class SettingsStore
         else b.Color = (color with { A = 255 }).ToString();
         b.Opacity = double.IsFinite(b.Opacity) ? Math.Clamp(b.Opacity, 0, 1) : 0.7;
         if (string.IsNullOrWhiteSpace(b.StartLabel)) b.StartLabel = null;
+        if (!Enum.IsDefined(b.StartPlacement)) b.StartPlacement = BarStartPlacement.Beginning;
+        b.StartIconFile = string.IsNullOrWhiteSpace(b.StartIconFile) ? null : Path.GetFileName(b.StartIconFile);
+        if (!Enum.IsDefined(b.StartIcon) || (b.StartIcon == BarStartIcon.Custom && b.StartIconFile is null)) b.StartIcon = BarStartIcon.Idx;
         b.Items = SanitizeBarItems(b.Items, allowGroups: true);
+        BarItemsEditor.PlaceStart(b.Items, b.StartPlacement);
     }
 
     private static List<BarItem> SanitizeBarItems(List<BarItem>? items, bool allowGroups)
@@ -81,6 +85,12 @@ public sealed class SettingsStore
                 item.Color = item.Color is not null && ColorUtil.TryParse(item.Color, out var c)
                     ? new ColorUtil.Argb(255, c.R, c.G, c.B).ToString()
                     : null;
+                result.Add(item);
+            }
+            else if (item.Kind == BarItemKind.Start)
+            {
+                if (!allowGroups) continue; // only between the apps, not in a group
+                item.Children = null;
                 result.Add(item);
             }
             else if (!string.IsNullOrWhiteSpace(item.AppId) || !string.IsNullOrWhiteSpace(item.Path))

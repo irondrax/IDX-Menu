@@ -26,6 +26,8 @@ public static class SettingsIndex
         new(SettingsPage.Taskbar, "Set_TaskbarMode", "taskleiste taskbar leiste bar dock ersetzen replace"),
         new(SettingsPage.Taskbar, "Set_BarEdge", "position oben unten links rechts seite top bottom left right side"),
         new(SettingsPage.Taskbar, "Set_BarLook", "farbe color milchglas frosted glass transparent deckend solid opaque maximiert"),
+        new(SettingsPage.Taskbar, "Set_BarStartPlacement", "start startknopf symbol mitte mittig zentriert center reihenfolge order position"),
+        new(SettingsPage.Taskbar, "Set_BarStartIcon", "start startknopf symbol icon logo windows bild picture"),
         new(SettingsPage.Taskbar, "Set_BarGroups", "gruppe group apps anheften pin"),
         new(SettingsPage.Taskbar, "Set_BarTray", "uhr clock datum date infobereich tray symbole icons"),
         new(SettingsPage.Taskbar, "Set_TaskbarStates", "transparent durchsichtig acryl blur effekt translucent maximiert"),

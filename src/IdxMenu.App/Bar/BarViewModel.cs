@@ -26,7 +26,8 @@ public sealed class BarViewModel : IDragDropHost
     /// <summary>Square button size in DIP (bar thickness minus a little air).</summary>
     public double ButtonSize => Math.Max(24, Settings.Size - 8);
     public double IconSize => Settings.IconSize;
-    public bool ShowStart => Settings.ShowStartButton;
+    public BarStartIcon StartIcon => Settings.StartIcon;
+    public string? StartIconFile => Settings.StartIconFile;
     public string? StartLabel => Settings.StartLabel;
     public bool HasStartLabel => !string.IsNullOrWhiteSpace(Settings.StartLabel) && !IsVertical;
 

@@ -97,6 +97,8 @@ ManagedShell (window list, tray, hide Explorer taskbar) ─► BarShell ─► B
 - `BarController` (App) starts/stops the bar for `TaskbarMode.IdxBar`, rebuilds it only when bar settings change,
   handles clicks, pins, groups, drag & drop and the live preview (`PreviewController`, DWM thumbnails via
   `WindowThumbnail`). The start menu asks it for a `MenuAnchor` to open above the start island.
+  The Start button stands at the beginning of the bar or, as a `BarItemKind.Start` item, between the apps; the
+  menu then opens centered at it. An own Start icon is copied next to the settings (`StartIconStore`).
 - `BarHost` places one window over the whole edge in physical pixels, keeps maximized windows clear of it with
   `WorkAreaReservation`, which sets the work area (`SPI_SETWORKAREA`, computed by `WorkAreaPlan` in Core) and does not
   register an app bar or announce the change – Explorer would reserve the band of its hidden taskbar again –, auto-hides and hides for full-screen apps. (Islands and dock were

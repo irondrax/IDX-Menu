@@ -60,6 +60,8 @@ public class LocalizationTests
         foreach (var b in Enum.GetValues<BackdropKind>()) Assert.True(Loc.Exists("Backdrop_" + b + "_Desc"), b.ToString());
         foreach (var e in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarEdge>()) Assert.True(Loc.Exists("BarEdge_" + e), e.ToString());
         foreach (var a in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarAlignment>()) Assert.True(Loc.Exists("BarAlignment_" + a), a.ToString());
+        foreach (var p in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarStartPlacement>()) Assert.True(Loc.Exists("BarStartPlacement_" + p), p.ToString());
+        foreach (var i in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.BarStartIcon>()) Assert.True(Loc.Exists("BarStartIcon_" + i), i.ToString());
         foreach (var v in Enum.GetValues<AllAppsView>()) Assert.True(Loc.Exists("AllAppsView_" + v), v.ToString());
         foreach (var l in Loc.SupportedLanguages) Assert.True(Loc.Exists("Lang_" + l), l);
     }

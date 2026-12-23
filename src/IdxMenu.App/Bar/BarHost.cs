@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.Core.Taskbar;
@@ -47,7 +48,11 @@ internal sealed class BarHost : IDisposable
         // made them flicker; they were removed.)
         var vertical = ViewModel.IsVertical;
         Add(IslandKind.All, new BarPanel(
-            new StartIslandView { DataContext = ViewModel },
+            new StartIslandView
+            {
+                DataContext = ViewModel,
+                Visibility = s.ShowStartButton && s.StartPlacement == BarStartPlacement.Beginning ? Visibility.Visible : Visibility.Collapsed,
+            },
             new AppsIslandView { DataContext = ViewModel },
             new TrayIslandView { DataContext = ViewModel },
             vertical, s.Alignment)
@@ -78,8 +83,6 @@ internal sealed class BarHost : IDisposable
 
     public BarMonitor Monitor { get; }
     public BarViewModel ViewModel { get; }
-    /// <summary>Screen rectangle (physical pixels) of the start island, or null without one.</summary>
-    public ScreenRect? StartBounds { get; private set; }
     /// <summary>Screen rectangle of the whole bar (all islands).</summary>
     public ScreenRect BarBounds { get; private set; }
 
@@ -147,14 +150,13 @@ internal sealed class BarHost : IDisposable
         var result = BarLayout.Compute(s, monitor, 0, 0, 0); // full bar: content sizes do not matter
 
         var placed = new HashSet<IslandKind>();
-        ScreenRect? start = null, all = null;
+        ScreenRect? all = null;
         foreach (var island in result.Islands)
         {
             if (!_windows.TryGetValue(island.Kind, out var window)) continue;
             placed.Add(island.Kind);
             var rect = ToPixels(island.Bounds, scale, b);
             all = all is { } u ? Union(u, rect) : rect;
-            if (island.Kind == IslandKind.Start || (island.Kind == IslandKind.All && s.ShowStartButton)) start = rect;
             if (_hidden) rect = Offscreen(rect, s.Edge, (int)Math.Ceiling((thickness + s.Margin) * scale) + 2);
             window.Place(rect);
             WindowActivator.SetVisible(window.Handle, !_fullScreen);
@@ -162,10 +164,39 @@ internal sealed class BarHost : IDisposable
         foreach (var (kind, window) in _windows)
             if (!placed.Contains(kind)) WindowActivator.SetVisible(window.Handle, false);
 
-        StartBounds = start;
         BarBounds = all ?? default;
         _reservation?.Reserve(s.Edge, (int)Math.Round(result.Reserve * scale));
         if (Monitor.IsPrimary && all is { } bar) _bar.Shell?.SetBarPosition(s.Edge, bar);
+    }
+
+    /// <summary>
+    /// The part of the bar (physical pixels) with the Start button between the apps; null when it is not there.
+    /// </summary>
+    public ScreenRect? StartButtonBounds()
+    {
+        var button = _windows.Values.Select(FindStart).FirstOrDefault(b => b is not null);
+        if (button is null) return null;
+        var from = button.PointToScreen(new Point(0, 0));
+        var to = button.PointToScreen(new Point(button.ActualWidth, button.ActualHeight));
+        var bounds = BarBounds;
+        if (ViewModel.IsVertical) (bounds.Top, bounds.Bottom) = ((int)from.Y, (int)to.Y);
+        else (bounds.Left, bounds.Right) = ((int)from.X, (int)to.X);
+        return bounds;
+    }
+
+    private static StartIslandView? FindStart(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is StartIslandView start)
+            {
+                if (start.IsVisible && start.InApps) return start;
+                continue;
+            }
+            if (FindStart(child) is { } found) return found;
+        }
+        return null;
     }
 
     /// <summary>Pixels between maximized windows and this bar that only Windows can free (see WorkAreaReservation.Gap).</summary>

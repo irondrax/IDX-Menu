@@ -36,6 +36,13 @@
   <data name="BarFill_Solid_Desc" xml:space="preserve"><value>Opaque, in the chosen color.</value></data>
   <data name="BarFill_Transparent" xml:space="preserve"><value>Transparent</value></data>
   <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>The desktop shows through, optionally lightly tinted.</value></data>
+  <data name="BarStartIcon_Custom" xml:space="preserve"><value>Own picture</value></data>
+  <data name="BarStartIcon_Dots" xml:space="preserve"><value>Dots</value></data>
+  <data name="BarStartIcon_Idx" xml:space="preserve"><value>IDX-Menu</value></data>
+  <data name="BarStartIcon_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="BarStartIcon_WindowsPlain" xml:space="preserve"><value>Windows, plain</value></data>
+  <data name="BarStartPlacement_Beginning" xml:space="preserve"><value>Beginning of the bar</value></data>
+  <data name="BarStartPlacement_WithApps" xml:space="preserve"><value>Center, with the apps</value></data>
   <data name="Bar_AddToGroup" xml:space="preserve"><value>Add to group</value></data>
   <data name="Bar_Battery" xml:space="preserve"><value>Battery: {0} %</value></data>
   <data name="Bar_BatteryCharging" xml:space="preserve"><value>Battery: {0} % (charging)</value></data>
@@ -262,7 +269,14 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarShowTrayIcons" xml:space="preserve"><value>Show app icons in the tray</value></data>
   <data name="Set_BarSize" xml:space="preserve"><value>Bar height</value></data>
   <data name="Set_BarStart" xml:space="preserve"><value>Start button</value></data>
+  <data name="Set_BarStartIcon" xml:space="preserve"><value>Start icon</value></data>
+  <data name="Set_BarStartIcon_Choose" xml:space="preserve"><value>Own picture…</value></data>
+  <data name="Set_BarStartIcon_Desc" xml:space="preserve"><value>Choose an icon or use your own picture.</value></data>
+  <data name="Set_BarStartIcon_Files" xml:space="preserve"><value>Pictures and icons</value></data>
+  <data name="Set_BarStartIcon_Invalid" xml:space="preserve"><value>This file cannot be used as an icon. Choose a picture (PNG, ICO, JPG, BMP or GIF) up to 20 MB.</value></data>
   <data name="Set_BarStartLabel" xml:space="preserve"><value>Label next to the Start icon (optional)</value></data>
+  <data name="Set_BarStartPlacement" xml:space="preserve"><value>Position of the Start icon</value></data>
+  <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>With the apps it stands in the middle together with them. Drag it on the bar to change the order, or use the arrows in the list below.</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Tray and clock</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Behavior</value></data>
   <data name="Set_Brightness" xml:space="preserve"><value>Brightness</value></data>

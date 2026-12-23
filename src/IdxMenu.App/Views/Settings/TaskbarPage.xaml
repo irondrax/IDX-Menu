@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
     <UserControl.Resources>
         <!-- One switch row inside a card footer. -->
@@ -24,7 +25,8 @@
                                 Visibility="{Binding IsGroup, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Text="&#xE8F5;" FontFamily="{StaticResource IconFont}" />
                         </Button>
-                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding RemoveCommand}" ToolTip="{loc:Tr Btn_Remove}">
+                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding RemoveCommand}" ToolTip="{loc:Tr Btn_Remove}"
+                                Visibility="{Binding CanRemove, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" />
                         </Button>
                     </StackPanel>
@@ -119,6 +121,29 @@
             <TextBlock Text="{loc:Tr Set_BarStart}" Style="{StaticResource GroupTitle}" />
             <s:SettingCard Key="Set_BarShowStart" Glyph="&#xE8FC;">
                 <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarShowStart}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarStartPlacement" DescriptionKey="Set_BarStartPlacement_Desc" Glyph="&#xE8E3;" IsEnabled="{Binding BarShowStart}">
+                <ComboBox Width="200" ItemsSource="{Binding BarStartPlacements}" SelectedItem="{Binding BarStartPlacement}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarStartPlacement}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarStartIcon" DescriptionKey="Set_BarStartIcon_Desc" Glyph="&#xEB9F;" IsEnabled="{Binding BarShowStart}">
+                <Button Content="{loc:Tr Set_BarStartIcon_Choose}" Command="{Binding ChooseStartIconCommand}" />
+                <s:SettingCard.Footer>
+                    <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding BarStartIcons}" SelectedItem="{Binding SelectedBarStartIcon}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="84" AutomationProperties.Name="{Binding Name}">
+                                    <bar:StartIconView Kind="{Binding Icon}" File="{Binding File}" Width="32" Height="32"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Hint}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </s:SettingCard.Footer>
             </s:SettingCard>
             <s:SettingCard Key="Set_BarStartLabel" Glyph="&#xE8D2;" IsAdvanced="True" IsEnabled="{Binding BarShowStart}">
                 <TextBox Width="200" Text="{Binding BarStartLabel, UpdateSourceTrigger=LostFocus}" />

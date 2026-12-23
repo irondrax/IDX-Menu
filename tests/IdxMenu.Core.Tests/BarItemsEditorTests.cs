@@ -13,6 +13,41 @@ public class BarItemsEditorTests
     }
 
     [Fact]
+    public void StartStandsBetweenTheAppsAndMovesBothWays()
+    {
+        var (items, a, b, c) = Setup();
+        BarItemsEditor.PlaceStart(items, BarStartPlacement.WithApps);
+        var start = items[0];
+        Assert.Equal(BarItemKind.Start, start.Kind);
+
+        Assert.True(BarItemsEditor.MoveToPlaceOf(items, start.Id, b.Id));
+        Assert.Equal([a, b, start, c], items);
+        Assert.True(BarItemsEditor.MoveToPlaceOf(items, start.Id, a.Id));
+        Assert.Equal([start, a, b, c], items);
+        Assert.True(BarItemsEditor.MoveToPlaceOf(items, start.Id, c.Id));
+        BarItemsEditor.PlaceStart(items, BarStartPlacement.WithApps); // keeps the place
+        Assert.Equal([a, b, c, start], items);
+
+        BarItemsEditor.PlaceStart(items, BarStartPlacement.Beginning);
+        Assert.Equal([a, b, c], items);
+    }
+
+    [Fact]
+    public void StartNeverGetsIntoAGroup()
+    {
+        var (items, a, b, c) = Setup();
+        var group = BarItemsEditor.CreateGroup(items, b.Id, "G", null)!;
+        BarItemsEditor.PlaceStart(items, BarStartPlacement.WithApps);
+        var start = items[0];
+        Assert.False(BarItemsEditor.MoveToGroup(items, start.Id, group.Id));
+        Assert.Null(BarItemsEditor.CreateGroup(items, start.Id, "S", null));
+        Assert.True(BarItemsEditor.MoveToPlaceOf(items, start.Id, b.Id)); // an app in the group: next to the group
+        Assert.Equal([a, group, start, c], items);
+        Assert.True(BarItemsEditor.Move(items, start.Id, b.Id));
+        Assert.Equal([a, start, group, c], items);
+    }
+
+    [Fact]
     public void PinDoesNotDuplicate()
     {
         var (items, a, _, _) = Setup();

@@ -11,6 +11,9 @@ public partial class StartIslandView : UserControl
         InitializeComponent();
     }
 
+    /// <summary>Stands between the apps instead of at the beginning of the bar.</summary>
+    public bool InApps { get; set; }
+
     private void OnClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is BarViewModel vm) vm.Bar.StartClicked();

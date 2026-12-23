@@ -8,6 +8,15 @@ public class BarModelTests
         new(h, "Window " + h, appId, exe, monitor, active);
 
     [Fact]
+    public void StartButtonStandsAtItsItem()
+    {
+        var items = new[] { BarItem.ForApp("a", null), new BarItem { Kind = BarItemKind.Start }, BarItem.ForApp("b", null) };
+        var shown = BarModel.Build(items, [Win(1, appId: "c")], groupWindows: true, showStart: true);
+        Assert.Equal([BarEntryKind.App, BarEntryKind.Start, BarEntryKind.App, BarEntryKind.App], shown.Select(e => e.Kind));
+        Assert.DoesNotContain(BarModel.Build(items, [], groupWindows: true), e => e.Kind == BarEntryKind.Start);
+    }
+
+    [Fact]
     public void PinsComeFirstAndCollectTheirWindows()
     {
         var edge = BarItem.ForApp("MSEdge", @"C:\Program Files\Edge\msedge.exe", "Edge");

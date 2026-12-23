@@ -9,7 +9,7 @@ using IdxMenu.Core.Taskbar.Bar;
 
 namespace IdxMenu.App.Bar;
 
-/// <summary>One app button or a named group pill on the IDX bar.</summary>
+/// <summary>One app button, a named group pill or the Start button between the apps on the IDX bar.</summary>
 public sealed partial class BarButtonViewModel : ObservableObject
 {
     private readonly BarController _bar;
@@ -30,7 +30,8 @@ public sealed partial class BarButtonViewModel : ObservableObject
     public BarButtonViewModel? Group { get; }
 
     public bool IsGroup => Entry.Kind == BarEntryKind.Group;
-    public bool IsApp => !IsGroup;
+    public bool IsApp => Entry.Kind == BarEntryKind.App;
+    public bool IsStart => Entry.Kind == BarEntryKind.Start;
     public bool IsPinned => Entry.IsPinned;
     public bool InGroup => Group is not null;
     public BarItem? Pin => Entry.Pin;
@@ -65,9 +66,12 @@ public sealed partial class BarButtonViewModel : ObservableObject
     public void Update(BarEntry entry)
     {
         Entry = entry;
-        Title = entry.Kind == BarEntryKind.Group
-            ? entry.Pin?.Title ?? Loc.Get("Default_GroupName")
-            : _bar.TitleOf(entry);
+        Title = entry.Kind switch
+        {
+            BarEntryKind.Group => entry.Pin?.Title ?? Loc.Get("Default_GroupName"),
+            BarEntryKind.Start => Loc.Get("Bar_Start"),
+            _ => _bar.TitleOf(entry),
+        };
         IsRunning = entry.IsRunning;
         IsActive = entry.IsActive;
         IsFlashing = entry.Windows.Any(w => w.IsFlashing) || entry.Children.Any(c => c.Windows.Any(w => w.IsFlashing));
@@ -80,7 +84,7 @@ public sealed partial class BarButtonViewModel : ObservableObject
             GroupBackground = Frozen(new SolidColorBrush(Color.FromArgb(0x33, color.R, color.G, color.B)));
             SyncChildren(entry.Children);
         }
-        else
+        else if (IsApp)
         {
             LoadIcon(entry);
         }

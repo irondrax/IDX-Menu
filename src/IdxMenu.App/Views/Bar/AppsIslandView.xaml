@@ -146,7 +146,13 @@
             </Border>
         </DataTemplate>
 
-        <bar:BarItemTemplateSelector x:Key="BarItemSelector" App="{StaticResource BarApp}" Group="{StaticResource BarGroup}" />
+        <!-- The Start button between the apps; its data is that of the whole bar. -->
+        <DataTemplate x:Key="BarStart">
+            <bar:StartIslandView InApps="True" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+        </DataTemplate>
+
+        <bar:BarItemTemplateSelector x:Key="BarItemSelector" App="{StaticResource BarApp}" Group="{StaticResource BarGroup}"
+                                     Start="{StaticResource BarStart}" />
     </UserControl.Resources>
 
     <ItemsControl x:Name="Items" ItemsSource="{Binding Items}" ItemTemplateSelector="{StaticResource BarItemSelector}"

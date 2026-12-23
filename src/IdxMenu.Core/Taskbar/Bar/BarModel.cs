@@ -11,7 +11,7 @@ public sealed record RunningWindow(
     bool IsMinimized = false,
     bool IsFlashing = false);
 
-public enum BarEntryKind { App, Group }
+public enum BarEntryKind { App, Group, Start }
 
 /// <summary>One button (app) or group pill on the bar, with the windows that belong to it.</summary>
 public sealed record BarEntry(
@@ -33,7 +33,8 @@ public sealed record BarEntry(
 /// </summary>
 public static class BarModel
 {
-    public static IReadOnlyList<BarEntry> Build(IReadOnlyList<BarItem> items, IReadOnlyList<RunningWindow> windows, bool groupWindows)
+    /// <param name="showStart">The Start button stands between the apps (at its <see cref="BarItemKind.Start"/> item).</param>
+    public static IReadOnlyList<BarEntry> Build(IReadOnlyList<BarItem> items, IReadOnlyList<RunningWindow> windows, bool groupWindows, bool showStart = false)
     {
         var remaining = windows.ToList();
         var result = new List<BarEntry>();
@@ -47,6 +48,10 @@ public static class BarModel
                     .Select(c => PinEntry(c, remaining))
                     .ToList();
                 result.Add(new BarEntry("group:" + item.Id, BarEntryKind.Group, item, Array.Empty<RunningWindow>(), children));
+            }
+            else if (item.Kind == BarItemKind.Start)
+            {
+                if (showStart) result.Add(new BarEntry("start", BarEntryKind.Start, item, Array.Empty<RunningWindow>(), Array.Empty<BarEntry>()));
             }
             else
             {

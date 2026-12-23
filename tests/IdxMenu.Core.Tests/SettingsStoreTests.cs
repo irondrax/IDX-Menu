@@ -110,6 +110,29 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void SanitizesTheStartButton()
+    {
+        var s = new AppSettings();
+        var bar = s.Taskbar.Bar;
+        bar.StartPlacement = IdxMenu.Core.Taskbar.Bar.BarStartPlacement.WithApps;
+        bar.StartIcon = IdxMenu.Core.Taskbar.Bar.BarStartIcon.Custom; // without a picture
+        IdxMenu.Core.Taskbar.Bar.BarItem Start() => new() { Kind = IdxMenu.Core.Taskbar.Bar.BarItemKind.Start };
+        var app = IdxMenu.Core.Taskbar.Bar.BarItem.ForApp("a", null, "A");
+        bar.Items = [IdxMenu.Core.Taskbar.Bar.BarItem.Group("G", null, [Start(), app]), Start(), Start()];
+        SettingsStore.Sanitize(s);
+        Assert.Equal(IdxMenu.Core.Taskbar.Bar.BarStartIcon.Idx, bar.StartIcon);
+        Assert.Equal(2, bar.Items.Count);
+        Assert.Equal([app], bar.Items[0].Children!);
+        Assert.Equal(IdxMenu.Core.Taskbar.Bar.BarItemKind.Start, bar.Items[1].Kind);
+
+        bar.StartIconFile = @"..\..\secret.png";
+        bar.StartIcon = IdxMenu.Core.Taskbar.Bar.BarStartIcon.Custom;
+        SettingsStore.Sanitize(s);
+        Assert.Equal("secret.png", bar.StartIconFile);
+        Assert.Equal(IdxMenu.Core.Taskbar.Bar.BarStartIcon.Custom, bar.StartIcon);
+    }
+
+    [Fact]
     public void SanitizesTheBar()
     {
         var s = new AppSettings();
