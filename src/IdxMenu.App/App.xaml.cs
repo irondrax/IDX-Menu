@@ -37,6 +37,7 @@ public partial class App : Application
     private AppSettings _settings = null!;
     private AppServices _services = null!;
     private StaWorker _shellWorker = null!;
+    private StaWorker _recentWorker = null!;
     private ShellMessageWindow _messageWindow = null!;
     private TrayIcon? _tray;
     private InputHook? _hook;
@@ -107,6 +108,7 @@ public partial class App : Application
         theme.Apply(_settings);
 
         _shellWorker = new StaWorker("IDX shell worker");
+        _recentWorker = new StaWorker("IDX recent files");
         var usage = new UsageStore(Path.Combine(SettingsStore.DefaultDirectory, "usage.json"));
         var catalog = new AppCatalog(new WindowsAppIndexer(_shellWorker),
             Path.Combine(SettingsStore.CacheDirectory, "apps.json"), () => _settings);
@@ -133,7 +135,8 @@ public partial class App : Application
             Usage = usage,
             Icons = new IconCache(),
             Search = search,
-            Recent = new RecentFiles(_shellWorker),
+            // Not on the shell worker: it is busy for seconds while the apps are indexed.
+            Recent = new RecentFiles(_recentWorker),
             Theme = theme,
             SaveSettings = ScheduleSave,
             OpenSettings = ShowSettings,
@@ -155,6 +158,8 @@ public partial class App : Application
             _taskbar.SetStartMenuOpen(true, handle);
             _bar?.SetStartMenuOpen(handle);
         };
+
+        _menuWindow.Deactivated += (_, _) => HideUnusedPreview();
 
         _messageWindow = new ShellMessageWindow();
         _messageWindow.SettingsChanged += OnSystemSettingsChanged;
@@ -272,14 +277,6 @@ public partial class App : Application
         if (_settings.Pins.Count == 0)
             _settings.Pins.AddRange(found.Select(PinEntry.ForApp));
 
-        if (_settings.TileGroups.Count == 0 && found.Count > 0)
-        {
-            var group = new TileGroup { Title = Loc.Get("Menu_Pinned") };
-            for (var i = 0; i < Math.Min(6, found.Count); i++)
-                group.Tiles.Add(new TileEntry { Target = found[i], Size = i == 0 ? TileSize.Wide : TileSize.Medium });
-            _settings.TileGroups.Add(group);
-        }
-
         _settings.FirstRun = false;
         SaveNow();
         _menu.Rebuild();
@@ -391,10 +388,12 @@ public partial class App : Application
             _settingsWindow.Closed += (_, _) =>
             {
                 _settingsWindow = null;
+                if (_menuWindow.IsPreview) _menuWindow.HideMenu();
                 _bar?.SetSettingsOpen(false);
                 SaveNow();
                 ScheduleTrim();
             };
+            ConnectPreview(_settingsWindow);
             _settingsWindow.Show();
             _bar?.SetSettingsOpen(true);
         }
@@ -406,7 +405,43 @@ public partial class App : Application
         _settingsWindow.Activate();
     }
 
-    public void ShowMenuPreview() => _menuWindow.ShowMenu(MenuTrigger.Preview);
+    /// <summary>Shows the menu beside the settings, or like the Win key when there is no room for both.</summary>
+    public void ShowMenuPreview()
+    {
+        if (_settingsWindow is null || !_menuWindow.ShowPreview(_settingsWindow)) _menuWindow.ShowMenu(MenuTrigger.Preview);
+    }
+
+    /// <summary>
+    /// The pages "Start menu" and "Menu look" change nothing in the settings window itself, so the menu is shown
+    /// beside it – as long as one of the two windows is in use.
+    /// </summary>
+    private void ConnectPreview(SettingsWindow window)
+    {
+        if (window.DataContext is not SettingsViewModel vm) return;
+        bool Wanted() => vm.Page is SettingsPage.StartMenu or SettingsPage.Appearance;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(SettingsViewModel.Page)) return;
+            if (Wanted()) _menuWindow.ShowPreview(window);
+            else if (_menuWindow.IsPreview) _menuWindow.HideMenu();
+        };
+        window.Activated += (_, _) => { if (Wanted()) Dispatcher.BeginInvoke(() => { if (window.IsActive) _menuWindow.ShowPreview(window); }); };
+        window.Deactivated += (_, _) => HideUnusedPreview();
+        window.LocationChanged += (_, _) => Follow();
+        window.SizeChanged += (_, _) => Follow();
+
+        void Follow()
+        {
+            if (_menuWindow.IsPreview) _menuWindow.FollowOwner();
+            else if (Wanted() && window.IsActive) _menuWindow.ShowPreview(window, mayMove: false);
+        }
+    }
+
+    /// <summary>The menu stays on top of everything, so the preview goes when another app is used.</summary>
+    private void HideUnusedPreview() => Dispatcher.BeginInvoke(() =>
+    {
+        if (_menuWindow.IsPreview && !_menuWindow.IsActive && _settingsWindow is not { IsActive: true }) _menuWindow.HideMenu();
+    }, DispatcherPriority.Input);
 
     public void ReloadApps() => _ = RefreshCatalogAsync();
 
@@ -503,6 +538,7 @@ public partial class App : Application
         _taskbar.Dispose();
         _services?.Icons.Dispose();
         _shellWorker?.Dispose();
+        _recentWorker?.Dispose();
         _showSettingsSignal?.Dispose();
         _singleInstance?.Dispose();
         base.OnExit(e);

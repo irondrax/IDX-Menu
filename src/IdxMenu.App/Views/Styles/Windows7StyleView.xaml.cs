@@ -12,6 +12,5 @@ public partial class Windows7StyleView : UserControl, IMenuView
     }
 
     public TextBox? SearchBox => Search;
-    public bool IsFullScreen => false;
     public Size PreferredSize(AppSettings settings) => new(560, 640);
 }

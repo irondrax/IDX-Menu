@@ -1,7 +1,7 @@
 # IDX-Menu
 
 Ein schlanker, stark anpassbarer Ersatz für das Startmenü von **Windows 11** – inspiriert von
-Stardock Start11 v3 und KDE Plasma (Kickoff, Application Dashboard, KRunner).
+Stardock Start11 v3 und KDE Plasma (Kickoff, KRunner).
 Dazu kommen eine anpassbare Windows-Taskleiste à la TranslucentTB und die **IDX-Leiste** – eine eigene
 Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
 
@@ -13,19 +13,17 @@ Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
 - **Ersetzt das Original-Startmenü**: Die Win-Taste, ein Klick auf den Startknopf und Strg+Esc öffnen IDX-Menu.
   Tastenkombinationen wie Win+E oder Win+R funktionieren weiterhin. **Umschalt+Win** (einstellbar) oder der
   Eintrag im Tray-Menü öffnen das Original.
-- **Sechs Menü-Stile**, live umschaltbar:
+- **Vier Menü-Stile**, live umschaltbar:
   | Stil | Beschreibung |
   |---|---|
   | Windows 11 (aktuell) | Wie das neue Startmenü: eine scrollbare Seite mit Angeheftet, Empfohlen und „Alle“ als Kategorien, Raster oder Liste |
   | Modern | Windows 11, verbessert: Pin-Seiten, Ordner, „Alle Apps“, Empfohlen/zuletzt verwendet |
-  | Windows 10 | App-Liste links, frei anordenbare Kachelgruppen (klein/mittel/breit/groß) |
   | Windows 7 | Zweispaltig: Programme + „Alle Programme“-Baum, rechts Orte und Systemlinks |
   | KDE Kickoff | Kategorien-Seitenleiste, Favoriten, Orte-Tab, Fußleiste mit Benutzer und Energie |
-  | KDE Application Dashboard | Vollbild mit großer Suche und Kategorien |
 - **Suche wie KRunner**: Fuzzy-Suche über Apps, Windows-Einstellungsseiten und Systemsteuerung,
   Rechner (`=2*21` oder einfach `2*21`), Befehle (`>ipconfig`), Pfade und URLs, Websuche.
   Komplett per Tastatur bedienbar (Pfeiltasten, Enter, Esc).
-- **Pins, Ordner & Kacheln** per Drag & Drop sortieren, Kontextmenü mit „Als Administrator ausführen“,
+- **Pins und Ordner** per Drag & Drop sortieren, Kontextmenü mit „Als Administrator ausführen“,
   „Dateispeicherort öffnen“, „Deinstallieren“, „Ausblenden“.
 - **Aussehen**: Hell/Dunkel/System, **Glas**, Acryl, Mica, Blur oder Vollton, Deckkraft, Akzentfarbe
   (System oder eigene), Eckenradius, Icon-/Schrift-/Menügröße, Position (folgt Taskleiste, links, zentriert).
@@ -46,15 +44,15 @@ Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
     auch im Startmenü
   - Die Windows-Taskleiste kommt beim Beenden – auch nach einem Absturz – automatisch zurück
 - **Einstellungen für alle**: Vorlagen mit Vorschau („Windows 11“, „Glas“, „Dunkle Leiste“, „Klassisch 7“,
-  „Kacheln 10“, „KDE Plasma“, „Minimal“), verständliche Karten mit Erklärung, einfache Ansicht mit
+  „KDE Plasma“, „Minimal“), verständliche Karten mit Erklärung, einfache Ansicht mit
   Schalter „Erweiterte Optionen anzeigen“, Suche in den Einstellungen, Farbfelder statt Hex-Codes und
   „Standard wiederherstellen“ je Seite.
 - **Taskleiste wie TranslucentTB**: durchsichtig, Weichzeichner, Acryl oder deckend – mit eigener Farbe und
   Deckkraft, getrennt nach Situation: Desktop, sichtbares Fenster, maximiertes Fenster, Startmenü, Windows-Suche
   und Aufgabenansicht offen. Auf Wunsch je Monitor, optional ohne die Linie am oberen Rand.
 - **Mehrsprachig**: Deutsch und Englisch (automatisch nach Windows-Sprache oder fest).
-- **Sparsam**: Icons werden erst bei Bedarf und in Zielgröße geladen, nach Inaktivität wird der
-  Arbeitsspeicher getrimmt; kein Polling im Hintergrund.
+- **Sparsam**: Icons werden erst bei Bedarf und in Zielgröße geladen, nach Inaktivität werden
+  nicht mehr benötigte Icons freigegeben; kein Polling im Hintergrund.
 
 ## Systemvoraussetzungen
 
@@ -128,7 +126,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Win-Taste öffnet/schließt IDX-Menu; Win+E, Win+R, Win+D funktionieren unverändert
 - [ ] Umschalt+Win und Tray → „Windows-Startmenü öffnen“ öffnen das Original
 - [ ] Klick auf den Startknopf (zentriert und links ausgerichtete Taskleiste, zweiter Monitor)
-- [ ] Alle sechs Stile in den Einstellungen umschalten, Vorschau-Knopf
+- [ ] Alle vier Stile in den Einstellungen umschalten, Vorschau-Knopf
 - [ ] Stil „Windows 11 (aktuell)“: Angeheftet „Alle anzeigen“, Empfohlen aus/an, Alle als Kategorie/Raster/Liste,
       Kategorie öffnen und mit Esc schließen
 - [ ] Suche: App-Name, Tippfehler/Abkürzung (z. B. „vsc“), `=5*7`, `>cmd`, „Bluetooth“ (Einstellungsseite)
@@ -178,7 +176,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 |---|---|
 | `src/IdxMenu.Core` | Plattformunabhängig: Modelle, Einstellungen, Suche, Kategorien, Lokalisierung |
 | `src/IdxMenu.Platform` | Windows-Interop: Hooks, App-Index, Icons, Start/Power, DWM-Effekte, Tray, IDX-Leiste (AppBar, Vorschau, Systemstatus) |
-| `src/IdxMenu.App` | WPF-Oberfläche: Menüfenster, sechs Stile, IDX-Leiste, Einstellungen |
+| `src/IdxMenu.App` | WPF-Oberfläche: Menüfenster, vier Stile, IDX-Leiste, Einstellungen |
 | `src/IdxMenu.TaskbarTap` | Native Explorer-Erweiterung (C++/WinRT) für den Taskleistenhintergrund |
 | `tests/IdxMenu.Core.Tests` | xUnit-Tests für den Core |
 | `tests/IdxMenu.App.Tests` | Lädt jede Seite und Ansicht der Oberfläche einmal (nur unter Windows, läuft in der CI) |

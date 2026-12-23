@@ -174,7 +174,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     public int PinnedRows { get => S.Layout.PinnedRows; set => Set(value, s => s.Layout.PinnedRows, (s, v) => s.Layout.PinnedRows = v); }
     public int RecentCount { get => S.Layout.RecentCount; set => Set(value, s => s.Layout.RecentCount, (s, v) => s.Layout.RecentCount = v); }
     public int MostUsedCount { get => S.Layout.MostUsedCount; set => Set(value, s => s.Layout.MostUsedCount, (s, v) => s.Layout.MostUsedCount = v); }
-    public int DashboardIconSize { get => S.Layout.DashboardIconSize; set => Set(value, s => s.Layout.DashboardIconSize, (s, v) => s.Layout.DashboardIconSize = v); }
     public bool ShowRecommended { get => S.Layout.ShowRecommended; set => Set(value, s => s.Layout.ShowRecommended, (s, v) => s.Layout.ShowRecommended = v); }
     public AllAppsView AllAppsView { get => S.Layout.AllAppsView; set => Set(value, s => s.Layout.AllAppsView, (s, v) => s.Layout.AllAppsView = v); }
 
@@ -189,12 +188,16 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>A solid background covers everything, the strength of the tint has no effect then.</summary>
+    public bool IsTintUsed => S.Appearance.Backdrop != BackdropKind.Solid;
+
     public BackdropKind Backdrop
     {
         get => S.Appearance.Backdrop;
         set
         {
             Set(value, s => s.Appearance.Backdrop, (s, v) => s.Appearance.Backdrop = v, rebuild: false);
+            OnPropertyChanged(nameof(IsTintUsed));
             MaterialChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -390,7 +393,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void ResetPins()
     {
         S.Pins.Clear();
-        S.TileGroups.Clear();
         S.FirstRun = true;
         _app.OnSettingsChanged();
         _app.ReloadApps(); // re-applies the default pins once the index is ready
@@ -508,7 +510,6 @@ public sealed partial class PresetItem : ObservableObject
     };
     public bool IsGlass => Preset.Backdrop == BackdropKind.Glass;
     public bool TwoColumns => Preset.Style is MenuStyle.Windows7 or MenuStyle.Kickoff;
-    public bool HasTiles => Preset.Style == MenuStyle.Windows10;
 
     [RelayCommand] private void Apply() => _owner.ApplyPreset(Preset);
 

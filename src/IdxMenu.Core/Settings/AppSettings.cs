@@ -25,8 +25,6 @@ public sealed class AppSettings
     /// <summary>Pinned items / favorites shared by all menu styles.</summary>
     public List<PinEntry> Pins { get; set; } = new();
 
-    /// <summary>Windows 10 style tile groups.</summary>
-    public List<TileGroup> TileGroups { get; set; } = new();
 
     public List<QuickLinkSetting> QuickLinks { get; set; } = Models.QuickLinks.Defaults();
 
@@ -149,8 +147,6 @@ public sealed class LayoutSettings
     /// <summary>Number of most used apps shown (Windows 7 / Kickoff).</summary>
     public int MostUsedCount { get; set; } = 8;
 
-    /// <summary>Dashboard: icon size of the full screen grid.</summary>
-    public int DashboardIconSize { get; set; } = 64;
 
     /// <summary>Windows 11 (current) style: how the "All" section shows the apps.</summary>
     public AllAppsView AllAppsView { get; set; } = AllAppsView.Category;

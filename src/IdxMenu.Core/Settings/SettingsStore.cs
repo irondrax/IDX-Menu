@@ -120,7 +120,6 @@ public sealed class SettingsStore
         s.Layout ??= new LayoutSettings();
         s.Taskbar ??= new TaskbarSettings();
         s.Pins ??= new List<PinEntry>();
-        s.TileGroups ??= new List<TileGroup>();
         s.CategoryOverrides ??= new Dictionary<string, AppCategory>();
         s.HiddenApps ??= new HashSet<string>();
         if (string.IsNullOrWhiteSpace(s.Language)) s.Language = "auto";
@@ -140,7 +139,6 @@ public sealed class SettingsStore
         l.PinnedRows = Math.Clamp(l.PinnedRows, 1, 8);
         l.RecentCount = Math.Clamp(l.RecentCount, 0, 20);
         l.MostUsedCount = Math.Clamp(l.MostUsedCount, 0, 20);
-        l.DashboardIconSize = Math.Clamp(l.DashboardIconSize, 32, 128);
 
         s.Search.MaxResults = Math.Clamp(s.Search.MaxResults, 3, 50);
         if (string.IsNullOrWhiteSpace(s.Search.WebSearchUrl) || !s.Search.WebSearchUrl.Contains("{0}"))
@@ -168,8 +166,6 @@ public sealed class SettingsStore
             if (seen.Add(def.Kind)) s.QuickLinks.Add(def);
 
         RemoveInvalidPins(s.Pins, depth: 0);
-        foreach (var g in s.TileGroups) g.Tiles ??= new List<TileEntry>();
-        s.TileGroups.RemoveAll(g => g is null);
     }
 
     private static void RemoveInvalidPins(List<PinEntry> pins, int depth)

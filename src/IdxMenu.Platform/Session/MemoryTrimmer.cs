@@ -1,20 +1,15 @@
 using System.Diagnostics;
-using System.Runtime;
-using IdxMenu.Platform.Interop;
 
 namespace IdxMenu.Platform.Session;
 
-/// <summary>Gives unused memory back to Windows while the menu is idle.</summary>
+/// <summary>Frees memory that is no longer used while the menu is idle.</summary>
 public static class MemoryTrimmer
 {
-    public static void Trim()
-    {
-        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
-        GC.WaitForPendingFinalizers();
-        using var process = Process.GetCurrentProcess();
-        NativeMethods.EmptyWorkingSet(process.Handle);
-    }
+    /// <summary>
+    /// Collects in the background. The working set is left alone on purpose: emptying it makes the number in Task
+    /// Manager small, but Windows may then have to read the whole menu back from disk at the next open.
+    /// </summary>
+    public static void Trim() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Optimized, blocking: false);
 
     /// <summary>Private working set in MB (what Task Manager shows as "Memory").</summary>
     public static double CurrentMegabytes()

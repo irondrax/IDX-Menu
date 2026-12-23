@@ -80,13 +80,10 @@ public sealed class ThemeManager
         Set(r, "Input.Background", WithAlpha(darkSurface ? Colors.Black : Colors.White, darkSurface ? 0.28 : 0.80));
         Set(r, "Divider", WithAlpha(overlayBase, darkSurface ? 0.10 : 0.10));
         Set(r, "Overlay.Background", WithAlpha(darkSurface ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Color.FromRgb(0xF9, 0xF9, 0xF9), 0.97));
-        Set(r, "Dashboard.Background", WithAlpha(darkSurface ? Colors.Black : Colors.White, Math.Max(0.35, tintAlpha * 0.8)));
         Set(r, "Accent", accentFill);
         Set(r, "Accent.Base", accentBase);
         Set(r, "Accent.Foreground", onAccent);
         Set(r, "Accent.Subtle", WithAlpha(accentFill, 0.18));
-        Set(r, "Tile.Background", WithAlpha(accentBase, darkSurface ? 0.55 : 0.75));
-        Set(r, "Tile.Foreground", Colors.White);
         Set(r, "Scroll.Thumb", WithAlpha(overlayBase, 0.35));
 
         // Glass layers (edge light, sheen); collapsed for every other material.
@@ -118,7 +115,6 @@ public sealed class ThemeManager
         r["Font.Huge"] = 28.0 * f;
         r["Icon.Small"] = (double)a.IconSize;
         r["Icon.Grid"] = (double)a.GridIconSize;
-        r["Icon.Huge"] = (double)settings.Layout.DashboardIconSize;
 
         Changed?.Invoke(this, EventArgs.Empty);
     }

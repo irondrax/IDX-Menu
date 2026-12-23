@@ -22,19 +22,3 @@ public sealed class PinEntry
     public static PinEntry Folder(string title, IEnumerable<PinEntry>? children = null) =>
         new() { Title = title, Children = children?.ToList() ?? new List<PinEntry>() };
 }
-
-/// <summary>A tile inside a Windows 10 style tile group.</summary>
-public sealed class TileEntry
-{
-    public required string Target { get; set; }
-    public TileSize Size { get; set; } = TileSize.Medium;
-    /// <summary>Optional custom background color (#AARRGGBB). Null = accent color.</summary>
-    public string? Color { get; set; }
-}
-
-/// <summary>A named group of tiles (Windows 10 style).</summary>
-public sealed class TileGroup
-{
-    public string Title { get; set; } = string.Empty;
-    public List<TileEntry> Tiles { get; set; } = new();
-}

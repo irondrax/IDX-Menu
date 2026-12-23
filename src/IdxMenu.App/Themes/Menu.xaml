@@ -31,13 +31,10 @@
     <SolidColorBrush x:Key="Input.Background" Color="#47000000" />
     <SolidColorBrush x:Key="Divider" Color="#1AFFFFFF" />
     <SolidColorBrush x:Key="Overlay.Background" Color="#F72B2B2B" />
-    <SolidColorBrush x:Key="Dashboard.Background" Color="#99000000" />
     <SolidColorBrush x:Key="Accent" Color="#4CC2FF" />
     <SolidColorBrush x:Key="Accent.Base" Color="#0078D4" />
     <SolidColorBrush x:Key="Accent.Foreground" Color="Black" />
     <SolidColorBrush x:Key="Accent.Subtle" Color="#2E4CC2FF" />
-    <SolidColorBrush x:Key="Tile.Background" Color="#8C0078D4" />
-    <SolidColorBrush x:Key="Tile.Foreground" Color="White" />
     <SolidColorBrush x:Key="Scroll.Thumb" Color="#59FFFFFF" />
     <CornerRadius x:Key="Menu.CornerRadius">8</CornerRadius>
     <CornerRadius x:Key="Item.CornerRadius">6</CornerRadius>
@@ -49,7 +46,6 @@
     <sys:Double x:Key="Font.Huge">28</sys:Double>
     <sys:Double x:Key="Icon.Small">24</sys:Double>
     <sys:Double x:Key="Icon.Grid">32</sys:Double>
-    <sys:Double x:Key="Icon.Huge">64</sys:Double>
 
     <!-- Glass material layers (ThemeManager fills the brushes; collapsed unless the backdrop is Glass). -->
     <Visibility x:Key="Glass.Visibility">Collapsed</Visibility>

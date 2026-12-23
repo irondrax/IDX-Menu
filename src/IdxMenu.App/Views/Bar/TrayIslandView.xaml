@@ -12,8 +12,28 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <!-- The status symbols fill their cells, the button adds nothing around them. -->
+        <Style x:Key="StatusButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
+            <Setter Property="Padding" Value="4,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="OverflowButton" TargetType="ToggleButton" BasedOn="{StaticResource BarButton}">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="{Binding ButtonSize}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                    <Setter Property="Height" Value="32" />
+                    <Setter Property="Margin" Value="0" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <DataTemplate x:Key="TrayIcon">
-            <Border Background="Transparent" Width="28" Height="32" ToolTip="{Binding Title}"
+            <Border Background="Transparent" Style="{StaticResource TrayCell}" ToolTip="{Binding Title}"
                     MouseEnter="OnIconEnter" MouseLeave="OnIconLeave" MouseMove="OnIconMove"
                     MouseDown="OnIconDown" MouseUp="OnIconUp">
                 <Image Source="{Binding Icon}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
@@ -23,7 +43,7 @@
 
     <StackPanel x:Name="Panel" Orientation="{Binding Orientation}">
         <!-- Hidden icons -->
-        <ToggleButton x:Name="Overflow" Style="{StaticResource BarButton}" Width="28" Height="{Binding ButtonSize}"
+        <ToggleButton x:Name="Overflow" Style="{StaticResource OverflowButton}"
                       ToolTip="{loc:Tr Bar_HiddenIcons}"
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
             <TextBlock Text="&#xE70E;" Style="{StaticResource Glyph}" FontSize="11" />
@@ -57,14 +77,23 @@
         </ItemsControl>
 
         <!-- Network, volume, battery → quick settings -->
-        <Button Style="{StaticResource TrayTextButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
+        <Button Style="{StaticResource StatusButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
                 ToolTip="{loc:Tr Bar_QuickSettings}"
                 Visibility="{Binding Tray.ShowSystemIcons, Converter={StaticResource BoolToVisibility}}">
             <StackPanel Orientation="{Binding Orientation}">
-                <TextBlock Text="{Binding Tray.NetworkGlyph}" Style="{StaticResource BarGlyph}" />
-                <TextBlock Text="{Binding Tray.VolumeGlyph}" Style="{StaticResource BarGlyph}" />
-                <TextBlock Text="{Binding Tray.BatteryGlyph}" Style="{StaticResource BarGlyph}" ToolTip="{Binding Tray.BatteryText}"
-                           Visibility="{Binding Tray.HasBattery, Converter={StaticResource BoolToVisibility}}" />
+                <Grid Style="{StaticResource TrayCell}">
+                    <TextBlock Text="{Binding Tray.NetworkGlyph}" Style="{StaticResource BarGlyph}" />
+                </Grid>
+                <Grid Style="{StaticResource TrayCell}">
+                    <!-- At low volume the glyph has fewer waves and looks shifted to the left: show all of them faintly behind. -->
+                    <TextBlock Text="&#xE995;" Style="{StaticResource BarGlyph}" Opacity="0.35"
+                               Visibility="{Binding Tray.IsVolumePartial, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding Tray.VolumeGlyph}" Style="{StaticResource BarGlyph}" />
+                </Grid>
+                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.BatteryText}"
+                      Visibility="{Binding Tray.HasBattery, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding Tray.BatteryGlyph}" Style="{StaticResource BarGlyph}" />
+                </Grid>
             </StackPanel>
         </Button>
 

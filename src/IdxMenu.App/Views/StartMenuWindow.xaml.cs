@@ -4,10 +4,12 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using IdxMenu.App.Services;
 using IdxMenu.App.ViewModels;
 using IdxMenu.App.Views.Styles;
 using IdxMenu.Core.Models;
+using IdxMenu.Core.Settings;
 using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Views;
@@ -29,6 +31,9 @@ public partial class StartMenuWindow : Window
     private MenuStyle _viewStyle;
     private TaskbarEdge _edge = TaskbarEdge.Bottom;
     private DateTime _hiddenAt;
+    private readonly DispatcherTimer _refresh;
+    private bool _viewOutdated;
+    private Window? _previewOwner;
 
     public StartMenuWindow(StartMenuViewModel vm, AppServices services)
     {
@@ -41,6 +46,17 @@ public partial class StartMenuWindow : Window
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewTextInput += OnPreviewTextInput;
         DpiChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(PositionWindow); };
+
+        _refresh = new DispatcherTimer(DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromMilliseconds(150) };
+        _refresh.Tick += (_, _) => { _refresh.Stop(); RefreshView(); };
+
+        // The app list changed (raised at the end of a rebuild): lay the menu out again before it is needed.
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(StartMenuViewModel.IsLoading)) return;
+            _refresh.Stop();
+            _refresh.Start();
+        };
 
         // Create the native window now (hidden) so the first open is as fast as every other one.
         _hwnd = new WindowInteropHelper(this).EnsureHandle();
@@ -66,26 +82,97 @@ public partial class StartMenuWindow : Window
         ApplyAppearance();
     }
 
-    /// <summary>Re-applies material/colors and drops the view so layout changes take effect.</summary>
+    /// <summary>Re-applies material/colors and builds the view again (shortly after) so layout changes take effect.</summary>
     public void ApplyAppearance()
     {
         if (_hwnd == IntPtr.Zero) return;
         var a = _services.Settings.Appearance;
         Backdrop.Apply(_hwnd, a.Backdrop, _services.Theme.IsDark, a.CornerRadius, a.ShowBorder ? _services.Theme.AccentRgb : null);
 
-        // Recreate the view lazily (or immediately when visible, for the live preview).
-        _view = null;
-        Host.Content = null;
+        // Not on every step of a slider: the old view stays until the changes pause for a moment.
+        _viewOutdated = true;
+        _refresh.Stop();
+        _refresh.Start();
+    }
+
+    /// <summary>
+    /// Builds an outdated view while nobody waits for it. When hidden it is also laid out once, which loads its
+    /// templates and icons – otherwise the first open after a start or a change takes several times as long.
+    /// </summary>
+    private void RefreshView()
+    {
+        EnsureView();
         if (IsVisible)
         {
-            EnsureView();
             PositionWindow();
+            return;
         }
+        var size = _view!.PreferredSize(_services.Settings);
+        Root.Measure(size);
+        Root.Arrange(new Rect(size));
+        Root.UpdateLayout();
+    }
+
+    /// <summary>The menu is shown beside the settings window and follows every change.</summary>
+    public bool IsPreview => _previewOwner is not null && IsVisible;
+
+    /// <summary>
+    /// Shows the menu beside <paramref name="owner"/> without taking the focus. It stays open while settings are
+    /// changed. Returns false when there is no room for both.
+    /// </summary>
+    public bool ShowPreview(Window owner, bool mayMove = true)
+    {
+        if (IsPreview) return true;
+        HideMenu();
+        EnsureView();
+        if (PreviewBounds(owner, mayMove) is null) return false;
+        _ = _vm.RefreshRecentAsync();
+        _previewOwner = owner;
+        PositionWindow();
+        ShowActivated = false;
+        Show();
+        ShowActivated = true;
+        PositionWindow();
+        Root.BeginAnimation(OpacityProperty, null);
+        Slide.BeginAnimation(TranslateTransform.YProperty, null);
+        Root.Opacity = 1;
+        Slide.Y = 0;
+        return true;
+    }
+
+    /// <summary>The settings window was moved or resized.</summary>
+    public void FollowOwner()
+    {
+        if (IsPreview) PositionWindow();
+    }
+
+    /// <summary>Place of the preview beside the settings window, in physical pixels.</summary>
+    private (int X, int Y, int W, int H)? PreviewBounds(Window owner, bool mayMove)
+    {
+        var hwnd = new WindowInteropHelper(owner).Handle;
+        if (_view is null || hwnd == IntPtr.Zero || owner.WindowState != WindowState.Normal || WindowActivator.BoundsOf(hwnd) is not { } o) return null;
+        var (work, _, scale) = WindowActivator.MonitorAt((o.Left + o.Right) / 2, (o.Top + o.Bottom) / 2);
+        _vm.DpiScale = scale;
+        var gap = (int)Math.Round(GapDip * scale);
+        var (w, h) = MenuSize(work.Width, work.Height, scale);
+        if (PreviewPlacement.Beside(o.Left, o.Width, w, gap, work.Left, work.Right, mayMove) is not { } place) return null;
+        if (place.SettingsLeft != o.Left) owner.Left += (place.SettingsLeft - o.Left) / scale;
+        return (place.MenuLeft, Math.Clamp(o.Top, work.Top, Math.Max(work.Top, work.Bottom - h)), w, h);
+    }
+
+    /// <summary>Size of the menu in physical pixels, never larger than the work area.</summary>
+    private (int W, int H) MenuSize(int workWidth, int workHeight, double scale)
+    {
+        var settings = _services.Settings;
+        var size = _view!.PreferredSize(settings);
+        return ((int)Math.Round(Math.Min(size.Width * settings.Appearance.MenuScale * scale, workWidth - 2 * GapDip * scale)),
+                (int)Math.Round(Math.Min(size.Height * settings.Appearance.MenuScale * scale, workHeight - 2 * GapDip * scale)));
     }
 
     public void Toggle(MenuTrigger trigger)
     {
-        if (IsVisible) HideMenu();
+        if (IsPreview) ShowMenu(trigger); // the real menu, at its own place
+        else if (IsVisible) HideMenu();
         // A click on the start button deactivates the menu first (hiding it) – do not reopen right away.
         else if (trigger != MenuTrigger.StartButton || (DateTime.UtcNow - _hiddenAt).TotalMilliseconds > 250)
             ShowMenu(trigger);
@@ -93,6 +180,8 @@ public partial class StartMenuWindow : Window
 
     public void ShowMenu(MenuTrigger trigger)
     {
+        // A preview becomes the real menu without hiding.
+        _previewOwner = null;
         EnsureView();
         _ = _vm.RefreshRecentAsync();
 
@@ -110,7 +199,9 @@ public partial class StartMenuWindow : Window
     {
         if (!IsVisible) return;
         Hide();
-        _hiddenAt = DateTime.UtcNow;
+        // A click on the start button also hides the preview, but then the menu has to open.
+        if (_previewOwner is null) _hiddenAt = DateTime.UtcNow;
+        _previewOwner = null;
         _vm.ResetView();
         Hidden?.Invoke(this, EventArgs.Empty);
     }
@@ -118,15 +209,14 @@ public partial class StartMenuWindow : Window
     private void EnsureView()
     {
         var style = _services.Settings.Style;
-        if (_view is not null && _viewStyle == style) return;
+        if (_view is not null && _viewStyle == style && !_viewOutdated) return;
         _viewStyle = style;
+        _viewOutdated = false;
         UserControl view = style switch
         {
             MenuStyle.Windows11Current => new Windows11StyleView(),
-            MenuStyle.Windows10 => new Windows10StyleView(),
             MenuStyle.Windows7 => new Windows7StyleView(),
             MenuStyle.Kickoff => new KickoffStyleView(),
-            MenuStyle.Dashboard => new DashboardStyleView(),
             _ => new ModernStyleView(),
         };
         view.DataContext = _vm;
@@ -143,22 +233,28 @@ public partial class StartMenuWindow : Window
                 box.Focus();
                 Keyboard.Focus(box);
             }
-        }, System.Windows.Threading.DispatcherPriority.Input);
+        }, DispatcherPriority.Input);
     }
 
     /// <summary>Places the window above the start button / taskbar of the monitor under the pointer.</summary>
     private void PositionWindow()
     {
         if (_view is null || _hwnd == IntPtr.Zero) return;
+        if (_previewOwner is not null)
+        {
+            if (PreviewBounds(_previewOwner, mayMove: false) is { } p) WindowActivator.PlaceTopmost(_hwnd, p.X, p.Y, p.W, p.H);
+            else if (IsVisible) HideMenu(); // no room any more
+            return;
+        }
         var settings = _services.Settings;
         var (cx, cy) = WindowActivator.CursorPosition();
-        var (work, monitor, scale) = WindowActivator.MonitorAt(cx, cy);
+        var (work, _, scale) = WindowActivator.MonitorAt(cx, cy);
         _vm.DpiScale = scale;
 
         var anchor = AnchorProvider?.Invoke(cx, cy);
         if (anchor is { } a)
         {
-            (work, monitor, scale) = WindowActivator.MonitorAt((a.Start.Left + a.Start.Right) / 2, (a.Start.Top + a.Start.Bottom) / 2);
+            (work, _, scale) = WindowActivator.MonitorAt((a.Start.Left + a.Start.Right) / 2, (a.Start.Top + a.Start.Bottom) / 2);
             _vm.DpiScale = scale;
             _edge = a.Edge switch
             {
@@ -182,60 +278,48 @@ public partial class StartMenuWindow : Window
             _edge = taskbar?.Edge ?? TaskbarEdge.Bottom;
         }
 
-        int x, y, w, h;
-        if (_view.IsFullScreen)
-        {
-            x = monitor.Left;
-            y = monitor.Top;
-            w = monitor.Width;
-            h = monitor.Height;
-        }
-        else
-        {
-            var size = _view.PreferredSize(settings);
-            w = (int)Math.Round(Math.Min(size.Width * settings.Appearance.MenuScale * scale, work.Width - 2 * GapDip * scale));
-            h = (int)Math.Round(Math.Min(size.Height * settings.Appearance.MenuScale * scale, work.Height - 2 * GapDip * scale));
-            var gap = (int)Math.Round(GapDip * scale);
+        int x, y;
+        var (w, h) = MenuSize(work.Width, work.Height, scale);
+        var gap = (int)Math.Round(GapDip * scale);
 
-            var centered = settings.Appearance.Placement switch
-            {
-                MenuPlacement.Center => true,
-                MenuPlacement.Left => false,
-                // With the IDX bar: above the start island, except for a centered dock.
-                _ when anchor is not null => settings.Taskbar.Bar.Layout == Core.Taskbar.Bar.BarLayoutKind.Dock,
-                _ => TaskbarInfo.IsCentered,
-            };
-            var startX = anchor is { } sa ? Math.Max(work.Left + gap, sa.Start.Left) : work.Left + gap;
+        var centered = settings.Appearance.Placement switch
+        {
+            MenuPlacement.Center => true,
+            MenuPlacement.Left => false,
+            // With the IDX bar: above the start island, except for a centered dock.
+            _ when anchor is not null => settings.Taskbar.Bar.Layout == Core.Taskbar.Bar.BarLayoutKind.Dock,
+            _ => TaskbarInfo.IsCentered,
+        };
+        var startX = anchor is { } sa ? Math.Max(work.Left + gap, sa.Start.Left) : work.Left + gap;
 
-            switch (_edge)
-            {
-                case TaskbarEdge.Top:
-                    y = work.Top + gap;
-                    x = centered ? work.Left + (work.Width - w) / 2 : startX;
-                    break;
-                case TaskbarEdge.Left:
-                    x = work.Left + gap;
-                    y = work.Top + gap;
-                    break;
-                case TaskbarEdge.Right:
-                    x = work.Right - w - gap;
-                    y = work.Top + gap;
-                    break;
-                default:
-                    y = work.Bottom - h - gap;
-                    x = centered ? work.Left + (work.Width - w) / 2 : startX;
-                    break;
-            }
-            // Start button between the apps: the menu opens centered at it. The chosen position (left,
-            // center) only means something on a horizontal bar and wins there.
-            if (anchor is { CenterOnStart: true } at)
-            {
-                if (_edge is TaskbarEdge.Left or TaskbarEdge.Right) y = (at.Start.Top + at.Start.Bottom - h) / 2;
-                else if (settings.Appearance.Placement == MenuPlacement.FollowTaskbar) x = (at.Start.Left + at.Start.Right - w) / 2;
-            }
-            x = Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - w));
-            y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - h));
+        switch (_edge)
+        {
+            case TaskbarEdge.Top:
+                y = work.Top + gap;
+                x = centered ? work.Left + (work.Width - w) / 2 : startX;
+                break;
+            case TaskbarEdge.Left:
+                x = work.Left + gap;
+                y = work.Top + gap;
+                break;
+            case TaskbarEdge.Right:
+                x = work.Right - w - gap;
+                y = work.Top + gap;
+                break;
+            default:
+                y = work.Bottom - h - gap;
+                x = centered ? work.Left + (work.Width - w) / 2 : startX;
+                break;
         }
+        // Start button between the apps: the menu opens centered at it. The chosen position (left,
+        // center) only means something on a horizontal bar and wins there.
+        if (anchor is { CenterOnStart: true } at)
+        {
+            if (_edge is TaskbarEdge.Left or TaskbarEdge.Right) y = (at.Start.Top + at.Start.Bottom - h) / 2;
+            else if (settings.Appearance.Placement == MenuPlacement.FollowTaskbar) x = (at.Start.Left + at.Start.Right - w) / 2;
+        }
+        x = Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - w));
+        y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - h));
 
         WindowActivator.PlaceTopmost(_hwnd, x, y, w, h);
     }
@@ -248,7 +332,7 @@ public partial class StartMenuWindow : Window
             Slide.Y = 0;
             return;
         }
-        var offset = _view?.IsFullScreen == true ? 0 : _edge == TaskbarEdge.Top ? -24 : 24;
+        var offset = _edge == TaskbarEdge.Top ? -24 : 24;
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         Root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = ease });
         Slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(offset, 0, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
@@ -256,7 +340,7 @@ public partial class StartMenuWindow : Window
 
     private void OnDeactivated(object? sender, EventArgs e)
     {
-        if (_services.Settings.General.CloseOnFocusLoss) HideMenu();
+        if (_services.Settings.General.CloseOnFocusLoss && !IsPreview) HideMenu();
     }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)

@@ -28,7 +28,7 @@
             </s:SettingCard.Footer>
         </s:SettingCard>
 
-        <s:SettingCard Key="Set_TintOpacity" DescriptionKey="Set_TintOpacity_Desc" Glyph="&#xEF1F;">
+        <s:SettingCard Key="Set_TintOpacity" DescriptionKey="Set_TintOpacity_Desc" Glyph="&#xEF1F;" IsEnabled="{Binding IsTintUsed}">
             <StackPanel Orientation="Horizontal">
                 <Slider Width="200" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding TintOpacity}" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding TintOpacity, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />

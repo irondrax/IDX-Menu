@@ -17,7 +17,7 @@ public static class SettingsIndex
     public static readonly IReadOnlyList<SettingsEntry> All =
     [
         new(SettingsPage.Overview, "Set_Presets", "vorlage preset theme design look aussehen stil"),
-        new(SettingsPage.StartMenu, "Set_MenuStyle", "stil style layout windows 7 10 11 kde kickoff dashboard"),
+        new(SettingsPage.StartMenu, "Set_MenuStyle", "stil style layout windows 7 11 kde kickoff"),
         new(SettingsPage.StartMenu, "Set_Pins", "angeheftet pinned favoriten favorites"),
         new(SettingsPage.StartMenu, "Set_QuickLinks", "orte places ordner folders dokumente downloads"),
         new(SettingsPage.StartMenu, "Set_Layout", "spalten zeilen columns rows größe"),

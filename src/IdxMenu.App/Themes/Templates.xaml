@@ -23,10 +23,6 @@
                   Visibility="{Binding CanPinToBar, Converter={StaticResource BoolToVisibility}}" />
         <MenuItem Header="{loc:Tr Bar_Unpin}" Command="{Binding TogglePinToBarCommand}" Icon="&#xE75B;"
                   Visibility="{Binding CanUnpinFromBar, Converter={StaticResource BoolToVisibility}}" />
-        <MenuItem Header="{loc:Tr Ctx_PinTile}" Command="{Binding ToggleTileCommand}" Icon="&#xECA5;"
-                  Visibility="{Binding IsTile, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
-        <MenuItem Header="{loc:Tr Ctx_UnpinTile}" Command="{Binding ToggleTileCommand}" Icon="&#xECA5;"
-                  Visibility="{Binding IsTile, Converter={StaticResource BoolToVisibility}}" />
         <MenuItem Header="{loc:Tr Ctx_ChangeCategory}" Icon="&#xE8FD;" ItemsSource="{Binding CategoryChoices}">
             <MenuItem.ItemContainerStyle>
                 <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
@@ -64,28 +60,8 @@
                   Visibility="{Binding IsInFolder, Converter={StaticResource BoolToVisibility}}" />
         <MenuItem Header="{loc:Tr Ctx_DissolveFolder}" Command="{Binding DissolveCommand}" Icon="&#xE8F4;"
                   Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}}" />
-        <MenuItem Header="{loc:Tr Ctx_PinTile}" Command="{Binding App.ToggleTileCommand}" Icon="&#xECA5;"
-                  Visibility="{Binding App.IsTile, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert, FallbackValue=Collapsed}" />
         <Separator />
         <MenuItem Header="{loc:Tr Ctx_Unpin}" Command="{Binding UnpinCommand}" Icon="&#xE77A;" />
-    </ContextMenu>
-
-    <ContextMenu x:Key="TileContextMenu" x:Shared="False">
-        <MenuItem Header="{loc:Tr Ctx_Open}" Command="{Binding OpenCommand}" Icon="&#xE8A7;" FontWeight="SemiBold" />
-        <MenuItem Header="{loc:Tr Ctx_RunAsAdmin}" Command="{Binding App.RunAsAdminCommand}" Icon="&#xE7EF;"
-                  Visibility="{Binding App.CanRunAsAdmin, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
-        <MenuItem Header="{loc:Tr Ctx_Resize}" Icon="&#xE740;">
-            <MenuItem Header="{loc:Tr Size_Small}" Command="{Binding ResizeCommand}" CommandParameter="Small"
-                      IsChecked="{Binding Size, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Small}" />
-            <MenuItem Header="{loc:Tr Size_Medium}" Command="{Binding ResizeCommand}" CommandParameter="Medium"
-                      IsChecked="{Binding Size, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Medium}" />
-            <MenuItem Header="{loc:Tr Size_Wide}" Command="{Binding ResizeCommand}" CommandParameter="Wide"
-                      IsChecked="{Binding Size, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Wide}" />
-            <MenuItem Header="{loc:Tr Size_Large}" Command="{Binding ResizeCommand}" CommandParameter="Large"
-                      IsChecked="{Binding Size, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Large}" />
-        </MenuItem>
-        <Separator />
-        <MenuItem Header="{loc:Tr Ctx_UnpinTile}" Command="{Binding RemoveCommand}" Icon="&#xE77A;" />
     </ContextMenu>
 
     <ContextMenu x:Key="RecentContextMenu" x:Shared="False">
@@ -360,14 +336,14 @@
     </Style>
 
     <Style x:Key="BarGlyph" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="4,0" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsVertical, FallbackValue=False}" Value="True">
-                <Setter Property="Margin" Value="0,3" />
-                <Setter Property="HorizontalAlignment" Value="Center" />
-            </DataTrigger>
-        </Style.Triggers>
+        <!-- Even size: exactly centered in the cell, in line with the 16 px icons of other apps. -->
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- Every symbol of the notification area gets a cell of the same size, so all distances are equal. -->
+    <Style x:Key="TrayCell" TargetType="FrameworkElement">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 </ResourceDictionary>

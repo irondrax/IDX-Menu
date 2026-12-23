@@ -9,7 +9,7 @@ namespace IdxMenu.App.Views.Behaviors;
 /// <summary>
 /// Attached behavior that makes the items of an ItemsControl draggable and the control a drop target.
 /// Usage: <c>b:DragReorder.Host="{Binding}"</c> (an <see cref="IDragDropHost"/>), optional
-/// <c>b:DragReorder.Zone="tiles"</c> and <c>b:DragReorder.IsSource="False"</c>.
+/// <c>b:DragReorder.Zone="folder"</c> and <c>b:DragReorder.IsSource="False"</c>.
 /// </summary>
 public static class DragReorder
 {
@@ -130,7 +130,7 @@ public static class DragReorder
     }
 
     /// <summary>
-    /// Dropping on the empty area of a nested list (e.g. a tile group) targets that list's own data context.
+    /// Dropping on the empty area of a nested list (e.g. an open folder) targets that list's own data context.
     /// </summary>
     private static object? OwnContext(FrameworkElement element, IDragDropHost? host) =>
         element.DataContext is { } dc && !ReferenceEquals(dc, host) ? dc : null;

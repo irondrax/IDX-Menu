@@ -46,7 +46,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public double DpiScale { get; set; } = 1.0;
     public int SmallIconPixels => (int)Math.Round(Settings.Appearance.IconSize * DpiScale);
     public int GridIconPixels => (int)Math.Round(Settings.Appearance.GridIconSize * DpiScale);
-    public int HugeIconPixels => (int)Math.Round(Settings.Layout.DashboardIconSize * DpiScale);
 
     /// <summary>Asks the window to close (after launching something).</summary>
     public event EventHandler? RequestHide;
@@ -72,7 +71,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     /// <summary>The first two rows of pins, or all pins when expanded ("Windows 11 (current)" style).</summary>
     public ObservableCollection<PinItemViewModel> VisiblePins { get; } = new();
     public ObservableCollection<ProgramNodeViewModel> ProgramTree { get; } = new();
-    public ObservableCollection<TileGroupViewModel> TileGroups { get; } = new();
     public ObservableCollection<SearchResultViewModel> SearchResults { get; } = new();
     public IReadOnlyList<PowerItemViewModel> PowerItems { get; private set; }
 
@@ -81,7 +79,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
 
     public bool HasPins => Pins.Count > 0;
     public bool HasRecent => Recent.Count > 0;
-    public bool HasTiles => TileGroups.Any(g => g.Tiles.Count > 0);
     public bool ShowRecent => Settings.General.ShowRecentFiles;
     public bool ShowRecommended => Settings.General.ShowRecentFiles && Settings.Layout.ShowRecommended;
     public bool CanExpandPins => Pins.Count > PinsInTwoRows;
@@ -180,7 +177,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         }
 
         RebuildPins();
-        RebuildTiles();
         RebuildMostUsed();
         RebuildQuickLinks();
         RebuildCategories();
@@ -224,13 +220,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     {
         CurrentPinPage.Clear();
         foreach (var p in Pins.Skip(PinPageIndex * PinsPerPage).Take(PinsPerPage)) CurrentPinPage.Add(p);
-    }
-
-    private void RebuildTiles()
-    {
-        TileGroups.Clear();
-        foreach (var group in Settings.TileGroups) TileGroups.Add(new TileGroupViewModel(this, group));
-        OnPropertyChanged(nameof(HasTiles));
     }
 
     private void RebuildMostUsed()
@@ -326,16 +315,28 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         return items;
     }
 
+    private IReadOnlyList<RecentFile> _recentFiles = [];
+    private DateTime _recentDay;
+
     public async Task RefreshRecentAsync()
     {
         if (!Settings.General.ShowRecentFiles || Settings.Layout.RecentCount == 0)
         {
             Recent.Clear();
+            _recentFiles = [];
             OnPropertyChanged(nameof(HasRecent));
             OnPropertyChanged(nameof(RecentTop));
             return;
         }
         var files = await _services.Recent.GetAsync(Math.Max(Settings.Layout.RecentCount, 12));
+        // Usually nothing changed since the last open: keep the items and their icons (the day is part of the texts).
+        if (_recentDay == DateTime.Today && _recentFiles.SequenceEqual(files))
+        {
+            OnPropertyChanged(nameof(RecentTop));
+            return;
+        }
+        _recentFiles = files;
+        _recentDay = DateTime.Today;
         Recent.Clear();
         foreach (var f in files) Recent.Add(new RecentFileViewModel(this, f));
         OnPropertyChanged(nameof(HasRecent));
@@ -370,13 +371,11 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
             if (pin.Children is not null) foreach (var c in pin.Children) c.ResetIcons();
         }
         foreach (var r in Recent) r.ResetIcons();
-        foreach (var g in TileGroups) foreach (var t in g.Tiles) t.ResetIcons();
     }
 
     // ------------------------------------------------------------------ lookups
     public AppItemViewModel? FindApp(string? id) => id is not null && _apps.TryGetValue(id, out var vm) ? vm : null;
     public bool IsPinned(string id) => Settings.Pins.Any(p => p.Target == id || (p.Children?.Any(c => c.Target == id) ?? false));
-    public bool IsTile(string id) => Settings.TileGroups.Any(g => g.Tiles.Any(t => t.Target == id));
     public AppCategory CategoryOf(AppEntry app) => _classifier.Classify(app);
 
     // ------------------------------------------------------------------ search
@@ -560,46 +559,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         RebuildCategories();
     }
 
-    // ------------------------------------------------------------------ tiles
-    public void AddTile(string appId)
-    {
-        if (Settings.TileGroups.Count == 0) Settings.TileGroups.Add(new TileGroup { Title = Loc.Get("Default_GroupName") });
-        Settings.TileGroups[^1].Tiles.Add(new TileEntry { Target = appId });
-        SaveTiles(rebuild: true);
-    }
-
-    public void RemoveTile(string appId)
-    {
-        foreach (var g in Settings.TileGroups) g.Tiles.RemoveAll(t => t.Target == appId);
-        SaveTiles(rebuild: true);
-    }
-
-    public void RemoveTile(TileViewModel tile)
-    {
-        tile.Group.Group.Tiles.Remove(tile.Entry);
-        SaveTiles(rebuild: true);
-    }
-
-    [RelayCommand]
-    private void AddTileGroup()
-    {
-        Settings.TileGroups.Add(new TileGroup { Title = Loc.Get("Default_GroupName") });
-        SaveTiles(rebuild: true);
-    }
-
-    public void RemoveTileGroup(TileGroupViewModel group)
-    {
-        Settings.TileGroups.Remove(group.Group);
-        SaveTiles(rebuild: true);
-    }
-
-    public void SaveTiles(bool rebuild = false)
-    {
-        _services.SaveSettings();
-        if (rebuild) RebuildTiles();
-        foreach (var app in AllApps) app.RefreshState();
-    }
-
     // ------------------------------------------------------------------ other app actions
     public void HideApp(string appId)
     {
@@ -622,7 +581,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     {
         (PinItemViewModel, PinItemViewModel or null) => true,
         (AppItemViewModel, PinItemViewModel or null) => true,
-        (TileViewModel or AppItemViewModel, TileViewModel or TileGroupViewModel) => true,
         _ => false,
     };
 
@@ -630,9 +588,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     {
         switch (zone)
         {
-            case "tiles":
-                DropTile(dragged, target);
-                return;
             case "folder" when OpenFolder is not null && target is not PinItemViewModel { Parent: not null }:
                 // Empty area of the open folder: append to it.
                 DropPin(dragged, OpenFolder, intoTarget: true);
@@ -682,38 +637,5 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         // Folders that became empty disappear.
         Settings.Pins.RemoveAll(p => p.IsFolder && p.Children!.Count == 0);
         SavePins(rebuild: true);
-    }
-
-    private void DropTile(object dragged, object? target)
-    {
-        var targetGroup = target switch
-        {
-            TileViewModel t => t.Group.Group,
-            TileGroupViewModel g => g.Group,
-            _ => Settings.TileGroups.LastOrDefault(),
-        };
-        if (targetGroup is null)
-        {
-            targetGroup = new TileGroup { Title = Loc.Get("Default_GroupName") };
-            Settings.TileGroups.Add(targetGroup);
-        }
-
-        TileEntry entry;
-        if (dragged is TileViewModel tile)
-        {
-            if (ReferenceEquals(tile, target)) return;
-            entry = tile.Entry;
-            tile.Group.Group.Tiles.Remove(entry);
-        }
-        else if (dragged is AppItemViewModel app)
-        {
-            foreach (var g in Settings.TileGroups) g.Tiles.RemoveAll(t => t.Target == app.App.Id);
-            entry = new TileEntry { Target = app.App.Id };
-        }
-        else return;
-
-        var index = target is TileViewModel tv ? targetGroup.Tiles.IndexOf(tv.Entry) : -1;
-        targetGroup.Tiles.Insert(index < 0 ? targetGroup.Tiles.Count : index, entry);
-        SaveTiles(rebuild: true);
     }
 }

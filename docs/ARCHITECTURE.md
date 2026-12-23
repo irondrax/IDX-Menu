@@ -13,7 +13,7 @@ IdxMenu.App  ──►  IdxMenu.Platform  ──►  IdxMenu.Core
 
 Platform independent and covered by `tests/IdxMenu.Core.Tests`.
 
-- **Models** – `AppEntry`, `PinEntry` (pins and pin folders), `TileGroup`/`TileEntry`, `QuickLink`, enums
+- **Models** – `AppEntry`, `PinEntry` (pins and pin folders), `QuickLink`, enums
   for style, theme, backdrop, placement and taskbar effects.
 - **Settings** – `AppSettings` (one JSON document), `JsonStore` (atomic writes, corrupt files are moved aside),
   `SettingsStore` (paths + sanitising), `UsageStore` (frecency with a 14 day half-life).

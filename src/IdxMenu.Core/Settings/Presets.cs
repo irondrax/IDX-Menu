@@ -72,11 +72,6 @@ public static class Presets
         },
         new()
         {
-            Id = "Tiles10", Style = MenuStyle.Windows10, Backdrop = BackdropKind.Acrylic,
-            Configure = s => Look(s, tint: 0.75, corner: 0, border: false),
-        },
-        new()
-        {
             Id = "KdePlasma", Style = MenuStyle.Kickoff, Backdrop = BackdropKind.Blur, UsesIdxBar = true,
             Configure = s =>
             {

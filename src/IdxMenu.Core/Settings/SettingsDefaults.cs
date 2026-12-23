@@ -1,6 +1,6 @@
 namespace IdxMenu.Core.Settings;
 
-/// <summary>"Restore defaults" per settings page. Never touches pins, groups, tiles or hidden apps.</summary>
+/// <summary>"Restore defaults" per settings page. Never touches pins, groups or hidden apps.</summary>
 public static class SettingsDefaults
 {
     /// <summary>True when the page has a "Restore defaults" button.</summary>

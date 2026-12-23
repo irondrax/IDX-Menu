@@ -16,7 +16,6 @@ public partial class ModernStyleView : UserControl, IMenuView
     }
 
     public TextBox? SearchBox => Search;
-    public bool IsFullScreen => false;
 
     public Size PreferredSize(AppSettings s)
     {

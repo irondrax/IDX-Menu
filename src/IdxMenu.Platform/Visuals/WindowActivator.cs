@@ -30,6 +30,9 @@ public static class WindowActivator
         }
     }
 
+    /// <summary>Window rectangle in physical pixels, or null when the window is gone.</summary>
+    public static ScreenRect? BoundsOf(IntPtr hwnd) => GetWindowRect(hwnd, out var r) ? r : null;
+
     /// <summary>Work area and DPI scale of the monitor containing the point (physical pixels).</summary>
     public static (ScreenRect WorkArea, ScreenRect Monitor, double Scale) MonitorAt(int x, int y)
     {

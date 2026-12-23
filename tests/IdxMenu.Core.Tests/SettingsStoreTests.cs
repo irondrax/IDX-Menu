@@ -31,7 +31,6 @@ public sealed class SettingsStoreTests : IDisposable
         s.Appearance.Backdrop = BackdropKind.Mica;
         s.Pins.Add(PinEntry.ForApp("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"));
         s.Pins.Add(PinEntry.Folder("Tools", [PinEntry.ForApp("notepad")]));
-        s.TileGroups.Add(new TileGroup { Title = "Work", Tiles = { new TileEntry { Target = "x", Size = TileSize.Wide } } });
         s.CategoryOverrides["steam"] = AppCategory.Games;
         store.Save(s);
 
@@ -42,8 +41,31 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(2, loaded.Pins.Count);
         Assert.True(loaded.Pins[1].IsFolder);
         Assert.Equal("notepad", loaded.Pins[1].Children![0].Target);
-        Assert.Equal(TileSize.Wide, loaded.TileGroups[0].Tiles[0].Size);
         Assert.Equal(AppCategory.Games, loaded.CategoryOverrides["steam"]);
+    }
+
+    /// <summary>Files from before 0.4.1 with a removed menu style and tiles keep everything else.</summary>
+    [Theory]
+    [InlineData("Windows10", MenuStyle.Modern)]
+    [InlineData("Dashboard", MenuStyle.Kickoff)]
+    [InlineData("SomethingNew", MenuStyle.Modern)]
+    public void RemovedMenuStylesAreReplaced(string old, MenuStyle expected)
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, "settings.json");
+        File.WriteAllText(path, $$"""
+            { "style": "{{old}}", "language": "de", "pins": [ { "target": "notepad" } ],
+              "tileGroups": [ { "title": "Work", "tiles": [ { "target": "x", "size": "Wide" } ] } ],
+              "layout": { "dashboardIconSize": 64, "pinnedColumns": 5 } }
+            """);
+
+        var s = new SettingsStore(path).Load();
+
+        Assert.Equal(expected, s.Style);
+        Assert.Equal("de", s.Language);
+        Assert.Single(s.Pins);
+        Assert.Equal(5, s.Layout.PinnedColumns);
+        Assert.False(File.Exists(path + ".corrupt"));
     }
 
     [Fact]

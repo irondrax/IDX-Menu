@@ -111,15 +111,11 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Ctx_Open" xml:space="preserve"><value>Open</value></data>
   <data name="Ctx_OpenLocation" xml:space="preserve"><value>Open file location</value></data>
   <data name="Ctx_Pin" xml:space="preserve"><value>Pin to Start</value></data>
-  <data name="Ctx_PinTile" xml:space="preserve"><value>Pin as tile</value></data>
   <data name="Ctx_RemoveFromFolder" xml:space="preserve"><value>Remove from folder</value></data>
-  <data name="Ctx_RemoveGroup" xml:space="preserve"><value>Remove group</value></data>
   <data name="Ctx_Rename" xml:space="preserve"><value>Rename</value></data>
-  <data name="Ctx_Resize" xml:space="preserve"><value>Resize</value></data>
   <data name="Ctx_RunAsAdmin" xml:space="preserve"><value>Run as administrator</value></data>
   <data name="Ctx_Uninstall" xml:space="preserve"><value>Uninstall</value></data>
   <data name="Ctx_Unpin" xml:space="preserve"><value>Unpin from Start</value></data>
-  <data name="Ctx_UnpinTile" xml:space="preserve"><value>Remove tile</value></data>
   <data name="Default_FolderName" xml:space="preserve"><value>New folder</value></data>
   <data name="Default_GroupName" xml:space="preserve"><value>New group</value></data>
   <data name="Dlg_FolderName" xml:space="preserve"><value>Folder name</value></data>
@@ -150,10 +146,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Menu_History" xml:space="preserve"><value>History</value></data>
   <data name="Menu_Loading" xml:space="preserve"><value>Loading apps…</value></data>
   <data name="Menu_MostUsed" xml:space="preserve"><value>Most used</value></data>
-  <data name="Menu_NewGroup" xml:space="preserve"><value>Add group</value></data>
   <data name="Menu_NoPins" xml:space="preserve"><value>Right-click an app and choose “Pin to Start”.</value></data>
   <data name="Menu_NoRecent" xml:space="preserve"><value>Files you open will appear here.</value></data>
-  <data name="Menu_NoTiles" xml:space="preserve"><value>Right-click an app and choose “Pin as tile”.</value></data>
   <data name="Menu_Pinned" xml:space="preserve"><value>Pinned</value></data>
   <data name="Menu_Places" xml:space="preserve"><value>Places</value></data>
   <data name="Menu_Power" xml:space="preserve"><value>Power</value></data>
@@ -168,14 +162,14 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Nav_About" xml:space="preserve"><value>About</value></data>
   <data name="Nav_Appearance" xml:space="preserve"><value>Appearance</value></data>
   <data name="Nav_General" xml:space="preserve"><value>General</value></data>
-  <data name="Nav_Look" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Nav_Look" xml:space="preserve"><value>Menu look</value></data>
   <data name="Nav_Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Nav_Pins" xml:space="preserve"><value>Pins &amp; places</value></data>
   <data name="Nav_Search" xml:space="preserve"><value>Search</value></data>
   <data name="Nav_StartMenu" xml:space="preserve"><value>Start menu</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menu style</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskbar</value></data>
-  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Colors, material and size of Start and the taskbar.</value></data>
+  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Colors, material and size of the start menu. It is shown beside this window while you change it. The IDX bar has its own look on the page “Taskbar”.</value></data>
   <data name="Page_General_Desc" xml:space="preserve"><value>Language, start-up and keyboard.</value></data>
   <data name="Page_Search_Desc" xml:space="preserve"><value>What the search box in Start finds.</value></data>
   <data name="Page_StartMenu_Desc" xml:space="preserve"><value>Choose how Start looks and what it shows.</value></data>
@@ -199,8 +193,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Kickoff menu and a full-width panel.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Calm and opaque, without effects.</value></data>
-  <data name="Preset_Tiles10" xml:space="preserve"><value>Tiles 10</value></data>
-  <data name="Preset_Tiles10_Desc" xml:space="preserve"><value>Tiles and square corners like Windows 10.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
   <data name="Preset_Windows11_Desc" xml:space="preserve"><value>The new Start with acrylic and the Windows taskbar.</value></data>
   <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Control Panel</value></data>
@@ -233,7 +225,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Animations" xml:space="preserve"><value>Animations</value></data>
   <data name="Set_AutomaticColor" xml:space="preserve"><value>Automatic</value></data>
   <data name="Set_Backdrop" xml:space="preserve"><value>Background material</value></data>
-  <data name="Set_Backdrop_Desc" xml:space="preserve"><value>The see-through material of menu and taskbar.</value></data>
+  <data name="Set_Backdrop_Desc" xml:space="preserve"><value>The see-through material of the start menu.</value></data>
   <data name="Set_BarAlignment" xml:space="preserve"><value>App alignment</value></data>
   <data name="Set_BarAllMonitors" xml:space="preserve"><value>Show on all monitors</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Hide automatically</value></data>
@@ -287,7 +279,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Colors" xml:space="preserve"><value>Colors</value></data>
   <data name="Set_CornerRadius" xml:space="preserve"><value>Corner radius</value></data>
   <data name="Set_CustomColor" xml:space="preserve"><value>Custom color</value></data>
-  <data name="Set_DashboardIconSize" xml:space="preserve"><value>Dashboard icon size</value></data>
   <data name="Set_Effect" xml:space="preserve"><value>Effect</value></data>
   <data name="Set_FontScale" xml:space="preserve"><value>Text size</value></data>
   <data name="Set_GridIconSize" xml:space="preserve"><value>Icon size of pinned apps</value></data>
@@ -357,25 +348,17 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_ThemeQuick" xml:space="preserve"><value>Light or dark</value></data>
   <data name="Set_TintColor" xml:space="preserve"><value>Tint color (empty = automatic)</value></data>
   <data name="Set_TintOpacity" xml:space="preserve"><value>Tint opacity</value></data>
-  <data name="Set_TintOpacity_Desc" xml:space="preserve"><value>Low = more see-through, high = more color.</value></data>
+  <data name="Set_TintOpacity_Desc" xml:space="preserve"><value>Low = more see-through, high = more color. Has no effect with a solid background.</value></data>
   <data name="Set_TrimMemory" xml:space="preserve"><value>Free memory after the menu was closed for (seconds, 0 = never)</value></data>
   <data name="Set_UseSystemAccent" xml:space="preserve"><value>Use the Windows accent color</value></data>
   <data name="Set_WebSearchUrl" xml:space="preserve"><value>Search engine URL ({0} = search term)</value></data>
   <data name="Set_Welcome" xml:space="preserve"><value>Make Start and the taskbar your own</value></data>
   <data name="Set_Welcome_Desc" xml:space="preserve"><value>Pick a look below – you can change every detail later.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>IDX-Menu Settings</value></data>
-  <data name="Size_Large" xml:space="preserve"><value>Large</value></data>
-  <data name="Size_Medium" xml:space="preserve"><value>Medium</value></data>
-  <data name="Size_Small" xml:space="preserve"><value>Small</value></data>
-  <data name="Size_Wide" xml:space="preserve"><value>Wide</value></data>
-  <data name="Style_Dashboard" xml:space="preserve"><value>Dashboard (KDE)</value></data>
-  <data name="Style_Dashboard_Desc" xml:space="preserve"><value>Full screen launcher with categories and large icons.</value></data>
   <data name="Style_Kickoff" xml:space="preserve"><value>Kickoff (KDE)</value></data>
   <data name="Style_Kickoff_Desc" xml:space="preserve"><value>KDE Plasma inspired: category sidebar, favorites, places and history.</value></data>
   <data name="Style_Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, improved: pinned pages with folders, all apps and recommended files.</value></data>
-  <data name="Style_Windows10" xml:space="preserve"><value>Windows 10</value></data>
-  <data name="Style_Windows10_Desc" xml:space="preserve"><value>App list with freely arranged tile groups in four sizes.</value></data>
   <data name="Style_Windows11Current" xml:space="preserve"><value>Windows 11 (current)</value></data>
   <data name="Style_Windows11Current_Desc" xml:space="preserve"><value>The new Windows 11 Start: one scrolling page with pinned, recommended and all apps as categories, grid or list.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>

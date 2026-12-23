@@ -37,6 +37,8 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial string? BatteryGlyph { get; private set; }
     [ObservableProperty] public partial string? BatteryText { get; private set; }
 
+    /// <summary>The volume glyph (Volume0..Volume2) shows fewer sound waves than the full one.</summary>
+    public bool IsVolumePartial => VolumeGlyph is "\uE992" or "\uE993" or "\uE994";
     public bool HasBattery => BatteryGlyph is not null;
     public IEnumerable? PinnedIcons => _bar.Shell?.PinnedTrayIcons;
     public IEnumerable? HiddenIcons => _bar.Shell?.HiddenTrayIcons;
@@ -80,6 +82,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         BatteryGlyph = s.BatteryGlyph;
         BatteryText = s.BatteryGlyph is null ? null : Loc.Format(s.Charging ? "Bar_BatteryCharging" : "Bar_Battery", s.BatteryPercent);
         OnPropertyChanged(nameof(HasBattery));
+        OnPropertyChanged(nameof(IsVolumePartial));
     }
 
     [RelayCommand] private static void OpenQuickSettings() => BarShell.ShowQuickSettings();

@@ -23,7 +23,6 @@ public partial class KickoffStyleView : UserControl, IMenuView
     }
 
     public TextBox? SearchBox => Search;
-    public bool IsFullScreen => false;
     public Size PreferredSize(AppSettings settings) => new(660, 660);
 
     /// <summary>KDE behaviour: categories switch when hovered (with a short delay against diagonal moves).</summary>

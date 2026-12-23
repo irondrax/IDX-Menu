@@ -16,7 +16,7 @@ public abstract class IconItemViewModel(StartMenuViewModel menu) : ObservableObj
         public bool Requested;
     }
 
-    private readonly Slot[] _slots = [new(), new(), new()];
+    private readonly Slot[] _slots = [new(), new()];
 
     protected StartMenuViewModel Menu { get; } = menu;
 
@@ -30,7 +30,6 @@ public abstract class IconItemViewModel(StartMenuViewModel menu) : ObservableObj
 
     public ImageSource? SmallIcon => GetIcon(0, Menu.SmallIconPixels, nameof(SmallIcon));
     public ImageSource? LargeIcon => GetIcon(1, Menu.GridIconPixels, nameof(LargeIcon));
-    public ImageSource? HugeIcon => GetIcon(2, Menu.HugeIconPixels, nameof(HugeIcon));
 
     private ImageSource? GetIcon(int index, int pixels, string propertyName)
     {
@@ -70,6 +69,5 @@ public abstract class IconItemViewModel(StartMenuViewModel menu) : ObservableObj
         }
         OnPropertyChanged(nameof(SmallIcon));
         OnPropertyChanged(nameof(LargeIcon));
-        OnPropertyChanged(nameof(HugeIcon));
     }
 }

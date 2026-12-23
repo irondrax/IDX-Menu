@@ -484,8 +484,5 @@ internal static partial class NativeMethods
     public static extern bool GetUserNameEx(int nameFormat, char[]? lpNameBuffer, ref uint lpnSize);
 
     public const int NameDisplay = 3;
-
-    // ---------------------------------------------------------------- memory
-    [DllImport("psapi.dll")]
-    public static extern bool EmptyWorkingSet(IntPtr hProcess);
 }
+

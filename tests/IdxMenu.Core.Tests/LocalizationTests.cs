@@ -46,7 +46,6 @@ public class LocalizationTests
         foreach (var t in Enum.GetValues<ThemeMode>()) Assert.True(Loc.Exists("Theme_" + t), t.ToString());
         foreach (var p in Enum.GetValues<MenuPlacement>()) Assert.True(Loc.Exists("Placement_" + p), p.ToString());
         foreach (var m in Enum.GetValues<OriginalMenuModifier>()) Assert.True(Loc.Exists("Mod_" + m), m.ToString());
-        foreach (var z in Enum.GetValues<TileSize>()) Assert.True(Loc.Exists("Size_" + z), z.ToString());
         foreach (var m in Enum.GetValues<IdxMenu.Core.Taskbar.Bar.TaskbarMode>())
         {
             Assert.True(Loc.Exists("TaskbarMode_" + m), m.ToString());

@@ -67,11 +67,6 @@
                         <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MostUsedCount}" VerticalAlignment="Center" />
                         <TextBlock Text="{loc:Tr Set_MostUsedCount}" Style="{StaticResource Label}" />
                     </DockPanel>
-                    <DockPanel Margin="0,2">
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding DashboardIconSize}" Style="{StaticResource ValueText}" />
-                        <Slider DockPanel.Dock="Right" Width="200" Minimum="32" Maximum="128" TickFrequency="8" IsSnapToTickEnabled="True" Value="{Binding DashboardIconSize}" VerticalAlignment="Center" />
-                        <TextBlock Text="{loc:Tr Set_DashboardIconSize}" Style="{StaticResource Label}" />
-                    </DockPanel>
                 </StackPanel>
             </s:SettingCard.Footer>
         </s:SettingCard>

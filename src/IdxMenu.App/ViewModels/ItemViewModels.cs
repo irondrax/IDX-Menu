@@ -21,7 +21,6 @@ public sealed partial class AppItemViewModel(StartMenuViewModel menu, AppEntry a
     protected override string? IconSource => App.LaunchTarget;
 
     public bool IsPinned => Menu.IsPinned(App.Id);
-    public bool IsTile => Menu.IsTile(App.Id);
     /// <summary>"Pin to taskbar" is offered while the IDX bar runs.</summary>
     public bool CanPinToBar => IdxMenu.App.App.Current?.Bar is { IsRunning: true } bar && !bar.IsAppPinned(App.Id);
     public bool CanUnpinFromBar => IdxMenu.App.App.Current?.Bar is { IsRunning: true } bar && bar.IsAppPinned(App.Id);
@@ -29,7 +28,7 @@ public sealed partial class AppItemViewModel(StartMenuViewModel menu, AppEntry a
     public bool CanOpenLocation => Launcher.CanOpenLocation(App);
     public bool CanUninstall => App.Kind is AppKind.Desktop or AppKind.Packaged;
 
-    /// <summary>Submenu "Change category" (Kickoff/Dashboard).</summary>
+    /// <summary>Submenu "Change category" (Kickoff).</summary>
     public IReadOnlyList<CategoryChoiceViewModel> CategoryChoices =>
         Enum.GetValues<AppCategory>().Select(c => new CategoryChoiceViewModel(Menu, this, c)).ToList();
 
@@ -38,7 +37,6 @@ public sealed partial class AppItemViewModel(StartMenuViewModel menu, AppEntry a
     [RelayCommand] private void OpenLocation() => Menu.Run(() => Launcher.OpenFileLocation(App));
     [RelayCommand] private void Uninstall() => Menu.Run(() => Launcher.OpenUninstall(App));
     [RelayCommand] private void TogglePin() { if (IsPinned) Menu.Unpin(App.Id); else Menu.Pin(App.Id); }
-    [RelayCommand] private void ToggleTile() { if (IsTile) Menu.RemoveTile(App.Id); else Menu.AddTile(App.Id); }
     [RelayCommand] private void Hide() => Menu.HideApp(App.Id);
     [RelayCommand]
     private void TogglePinToBar()
@@ -52,7 +50,6 @@ public sealed partial class AppItemViewModel(StartMenuViewModel menu, AppEntry a
     public void RefreshState()
     {
         OnPropertyChanged(nameof(IsPinned));
-        OnPropertyChanged(nameof(IsTile));
         OnPropertyChanged(nameof(CanPinToBar));
         OnPropertyChanged(nameof(CanUnpinFromBar));
     }
@@ -170,7 +167,7 @@ public sealed partial class QuickLinkViewModel(StartMenuViewModel menu, QuickLin
     [RelayCommand] private void Open() => menu.LaunchTarget(QuickLinks.Target(Kind));
 }
 
-/// <summary>A category (Kickoff, Dashboard) or a special list (favorites, all apps).</summary>
+/// <summary>A category (Kickoff) or a special list (favorites, all apps).</summary>
 public sealed partial class CategoryViewModel(string name, string glyph, IReadOnlyList<object> items, AppCategory? category) : ObservableObject
 {
     public string Name { get; } = name;
@@ -233,72 +230,3 @@ public sealed partial class ProgramNodeViewModel : ObservableObject
         else App.LaunchCommand.Execute(null);
     }
 }
-
-/// <summary>Windows 10 style tile.</summary>
-public sealed partial class TileViewModel : IconItemViewModel
-{
-    public TileViewModel(StartMenuViewModel menu, TileEntry entry, TileGroupViewModel group) : base(menu)
-    {
-        Entry = entry;
-        Group = group;
-        App = menu.FindApp(entry.Target);
-    }
-
-    public TileEntry Entry { get; }
-    public TileGroupViewModel Group { get; }
-    public AppItemViewModel? App { get; }
-    public string Title => App?.Name ?? Path.GetFileNameWithoutExtension(Entry.Target);
-    protected override string? IconSource => App?.App.LaunchTarget ?? Entry.Target;
-
-    public TileSize Size => Entry.Size;
-    public double Width => Entry.Size switch { TileSize.Small => 48, TileSize.Medium => 100, _ => 204 };
-    public double Height => Entry.Size switch { TileSize.Small => 48, TileSize.Large => 204, _ => 100 };
-    public bool ShowTitle => Entry.Size != TileSize.Small;
-    public double IconSize => Entry.Size switch { TileSize.Small => 24, TileSize.Large => 64, _ => 40 };
-
-    [RelayCommand] private void Open() { if (App is not null) Menu.Launch(App.App); else Menu.LaunchTarget(Entry.Target); }
-    [RelayCommand] private void Remove() => Menu.RemoveTile(this);
-
-    [RelayCommand]
-    private void Resize(string size)
-    {
-        if (!Enum.TryParse<TileSize>(size, out var s) || s == Entry.Size) return;
-        Entry.Size = s;
-        OnPropertyChanged(nameof(Size));
-        OnPropertyChanged(nameof(Width));
-        OnPropertyChanged(nameof(Height));
-        OnPropertyChanged(nameof(ShowTitle));
-        OnPropertyChanged(nameof(IconSize));
-        Menu.SaveTiles();
-    }
-}
-
-public sealed partial class TileGroupViewModel : ObservableObject
-{
-    private readonly StartMenuViewModel _menu;
-
-    public TileGroupViewModel(StartMenuViewModel menu, TileGroup group)
-    {
-        _menu = menu;
-        Group = group;
-        Tiles = new ObservableCollection<TileViewModel>(group.Tiles.Select(t => new TileViewModel(menu, t, this)));
-    }
-
-    public TileGroup Group { get; }
-    public ObservableCollection<TileViewModel> Tiles { get; }
-
-    public string Title
-    {
-        get => Group.Title;
-        set
-        {
-            if (value == Group.Title) return;
-            Group.Title = value;
-            OnPropertyChanged();
-            _menu.SaveTiles();
-        }
-    }
-
-    [RelayCommand] private void Remove() => _menu.RemoveTileGroup(this);
-}
-

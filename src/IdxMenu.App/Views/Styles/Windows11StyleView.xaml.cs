@@ -16,7 +16,6 @@ public partial class Windows11StyleView : UserControl, IMenuView
     }
 
     public TextBox? SearchBox => Search;
-    public bool IsFullScreen => false;
 
     public Size PreferredSize(AppSettings s)
     {

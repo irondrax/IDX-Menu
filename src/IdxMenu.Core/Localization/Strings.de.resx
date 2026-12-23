@@ -111,15 +111,11 @@ Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Ctx_Open" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Ctx_OpenLocation" xml:space="preserve"><value>Dateispeicherort öffnen</value></data>
   <data name="Ctx_Pin" xml:space="preserve"><value>An Start anheften</value></data>
-  <data name="Ctx_PinTile" xml:space="preserve"><value>Als Kachel anheften</value></data>
   <data name="Ctx_RemoveFromFolder" xml:space="preserve"><value>Aus Ordner entfernen</value></data>
-  <data name="Ctx_RemoveGroup" xml:space="preserve"><value>Gruppe entfernen</value></data>
   <data name="Ctx_Rename" xml:space="preserve"><value>Umbenennen</value></data>
-  <data name="Ctx_Resize" xml:space="preserve"><value>Größe ändern</value></data>
   <data name="Ctx_RunAsAdmin" xml:space="preserve"><value>Als Administrator ausführen</value></data>
   <data name="Ctx_Uninstall" xml:space="preserve"><value>Deinstallieren</value></data>
   <data name="Ctx_Unpin" xml:space="preserve"><value>Von Start lösen</value></data>
-  <data name="Ctx_UnpinTile" xml:space="preserve"><value>Kachel entfernen</value></data>
   <data name="Default_FolderName" xml:space="preserve"><value>Neuer Ordner</value></data>
   <data name="Default_GroupName" xml:space="preserve"><value>Neue Gruppe</value></data>
   <data name="Dlg_FolderName" xml:space="preserve"><value>Ordnername</value></data>
@@ -150,10 +146,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Menu_History" xml:space="preserve"><value>Verlauf</value></data>
   <data name="Menu_Loading" xml:space="preserve"><value>Apps werden geladen…</value></data>
   <data name="Menu_MostUsed" xml:space="preserve"><value>Meistverwendet</value></data>
-  <data name="Menu_NewGroup" xml:space="preserve"><value>Gruppe hinzufügen</value></data>
   <data name="Menu_NoPins" xml:space="preserve"><value>Rechtsklick auf eine App und „An Start anheften“ wählen.</value></data>
   <data name="Menu_NoRecent" xml:space="preserve"><value>Geöffnete Dateien werden hier angezeigt.</value></data>
-  <data name="Menu_NoTiles" xml:space="preserve"><value>Rechtsklick auf eine App und „Als Kachel anheften“ wählen.</value></data>
   <data name="Menu_Pinned" xml:space="preserve"><value>Angeheftet</value></data>
   <data name="Menu_Places" xml:space="preserve"><value>Orte</value></data>
   <data name="Menu_Power" xml:space="preserve"><value>Ein/Aus</value></data>
@@ -168,14 +162,14 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Nav_About" xml:space="preserve"><value>Info</value></data>
   <data name="Nav_Appearance" xml:space="preserve"><value>Darstellung</value></data>
   <data name="Nav_General" xml:space="preserve"><value>Allgemein</value></data>
-  <data name="Nav_Look" xml:space="preserve"><value>Aussehen</value></data>
+  <data name="Nav_Look" xml:space="preserve"><value>Menü-Aussehen</value></data>
   <data name="Nav_Overview" xml:space="preserve"><value>Übersicht</value></data>
   <data name="Nav_Pins" xml:space="preserve"><value>Pins &amp; Orte</value></data>
   <data name="Nav_Search" xml:space="preserve"><value>Suche</value></data>
   <data name="Nav_StartMenu" xml:space="preserve"><value>Startmenü</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menüstil</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskleiste</value></data>
-  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe von Start und Taskleiste.</value></data>
+  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe des Startmenüs. Es steht zur Kontrolle neben diesem Fenster. Die IDX-Leiste hat ihr eigenes Aussehen auf der Seite „Taskleiste“.</value></data>
   <data name="Page_General_Desc" xml:space="preserve"><value>Sprache, Autostart und Tastatur.</value></data>
   <data name="Page_Search_Desc" xml:space="preserve"><value>Was das Suchfeld in Start findet.</value></data>
   <data name="Page_StartMenu_Desc" xml:space="preserve"><value>Wählen Sie, wie Start aussieht und was es zeigt.</value></data>
@@ -199,8 +193,6 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Kickoff-Menü und eine durchgehende Leiste.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Ruhig und deckend, ohne Effekte.</value></data>
-  <data name="Preset_Tiles10" xml:space="preserve"><value>Kacheln 10</value></data>
-  <data name="Preset_Tiles10_Desc" xml:space="preserve"><value>Kacheln und eckige Ecken wie Windows 10.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
   <data name="Preset_Windows11_Desc" xml:space="preserve"><value>Das neue Start mit Acryl und der Windows-Taskleiste.</value></data>
   <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Systemsteuerung</value></data>
@@ -233,7 +225,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Animations" xml:space="preserve"><value>Animationen</value></data>
   <data name="Set_AutomaticColor" xml:space="preserve"><value>Automatisch</value></data>
   <data name="Set_Backdrop" xml:space="preserve"><value>Hintergrundmaterial</value></data>
-  <data name="Set_Backdrop_Desc" xml:space="preserve"><value>Das durchscheinende Material von Menü und Taskleiste.</value></data>
+  <data name="Set_Backdrop_Desc" xml:space="preserve"><value>Das durchscheinende Material des Startmenüs.</value></data>
   <data name="Set_BarAlignment" xml:space="preserve"><value>Ausrichtung der Apps</value></data>
   <data name="Set_BarAllMonitors" xml:space="preserve"><value>Auf allen Monitoren anzeigen</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Automatisch ausblenden</value></data>
@@ -287,7 +279,6 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Colors" xml:space="preserve"><value>Farben</value></data>
   <data name="Set_CornerRadius" xml:space="preserve"><value>Eckenradius</value></data>
   <data name="Set_CustomColor" xml:space="preserve"><value>Eigene Farbe</value></data>
-  <data name="Set_DashboardIconSize" xml:space="preserve"><value>Symbolgröße im Dashboard</value></data>
   <data name="Set_Effect" xml:space="preserve"><value>Effekt</value></data>
   <data name="Set_FontScale" xml:space="preserve"><value>Textgröße</value></data>
   <data name="Set_GridIconSize" xml:space="preserve"><value>Symbolgröße angehefteter Apps</value></data>
@@ -357,25 +348,17 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_ThemeQuick" xml:space="preserve"><value>Hell oder dunkel</value></data>
   <data name="Set_TintColor" xml:space="preserve"><value>Tönungsfarbe (leer = automatisch)</value></data>
   <data name="Set_TintOpacity" xml:space="preserve"><value>Deckkraft der Tönung</value></data>
-  <data name="Set_TintOpacity_Desc" xml:space="preserve"><value>Niedrig = durchsichtiger, hoch = mehr Farbe.</value></data>
+  <data name="Set_TintOpacity_Desc" xml:space="preserve"><value>Niedrig = durchsichtiger, hoch = mehr Farbe. Ohne Wirkung, wenn der Hintergrund „Deckend“ ist.</value></data>
   <data name="Set_TrimMemory" xml:space="preserve"><value>Speicher freigeben, wenn das Menü geschlossen ist seit (Sekunden, 0 = nie)</value></data>
   <data name="Set_UseSystemAccent" xml:space="preserve"><value>Windows-Akzentfarbe verwenden</value></data>
   <data name="Set_WebSearchUrl" xml:space="preserve"><value>Suchmaschinen-URL ({0} = Suchbegriff)</value></data>
   <data name="Set_Welcome" xml:space="preserve"><value>Start und Taskleiste nach Ihrem Geschmack</value></data>
   <data name="Set_Welcome_Desc" xml:space="preserve"><value>Wählen Sie unten ein Aussehen – jedes Detail lässt sich später ändern.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>IDX-Menu Einstellungen</value></data>
-  <data name="Size_Large" xml:space="preserve"><value>Groß</value></data>
-  <data name="Size_Medium" xml:space="preserve"><value>Mittel</value></data>
-  <data name="Size_Small" xml:space="preserve"><value>Klein</value></data>
-  <data name="Size_Wide" xml:space="preserve"><value>Breit</value></data>
-  <data name="Style_Dashboard" xml:space="preserve"><value>Dashboard (KDE)</value></data>
-  <data name="Style_Dashboard_Desc" xml:space="preserve"><value>Vollbild-Starter mit Kategorien und großen Symbolen.</value></data>
   <data name="Style_Kickoff" xml:space="preserve"><value>Kickoff (KDE)</value></data>
   <data name="Style_Kickoff_Desc" xml:space="preserve"><value>Von KDE Plasma inspiriert: Kategorienleiste, Favoriten, Orte und Verlauf.</value></data>
   <data name="Style_Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, verbessert: angeheftete Seiten mit Ordnern, alle Apps und empfohlene Dateien.</value></data>
-  <data name="Style_Windows10" xml:space="preserve"><value>Windows 10</value></data>
-  <data name="Style_Windows10_Desc" xml:space="preserve"><value>App-Liste mit frei anordenbaren Kachelgruppen in vier Größen.</value></data>
   <data name="Style_Windows11Current" xml:space="preserve"><value>Windows 11 (aktuell)</value></data>
   <data name="Style_Windows11Current_Desc" xml:space="preserve"><value>Das neue Windows‑11‑Start: eine scrollbare Seite mit Angeheftet, Empfohlen und allen Apps als Kategorien, Raster oder Liste.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>
