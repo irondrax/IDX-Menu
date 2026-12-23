@@ -31,21 +31,7 @@ public sealed class BarViewModel : IDragDropHost
     public bool HasStartLabel => !string.IsNullOrWhiteSpace(Settings.StartLabel) && !IsVertical;
 
     /// <summary>Replaces the buttons, keeping view models whose key did not change.</summary>
-    public void Update(IReadOnlyList<BarEntry> entries)
-    {
-        var old = Items.ToDictionary(i => i.Key);
-        for (var i = 0; i < entries.Count; i++)
-        {
-            var e = entries[i];
-            if (old.Remove(e.Key, out var vm)) vm.Update(e);
-            else vm = new BarButtonViewModel(Bar, e, null);
-
-            var current = Items.IndexOf(vm);
-            if (current < 0) Items.Insert(i, vm);
-            else if (current != i) Items.Move(current, i);
-        }
-        while (Items.Count > entries.Count) Items.RemoveAt(Items.Count - 1);
-    }
+    public void Update(IReadOnlyList<BarEntry> entries) => BarButtonViewModel.Sync(Bar, Items, entries, group: null);
 
     public bool CanDrop(object dragged, object? target) =>
         dragged is BarButtonViewModel d && !ReferenceEquals(d, target)

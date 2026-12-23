@@ -298,7 +298,7 @@ S = {
 "Set_BarColor": ("Color", "Farbe"),
 "Set_BarOpacity": ("Strength of the color", "Stärke der Farbe"),
 "Set_BarOpaqueMaximized": ("Solid while a window is maximized", "Deckend, solange ein Fenster maximiert ist"),
-"Set_BarOpaqueMaximized_Desc": ("The bar shows the chosen color without transparency then.", "Die Leiste zeigt dann die gewählte Farbe ohne Transparenz."),
+"Set_BarOpaqueMaximized_Desc": ("The bar shows the chosen color without transparency then. While the settings are open it always shows the chosen look.", "Die Leiste zeigt dann die gewählte Farbe ohne Transparenz. Solange die Einstellungen offen sind, zeigt sie immer das gewählte Aussehen."),
 "Set_BarEdge": ("Position on screen", "Position auf dem Bildschirm"),
 "BarEdge_Bottom": ("Bottom", "Unten"),
 "BarEdge_Top": ("Top", "Oben"),

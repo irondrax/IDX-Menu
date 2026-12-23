@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using IdxMenu.Core.Models;
 using IdxMenu.Core.Taskbar;
+using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Interop;
 using IdxMenu.Platform.Visuals;
 
@@ -14,22 +15,16 @@ public partial class IslandWindow : Window
 {
     private IntPtr _hwnd;
 
-    /// <param name="sizeToContent">
-    /// True: the content is measured without limits (its size decides the island length, see <see cref="Content"/>).
-    /// False: the content fills the window (full width bar).
-    /// </param>
-    public IslandWindow(FrameworkElement content, object dataContext, bool sizeToContent)
+    /// <param name="content">Fills the window.</param>
+    public IslandWindow(FrameworkElement content, object dataContext)
     {
         InitializeComponent();
         DataContext = dataContext;
-        IslandContent = content;
-        if (sizeToContent) FreeHost.Children.Add(content);
-        else Host.Content = content;
+        Host.Content = content;
         _hwnd = new WindowInteropHelper(this).EnsureHandle();
     }
 
     public IntPtr Handle => _hwnd;
-    public FrameworkElement IslandContent { get; }
     public event EventHandler? SettingsRequested;
     public event EventHandler? TaskManagerRequested;
 
@@ -44,17 +39,14 @@ public partial class IslandWindow : Window
     }
 
     /// <summary>
-    /// The bar's own look: a window effect in the bar color (see <see cref="Core.Taskbar.Bar.BarAppearance"/>),
-    /// with text and hover colors that stay readable on it. Independent of the start menu material.
+    /// The bar's own look (see <see cref="BarAppearance"/>): the color is painted here, the window effect only adds
+    /// blur or transparency behind it. Text, hover and menu colors stay readable on it. Independent of the start menu.
     /// </summary>
     public void ApplyMaterial(TaskbarLook look, bool darkSurface)
     {
-        Root.CornerRadius = new CornerRadius(0);
         Backdrop.Apply(_hwnd, BackdropKind.Solid, darkSurface, 0, null); // square corners, no border, dark frame
-        Backdrop.ApplyLook(_hwnd, look);
-        Root.Background = Brushes.Transparent;
-        GlassBack.Visibility = Visibility.Collapsed;
-        GlassEdge.Visibility = Visibility.Collapsed;
+        Backdrop.ApplyLook(_hwnd, BarAppearance.Underlay(look));
+        Root.Background = Frozen(Color.FromArgb(look.A, look.R, look.G, look.B));
 
         var fg = darkSurface ? Colors.White : Color.FromRgb(0x1A, 0x1A, 0x1A);
         var overlay = darkSurface ? Colors.White : Colors.Black;
@@ -62,6 +54,11 @@ public partial class IslandWindow : Window
         Resources["Text.Secondary"] = Frozen(Color.FromArgb((byte)(darkSurface ? 184 : 168), fg.R, fg.G, fg.B));
         Resources["Item.Hover"] = Frozen(Color.FromArgb((byte)(darkSurface ? 20 : 13), overlay.R, overlay.G, overlay.B));
         Resources["Item.Pressed"] = Frozen(Color.FromArgb((byte)(darkSurface ? 13 : 8), overlay.R, overlay.G, overlay.B));
+        // Context menus and popups of the bar inherit the text colors above, so they need the matching background.
+        var popup = darkSurface ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Color.FromRgb(0xF9, 0xF9, 0xF9);
+        Resources["Overlay.Background"] = Frozen(Color.FromArgb(247, popup.R, popup.G, popup.B));
+        Resources["Card.Border"] = Frozen(Color.FromArgb(20, overlay.R, overlay.G, overlay.B));
+        Resources["Divider"] = Frozen(Color.FromArgb(26, overlay.R, overlay.G, overlay.B));
     }
 
     private static SolidColorBrush Frozen(Color color)
@@ -71,9 +68,14 @@ public partial class IslandWindow : Window
         return brush;
     }
 
-    /// <summary>Moves the window (physical pixels) and keeps it above normal windows.</summary>
-    public void Place(ScreenRect rect) =>
-        WindowActivator.PlaceTopmost(_hwnd, rect.Left, rect.Top, Math.Max(1, rect.Width), Math.Max(1, rect.Height));
+    /// <summary>Moves the window (physical pixels) and keeps it above normal windows. Does nothing if it is there already.</summary>
+    public void Place(ScreenRect rect)
+    {
+        var width = Math.Max(1, rect.Width);
+        var height = Math.Max(1, rect.Height);
+        if (WindowActivator.IsAt(_hwnd, rect.Left, rect.Top, width, height)) return;
+        WindowActivator.PlaceTopmost(_hwnd, rect.Left, rect.Top, width, height);
+    }
 
     private void OnSettings(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke(this, EventArgs.Empty);
     private void OnTaskManager(object sender, RoutedEventArgs e) => TaskManagerRequested?.Invoke(this, EventArgs.Empty);

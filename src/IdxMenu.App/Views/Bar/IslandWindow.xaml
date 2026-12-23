@@ -16,7 +16,7 @@
         Width="48" Height="48"
         WindowStartupLocation="Manual"
         Left="-32000" Top="-32000">
-    <!-- One island of the IDX bar (start, apps, tray – or the whole bar for dock / full width). -->
+    <!-- The IDX bar on one monitor. -->
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
@@ -26,13 +26,7 @@
             <MenuItem Header="{loc:Tr Bar_TaskManager}" Icon="&#xE9D9;" Click="OnTaskManager" />
         </ContextMenu>
     </Window.ContextMenu>
-    <Border x:Name="Root" Background="{DynamicResource Menu.Tint}" ClipToBounds="True">
-        <Grid>
-            <Border x:Name="GlassBack" Style="{StaticResource GlassBackLayer}" />
-            <!-- Islands that size to their content use the canvas (it never constrains the content). -->
-            <Canvas x:Name="FreeHost" />
-            <ContentControl x:Name="Host" Focusable="False" />
-            <Border x:Name="GlassEdge" Style="{StaticResource GlassEdgeLayer}" />
-        </Grid>
+    <Border x:Name="Root" ClipToBounds="True">
+        <ContentControl x:Name="Host" Focusable="False" />
     </Border>
 </Window>

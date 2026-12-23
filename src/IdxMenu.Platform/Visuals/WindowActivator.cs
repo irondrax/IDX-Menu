@@ -54,9 +54,16 @@ public static class WindowActivator
     public static void MoveTopmost(IntPtr hwnd, int x, int y) =>
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0, NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_NOSIZE);
 
-    /// <summary>Shows or hides a window without activating it.</summary>
-    public static void SetVisible(IntPtr hwnd, bool visible) =>
+    /// <summary>True when the window already has exactly this rectangle (physical pixels).</summary>
+    public static bool IsAt(IntPtr hwnd, int x, int y, int width, int height) =>
+        NativeMethods.GetWindowRect(hwnd, out var r) && r.Left == x && r.Top == y && r.Width == width && r.Height == height;
+
+    /// <summary>Shows or hides a window without activating it. Does nothing if it is in that state already.</summary>
+    public static void SetVisible(IntPtr hwnd, bool visible)
+    {
+        if (NativeMethods.IsWindowVisible(hwnd) == visible) return;
         NativeMethods.ShowWindow(hwnd, visible ? NativeMethods.SW_SHOWNA : NativeMethods.SW_HIDE);
+    }
 
     public static (int X, int Y) CursorPosition()
     {

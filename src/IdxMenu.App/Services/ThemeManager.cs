@@ -125,6 +125,8 @@ public sealed class ThemeManager
 
     private static void Set(ResourceDictionary r, string key, Color color)
     {
+        // Runs on every click in the settings: an unchanged color must not make every window look it up again.
+        if (r[key] is SolidColorBrush current && current.Color == color) return;
         // Replace the brush (frozen brushes are cheaper and thread-safe).
         var brush = new SolidColorBrush(color);
         brush.Freeze();

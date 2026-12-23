@@ -131,7 +131,8 @@ internal sealed class DesktopWatcher : IDisposable
             if (!monitorRects.TryGetValue(monitor, out var screen))
                 monitorRects[monitor] = screen = WindowInfo.MonitorRect(monitor);
 
-            var fullScreen = rect.Left <= screen.Left && rect.Top <= screen.Top && rect.Right >= screen.Right && rect.Bottom >= screen.Bottom;
+            // Click-through windows over the whole screen are overlays (graphics driver, widgets), not full screen apps.
+            var fullScreen = (exStyle & WS_EX_TRANSPARENT) == 0 && rect.Left <= screen.Left && rect.Top <= screen.Top && rect.Right >= screen.Right && rect.Bottom >= screen.Bottom;
             Add(monitor, IsZoomed(hwnd) || fullScreen ? MonitorActivity.VisibleWindow | MonitorActivity.MaximizedWindow : MonitorActivity.VisibleWindow);
             return true;
         }, IntPtr.Zero);

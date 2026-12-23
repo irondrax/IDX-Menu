@@ -91,8 +91,21 @@
         <!-- A named group: colored pill with the group name and its apps. -->
         <DataTemplate x:Key="BarGroup">
             <Border Background="{Binding GroupBackground}" BorderBrush="{Binding GroupBrush}" BorderThickness="1"
-                    CornerRadius="10" Margin="3,4" Padding="2,0" ContextMenu="{StaticResource BarGroupMenu}"
-                    VerticalAlignment="Center">
+                    CornerRadius="10" ContextMenu="{StaticResource BarGroupMenu}" VerticalAlignment="Center">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Margin" Value="3,4" />
+                        <Setter Property="Padding" Value="2,0" />
+                        <Style.Triggers>
+                            <!-- On a vertical bar the pill must not be wider than a single app. -->
+                            <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                                <Setter Property="Margin" Value="0,3" />
+                                <Setter Property="Padding" Value="0,2" />
+                                <Setter Property="MaxWidth" Value="{Binding GroupWidth}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <StackPanel Orientation="{Binding DataContext.Orientation, RelativeSource={RelativeSource AncestorType=UserControl}}">
                     <TextBlock Text="{Binding Title}" Foreground="{Binding GroupBrush}" FontSize="{DynamicResource Font.Small}"
                                FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,2,4,2"

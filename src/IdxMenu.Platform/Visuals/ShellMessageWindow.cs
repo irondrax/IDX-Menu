@@ -39,6 +39,12 @@ public sealed class ShellMessageWindow : IDisposable
     /// <summary>Theme, accent color or other user settings changed (argument: the setting area, may be null).</summary>
     public event EventHandler<string?>? SettingsChanged;
 
+    /// <summary>
+    /// A taskbar or app bar took or freed screen space. Kept apart from <see cref="SettingsChanged"/>: it says nothing
+    /// about the theme, and the IDX bar causes it itself.
+    /// </summary>
+    public event EventHandler? WorkAreaChanged;
+
     /// <summary>Monitors, resolution or DPI changed.</summary>
     public event EventHandler? DisplayChanged;
 
@@ -52,6 +58,9 @@ public sealed class ShellMessageWindow : IDisposable
     {
         switch (msg)
         {
+            case WM_SETTINGCHANGE when wParam.ToInt64() == NativeMethods.SPI_SETWORKAREA:
+                WorkAreaChanged?.Invoke(this, EventArgs.Empty);
+                break;
             case WM_SETTINGCHANGE:
                 string? area = null;
                 if (lParam != IntPtr.Zero)

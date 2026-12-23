@@ -251,7 +251,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Nur Fenster des jeweiligen Monitors zeigen</value></data>
   <data name="Set_BarOpacity" xml:space="preserve"><value>Stärke der Farbe</value></data>
   <data name="Set_BarOpaqueMaximized" xml:space="preserve"><value>Deckend, solange ein Fenster maximiert ist</value></data>
-  <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>Die Leiste zeigt dann die gewählte Farbe ohne Transparenz.</value></data>
+  <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>Die Leiste zeigt dann die gewählte Farbe ohne Transparenz. Solange die Einstellungen offen sind, zeigt sie immer das gewählte Aussehen.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live-Vorschau beim Darüberfahren</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Fenster überdecken die Leiste nicht</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Uhr anzeigen</value></data>

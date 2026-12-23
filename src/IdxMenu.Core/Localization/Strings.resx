@@ -251,7 +251,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Only show windows of the same monitor</value></data>
   <data name="Set_BarOpacity" xml:space="preserve"><value>Strength of the color</value></data>
   <data name="Set_BarOpaqueMaximized" xml:space="preserve"><value>Solid while a window is maximized</value></data>
-  <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>The bar shows the chosen color without transparency then.</value></data>
+  <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>The bar shows the chosen color without transparency then. While the settings are open it always shows the chosen look.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live preview when hovering</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>

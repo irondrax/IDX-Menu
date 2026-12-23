@@ -33,6 +33,8 @@ public sealed class BarController : IDisposable
     private int _originalTaskbarState = 2; // ABS_ALWAYSONTOP
     private bool _running;
     private BarLookWatcher? _looks;
+    private readonly DispatcherTimer _rebuildTimer;
+    private bool _settingsOpen;
 
     private readonly bool _isRestart;
     private bool _restartRequested;
@@ -45,6 +47,12 @@ public sealed class BarController : IDisposable
         _styler = styler;
         _dispatcher = dispatcher;
         _preview = new PreviewController(this, dispatcher);
+        _rebuildTimer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(250) };
+        _rebuildTimer.Tick += (_, _) =>
+        {
+            _rebuildTimer.Stop();
+            Rebuild();
+        };
     }
 
     /// <summary>The start button of a bar was clicked.</summary>
@@ -89,7 +97,7 @@ public sealed class BarController : IDisposable
         {
             // Settings change on every click in the settings window: only recreate the windows when the
             // bar itself changed, otherwise just refresh its contents.
-            if (Signature() != _signature) Rebuild();
+            if (Signature() != _signature) RequestRebuild();
             else UpdateEntries();
         }
     }
@@ -210,6 +218,7 @@ public sealed class BarController : IDisposable
     private void Stop()
     {
         _running = false;
+        _rebuildTimer.Stop();
         _preview.Hide();
         _looks?.Dispose();
         _looks = null;
@@ -236,19 +245,41 @@ public sealed class BarController : IDisposable
         }
     }
 
+    /// <summary>
+    /// Rebuilds once the changes stop: dragging the height slider or a new monitor raises many of them, and
+    /// recreating the bar for each one flickered.
+    /// </summary>
+    private void RequestRebuild()
+    {
+        _rebuildTimer.Stop();
+        _rebuildTimer.Start();
+    }
+
     /// <summary>Recreates the island windows (layout, monitors or appearance changed).</summary>
     public void Rebuild()
     {
         if (!_running) return;
         _signature = Signature();
+        _rebuildTimer.Stop();
         _preview.Hide();
-        foreach (var host in _hosts) host.Dispose();
+        // Keep the reserved space of every monitor that stays, so maximized windows do not jump.
+        var reservations = new List<AppBarReservation>();
+        foreach (var host in _hosts)
+        {
+            if (host.DetachReservation() is { } reservation) reservations.Add(reservation);
+            host.Dispose();
+        }
         _hosts.Clear();
 
         UpdateLookWatcher();
         var monitors = BarMonitors.All();
         foreach (var monitor in Settings.AllMonitors ? monitors : monitors.Take(1))
-            _hosts.Add(new BarHost(this, monitor));
+        {
+            var kept = reservations.Find(r => r.IsFor(monitor));
+            if (kept is not null) reservations.Remove(kept);
+            _hosts.Add(new BarHost(this, monitor, kept));
+        }
+        foreach (var unused in reservations) unused.Dispose();
         Tray?.Refresh();
         UpdateEntries();
         foreach (var host in _hosts) host.Show();
@@ -283,7 +314,20 @@ public sealed class BarController : IDisposable
         }
     }
 
-    internal bool HasMaximizedWindow(BarMonitor monitor) => _looks?.HasMaximizedWindow(monitor.Handle) ?? false;
+    /// <summary>
+    /// Never while the settings window is open: a maximized window behind it would keep the bar solid, and choosing
+    /// glass or transparent would seem to do nothing.
+    /// </summary>
+    internal bool HasMaximizedWindow(BarMonitor monitor) =>
+        !_settingsOpen && (_looks?.HasMaximizedWindow(monitor.Handle) ?? false);
+
+    /// <summary>The settings window opened or closed (see <see cref="HasMaximizedWindow"/>).</summary>
+    public void SetSettingsOpen(bool open)
+    {
+        if (_settingsOpen == open) return;
+        _settingsOpen = open;
+        foreach (var host in _hosts) host.UpdateLook();
+    }
 
     internal bool IsPreviewOpen => _preview.IsOpen;
 
@@ -293,7 +337,7 @@ public sealed class BarController : IDisposable
 
     public void OnDisplayChanged()
     {
-        if (_running) _dispatcher.BeginInvoke(Rebuild, DispatcherPriority.Background);
+        if (_running) RequestRebuild();
     }
 
     /// <summary>Explorer restarted: hide its new taskbar again.</summary>
@@ -307,10 +351,11 @@ public sealed class BarController : IDisposable
     }
 
     /// <summary>Appearance (material, colors) changed.</summary>
-    public void ApplyAppearance()
+    /// <param name="force">Windows itself changed its theme: apply the effect again even if the look is the same.</param>
+    public void ApplyAppearance(bool force = false)
     {
         UpdateLookWatcher();
-        foreach (var host in _hosts) host.ApplyAppearance();
+        foreach (var host in _hosts) host.ApplyAppearance(force);
     }
 
     /// <summary>Last resort when IDX-Menu is going down unexpectedly: give the user the Windows taskbar back.</summary>
@@ -336,7 +381,6 @@ public sealed class BarController : IDisposable
         {
             var mine = perMonitor ? WindowsFor(host, windows) : windows;
             host.ViewModel.Update(BarModel.Build(Settings.Items, mine, Settings.GroupWindows));
-            host.RequestLayout();
         }
         _preview.Refresh();
     }

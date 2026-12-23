@@ -158,6 +158,7 @@ public partial class App : Application
 
         _messageWindow = new ShellMessageWindow();
         _messageWindow.SettingsChanged += OnSystemSettingsChanged;
+        _messageWindow.WorkAreaChanged += (_, _) => _locator.RefreshAsync(); // the Windows taskbar may have moved
         _messageWindow.DisplayChanged += (_, _) =>
         {
             _locator.RefreshAsync();
@@ -337,7 +338,7 @@ public partial class App : Application
         {
             _services.Theme.Apply(_settings);
             _menuWindow.ApplyAppearance();
-            _bar?.ApplyAppearance();
+            _bar?.ApplyAppearance(force: true);
         }
         if (area is "TraySettings" or null) _locator.RefreshAsync();
     }
@@ -390,10 +391,12 @@ public partial class App : Application
             _settingsWindow.Closed += (_, _) =>
             {
                 _settingsWindow = null;
+                _bar?.SetSettingsOpen(false);
                 SaveNow();
                 ScheduleTrim();
             };
             _settingsWindow.Show();
+            _bar?.SetSettingsOpen(true);
         }
         else if (page is { } p && _settingsWindow.DataContext is SettingsViewModel open)
         {

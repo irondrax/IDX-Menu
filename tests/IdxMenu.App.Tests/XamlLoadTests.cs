@@ -1,8 +1,12 @@
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using IdxMenu.App.Views.Bar;
 using IdxMenu.App.Views.Settings;
+using IdxMenu.Core.Taskbar.Bar;
 
 namespace IdxMenu.App.Tests;
 
@@ -56,6 +60,43 @@ public class XamlLoadTests
         };
         Assert.IsType<Style>(theme[typeof(Window)]);
         Assert.NotNull(theme["TextFillColorPrimaryBrush"]);
+    });
+
+    /// <summary>
+    /// The bar paints the chosen color itself, at the chosen strength. (What Windows shows behind it – blur or
+    /// desktop – cannot be checked here.)
+    /// </summary>
+    [Theory]
+    [InlineData(BarFill.Solid, 255)]
+    [InlineData(BarFill.Glass, 128)]
+    [InlineData(BarFill.Transparent, 128)]
+    public void BarPaintsTheChosenColor(BarFill fill, byte alpha) => RunSta(() =>
+    {
+        EnsureApplication();
+        var window = new IslandWindow(new Grid(), new object());
+        try
+        {
+            foreach (var color in new[] { "#C04020", "#2040C0" }) // the second one: a change must show as well
+            {
+                var settings = new BarSettings { Fill = fill, Color = color, Opacity = 0.5 };
+                window.ApplyMaterial(BarAppearance.LookFor(settings, maximized: false), BarAppearance.IsDarkSurface(settings));
+                var root = (Border)window.FindName("Root");
+                root.Measure(new Size(48, 200));
+                root.Arrange(new Rect(0, 0, 48, 200));
+                var bitmap = new RenderTargetBitmap(48, 200, 96, 96, PixelFormats.Pbgra32);
+                bitmap.Render(root);
+                var pixel = new byte[4];
+                bitmap.CopyPixels(new Int32Rect(24, 100, 1, 1), pixel, 4, 0);
+                var expected = (Color)ColorConverter.ConvertFromString(color);
+                Assert.Equal(alpha, pixel[3]);
+                Assert.InRange(pixel[2], expected.R * alpha / 255 - 1, expected.R * alpha / 255 + 1);
+                Assert.InRange(pixel[0], expected.B * alpha / 255 - 1, expected.B * alpha / 255 + 1);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
     });
 
     /// <summary>The app resources as App.xaml has them, plus the settings styles (as the settings window adds them).</summary>

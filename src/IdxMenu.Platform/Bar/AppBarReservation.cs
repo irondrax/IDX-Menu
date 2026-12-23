@@ -68,12 +68,17 @@ public sealed class AppBarReservation : IDisposable
 
     public IntPtr Handle => _window.Handle;
 
+    /// <summary>True when this reserves space on exactly this monitor (same handle, position and size).</summary>
+    public bool IsFor(BarMonitor monitor) => _monitor.Handle == monitor.Handle && _monitor.Bounds.Equals(monitor.Bounds);
+
     /// <summary>Reserves <paramref name="thicknessPx"/> physical pixels at the edge (0 = release).</summary>
     public void Reserve(BarEdge edge, int thicknessPx)
     {
+        var wanted = Math.Max(0, thicknessPx);
+        if (edge == _edge && wanted == _wanted) return; // changes by others arrive as messages
         if (edge != _edge) SetBand(0); // a band at the old edge would be counted wrongly
         _edge = edge;
-        _wanted = Math.Max(0, thicknessPx);
+        _wanted = wanted;
         if (_wanted == 0)
         {
             Release();

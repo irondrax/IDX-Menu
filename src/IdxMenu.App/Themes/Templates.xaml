@@ -335,6 +335,12 @@
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="ToolTipService.InitialShowDelay" Value="600" />
         <Setter Property="ToolTipService.Placement" Value="Top" />
+        <Style.Triggers>
+            <!-- On a bar at the left or right the gap goes between the buttons, not beside them. -->
+            <DataTrigger Binding="{Binding IsVertical, FallbackValue=False}" Value="True">
+                <Setter Property="Margin" Value="0,2" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- Wider button for text (clock, start label). -->
@@ -357,5 +363,11 @@
         <Setter Property="FontSize" Value="15" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Margin" Value="4,0" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsVertical, FallbackValue=False}" Value="True">
+                <Setter Property="Margin" Value="0,3" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 </ResourceDictionary>

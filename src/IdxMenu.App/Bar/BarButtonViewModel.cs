@@ -50,7 +50,10 @@ public sealed partial class BarButtonViewModel : ObservableObject
     public bool HasMultipleWindows => WindowCount > 1;
     public double ButtonSize => Math.Max(24, _bar.Settings.Size - 8);
     public double IconSize => _bar.Settings.IconSize;
-    public bool ShowTitle => IsApp && _bar.Settings.ShowTitles;
+    /// <summary>Widest a group may get on a vertical bar: one button and the border.</summary>
+    public double GroupWidth => Math.Max(ButtonSize, IconSize + 12) + 2;
+    public bool ShowTitle => IsApp && _bar.Settings.ShowTitles && !IsVertical; // no room beside the icon on a vertical bar
+    public bool IsVertical => _bar.Settings.Edge is BarEdge.Left or BarEdge.Right;
     public string ToolTip => WindowCount > 1 ? $"{Title}\n{Loc.Format("Bar_Windows", WindowCount)}" : Title;
 
     /// <summary>Groups of the bar this app could be moved to (context menu).</summary>
@@ -89,17 +92,26 @@ public sealed partial class BarButtonViewModel : ObservableObject
         OnPropertyChanged(nameof(Windows));
     }
 
-    private void SyncChildren(IReadOnlyList<BarEntry> entries)
+    private void SyncChildren(IReadOnlyList<BarEntry> entries) => Sync(_bar, Children, entries, this);
+
+    /// <summary>
+    /// Brings a list of buttons in line with the entries. Buttons whose key is unchanged stay in place: this runs on
+    /// every window title change, and clearing the list would redraw all of them each time.
+    /// </summary>
+    internal static void Sync(BarController bar, ObservableCollection<BarButtonViewModel> items, IReadOnlyList<BarEntry> entries, BarButtonViewModel? group)
     {
-        // Keep existing view models (and their icons) when the key is unchanged.
-        var old = Children.ToDictionary(c => c.Key);
-        Children.Clear();
-        foreach (var e in entries)
+        var old = items.ToDictionary(i => i.Key);
+        for (var i = 0; i < entries.Count; i++)
         {
-            if (old.TryGetValue(e.Key, out var vm)) vm.Update(e);
-            else vm = new BarButtonViewModel(_bar, e, this);
-            Children.Add(vm);
+            var e = entries[i];
+            if (old.Remove(e.Key, out var vm)) vm.Update(e);
+            else vm = new BarButtonViewModel(bar, e, group);
+
+            var current = items.IndexOf(vm);
+            if (current < 0) items.Insert(i, vm);
+            else if (current != i) items.Move(current, i);
         }
+        while (items.Count > entries.Count) items.RemoveAt(items.Count - 1);
     }
 
     private void LoadIcon(BarEntry entry)

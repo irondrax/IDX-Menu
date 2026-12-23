@@ -150,6 +150,10 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Aussehen Milchglas, Feste Farbe, Transparent und Farbe ändern: Leiste ändert sich sofort, ohne Flackern;
       Einstellungsfenster behält seine Farbe; Fenster maximieren → Leiste deckend (falls eingeschaltet)
 - [ ] Rand oder Höhe der Leiste ändern: Einstellungsfenster flackert nicht, error.log bleibt leer
+- [ ] Einstellungen offen, dahinter ein maximiertes Fenster: Milchglas/Transparent sind trotzdem sofort zu sehen
+- [ ] Höhen-Regler ziehen: Leiste baut sich nur einmal neu auf, maximierte Fenster springen nicht hin und her
+- [ ] Viele Apps/Tray-Symbole, Ausrichtung „Anfang“ und „Mitte“: Start, Apps und Infobereich überdecken sich nicht;
+      Leiste links/rechts: Gruppen sind nicht breiter als die Leiste
 - [ ] Startmenü öffnet über der Start-Schaltfläche; Win-Taste funktioniert weiterhin
 - [ ] Apps starten, Fenster wechseln/minimieren, Mittelklick, mehrere Fenster einer App durchschalten
 - [ ] Gruppe anlegen (App auf App ziehen oder Rechtsklick), umbenennen, Farbe ändern, auflösen

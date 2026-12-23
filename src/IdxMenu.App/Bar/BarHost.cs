@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -23,13 +22,9 @@ internal sealed class BarHost : IDisposable
 
     private readonly BarController _bar;
     private readonly Dictionary<IslandKind, IslandWindow> _windows = new();
-    private readonly AppBarReservation? _reservation;
+    private AppBarReservation? _reservation;
     private readonly DispatcherTimer _layoutTimer;
     private readonly DispatcherTimer? _autoHideTimer;
-    private readonly FrameworkElement _start;
-    private readonly FrameworkElement _apps;
-    private readonly FrameworkElement _tray;
-    private INotifyCollectionChanged? _trayIcons;
     private TaskbarLook? _look;
     private bool? _darkText;
     private bool _hidden;
@@ -37,38 +32,37 @@ internal sealed class BarHost : IDisposable
     private DateTime? _leftAt;
     private bool _disposed;
 
-    public BarHost(BarController bar, BarMonitor monitor)
+    /// <param name="reservation">
+    /// The reserved screen edge of the bar this one replaces. Reusing it keeps the space reserved meanwhile;
+    /// releasing and reserving it again made every maximized window jump.
+    /// </param>
+    public BarHost(BarController bar, BarMonitor monitor, AppBarReservation? reservation)
     {
         _bar = bar;
         Monitor = monitor;
         ViewModel = new BarViewModel(bar, monitor);
         var s = bar.Settings;
 
-        _start = new StartIslandView { DataContext = ViewModel };
-        _apps = new AppsIslandView { DataContext = ViewModel };
-        _tray = new TrayIslandView { DataContext = ViewModel };
-
         // Always one window over the whole edge. (Islands and dock resized themselves with their content, which
         // made them flicker; they were removed.)
-        var grid = new Grid { Margin = ViewModel.IsVertical ? new Thickness(0, Padding, 0, Padding) : new Thickness(Padding, 0, Padding, 0) };
         var vertical = ViewModel.IsVertical;
-        _start.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        _start.VerticalAlignment = vertical ? VerticalAlignment.Top : VerticalAlignment.Center;
-        _tray.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        _tray.VerticalAlignment = vertical ? VerticalAlignment.Bottom : VerticalAlignment.Center;
-        _apps.HorizontalAlignment = vertical ? HorizontalAlignment.Center
-            : s.Alignment == BarAlignment.Start ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        _apps.VerticalAlignment = !vertical ? VerticalAlignment.Center
-            : s.Alignment == BarAlignment.Start ? VerticalAlignment.Top : VerticalAlignment.Center;
-        grid.Children.Add(_apps);
-        grid.Children.Add(_start);
-        grid.Children.Add(_tray);
-        Add(IslandKind.All, grid);
+        Add(IslandKind.All, new BarPanel(
+            new StartIslandView { DataContext = ViewModel },
+            new AppsIslandView { DataContext = ViewModel },
+            new TrayIslandView { DataContext = ViewModel },
+            vertical, s.Alignment)
+        {
+            Margin = vertical ? new Thickness(0, Padding, 0, Padding) : new Thickness(Padding, 0, Padding, 0),
+        });
 
         if (s.ReserveSpace && !s.AutoHide)
         {
-            _reservation = new AppBarReservation(monitor);
-            _reservation.GapChanged += (_, _) => _bar.OnSpaceGapChanged();
+            _reservation = reservation ?? new AppBarReservation(monitor);
+            _reservation.GapChanged += OnGapChanged;
+        }
+        else
+        {
+            reservation?.Dispose();
         }
 
         _layoutTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(30) };
@@ -85,13 +79,6 @@ internal sealed class BarHost : IDisposable
             _autoHideTimer.Tick += (_, _) => CheckAutoHide();
         }
 
-        // Tray icons come and go without the bar noticing otherwise.
-        if (bar.Shell?.PinnedTrayIcons is INotifyCollectionChanged icons)
-        {
-            _trayIcons = icons;
-            icons.CollectionChanged += OnTrayIconsChanged;
-        }
-
         ApplyAppearance();
     }
 
@@ -104,7 +91,7 @@ internal sealed class BarHost : IDisposable
 
     private void Add(IslandKind kind, FrameworkElement content)
     {
-        var window = new IslandWindow(content, ViewModel, sizeToContent: false);
+        var window = new IslandWindow(content, ViewModel);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
         window.TaskManagerRequested += (_, _) => BarShell.StartTaskManager();
         window.DpiChanged += (_, _) => RequestLayout();
@@ -114,6 +101,7 @@ internal sealed class BarHost : IDisposable
     public void Show()
     {
         foreach (var w in _windows.Values) w.Show();
+        ApplyAppearance(force: true); // showing a window can reset the effect set before
         Relayout();
         _autoHideTimer?.Start();
     }
@@ -125,19 +113,18 @@ internal sealed class BarHost : IDisposable
         _layoutTimer.Start();
     }
 
-    private void OnTrayIconsChanged(object? sender, NotifyCollectionChangedEventArgs e) => RequestLayout();
-
     // ------------------------------------------------------------------ appearance
     /// <summary>
     /// Gives the windows the bar's own look (glass, solid or transparent in its color). Only touches DWM when the
     /// look really changed: every click in the settings calls this, and re-applying the effect makes it flicker.
     /// </summary>
-    public void ApplyAppearance()
+    /// <param name="force">Apply again even if unchanged (Windows may have reset the effect, e.g. on a theme change).</param>
+    public void ApplyAppearance(bool force = false)
     {
         var s = _bar.Settings;
         var look = BarAppearance.LookFor(s, _bar.HasMaximizedWindow(Monitor));
         var dark = BarAppearance.IsDarkSurface(s);
-        if (_look == look && _darkText == !dark) return;
+        if (!force && _look == look && _darkText == !dark) return;
         _look = look;
         _darkText = !dark;
         foreach (var w in _windows.Values) w.ApplyMaterial(look, darkSurface: dark);
@@ -158,7 +145,6 @@ internal sealed class BarHost : IDisposable
     {
         if (_disposed) return;
         var s = _bar.Settings;
-        var horizontal = !ViewModel.IsVertical;
         var thickness = Math.Max(24, s.Size);
         var scale = Monitor.Scale;
         var b = Monitor.Bounds;
@@ -176,7 +162,6 @@ internal sealed class BarHost : IDisposable
             all = all is { } u ? Union(u, rect) : rect;
             if (island.Kind == IslandKind.Start || (island.Kind == IslandKind.All && s.ShowStartButton)) start = rect;
             if (_hidden) rect = Offscreen(rect, s.Edge, (int)Math.Ceiling((thickness + s.Margin) * scale) + 2);
-            CenterContent(window, island.Bounds, horizontal);
             window.Place(rect);
             WindowActivator.SetVisible(window.Handle, !_fullScreen);
         }
@@ -191,24 +176,6 @@ internal sealed class BarHost : IDisposable
 
     /// <summary>Pixels between maximized windows and this bar that only Windows can free (see AppBarReservation.Gap).</summary>
     public int SpaceGap => _reservation?.Gap ?? 0;
-
-    /// <summary>Content in the canvas: padding along the bar, centered across it.</summary>
-    private static void CenterContent(IslandWindow window, LayoutRect bounds, bool horizontal)
-    {
-        var content = window.IslandContent;
-        if (content.Parent is not Canvas) return;
-        var size = content.DesiredSize;
-        if (horizontal)
-        {
-            Canvas.SetLeft(content, Padding);
-            Canvas.SetTop(content, Math.Max(0, (bounds.Height - size.Height) / 2));
-        }
-        else
-        {
-            Canvas.SetTop(content, Padding);
-            Canvas.SetLeft(content, Math.Max(0, (bounds.Width - size.Width) / 2));
-        }
-    }
 
     private static ScreenRect ToPixels(LayoutRect r, double scale, ScreenRect monitor)
     {
@@ -275,15 +242,25 @@ internal sealed class BarHost : IDisposable
         }
     }
 
+    private void OnGapChanged(object? sender, EventArgs e) => _bar.OnSpaceGapChanged();
+
+    /// <summary>Hands the reserved screen edge over to the bar that replaces this one (call before <see cref="Dispose"/>).</summary>
+    public AppBarReservation? DetachReservation()
+    {
+        var reservation = _reservation;
+        if (reservation is not null) reservation.GapChanged -= OnGapChanged;
+        _reservation = null;
+        return reservation;
+    }
+
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
         _layoutTimer.Stop();
         _autoHideTimer?.Stop();
-        if (_trayIcons is not null) _trayIcons.CollectionChanged -= OnTrayIconsChanged;
         foreach (var w in _windows.Values) w.Close();
         _windows.Clear();
-        _reservation?.Dispose();
+        DetachReservation()?.Dispose();
     }
 }

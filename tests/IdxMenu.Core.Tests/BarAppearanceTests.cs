@@ -1,5 +1,6 @@
 using IdxMenu.Core.Models;
 using IdxMenu.Core.Settings;
+using IdxMenu.Core.Taskbar;
 using IdxMenu.Core.Taskbar.Bar;
 
 namespace IdxMenu.Core.Tests;
@@ -17,10 +18,14 @@ public class BarAppearanceTests
     }
 
     [Fact]
-    public void GlassNeverGetsAFullyClearTint()
+    public void TheWindowEffectNeverCarriesTheColor()
     {
-        var look = BarAppearance.LookFor(new BarSettings { Fill = BarFill.Glass, Opacity = 0 }, false);
-        Assert.Equal(1, look.A);
+        TaskbarLook Underlay(BarFill fill) =>
+            BarAppearance.Underlay(BarAppearance.LookFor(new BarSettings { Fill = fill, Color = "#3478F6" }, false));
+
+        Assert.True(Underlay(BarFill.Solid).IsDefault);
+        Assert.Equal(new TaskbarLook(TaskbarEffect.Acrylic, 1, 0, 0, 0, false), Underlay(BarFill.Glass));
+        Assert.Equal(new TaskbarLook(TaskbarEffect.Clear, 0, 0, 0, 0, false), Underlay(BarFill.Transparent));
     }
 
     [Fact]
