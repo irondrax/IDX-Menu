@@ -24,7 +24,7 @@ public class BarAppearanceTests
             BarAppearance.Underlay(BarAppearance.LookFor(new BarSettings { Fill = fill, Color = "#3478F6" }, false));
 
         Assert.True(Underlay(BarFill.Solid).IsDefault);
-        Assert.Equal(new TaskbarLook(TaskbarEffect.Acrylic, 1, 0, 0, 0, false), Underlay(BarFill.Glass));
+        Assert.Equal(new TaskbarLook(TaskbarEffect.Blur, 0, 0, 0, 0, false), Underlay(BarFill.Glass));
         Assert.Equal(new TaskbarLook(TaskbarEffect.Clear, 0, 0, 0, 0, false), Underlay(BarFill.Transparent));
     }
 

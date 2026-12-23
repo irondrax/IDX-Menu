@@ -143,6 +143,7 @@
 
     <!-- ============================================================ big option cards (styles, materials, modes) -->
     <Style x:Key="OptionItem" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Margin" Value="0,0,8,8" />

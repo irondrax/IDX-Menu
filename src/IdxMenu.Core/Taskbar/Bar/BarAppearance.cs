@@ -35,8 +35,9 @@ public static class BarAppearance
     public static TaskbarLook Underlay(TaskbarLook look) => look.Effect switch
     {
         TaskbarEffect.Opaque => TaskbarLook.Default,
-        // Acrylic with a fully transparent tint renders glitchy on some builds; 1/255 is invisible.
-        TaskbarEffect.Acrylic => new TaskbarLook(TaskbarEffect.Acrylic, 1, 0, 0, 0, false),
+        // Plain blur without a tint: newer Windows builds mix the brightness of any tint into acrylic, even at
+        // 1/255 alpha, so a black one made the glass bar almost black.
+        TaskbarEffect.Acrylic => new TaskbarLook(TaskbarEffect.Blur, 0, 0, 0, 0, false),
         _ => new TaskbarLook(look.Effect, 0, 0, 0, 0, false),
     };
 

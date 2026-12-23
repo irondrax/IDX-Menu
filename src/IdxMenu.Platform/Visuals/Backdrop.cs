@@ -75,9 +75,9 @@ public static class Backdrop
     }
 
     /// <summary>Sets the (undocumented) accent policy, also used for the taskbar in milestone 2.</summary>
-    internal static void SetAccent(IntPtr hwnd, AccentState state, uint abgrColor)
+    internal static void SetAccent(IntPtr hwnd, AccentState state, uint abgrColor, bool useColor = true)
     {
-        var accent = new AccentPolicy { AccentState = state, AccentFlags = state == AccentState.ACCENT_DISABLED ? 0u : 2u, GradientColor = abgrColor };
+        var accent = new AccentPolicy { AccentState = state, AccentFlags = state == AccentState.ACCENT_DISABLED || !useColor ? 0u : 2u, GradientColor = abgrColor };
         var size = Marshal.SizeOf<AccentPolicy>();
         var ptr = Marshal.AllocHGlobal(size);
         try
@@ -109,7 +109,8 @@ public static class Backdrop
             TaskbarEffect.Acrylic => AccentState.ACCENT_ENABLE_ACRYLICBLURBEHIND,
             _ => AccentState.ACCENT_DISABLED,
         };
-        SetAccent(hwnd, state, look.AccentColor);
+        // Blur without a tint must not use the accent color at all: a transparent black one still darkens it.
+        SetAccent(hwnd, state, look.AccentColor, useColor: look.Effect != TaskbarEffect.Blur || look.A > 0);
     }
 
     /// <summary>Makes a window click-through-safe for focus: it never takes activation (bars, previews).</summary>

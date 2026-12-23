@@ -497,6 +497,8 @@ public partial class App : Application
         _tray?.Dispose();
         _watcher?.Dispose();
         _bar?.Dispose(); // shows the Windows taskbar again before the styler restores its look
+        // The bar just forgot the saved taskbar state; the delayed save no longer runs, so write it now.
+        if (_bar is not null) SaveNow();
         _taskbar.Restore();
         _taskbar.Dispose();
         _services?.Icons.Dispose();

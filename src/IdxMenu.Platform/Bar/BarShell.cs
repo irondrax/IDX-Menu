@@ -29,6 +29,7 @@ public sealed class BarShell : IDisposable
     private readonly HashSet<ApplicationWindow> _observed = new();
     private readonly Dictionary<long, ApplicationWindow> _byHandle = new();
     private readonly DispatcherTimer _debounce;
+    private readonly SecondaryTaskbarHider _secondaryTaskbars = new();
     private bool _disposed;
 
     /// <summary>Raised (debounced, UI thread) when windows open, close, change title, state or monitor.</summary>
@@ -223,7 +224,12 @@ public sealed class BarShell : IDisposable
     public bool HideExplorerTaskbar
     {
         get => _shell.ExplorerHelper.HideExplorerTaskbar;
-        set => _shell.ExplorerHelper.HideExplorerTaskbar = value;
+        set
+        {
+            if (!value) _secondaryTaskbars.Stop(); // before they are shown again
+            _shell.ExplorerHelper.HideExplorerTaskbar = value;
+            if (value) _secondaryTaskbars.Start();
+        }
     }
 
     /// <summary>ABS_* state (auto-hide / always on top) of the Explorer taskbar, read before hiding it.</summary>
@@ -275,7 +281,7 @@ public sealed class BarShell : IDisposable
         _observed.Clear();
         try
         {
-            _shell.ExplorerHelper.HideExplorerTaskbar = false;
+            HideExplorerTaskbar = false;
         }
         finally
         {
