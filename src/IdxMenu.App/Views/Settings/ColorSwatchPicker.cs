@@ -80,8 +80,8 @@ public sealed class ColorSwatchPicker : StackPanel
     private static FrameworkElement Row(string key, FrameworkElement control)
     {
         var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
-        var label = new TextBlock { Width = 90, VerticalAlignment = VerticalAlignment.Center };
-        label.SetBinding(TextBlock.TextProperty, new Binding($"[{key}]") { Source = LocalizationSource.Instance });
+        var label = new SmoothText { Width = 90, VerticalAlignment = VerticalAlignment.Center };
+        label.SetBinding(SmoothText.TextProperty, new Binding($"[{key}]") { Source = LocalizationSource.Instance });
         row.Children.Add(label);
         row.Children.Add(control);
         return row;
@@ -145,7 +145,7 @@ public sealed class ColorSwatchPicker : StackPanel
             Background = fill,
             BorderThickness = new Thickness(1),
             BorderBrush = new SolidColorBrush(Color.FromArgb(0x40, 0x80, 0x80, 0x80)),
-            Child = glyph is null ? null : new TextBlock
+            Child = glyph is null ? null : new SmoothText
             {
                 Text = glyph,
                 FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),

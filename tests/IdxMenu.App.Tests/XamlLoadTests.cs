@@ -328,6 +328,30 @@ public class XamlLoadTests
         Assert.Equal(normal, Drawn(FontWeights.Normal));
     });
 
+    /// <summary>Plain text of context menus and tooltips is drawn smooth, too.</summary>
+    [Fact]
+    public void MenusAndToolTipsUseSmoothText() => RunSta(() =>
+    {
+        EnsureApplication();
+        foreach (var control in new Control[] { new MenuItem { Header = "Name_mit_Strich", Icon = "\uE713" }, new ToolTip { Content = "Name_mit_Strich" } })
+        {
+            control.Style = (Style)Application.Current.FindResource(control.GetType());
+            control.Measure(new Size(400, 100));
+            control.Arrange(new Rect(0, 0, 400, 100));
+            control.UpdateLayout();
+            Assert.Contains("Name_mit_Strich", VisibleTexts(control).Select(t => t.Text));
+        }
+    });
+
+    /// <summary>BarShell reaches into ManagedShell to read hidden icons correctly; an update must not break that unnoticed.</summary>
+    [Fact]
+    public void ManagedShellStillHasTheTrayCallback()
+    {
+        var field = Type.GetType("ManagedShell.WindowsTray.TrayService, ManagedShell.WindowsTray", throwOnError: true)!
+            .GetField("trayDelegate", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.Equal("SystrayDelegate", field?.FieldType.Name);
+    }
+
     [Theory]
     [InlineData("WLAN", 200)]
     [InlineData("Epic Games Launcher", 70)]

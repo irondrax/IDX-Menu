@@ -358,11 +358,15 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <ContentPresenter x:Name="Icon" ContentSource="Icon" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                              TextElement.FontFamily="{StaticResource IconFont}" TextElement.FontSize="14" />
+                                              TextElement.FontFamily="{StaticResource IconFont}" TextElement.FontSize="14">
+                                <ContentPresenter.Resources><DataTemplate DataType="{x:Type sys:String}"><ui:SmoothText Text="{Binding}" /></DataTemplate></ContentPresenter.Resources>
+                            </ContentPresenter>
                             <ui:SmoothText x:Name="Check" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="12"
                                        VerticalAlignment="Center" Visibility="Collapsed" />
                             <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                                              TextElement.Foreground="{TemplateBinding Foreground}">
+                                <ContentPresenter.Resources><DataTemplate DataType="{x:Type sys:String}"><ui:SmoothText Text="{Binding}" /></DataTemplate></ContentPresenter.Resources>
+                            </ContentPresenter>
                             <ui:SmoothText x:Name="Arrow" Grid.Column="2" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="10"
                                        VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed" />
                             <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="4" VerticalOffset="-8"
@@ -410,7 +414,9 @@
                 <ControlTemplate TargetType="ToolTip">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
                             CornerRadius="4" Padding="8,5">
-                        <ContentPresenter />
+                        <ContentPresenter>
+                            <ContentPresenter.Resources><DataTemplate DataType="{x:Type sys:String}"><ui:SmoothText Text="{Binding}" /></DataTemplate></ContentPresenter.Resources>
+                        </ContentPresenter>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

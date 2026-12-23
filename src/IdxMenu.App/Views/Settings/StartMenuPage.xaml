@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Settings.StartMenuPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
@@ -11,8 +12,8 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Width="196" Margin="0,0,16,0">
-                                <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style:Desc}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                                <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style}" FontWeight="SemiBold" />
+                                <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style:Desc}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -20,14 +21,14 @@
             </s:SettingCard.Footer>
         </s:SettingCard>
 
-        <TextBlock Text="{loc:Tr Set_Behavior}" Style="{StaticResource GroupTitle}" />
+        <ui:SmoothText Text="{loc:Tr Set_Behavior}" Style="{StaticResource GroupTitle}" />
         <s:SettingCard Key="Set_ShowRecommended" DescriptionKey="Set_ShowRecommended_Desc" Glyph="&#xE734;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecommended}" />
         </s:SettingCard>
         <s:SettingCard Key="Set_AllAppsView" Glyph="&#xE71D;">
             <ComboBox Width="200" ItemsSource="{Binding AllAppsViews}" SelectedItem="{Binding AllAppsView}">
                 <ComboBox.ItemTemplate>
-                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=AllAppsView}" /></DataTemplate>
+                    <DataTemplate><ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=AllAppsView}" /></DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </s:SettingCard>
@@ -48,24 +49,24 @@
             <s:SettingCard.Footer>
                 <StackPanel>
                     <DockPanel Margin="0,2">
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding PinnedColumns}" Style="{StaticResource ValueText}" />
+                        <ui:SmoothText DockPanel.Dock="Right" Text="{Binding PinnedColumns}" Style="{StaticResource ValueText}" />
                         <Slider DockPanel.Dock="Right" Width="200" Minimum="3" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PinnedColumns}" VerticalAlignment="Center" />
-                        <TextBlock Text="{loc:Tr Set_PinnedColumns}" Style="{StaticResource Label}" />
+                        <ui:SmoothText Text="{loc:Tr Set_PinnedColumns}" Style="{StaticResource Label}" />
                     </DockPanel>
                     <DockPanel Margin="0,2">
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding PinnedRows}" Style="{StaticResource ValueText}" />
+                        <ui:SmoothText DockPanel.Dock="Right" Text="{Binding PinnedRows}" Style="{StaticResource ValueText}" />
                         <Slider DockPanel.Dock="Right" Width="200" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PinnedRows}" VerticalAlignment="Center" />
-                        <TextBlock Text="{loc:Tr Set_PinnedRows}" Style="{StaticResource Label}" />
+                        <ui:SmoothText Text="{loc:Tr Set_PinnedRows}" Style="{StaticResource Label}" />
                     </DockPanel>
                     <DockPanel Margin="0,2">
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding RecentCount}" Style="{StaticResource ValueText}" />
+                        <ui:SmoothText DockPanel.Dock="Right" Text="{Binding RecentCount}" Style="{StaticResource ValueText}" />
                         <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding RecentCount}" VerticalAlignment="Center" />
-                        <TextBlock Text="{loc:Tr Set_RecentCount}" Style="{StaticResource Label}" />
+                        <ui:SmoothText Text="{loc:Tr Set_RecentCount}" Style="{StaticResource Label}" />
                     </DockPanel>
                     <DockPanel Margin="0,2">
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding MostUsedCount}" Style="{StaticResource ValueText}" />
+                        <ui:SmoothText DockPanel.Dock="Right" Text="{Binding MostUsedCount}" Style="{StaticResource ValueText}" />
                         <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MostUsedCount}" VerticalAlignment="Center" />
-                        <TextBlock Text="{loc:Tr Set_MostUsedCount}" Style="{StaticResource Label}" />
+                        <ui:SmoothText Text="{loc:Tr Set_MostUsedCount}" Style="{StaticResource Label}" />
                     </DockPanel>
                 </StackPanel>
             </s:SettingCard.Footer>
@@ -81,15 +82,15 @@
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
                                             Visibility="{Binding CanMoveUp, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
+                                        <ui:SmoothText Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
                                     </Button>
                                     <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
                                             Visibility="{Binding CanMoveDown, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
+                                        <ui:SmoothText Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
                                     </Button>
                                 </StackPanel>
-                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
-                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
+                                <ui:SmoothText Text="{Binding Title}" VerticalAlignment="Center" />
                             </DockPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -107,15 +108,15 @@
         <s:SettingCard Key="Set_HiddenApps" Glyph="&#xED1A;" IsAdvanced="True">
             <s:SettingCard.Footer>
                 <StackPanel>
-                    <TextBlock Text="{loc:Tr Set_NoHiddenApps}" Style="{StaticResource Hint}"
+                    <ui:SmoothText Text="{loc:Tr Set_NoHiddenApps}" Style="{StaticResource Hint}"
                                Visibility="{Binding HasHiddenApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
                     <ItemsControl ItemsSource="{Binding HiddenApps}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:EditableItem}">
                                 <DockPanel Margin="0,3">
                                     <Button DockPanel.Dock="Right" Content="{loc:Tr Btn_Show}" Command="{Binding RemoveCommand}" />
-                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
-                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
+                                    <ui:SmoothText Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

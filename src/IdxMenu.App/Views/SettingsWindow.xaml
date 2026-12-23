@@ -1,6 +1,8 @@
 <Window x:Class="IdxMenu.App.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:IdxMenu.App.Views"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         xmlns:loc="clr-namespace:IdxMenu.App.Localization"
         xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
         xmlns:s="clr-namespace:IdxMenu.App.Views.Settings"
@@ -11,7 +13,11 @@
         s:SettingCard.ShowAdvanced="{Binding ShowAdvanced}">
     <!-- The settings styles are added to the application resources by SettingsWindow.EnsureStyles(). -->
     <Window.Resources>
-        <Style x:Key="NavGlyph" TargetType="TextBlock" BasedOn="{StaticResource GlyphText}" />
+        <!-- Captions given as plain text, e.g. of buttons. -->
+        <DataTemplate DataType="{x:Type sys:String}">
+            <ui:SmoothText Text="{Binding}" />
+        </DataTemplate>
+        <Style x:Key="NavGlyph" TargetType="ui:SmoothText" BasedOn="{StaticResource GlyphText}" />
     </Window.Resources>
 
     <Grid>
@@ -24,16 +30,16 @@
         <DockPanel Margin="12,16,8,16">
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,16">
                 <Image Source="pack://application:,,,/Assets/idx.png" Width="28" Height="28" Margin="0,0,12,0" />
-                <TextBlock Text="IDX-Menu" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <ui:SmoothText Text="IDX-Menu" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
 
             <!-- settings search -->
             <Grid DockPanel.Dock="Top" Margin="4,0,4,12">
                 <TextBox x:Name="SearchBox" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Padding="32,6,8,6"
                          PreviewKeyDown="OnSearchKeyDown" AutomationProperties.Name="{loc:Tr Set_SearchBox}" />
-                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" IsHitTestVisible="False"
+                <ui:SmoothText Text="&#xE721;" FontFamily="{StaticResource IconFont}" IsHitTestVisible="False"
                            VerticalAlignment="Center" Margin="11,0,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                <TextBlock Text="{loc:Tr Set_SearchBox}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="33,0,0,0"
+                <ui:SmoothText Text="{loc:Tr Set_SearchBox}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="33,0,0,0"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}" />
             </Grid>
@@ -44,13 +50,13 @@
                     <DockPanel>
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowAdvanced}"
                                   AutomationProperties.Name="{loc:Tr Set_ShowAdvanced}" />
-                        <TextBlock Text="{loc:Tr Set_ShowAdvanced}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ui:SmoothText Text="{loc:Tr Set_ShowAdvanced}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
                     </DockPanel>
                 </Border>
                 <Button Command="{Binding PreviewCommand}" HorizontalAlignment="Stretch" Margin="0,4,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{loc:Tr Btn_Preview}" />
+                        <ui:SmoothText Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <ui:SmoothText Text="{loc:Tr Btn_Preview}" />
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -58,17 +64,17 @@
             <Grid>
                 <ListBox SelectedIndex="{Binding PageIndex}" BorderThickness="0" Background="Transparent"
                          Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_Overview}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8FC;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_StartMenu}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE90E;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_Taskbar}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE790;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_Look}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_Search}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_General}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE946;" Style="{StaticResource NavGlyph}" /><TextBlock Text="{loc:Tr Nav_About}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE80F;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Overview}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE8FC;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_StartMenu}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE90E;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Taskbar}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE790;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Look}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE721;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Search}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE713;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_General}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE946;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_About}" /></StackPanel></ListBoxItem>
                 </ListBox>
 
                 <StackPanel Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="{loc:Tr Set_NoSearchResults}" Style="{StaticResource Hint}" Margin="8,4"
+                    <ui:SmoothText Text="{loc:Tr Set_NoSearchResults}" Style="{StaticResource Hint}" Margin="8,4"
                                Visibility="{Binding HasNoSearchResults, Converter={StaticResource BoolToVisibility}}" />
                     <ItemsControl x:Name="SearchResultList" ItemsSource="{Binding SearchResults}">
                         <ItemsControl.ItemTemplate>
@@ -76,10 +82,10 @@
                                 <Button Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                         Background="Transparent" BorderThickness="0" Margin="0,1" Padding="8,6">
                                     <DockPanel>
-                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource NavGlyph}" />
+                                        <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource NavGlyph}" />
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding PageName}" Style="{StaticResource Hint}" />
+                                            <ui:SmoothText Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <ui:SmoothText Text="{Binding PageName}" Style="{StaticResource Hint}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Button>
@@ -97,13 +103,13 @@
                     <Button DockPanel.Dock="Right" VerticalAlignment="Center" Command="{Binding ResetPageCommand}"
                             Visibility="{Binding CanResetPage, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE777;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Set_ResetPage}" />
+                            <ui:SmoothText Text="&#xE777;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <ui:SmoothText Text="{loc:Tr Set_ResetPage}" />
                         </StackPanel>
                     </Button>
-                    <TextBlock Text="{Binding PageTitle}" Style="{StaticResource PageTitle}" />
+                    <ui:SmoothText Text="{Binding PageTitle}" Style="{StaticResource PageTitle}" />
                 </DockPanel>
-                <TextBlock Text="{Binding PageIntro}" Style="{StaticResource PageIntro}"
+                <ui:SmoothText Text="{Binding PageIntro}" Style="{StaticResource PageIntro}"
                            Visibility="{Binding PageIntro, Converter={StaticResource NullToVisibility}}" />
                 <ContentControl x:Name="PageHost" Focusable="False" />
             </StackPanel>

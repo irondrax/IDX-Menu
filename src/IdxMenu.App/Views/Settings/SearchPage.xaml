@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Settings.SearchPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
@@ -8,11 +9,11 @@
         <s:SettingCard Key="Set_SearchSources" Glyph="&#xE721;">
             <s:SettingCard.Footer>
                 <StackPanel>
-                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchApps}" /><TextBlock Text="{loc:Tr Set_SearchApps}" Style="{StaticResource Label}" /></DockPanel>
-                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchSettings}" /><TextBlock Text="{loc:Tr Set_SearchSettings}" Style="{StaticResource Label}" /></DockPanel>
-                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchCalculator}" /><TextBlock Text="{loc:Tr Set_SearchCalculator}" Style="{StaticResource Label}" /></DockPanel>
-                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchCommands}" /><TextBlock Text="{loc:Tr Set_SearchCommands}" Style="{StaticResource Label}" /></DockPanel>
-                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchWeb}" /><TextBlock Text="{loc:Tr Set_SearchWeb}" Style="{StaticResource Label}" /></DockPanel>
+                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchApps}" /><ui:SmoothText Text="{loc:Tr Set_SearchApps}" Style="{StaticResource Label}" /></DockPanel>
+                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchSettings}" /><ui:SmoothText Text="{loc:Tr Set_SearchSettings}" Style="{StaticResource Label}" /></DockPanel>
+                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchCalculator}" /><ui:SmoothText Text="{loc:Tr Set_SearchCalculator}" Style="{StaticResource Label}" /></DockPanel>
+                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchCommands}" /><ui:SmoothText Text="{loc:Tr Set_SearchCommands}" Style="{StaticResource Label}" /></DockPanel>
+                    <DockPanel Margin="0,4"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SearchWeb}" /><ui:SmoothText Text="{loc:Tr Set_SearchWeb}" Style="{StaticResource Label}" /></DockPanel>
                 </StackPanel>
             </s:SettingCard.Footer>
         </s:SettingCard>
@@ -24,7 +25,7 @@
         <s:SettingCard Key="Set_MaxResults" Glyph="&#xE8FD;" IsAdvanced="True">
             <StackPanel Orientation="Horizontal">
                 <Slider Width="200" Minimum="3" Maximum="50" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MaxResults}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding MaxResults}" Style="{StaticResource ValueText}" />
+                <ui:SmoothText Text="{Binding MaxResults}" Style="{StaticResource ValueText}" />
             </StackPanel>
         </s:SettingCard>
     </StackPanel>

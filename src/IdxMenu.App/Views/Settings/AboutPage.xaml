@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Settings.AboutPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
@@ -9,9 +10,9 @@
             <StackPanel Orientation="Horizontal">
                 <Image Source="pack://application:,,,/Assets/idx.png" Width="64" Height="64" Margin="0,0,20,0" />
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="IDX-Menu" FontSize="20" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Version}" Style="{StaticResource Hint}" />
-                    <TextBlock Text="{loc:Tr About_Description}" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="520" />
+                    <ui:SmoothText Text="IDX-Menu" FontSize="20" FontWeight="SemiBold" />
+                    <ui:SmoothText Text="{Binding Version}" Style="{StaticResource Hint}" />
+                    <ui:SmoothText Text="{loc:Tr About_Description}" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="520" />
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -31,23 +32,23 @@
         </s:SettingCard>
         <s:SettingCard Key="Nav_About" Glyph="&#xE964;" Description="{Binding MemoryText}">
             <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding RefreshMemoryCommand}">
-                <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" />
+                <ui:SmoothText Text="&#xE72C;" FontFamily="{StaticResource IconFont}" />
             </Button>
         </s:SettingCard>
         <Border Style="{StaticResource Card}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="{loc:Tr About_OpenSettingsFolder}" Command="{Binding OpenSettingsFolderCommand}" />
-                <TextBlock Text="{Binding SettingsFolder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Hint}" />
+                <ui:SmoothText Text="{Binding SettingsFolder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Hint}" />
             </DockPanel>
         </Border>
         <Border Style="{StaticResource Card}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="GitHub" Command="{Binding OpenProjectPageCommand}" />
-                <TextBlock Text="github.com/irondrax/IDX-Menu" VerticalAlignment="Center" />
+                <ui:SmoothText Text="github.com/irondrax/IDX-Menu" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
         <Border Style="{StaticResource Card}">
-            <TextBlock Text="{loc:Tr Set_BarCredits}" Style="{StaticResource Hint}" />
+            <ui:SmoothText Text="{loc:Tr Set_BarCredits}" Style="{StaticResource Hint}" />
         </Border>
     </StackPanel>
 </UserControl>
