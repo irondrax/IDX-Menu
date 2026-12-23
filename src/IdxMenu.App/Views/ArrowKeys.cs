@@ -38,7 +38,7 @@ public static class ArrowKeys
     public static ButtonBase? FirstItem(DependencyObject parent) => First<ButtonBase>(parent, b =>
         b.Focusable && b.IsEnabled && b.DataContext is PinItemViewModel or AppItemViewModel or CategoryViewModel or ProgramNodeViewModel);
 
-    private static T? First<T>(DependencyObject parent, Predicate<T> wanted) where T : UIElement
+    internal static T? First<T>(DependencyObject parent, Predicate<T> wanted) where T : UIElement
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {

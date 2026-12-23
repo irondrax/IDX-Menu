@@ -138,10 +138,7 @@ public partial class StartMenuWindow : Window
         Show();
         ShowActivated = true;
         PositionWindow();
-        Root.BeginAnimation(OpacityProperty, null);
-        Slide.BeginAnimation(TranslateTransform.YProperty, null);
-        Root.Opacity = 1;
-        Slide.Y = 0;
+        StopAnimation();
         return true;
     }
 
@@ -375,18 +372,35 @@ public partial class StartMenuWindow : Window
         WindowActivator.PlaceTopmost(_hwnd, x, y, w, h);
     }
 
+    /// <summary>Where the menu comes from: the edge with the taskbar or the bar.</summary>
+    public static Vector SlideFrom(TaskbarEdge edge) => edge switch
+    {
+        TaskbarEdge.Left => new(-SlideDistance, 0),
+        TaskbarEdge.Top => new(0, -SlideDistance),
+        TaskbarEdge.Right => new(SlideDistance, 0),
+        _ => new(0, SlideDistance),
+    };
+
+    private const double SlideDistance = 64;
+
     private void Animate()
     {
-        if (!_services.Settings.Appearance.Animations || SystemParameters.ClientAreaAnimation == false)
-        {
-            Root.Opacity = 1;
-            Slide.Y = 0;
-            return;
-        }
-        var offset = _edge == TaskbarEdge.Top ? -24 : 24;
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        Root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = ease });
-        Slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(offset, 0, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
+        StopAnimation(); // the edge may have changed since the last time
+        if (!_services.Settings.Appearance.Animations || !SystemParameters.ClientAreaAnimation) return;
+        var from = SlideFrom(_edge);
+        Root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = new CubicEase() });
+        Slide.BeginAnimation(TranslateTransform.XProperty, Move(from.X));
+        Slide.BeginAnimation(TranslateTransform.YProperty, Move(from.Y));
+
+        static DoubleAnimation Move(double start) =>
+            new(start, 0, TimeSpan.FromMilliseconds(240)) { EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut } };
+    }
+
+    private void StopAnimation()
+    {
+        Root.BeginAnimation(OpacityProperty, null);
+        Slide.BeginAnimation(TranslateTransform.XProperty, null);
+        Slide.BeginAnimation(TranslateTransform.YProperty, null);
     }
 
     private void CloseOnFocusLoss()

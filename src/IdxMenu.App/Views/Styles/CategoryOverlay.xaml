@@ -8,9 +8,9 @@
              xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
     <!-- The apps of a category tile, above the rest of the menu. -->
-    <Grid Background="Transparent" MouseLeftButtonDown="OnCategoryBackgroundClick"
+    <Grid x:Name="Cover" Background="Transparent" MouseLeftButtonDown="OnCategoryBackgroundClick"
           Visibility="{Binding IsCategoryOpen, Converter={StaticResource BoolToVisibility}}">
-        <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
+        <Border x:Name="Card" Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
                 CornerRadius="{DynamicResource Card.CornerRadius}" Padding="16" Margin="8"
                 MouseLeftButtonDown="OnCategoryCardClick">
             <Border.Effect>

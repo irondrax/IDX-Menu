@@ -1,6 +1,7 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 using IdxMenu.App.ViewModels;
+using IdxMenu.App.Views.Behaviors;
 
 namespace IdxMenu.App.Views.Styles;
 
@@ -9,6 +10,7 @@ public partial class FolderOverlay : UserControl
     public FolderOverlay()
     {
         InitializeComponent();
+        ZoomOpen.Attach(Cover, Card, vm => vm.OpenFolder);
     }
 
     private void OnBackgroundClick(object sender, MouseButtonEventArgs e)

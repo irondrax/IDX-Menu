@@ -13,6 +13,7 @@ using IdxMenu.App.Views.Settings;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Interop;
 using IdxMenu.Platform.Shell;
+using IdxMenu.Platform.Visuals;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Search;
 using IdxMenu.Core.Models;
@@ -448,6 +449,36 @@ public sealed partial class XamlLoadTests
             Application.Current.Resources.Remove("Font.Base");
         }
     });
+
+    /// <summary>The menu comes out of the edge the taskbar is on.</summary>
+    [Theory]
+    [InlineData(TaskbarEdge.Bottom, 0, 1)]
+    [InlineData(TaskbarEdge.Top, 0, -1)]
+    [InlineData(TaskbarEdge.Left, -1, 0)]
+    [InlineData(TaskbarEdge.Right, 1, 0)]
+    public void MenuSlidesInFromTheTaskbar(TaskbarEdge edge, int x, int y)
+    {
+        var from = StartMenuWindow.SlideFrom(edge);
+        Assert.Equal((x, y), (Math.Sign(from.X), Math.Sign(from.Y)));
+    }
+
+    /// <summary>An opened folder starts on its tile, wherever that is.</summary>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(500, 40)]
+    [InlineData(300, 600)]
+    public void FolderGrowsOutOfItsTile(double x, double y)
+    {
+        var card = new Rect(100, 200, 400, 240);
+        var tile = new Rect(x, y, 100, 90);
+        var (scale, origin) = ZoomOpen.Start(card, tile);
+        var fixedX = card.X + origin.X * card.Width;
+        var fixedY = card.Y + origin.Y * card.Height;
+        Assert.Equal(0.25, scale, 3);
+        Assert.Equal(x + 50, fixedX + (300 - fixedX) * scale, 3);
+        Assert.Equal(y + 45, fixedY + (320 - fixedY) * scale, 3);
+        Assert.Equal(new Point(0.5, 0.5), ZoomOpen.Start(card, null).Origin);
+    }
 
     /// <summary>Every new view leaves several MB behind: only settings the menu shows may lead to one.</summary>
     [Fact]
