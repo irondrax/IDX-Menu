@@ -1,6 +1,8 @@
 <Window x:Class="IdxMenu.App.Views.StartMenuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:IdxMenu.App.Views"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         Title="IDX-Menu"
         WindowStyle="None"
         ResizeMode="NoResize"
@@ -14,6 +16,12 @@
         Width="640" Height="720"
         WindowStartupLocation="Manual"
         Left="-32000" Top="-32000">
+    <Window.Resources>
+        <!-- Captions given as plain text, e.g. of buttons. -->
+        <DataTemplate DataType="{x:Type sys:String}">
+            <ui:SmoothText Text="{Binding}" />
+        </DataTemplate>
+    </Window.Resources>
     <WindowChrome.WindowChrome>
         <!-- Extends the DWM frame over the whole window so Acrylic/Mica can render behind the content. -->
         <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />

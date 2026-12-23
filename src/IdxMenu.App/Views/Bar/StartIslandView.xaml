@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Bar.StartIslandView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar">
     <!-- Start button of the IDX bar. DataContext: BarViewModel. -->
@@ -9,7 +10,7 @@
         <StackPanel Orientation="Horizontal">
             <bar:StartIconView Kind="{Binding StartIcon}" File="{Binding StartIconFile}" Width="{Binding IconSize}" Height="{Binding IconSize}"
                                Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=bar:EdgeButton}}" />
-            <TextBlock Text="{Binding StartLabel}" Style="{StaticResource Text}" FontWeight="SemiBold" Margin="8,0,2,0"
+            <ui:SmoothText Text="{Binding StartLabel}" Style="{StaticResource Text}" FontWeight="SemiBold" Margin="8,0,2,0"
                        Visibility="{Binding HasStartLabel, Converter={StaticResource BoolToVisibility}}" />
         </StackPanel>
     </bar:EdgeButton>

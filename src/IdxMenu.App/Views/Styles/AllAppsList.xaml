@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Styles.AllAppsList"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
              xmlns:m="clr-namespace:IdxMenu.Core.Models;assembly=IdxMenu.Core"
@@ -31,7 +32,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </Border>
-                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}"
+                    <ui:SmoothText Text="{Binding Name}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}"
                                TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Button>
@@ -61,12 +62,12 @@
                                 </Button.ContextMenu>
                                 <StackPanel Orientation="Horizontal">
                                     <Grid Width="{DynamicResource Icon.Small}" Height="{DynamicResource Icon.Small}" Margin="0,0,10,0">
-                                        <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" Foreground="{DynamicResource Accent}"
+                                        <ui:SmoothText Text="&#xE8B7;" Style="{StaticResource Glyph}" Foreground="{DynamicResource Accent}"
                                                    Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}}" />
                                         <ContentPresenter Content="{Binding App}" ContentTemplate="{StaticResource SmallIconTemplate}"
                                                           Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
                                     </Grid>
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text}" />
+                                    <ui:SmoothText Text="{Binding Name}" Style="{StaticResource Text}" />
                                 </StackPanel>
                             </Button>
                             <ItemsPresenter x:Name="Children" Margin="18,0,0,0" Visibility="Collapsed" />

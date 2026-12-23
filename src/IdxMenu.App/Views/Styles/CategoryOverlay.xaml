@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Styles.CategoryOverlay"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
              xmlns:m="clr-namespace:IdxMenu.Core.Models;assembly=IdxMenu.Core"
@@ -19,10 +20,10 @@
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="32" Height="32"
                             Command="{Binding CloseCategoryCommand}" ToolTip="{loc:Tr Btn_Close}">
-                        <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="12" />
+                        <ui:SmoothText Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="12" />
                     </Button>
-                    <TextBlock Text="{Binding OpenCategory.Glyph}" Style="{StaticResource Glyph}" FontSize="16" Margin="4,0,10,0" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding OpenCategory.Name}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding OpenCategory.Glyph}" Style="{StaticResource Glyph}" FontSize="16" Margin="4,0,10,0" VerticalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding OpenCategory.Name}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                 </DockPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                     <ItemsControl ItemsSource="{Binding OpenCategory.Items}" ItemTemplate="{StaticResource AppCell}" Focusable="False"

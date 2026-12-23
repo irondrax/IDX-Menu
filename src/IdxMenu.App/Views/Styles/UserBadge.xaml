@@ -1,11 +1,12 @@
 <UserControl x:Class="IdxMenu.App.Views.Styles.UserBadge"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views">
     <!-- Round account picture with the initial as fallback. DataContext: StartMenuViewModel. -->
     <Grid Width="{Binding Size, RelativeSource={RelativeSource AncestorType=UserControl}}"
           Height="{Binding Size, RelativeSource={RelativeSource AncestorType=UserControl}}">
         <Ellipse Fill="{DynamicResource Accent}" />
-        <TextBlock Text="{Binding UserInitial}" Foreground="{DynamicResource Accent.Foreground}" FontWeight="SemiBold"
+        <ui:SmoothText Text="{Binding UserInitial}" Foreground="{DynamicResource Accent.Foreground}" FontWeight="SemiBold"
                    HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource DisplayFont}" />
         <Ellipse Visibility="{Binding UserPicture, Converter={StaticResource NullToVisibility}}">
             <Ellipse.Fill>

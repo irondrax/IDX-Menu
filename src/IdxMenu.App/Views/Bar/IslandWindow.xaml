@@ -1,6 +1,8 @@
 <Window x:Class="IdxMenu.App.Views.Bar.IslandWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:IdxMenu.App.Views"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         xmlns:loc="clr-namespace:IdxMenu.App.Localization"
         Title="IDX bar"
         WindowStyle="None"
@@ -17,6 +19,12 @@
         WindowStartupLocation="Manual"
         Left="-32000" Top="-32000">
     <!-- The IDX bar on one monitor. -->
+    <Window.Resources>
+        <!-- Captions given as plain text, e.g. of buttons. -->
+        <DataTemplate DataType="{x:Type sys:String}">
+            <ui:SmoothText Text="{Binding}" />
+        </DataTemplate>
+    </Window.Resources>
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>

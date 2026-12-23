@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Bar.TrayIslandView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar">
     <!-- Notification area, system status and clock. DataContext: BarViewModel (tray data in Tray). -->
@@ -68,7 +69,7 @@
         <bar:EdgeToggleButton x:Name="Overflow" Style="{StaticResource OverflowButton}"
                       ToolTip="{loc:Tr Bar_HiddenIcons}"
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="{Binding OverflowGlyph, Mode=OneTime}" Style="{StaticResource Glyph}" FontSize="11" />
+            <ui:SmoothText Text="{Binding OverflowGlyph, Mode=OneTime}" Style="{StaticResource Glyph}" FontSize="11" />
         </bar:EdgeToggleButton>
         <!-- It never gets the focus and the bar neither, so OnOverflowOpened watches for clicks elsewhere. -->
         <Popup x:Name="OverflowPopup" IsOpen="{Binding IsChecked, ElementName=Overflow}" PlacementTarget="{Binding ElementName=Overflow}"
@@ -107,17 +108,17 @@
                 Visibility="{Binding Tray.ShowSystemIcons, Converter={StaticResource BoolToVisibility}}">
             <StackPanel Orientation="{Binding Orientation}">
                 <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.NetworkText}">
-                    <TextBlock Text="{Binding Tray.NetworkGlyph}" Style="{StaticResource BarGlyph}" />
+                    <ui:SmoothText Text="{Binding Tray.NetworkGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
                 <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.VolumeText}">
                     <!-- At low volume the glyph has fewer waves and looks shifted to the left: show all of them faintly behind. -->
-                    <TextBlock Text="&#xE995;" Style="{StaticResource BarGlyph}" Opacity="0.35"
+                    <ui:SmoothText Text="&#xE995;" Style="{StaticResource BarGlyph}" Opacity="0.35"
                                Visibility="{Binding Tray.IsVolumePartial, Converter={StaticResource BoolToVisibility}}" />
-                    <TextBlock Text="{Binding Tray.VolumeGlyph}" Style="{StaticResource BarGlyph}" />
+                    <ui:SmoothText Text="{Binding Tray.VolumeGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
                 <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.BatteryText}"
                       Visibility="{Binding Tray.HasBattery, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="{Binding Tray.BatteryGlyph}" Style="{StaticResource BarGlyph}" />
+                    <ui:SmoothText Text="{Binding Tray.BatteryGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
             </StackPanel>
         </bar:EdgeButton>
@@ -129,7 +130,7 @@
             <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits. -->
             <StackPanel VerticalAlignment="Center">
                 <StackPanel.Resources>
-                    <Style x:Key="ClockText" TargetType="TextBlock" BasedOn="{StaticResource Text}">
+                    <Style x:Key="ClockText" TargetType="ui:SmoothText" BasedOn="{StaticResource Text}">
                         <Setter Property="FontSize" Value="{DynamicResource Font.Small}" />
                         <Setter Property="HorizontalAlignment" Value="Right" />
                         <Style.Triggers>
@@ -139,10 +140,10 @@
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Resources>
-                <TextBlock Text="{Binding Tray.Time}" Style="{StaticResource ClockText}" />
-                <TextBlock Visibility="{Binding Tray.ShowDate, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource ClockText}">
+                <ui:SmoothText Text="{Binding Tray.Time}" Style="{StaticResource ClockText}" />
+                <ui:SmoothText Visibility="{Binding Tray.ShowDate, Converter={StaticResource BoolToVisibility}}">
+                    <ui:SmoothText.Style>
+                        <Style TargetType="ui:SmoothText" BasedOn="{StaticResource ClockText}">
                             <Setter Property="Text" Value="{Binding Tray.Date}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsVertical}" Value="True">
@@ -150,8 +151,8 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </ui:SmoothText.Style>
+                </ui:SmoothText>
             </StackPanel>
         </bar:EdgeButton>
     </StackPanel>

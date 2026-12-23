@@ -311,6 +311,37 @@ public class XamlLoadTests
         Assert.False(menu.IsFolderOpen);
     });
 
+    /// <summary>The letters are kept for reuse; the weights of a variable font must not be mixed up.</summary>
+    [Fact]
+    public void SmoothTextKeepsWeightsApart() => RunSta(() =>
+    {
+        Rect Drawn(FontWeight weight)
+        {
+            var text = new SmoothText { Text = "o", FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"), FontSize = 60, FontWeight = weight };
+            text.Measure(new Size(200, 200));
+            text.Arrange(new Rect(0, 0, 200, 200));
+            text.UpdateLayout();
+            return VisualTreeHelper.GetDrawing(text).Bounds;
+        }
+        var normal = Drawn(FontWeights.Normal);
+        Assert.NotEqual(normal.Width, Drawn(FontWeights.Bold).Width, 0.5);
+        Assert.Equal(normal, Drawn(FontWeights.Normal));
+    });
+
+    [Theory]
+    [InlineData("WLAN", 200)]
+    [InlineData("Epic Games Launcher", 70)]
+    public void SmoothTextNeedsTheRoomOfTextBlock(string text, double width) => RunSta(() =>
+    {
+        var font = new FontFamily("Segoe UI");
+        var usual = new TextBlock { Text = text, FontFamily = font, FontSize = 14, TextWrapping = TextWrapping.Wrap };
+        var smooth = new SmoothText { Text = text, FontFamily = font, FontSize = 14, TextWrapping = TextWrapping.Wrap };
+        usual.Measure(new Size(width, 500));
+        smooth.Measure(new Size(width, 500));
+        Assert.Equal(usual.DesiredSize.Height, smooth.DesiredSize.Height, 1.0);
+        Assert.Equal(usual.DesiredSize.Width, smooth.DesiredSize.Width, 2.0);
+    });
+
     [Theory]
     [InlineData(96, 90, 48, 45, true)]
     [InlineData(96, 90, 10, 45, false)]
@@ -330,12 +361,12 @@ public class XamlLoadTests
     }
 
     /// <summary>The texts that are not hidden.</summary>
-    private static IEnumerable<string> Texts(DependencyObject parent) => VisibleTexts(parent).Select(t => t.Text);
+    private static IEnumerable<string> Texts(DependencyObject parent) => VisibleTexts(parent).Select(t => t.Text ?? string.Empty);
 
-    private static IEnumerable<TextBlock> VisibleTexts(DependencyObject parent)
+    private static IEnumerable<SmoothText> VisibleTexts(DependencyObject parent)
     {
         if (parent is UIElement { Visibility: not Visibility.Visible }) yield break;
-        if (parent is TextBlock text) yield return text;
+        if (parent is SmoothText text) yield return text;
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
             foreach (var found in VisibleTexts(VisualTreeHelper.GetChild(parent, i))) yield return found;
     }

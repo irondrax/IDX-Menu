@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Styles.Windows7StyleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
@@ -34,9 +35,9 @@
                                       b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False" />
                         <StackPanel Visibility="{Binding ShowRecommended, Converter={StaticResource BoolToVisibility}}">
                             <Border Height="1" Background="{DynamicResource Divider}" Margin="8,6" />
-                            <TextBlock Text="{loc:Tr Menu_Recommended}" Style="{StaticResource SecondaryText}" Margin="10,2,0,4" />
+                            <ui:SmoothText Text="{loc:Tr Menu_Recommended}" Style="{StaticResource SecondaryText}" Margin="10,2,0,4" />
                             <ItemsControl ItemsSource="{Binding RecentTop}" ItemTemplate="{StaticResource RecentRow}" Focusable="False" />
-                            <TextBlock Text="{loc:Tr Menu_NoRecent}" Style="{StaticResource SecondaryText}" Margin="10,4" TextWrapping="Wrap"
+                            <ui:SmoothText Text="{loc:Tr Menu_NoRecent}" Style="{StaticResource SecondaryText}" Margin="10,4" TextWrapping="Wrap"
                                        Visibility="{Binding HasRecent, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
                         </StackPanel>
                     </StackPanel>
@@ -58,8 +59,8 @@
                 <Border Grid.Row="1" Height="1" Background="{DynamicResource Divider}" Margin="8,6" VerticalAlignment="Top" />
                 <ToggleButton Grid.Row="1" Style="{StaticResource ItemButton}" Margin="0,12,0,6" IsChecked="{Binding ShowAllPrograms, Mode=TwoWay}">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Left" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="10" Margin="0,0,10,0" />
-                        <TextBlock Text="{loc:Tr Menu_AllPrograms}" Style="{StaticResource Text}" FontWeight="SemiBold" />
+                        <ui:SmoothText DockPanel.Dock="Left" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="10" Margin="0,0,10,0" />
+                        <ui:SmoothText Text="{loc:Tr Menu_AllPrograms}" Style="{StaticResource Text}" FontWeight="SemiBold" />
                     </DockPanel>
                 </ToggleButton>
                 <TextBox x:Name="Search" Grid.Row="2" Style="{StaticResource SearchBox}" Tag="{loc:Tr Search_Placeholder}"
@@ -73,14 +74,14 @@
                 <Button Style="{StaticResource ItemButton}" Command="{Binding OpenUserAccountCommand}" Padding="4" HorizontalAlignment="Center">
                     <s:UserBadge Size="64" />
                 </Button>
-                <TextBlock Text="{Binding UserName}" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                <ui:SmoothText Text="{Binding UserName}" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,6,0,0" />
             </StackPanel>
             <DockPanel DockPanel.Dock="Bottom" Margin="4,8,4,0">
                 <s:PowerButton DockPanel.Dock="Right" />
                 <Button Style="{StaticResource PillButton}" HorizontalAlignment="Stretch" Command="{Binding OpenSettingsCommand}" Margin="0,0,6,0">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,8,0" />
-                        <TextBlock Text="{loc:Tr Ctx_MenuSettings}" TextTrimming="CharacterEllipsis" />
+                        <ui:SmoothText Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,8,0" />
+                        <ui:SmoothText Text="{loc:Tr Ctx_MenuSettings}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
             </DockPanel>

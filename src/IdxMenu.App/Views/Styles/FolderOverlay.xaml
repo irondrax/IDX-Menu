@@ -1,6 +1,7 @@
 <UserControl x:Class="IdxMenu.App.Views.Styles.FolderOverlay"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
              Visibility="{Binding IsFolderOpen, Converter={StaticResource BoolToVisibility}}">
@@ -18,7 +19,7 @@
                 <DockPanel Margin="0,0,0,12">
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="32" Height="32"
                             Command="{Binding CloseFolderCommand}" ToolTip="{loc:Tr Btn_Close}">
-                        <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="12" />
+                        <ui:SmoothText Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="12" />
                     </Button>
                     <TextBox Style="{StaticResource InlineEdit}" Text="{Binding OpenFolder.Title, UpdateSourceTrigger=LostFocus}"
                              HorizontalAlignment="Center" MinWidth="120" TextAlignment="Center" KeyDown="OnTitleKeyDown" />
