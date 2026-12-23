@@ -484,7 +484,7 @@ public sealed class BarController : IDisposable
     /// <param name="onStatus">On the status symbols: their button opens and closes the quick settings itself.</param>
     internal void OnClicked(bool onStatus)
     {
-        if (!onStatus) _quickSettings?.Hide();
+        if (!onStatus) _quickSettings?.Leave();
         Clicked?.Invoke(this, EventArgs.Empty);
     }
 
@@ -496,11 +496,12 @@ public sealed class BarController : IDisposable
             BarShell.ShowQuickSettings();
             return;
         }
-        if (_quickSettings is { IsVisible: true })
+        if (_quickSettings is { IsOpen: true })
         {
-            _quickSettings.Hide();
+            _quickSettings.Leave();
             return;
         }
+        _quickSettings?.Hide(); // still on its way out: finish that first
         var (x, y) = WindowActivator.CursorPosition();
         if ((_hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault()) is not { } host) return;
         if (_quickSettings is null)
@@ -519,7 +520,7 @@ public sealed class BarController : IDisposable
     internal void EditQuickSettings()
     {
         if (!Settings.OwnQuickSettings) return;
-        if (_quickSettings is not { IsVisible: true }) ToggleQuickSettings();
+        if (_quickSettings is not { IsOpen: true }) ToggleQuickSettings();
         _quickSettings?.Edit();
     }
 

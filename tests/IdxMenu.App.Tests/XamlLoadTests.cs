@@ -458,7 +458,7 @@ public sealed partial class XamlLoadTests
     [InlineData(TaskbarEdge.Right, 1, 0)]
     public void MenuSlidesInFromTheTaskbar(TaskbarEdge edge, int x, int y)
     {
-        var from = StartMenuWindow.SlideFrom(edge);
+        var from = EdgeSlide.From(edge);
         Assert.Equal((x, y), (Math.Sign(from.X), Math.Sign(from.Y)));
     }
 

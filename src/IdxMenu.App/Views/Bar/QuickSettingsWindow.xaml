@@ -26,7 +26,7 @@
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
-    <Border Background="{DynamicResource Menu.Tint}">
+    <Border x:Name="Root" Background="{DynamicResource Menu.Tint}">
         <Grid>
             <Border Style="{StaticResource GlassBackLayer}" />
             <bar:QuickSettingsView />

@@ -18,6 +18,7 @@ public partial class QuickSettingsWindow : Window
     private readonly AppServices _services;
     private readonly QuickSettingsViewModel _vm;
     private readonly FocusGuard _focus;
+    private readonly EdgeSlide _slide;
     private IntPtr _hwnd;
     private MenuAnchor _anchor;
 
@@ -26,16 +27,22 @@ public partial class QuickSettingsWindow : Window
         InitializeComponent();
         _services = services;
         _vm = new QuickSettingsViewModel(Dispatcher, () => services.Settings.Taskbar.Bar, services.SaveSettings);
+        // At once: something else follows, e.g. a screenshot.
         _vm.CloseRequested += (_, _) => Hide();
         DataContext = _vm;
-        IsVisibleChanged += (_, _) => _vm.IsOpen = IsVisible;
-        _focus = new FocusGuard(this, Hide);
+        _slide = new EdgeSlide(Root, () => _services.Settings.Appearance.Animations, Hide);
+        IsVisibleChanged += (_, _) =>
+        {
+            _vm.IsOpen = IsVisible;
+            if (!IsVisible) _slide.Stop();
+        };
+        _focus = new FocusGuard(this, Leave);
         SizeChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded); };
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Escape) return;
             e.Handled = true;
-            Hide();
+            Leave();
         };
         _hwnd = new WindowInteropHelper(this).EnsureHandle();
     }
@@ -47,6 +54,17 @@ public partial class QuickSettingsWindow : Window
         if (HwndSource.FromHwnd(_hwnd) is { CompositionTarget: { } target })
             target.BackgroundColor = Colors.Transparent;
         Backdrop.MakeToolWindow(_hwnd);
+    }
+
+    /// <summary>Open for the user: a window that is sliding out counts as closed.</summary>
+    internal bool IsOpen => IsVisible && !_slide.IsLeaving;
+
+    /// <summary>Closes the window with its animation.</summary>
+    internal void Leave()
+    {
+        if (!IsOpen) return;
+        _focus.Stop();
+        if (!_slide.Out(EdgeSlide.EdgeOf(_anchor.Edge))) Hide();
     }
 
     internal void Open(MenuAnchor anchor)
@@ -65,6 +83,7 @@ public partial class QuickSettingsWindow : Window
             Show();
             Place(); // second pass: the DPI may have changed on another monitor
         });
+        _slide.In(EdgeSlide.EdgeOf(anchor.Edge));
     }
 
     internal void Edit() => _vm.IsEditing = true;

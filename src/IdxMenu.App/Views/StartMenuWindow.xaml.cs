@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using IdxMenu.App.Services;
 using IdxMenu.App.ViewModels;
@@ -37,7 +36,7 @@ public partial class StartMenuWindow : Window
     private readonly DispatcherTimer _refresh;
     private readonly FocusGuard _focus;
     private Window? _previewOwner;
-    private readonly DispatcherTimer _closing; // runs while the menu slides back to the edge
+    private readonly EdgeSlide _slide;
 
     public StartMenuWindow(StartMenuViewModel vm, AppServices services)
     {
@@ -51,9 +50,7 @@ public partial class StartMenuWindow : Window
         PreviewTextInput += OnPreviewTextInput;
         DpiChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(PositionWindow); };
 
-        // Not the end of the animation: it may never come, e.g. when the computer is being locked.
-        _closing = new DispatcherTimer(DispatcherPriority.Normal) { Interval = CloseTime };
-        _closing.Tick += (_, _) => FinishHide();
+        _slide = new EdgeSlide(Root, () => _services.Settings.Appearance.Animations, FinishHide);
 
         _refresh = new DispatcherTimer(DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromMilliseconds(150) };
         _refresh.Tick += (_, _) => { _refresh.Stop(); RefreshView(); };
@@ -127,7 +124,7 @@ public partial class StartMenuWindow : Window
     public bool IsPreview => _previewOwner is not null && IsVisible;
 
     /// <summary>Open for the user: a menu that is sliding out counts as closed.</summary>
-    private bool IsOpen => IsVisible && !_closing.IsEnabled;
+    private bool IsOpen => IsVisible && !_slide.IsLeaving;
 
     /// <summary>
     /// Shows the menu beside <paramref name="owner"/> without taking the focus. It stays open while settings are
@@ -146,7 +143,7 @@ public partial class StartMenuWindow : Window
         Show();
         ShowActivated = true;
         PositionWindow();
-        StopAnimation();
+        _slide.Stop();
         return true;
     }
 
@@ -193,7 +190,7 @@ public partial class StartMenuWindow : Window
     {
         // A preview becomes the real menu without hiding.
         _previewOwner = null;
-        if (_closing.IsEnabled) FinishHide();
+        if (_slide.IsLeaving) FinishHide();
         EnsureView();
         _ = _vm.RefreshRecentAsync();
 
@@ -204,7 +201,7 @@ public partial class StartMenuWindow : Window
             PositionWindow(); // second pass: DPI may have changed when moving to another monitor
         });
         FocusSearch();
-        Animate();
+        _slide.In(_edge);
         Shown?.Invoke(this, EventArgs.Empty);
     }
 
@@ -217,13 +214,7 @@ public partial class StartMenuWindow : Window
             _focus.Stop();
             // A click on the start button also hides the preview, but then the menu has to open.
             if (_previewOwner is null) _hiddenAt = DateTime.UtcNow;
-            if (animate && _previewOwner is null && Animated)
-            {
-                Root.IsHitTestVisible = false;
-                AnimateBack();
-                _closing.Start();
-                return;
-            }
+            if (animate && _previewOwner is null && _slide.Out(_edge)) return;
         }
         else if (animate) return; // on its way
         FinishHide();
@@ -231,10 +222,8 @@ public partial class StartMenuWindow : Window
 
     private void FinishHide()
     {
-        _closing.Stop();
         if (IsVisible) Hide();
-        StopAnimation();
-        Root.IsHitTestVisible = true;
+        _slide.Stop();
         _previewOwner = null;
         _vm.ResetView();
         Hidden?.Invoke(this, EventArgs.Empty);
@@ -327,13 +316,7 @@ public partial class StartMenuWindow : Window
         {
             (work, _, scale) = WindowActivator.MonitorAt((a.Start.Left + a.Start.Right) / 2, (a.Start.Top + a.Start.Bottom) / 2);
             _vm.DpiScale = scale;
-            _edge = a.Edge switch
-            {
-                Core.Taskbar.Bar.BarEdge.Top => TaskbarEdge.Top,
-                Core.Taskbar.Bar.BarEdge.Left => TaskbarEdge.Left,
-                Core.Taskbar.Bar.BarEdge.Right => TaskbarEdge.Right,
-                _ => TaskbarEdge.Bottom,
-            };
+            _edge = EdgeSlide.EdgeOf(a.Edge);
             // The work area may include the bar (auto-hide, no reserved space): keep clear of it.
             switch (_edge)
             {
@@ -399,52 +382,6 @@ public partial class StartMenuWindow : Window
         y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - h));
 
         WindowActivator.PlaceTopmost(_hwnd, x, y, w, h);
-    }
-
-    /// <summary>Where the menu comes from: the edge with the taskbar or the bar.</summary>
-    public static Vector SlideFrom(TaskbarEdge edge) => edge switch
-    {
-        TaskbarEdge.Left => new(-SlideDistance, 0),
-        TaskbarEdge.Top => new(0, -SlideDistance),
-        TaskbarEdge.Right => new(SlideDistance, 0),
-        _ => new(0, SlideDistance),
-    };
-
-    private const double SlideDistance = 64;
-    private static readonly TimeSpan CloseTime = TimeSpan.FromMilliseconds(150);
-
-    private bool Animated => _services.Settings.Appearance.Animations && SystemParameters.ClientAreaAnimation;
-
-    private void Animate()
-    {
-        StopAnimation(); // the edge may have changed since the last time
-        if (!Animated) return;
-        var from = SlideFrom(_edge);
-        Root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = new CubicEase() });
-        Slide.BeginAnimation(TranslateTransform.XProperty, Move(from.X));
-        Slide.BeginAnimation(TranslateTransform.YProperty, Move(from.Y));
-
-        static DoubleAnimation Move(double start) =>
-            new(start, 0, TimeSpan.FromMilliseconds(240)) { EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut } };
-    }
-
-    /// <summary>The same way back, from wherever the menu is: it may still be sliding in.</summary>
-    private void AnimateBack()
-    {
-        var to = SlideFrom(_edge);
-        Root.BeginAnimation(OpacityProperty, Back(0));
-        Slide.BeginAnimation(TranslateTransform.XProperty, Back(to.X));
-        Slide.BeginAnimation(TranslateTransform.YProperty, Back(to.Y));
-
-        static DoubleAnimation Back(double end) =>
-            new(end, CloseTime) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
-    }
-
-    private void StopAnimation()
-    {
-        Root.BeginAnimation(OpacityProperty, null);
-        Slide.BeginAnimation(TranslateTransform.XProperty, null);
-        Slide.BeginAnimation(TranslateTransform.YProperty, null);
     }
 
     private void CloseOnFocusLoss()

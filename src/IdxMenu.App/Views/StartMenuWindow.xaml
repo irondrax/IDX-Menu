@@ -27,9 +27,6 @@
         <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
     <Border x:Name="Root" Background="{DynamicResource Menu.Tint}" ClipToBounds="True">
-        <Border.RenderTransform>
-            <TranslateTransform x:Name="Slide" />
-        </Border.RenderTransform>
         <Grid>
             <Border Style="{StaticResource GlassBackLayer}" />
             <ContentControl x:Name="Host" Focusable="False" />
