@@ -229,6 +229,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Quick_Calculator" xml:space="preserve"><value>Rechner</value></data>
   <data name="Quick_Cast" xml:space="preserve"><value>Übertragen</value></data>
   <data name="Quick_DarkStyle" xml:space="preserve"><value>Dunkler Stil</value></data>
+  <data name="Quick_Devices" xml:space="preserve"><value>{0} Geräte: {1}</value></data>
   <data name="Quick_DoNotDisturb" xml:space="preserve"><value>Nicht stören</value></data>
   <data name="Quick_Done" xml:space="preserve"><value>Fertig</value></data>
   <data name="Quick_Edit" xml:space="preserve"><value>Schaltflächen anpassen</value></data>
@@ -237,6 +238,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Quick_More" xml:space="preserve"><value>Mehr in den Windows-Einstellungen</value></data>
   <data name="Quick_Mute" xml:space="preserve"><value>Stummschalten</value></data>
   <data name="Quick_NightLight" xml:space="preserve"><value>Nachtmodus</value></data>
+  <data name="Quick_NotConnected" xml:space="preserve"><value>Nicht verbunden</value></data>
   <data name="Quick_PowerMode" xml:space="preserve"><value>Energiemodus</value></data>
   <data name="Quick_PowerMode_Balanced" xml:space="preserve"><value>Ausgewogen</value></data>
   <data name="Quick_PowerMode_Efficiency" xml:space="preserve"><value>Effizienz</value></data>

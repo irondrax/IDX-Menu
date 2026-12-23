@@ -448,4 +448,6 @@ S = {
 "Quick_Remove": ("Remove", "Entfernen"),
 "Quick_TaskManager": ("Task Manager", "Task-Manager"),
 "Set_BarQuickSettings_Edit": ("Arrange buttons", "Schaltflächen anpassen"),
+"Quick_Devices": ("{0} devices: {1}", "{0} Geräte: {1}"),
+"Quick_NotConnected": ("Not connected", "Nicht verbunden"),
 }

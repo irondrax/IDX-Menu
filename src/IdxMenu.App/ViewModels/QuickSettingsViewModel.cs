@@ -23,7 +23,10 @@ public sealed partial class QuickTile(QuickSettingsViewModel owner, QuickButton 
     public string Glyph { get; } = glyph;
     public string Title { get; } = title;
     public bool HasMore => page is not null;
-    [ObservableProperty] public partial string? Subtitle { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Tip))] public partial string? Subtitle { get; set; }
+
+    /// <summary>Everything in full: the tile cuts long names off, the round button has no text at all.</summary>
+    public string Tip => Subtitle is null ? Title : $"{Title}\n{Subtitle}";
     [ObservableProperty] public partial bool IsOn { get; set; }
 
     /// <summary>False = this computer does not have it (e.g. no Bluetooth).</summary>
@@ -87,6 +90,8 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IDisposab
     private bool _reading; // values come from Windows: do not send them back
     private int? _wantedBrightness;
     private bool _settingBrightness;
+    private readonly DispatcherTimer _connectionTimer;
+    private bool _readingConnections;
 
     public QuickSettingsViewModel(Dispatcher dispatcher, Func<BarSettings> settings, Action save)
     {
@@ -94,6 +99,9 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IDisposab
         _save = save;
         _dispatcher = dispatcher;
         _audio.Changed += OnAudioChanged;
+        // Devices connect while the window is open, and Wi-Fi takes a moment after it was switched on.
+        _connectionTimer = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, async (_, _) => await ReadConnectionsAsync(), dispatcher);
+        _connectionTimer.Stop();
         _wifi = new(this, QuickButton.Wifi, "\uE701", Loc.Get("Quick_Wifi"), on => Radios.Set(RadioKind.WiFi, on), "ms-settings:network-wifi");
         _bluetooth = new(this, QuickButton.Bluetooth, "\uE702", Loc.Get("Quick_Bluetooth"), on => Radios.Set(RadioKind.Bluetooth, on), "ms-settings:bluetooth");
         _power = new(this, QuickButton.PowerMode, "\uEC4A", Loc.Get("Quick_PowerMode"), _ => NextPowerMode(), "ms-settings:powersleep");
@@ -161,6 +169,26 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IDisposab
         return RefreshAsync();
     }
 
+    /// <summary>Keeps the connections up to date while the window is open.</summary>
+    public bool IsOpen { set => _connectionTimer.IsEnabled = value; }
+
+    /// <summary>What Wi-Fi and Bluetooth are connected with.</summary>
+    private async Task ReadConnectionsAsync()
+    {
+        if (_readingConnections) return;
+        _readingConnections = true;
+        try
+        {
+            var (network, devices) = await Task.Run(() => (NetworkStatus.WifiName(), BluetoothDevices.Connected()));
+            _wifi.Subtitle = _wifi.IsOn ? ConnectionText.Wifi(network) : null;
+            _bluetooth.Subtitle = _bluetooth.IsOn ? ConnectionText.Bluetooth(devices) : null;
+        }
+        finally
+        {
+            _readingConnections = false;
+        }
+    }
+
     /// <summary>Reads everything from Windows; the slow parts in the background.</summary>
     public async Task RefreshAsync()
     {
@@ -183,6 +211,7 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IDisposab
         Show(_wifi, radios.TryGetValue(RadioKind.WiFi, out var wifi) ? wifi : null);
         Show(_bluetooth, radios.TryGetValue(RadioKind.Bluetooth, out var bluetooth) ? bluetooth : null);
         Show(_airplane, radios.Count == 0 ? null : !radios.Values.Any(on => on));
+        await ReadConnectionsAsync();
     }
 
     // ------------------------------------------------------------------ arranging the buttons
@@ -346,6 +375,7 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IDisposab
 
     public void Dispose()
     {
+        _connectionTimer.Stop();
         _audio.Changed -= OnAudioChanged;
         _audio.Dispose();
     }

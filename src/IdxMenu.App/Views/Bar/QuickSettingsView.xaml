@@ -156,7 +156,7 @@
 
         <DataTemplate x:Key="TopTile">
             <Grid>
-                <Button Margin="4" Command="{Binding ToggleCommand}" ToolTip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+                <Button Margin="4" Command="{Binding ToggleCommand}" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Title}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource RoundButton}">
                             <Style.Triggers>
@@ -197,13 +197,13 @@
                         Visibility="{Binding ShowMore, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Text="&#xE76C;" Style="{StaticResource TileGlyph}" FontSize="10" />
                 </Button>
-                <Button Style="{StaticResource TilePart}" Padding="14,0,6,0" Command="{Binding ToggleCommand}"
+                <Button Style="{StaticResource TilePart}" Padding="14,0,6,0" Command="{Binding ToggleCommand}" ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="700"
                         AutomationProperties.Name="{Binding Title}">
                     <DockPanel>
                         <TextBlock Text="{Binding Glyph}" Style="{StaticResource TileGlyph}" Margin="0,0,12,0" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding Title}" Style="{StaticResource TileText}" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource TileText}" FontSize="{DynamicResource Font.Small}" Opacity="0.85"
+                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource TileText}" FontSize="{DynamicResource Font.Small}"
                                        Visibility="{Binding Subtitle, Converter={StaticResource NullToVisibility}}" />
                         </StackPanel>
                     </DockPanel>

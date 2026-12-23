@@ -16,6 +16,36 @@ public static class NetworkStatus
         return new(link, link != NetworkLink.None && HasInternet());
     }
 
+    /// <summary>
+    /// Name of the connected Wi-Fi as Windows lists it, or null. Out of the network list, because reading the SSID
+    /// itself needs the permission for the location. Not on the UI thread.
+    /// </summary>
+    public static string? WifiName()
+    {
+        object? manager = null;
+        try
+        {
+            var adapters = NetworkInterface.GetAllNetworkInterfaces()
+                .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
+                .Select(n => Guid.TryParse(n.Id, out var id) ? id : Guid.Empty)
+                .ToHashSet();
+            if (adapters.Count == 0) return null;
+            manager = new NetworkListManager();
+            var connections = (IEnumNetworkConnections)((INetworkListManager)manager).GetNetworkConnections();
+            while (connections.Next(1, out var connection, out var fetched) == 0 && fetched == 1 && connection is not null)
+                if (adapters.Contains(connection.GetAdapterId())) return connection.GetNetwork().GetName();
+            return null;
+        }
+        catch (Exception ex) when (ex is COMException or InvalidCastException or NetworkInformationException)
+        {
+            return null;
+        }
+        finally
+        {
+            if (manager is not null) Marshal.ReleaseComObject(manager);
+        }
+    }
+
     private static NetworkLink Link()
     {
         try
@@ -82,5 +112,29 @@ public static class NetworkStatus
         [return: MarshalAs(UnmanagedType.IUnknown)] object GetNetworkConnections();
         [return: MarshalAs(UnmanagedType.IUnknown)] object GetNetworkConnection(Guid id);
         bool IsConnectedToInternet { [return: MarshalAs(UnmanagedType.VariantBool)] get; }
+    }
+
+    [ComImport, Guid("DCB00006-570F-4A9B-8D69-199FDBA5723B"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+    private interface IEnumNetworkConnections
+    {
+        [return: MarshalAs(UnmanagedType.IUnknown)] object NewEnum();
+        [PreserveSig] int Next(uint count, out INetworkConnection? connection, out uint fetched);
+    }
+
+    [ComImport, Guid("DCB00005-570F-4A9B-8D69-199FDBA5723B"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+    private interface INetworkConnection
+    {
+        INetwork GetNetwork();
+        bool IsConnectedToInternet { [return: MarshalAs(UnmanagedType.VariantBool)] get; }
+        bool IsConnected { [return: MarshalAs(UnmanagedType.VariantBool)] get; }
+        int GetConnectivity();
+        Guid GetConnectionId();
+        Guid GetAdapterId();
+    }
+
+    [ComImport, Guid("DCB00002-570F-4A9B-8D69-199FDBA5723B"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+    private interface INetwork
+    {
+        [return: MarshalAs(UnmanagedType.BStr)] string GetName();
     }
 }

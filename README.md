@@ -173,6 +173,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Pfeil für ausgeblendete Symbole, Netzwerk/Ton/Akku und Uhr: ein zweiter Klick darauf oder ein Klick auf die Leiste schließt das Fenster wieder
 - [ ] Taskleiste → Eigene Schnelleinstellungen: Panel neben der Leiste, jeder Schalter wirkt und zeigt den Zustand von Windows; Flugmodus und zurück; zweiter Monitor
 - [ ] Schnelleinstellungen → Stift: Schaltflächen ziehen (auch zwischen runden Knöpfen und Kacheln), entfernen, hinzufügen, auf Standard zurücksetzen; bleibt nach Neustart
+- [ ] Schnelleinstellungen: WLAN zeigt den Namen des Netzes, Bluetooth das verbundene Gerät bzw. bei mehreren die Anzahl; Gerät bei offenem Fenster verbinden und trennen
 - [ ] Rechtsklick auf das IDX-Symbol hinter dem Pfeil → Einstellungen: Seitenleiste reagiert sofort
 - [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
       kein Flackern; `bar.log` zeigt „others reserve … px“

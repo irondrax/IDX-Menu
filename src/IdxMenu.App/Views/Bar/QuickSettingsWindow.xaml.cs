@@ -28,6 +28,7 @@ public partial class QuickSettingsWindow : Window
         _vm = new QuickSettingsViewModel(Dispatcher, () => services.Settings.Taskbar.Bar, services.SaveSettings);
         _vm.CloseRequested += (_, _) => Hide();
         DataContext = _vm;
+        IsVisibleChanged += (_, _) => _vm.IsOpen = IsVisible;
         _focus = new FocusGuard(this, Hide);
         SizeChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded); };
         PreviewKeyDown += (_, e) =>
