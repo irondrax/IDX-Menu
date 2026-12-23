@@ -12,4 +12,10 @@ public static class SystemTrayIcons
 
     /// <summary>True for the volume, network and battery icon of Windows; icons of other apps never match.</summary>
     public static bool IsStatusIcon(Guid id) => StatusIcons.Contains(id);
+
+    /// <summary>
+    /// Whether an app hides its icon (NIS_HIDDEN), or null when it says nothing about that: the state only counts
+    /// where the mask is set. Lenovo Vantage sends "hidden" with an empty mask, and Windows shows its icon.
+    /// </summary>
+    public static bool? HiddenState(int state, int mask) => (mask & 1) == 0 ? null : (state & 1) != 0;
 }

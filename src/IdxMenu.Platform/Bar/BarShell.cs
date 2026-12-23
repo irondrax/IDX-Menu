@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Reflection;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -10,6 +11,7 @@ using ManagedShell;
 using ManagedShell.Common.Enums;
 using ManagedShell.Common.Helpers;
 using ManagedShell.WindowsTasks;
+using ManagedShell.WindowsTray;
 using MsNative = ManagedShell.Interop.NativeMethods;
 using MsNotifyIcon = ManagedShell.WindowsTray.NotifyIcon;
 
@@ -57,6 +59,7 @@ public sealed class BarShell : IDisposable
         config.AutoStartTrayService = true;
         if (pinnedTrayIcons is not null) config.PinnedNotifyIcons = pinnedTrayIcons.ToArray();
         _shell = new ShellManager(config);
+        CorrectHiddenState(_shell.TrayService);
         FilterStatusIcons(_shell.NotificationArea.PinnedIcons);
         FilterStatusIcons(_shell.NotificationArea.UnpinnedIcons);
 
@@ -193,6 +196,29 @@ public sealed class BarShell : IDisposable
         var original = icons.Filter;
         icons.Filter = item => (original is null || original(item))
                                && !(_hideStatusIcons && item is MsNotifyIcon icon && SystemTrayIcons.IsStatusIcon(icon.GUID));
+    }
+
+    /// <summary>
+    /// ManagedShell ignores the mask of the icon state and so hides icons that Windows shows. Each message is put right
+    /// before ManagedShell reads it. Apps are only heard once the UI thread is free again, so none is missed.
+    /// </summary>
+    private static void CorrectHiddenState(TrayService tray)
+    {
+        var field = typeof(TrayService).GetField("trayDelegate", BindingFlags.Instance | BindingFlags.NonPublic);
+        if (field?.GetValue(tray) is not SystrayDelegate original)
+        {
+            ErrorSink.Log(new MissingFieldException(nameof(TrayService), "trayDelegate"));
+            return;
+        }
+        field.SetValue(tray, new SystrayDelegate((message, data) =>
+        {
+            if ((data.uFlags & MsNative.NIF.STATE) != 0)
+            {
+                if (SystemTrayIcons.HiddenState(data.dwState, data.dwStateMask) is { } hidden) data.dwState = hidden ? 1 : 0;
+                else data.uFlags &= ~MsNative.NIF.STATE;
+            }
+            return original(message, data);
+        }));
     }
 
     public bool TrayFailed => _shell.NotificationArea.IsFailed;
