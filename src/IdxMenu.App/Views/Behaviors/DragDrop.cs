@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using IdxMenu.App.ViewModels;
@@ -49,12 +50,14 @@ public static class DragReorder
         element.PreviewMouseMove -= OnMouseMove;
         element.PreviewMouseLeftButtonUp -= OnMouseUp;
         element.DragOver -= OnDragOver;
+        element.DragLeave -= OnDragLeave;
         element.Drop -= OnDrop;
         if (e.NewValue is null) return;
         element.PreviewMouseLeftButtonDown += OnMouseDown;
         element.PreviewMouseMove += OnMouseMove;
         element.PreviewMouseLeftButtonUp += OnMouseUp;
         element.DragOver += OnDragOver;
+        element.DragLeave += OnDragLeave;
         element.Drop += OnDrop;
         element.AllowDrop = true;
     }
@@ -91,7 +94,18 @@ public static class DragReorder
         element.SetValue(StartItemProperty, null);
         // Release the button's capture so it does not stay "pressed" or click after the drop.
         Mouse.Capture(null);
-        DragDrop.DoDragDrop(element, new DataObject(Format, item), DragDropEffects.Move);
+        var source = ContainerAt(element, e.OriginalSource as DependencyObject);
+        if (!ReferenceEquals(source?.DataContext, item)) source = (element as ItemsControl)?.ItemContainerGenerator.ContainerFromItem(item) as FrameworkElement;
+        if (source is not null) source.Opacity = 0.4;
+        try
+        {
+            DragDrop.DoDragDrop(element, new DataObject(Format, item), DragDropEffects.Move);
+        }
+        finally
+        {
+            source?.ClearValue(UIElement.OpacityProperty);
+            ShowMerge(null);
+        }
     }
 
     private static void OnDragOver(object sender, DragEventArgs e)
@@ -99,12 +113,17 @@ public static class DragReorder
         var element = (FrameworkElement)sender;
         var host = GetHost(element);
         var dragged = e.Data.GetData(Format);
-        var target = ItemAt(element, e.OriginalSource as DependencyObject) ?? OwnContext(element, host);
+        var container = ContainerAt(element, e.OriginalSource as DependencyObject);
+        var target = container?.DataContext ?? OwnContext(element, host);
         e.Effects = GetIsTarget(element) && host is not null && dragged is not null && host.CanDrop(dragged, target)
             ? DragDropEffects.Move
             : DragDropEffects.None;
+        ShowMerge(e.Effects != DragDropEffects.None && container is not null && IsInto(container, e.GetPosition(container))
+                  && host!.CanMerge(dragged!, target) ? container : null);
         e.Handled = true;
     }
+
+    private static void OnDragLeave(object sender, DragEventArgs e) => ShowMerge(null);
 
     private static void OnDrop(object sender, DragEventArgs e)
     {
@@ -117,16 +136,49 @@ public static class DragReorder
         var target = container?.DataContext ?? OwnContext(element, host);
         if (!host.CanDrop(dragged, target)) return;
 
-        var into = false;
-        if (container is not null)
-        {
-            var p = e.GetPosition(container);
-            into = p.X > container.ActualWidth * 0.25 && p.X < container.ActualWidth * 0.75
-                   && p.Y > container.ActualHeight * 0.2 && p.Y < container.ActualHeight * 0.8;
-        }
+        var into = container is not null && IsInto(container, e.GetPosition(container));
+        ShowMerge(null);
         e.Handled = true;
         // Let the drag loop finish before the collections are rebuilt.
         element.Dispatcher.BeginInvoke(() => host.Drop(dragged, target, into, GetZone(element)));
+    }
+
+    /// <summary>
+    /// The middle of an item takes the dragged one in, its edges only change the order. A row of a list has its edges
+    /// above and below, whatever the horizontal position.
+    /// </summary>
+    public static bool IsInto(FrameworkElement container, Point p)
+    {
+        double w = container.ActualWidth, h = container.ActualHeight;
+        if (w > h * 3) return p.Y > h * 0.25 && p.Y < h * 0.75;
+        return p.X > w * 0.2 && p.X < w * 0.8 && p.Y > h * 0.12 && p.Y < h * 0.88;
+    }
+
+    private static MergeAdorner? _merge;
+
+    /// <summary>Marks the item that would form a folder with the dragged one (null = none).</summary>
+    private static void ShowMerge(FrameworkElement? target)
+    {
+        if (ReferenceEquals(_merge?.AdornedElement, target)) return;
+        if (_merge is not null) (VisualTreeHelper.GetParent(_merge) as AdornerLayer)?.Remove(_merge);
+        _merge = null;
+        if (target is null || AdornerLayer.GetAdornerLayer(target) is not { } layer) return;
+        layer.Add(_merge = new MergeAdorner(target));
+    }
+
+    private sealed class MergeAdorner : Adorner
+    {
+        public MergeAdorner(FrameworkElement target) : base(target) => IsHitTestVisible = false;
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            var element = (FrameworkElement)AdornedElement;
+            var accent = (element.TryFindResource("Accent") as SolidColorBrush)?.Color ?? SystemParameters.WindowGlassColor;
+            var fill = new SolidColorBrush(accent) { Opacity = 0.28 };
+            var bounds = new Rect(element.RenderSize);
+            if (bounds.Width > 6 && bounds.Height > 6) bounds.Inflate(-2, -2);
+            dc.DrawRoundedRectangle(fill, new Pen(new SolidColorBrush(accent), 2), bounds, 8, 8);
+        }
     }
 
     /// <summary>

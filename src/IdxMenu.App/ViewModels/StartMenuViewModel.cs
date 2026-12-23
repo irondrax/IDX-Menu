@@ -247,7 +247,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         var selectedKey = SelectedCategory?.Category?.ToString() ?? SelectedCategory?.Name;
         Categories.Clear();
 
-        var favorites = Pins.SelectMany(p => p.IsFolder ? p.Children! : [p]).Cast<object>().ToList();
+        var favorites = Pins.Cast<object>().ToList();
         Categories.Add(new CategoryViewModel(Loc.Get("Menu_Favorites"), "", favorites, null));
         Categories.Add(new CategoryViewModel(Loc.Get("Menu_AllApplications"), "", AllApps.Cast<object>().ToList(), null) { IsAllApps = true });
         if (ShowRecommended) Categories.Add(new CategoryViewModel(Loc.Get("Menu_Recommended"), "\uE81C", _recentItems, null));
@@ -517,14 +517,26 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public void Unpin(string appId)
     {
         Settings.Pins.RemoveAll(p => p.Target == appId);
-        foreach (var f in Settings.Pins.Where(p => p.IsFolder)) f.Children!.RemoveAll(c => c.Target == appId);
+        foreach (var f in Settings.Pins.Where(p => p.IsFolder).ToList())
+            if (f.Children!.RemoveAll(c => c.Target == appId) > 0) CloseSmallFolder(f);
         SavePins(rebuild: true);
+    }
+
+    /// <summary>Like Windows 11: a folder that lost an app and has only one left makes place for that app.</summary>
+    private void CloseSmallFolder(PinEntry? folder)
+    {
+        if (folder is not { IsFolder: true, Children.Count: < 2 }) return;
+        var index = Settings.Pins.IndexOf(folder);
+        if (index < 0) return;
+        Settings.Pins.RemoveAt(index);
+        Settings.Pins.InsertRange(index, folder.Children);
     }
 
     public void RemovePin(PinItemViewModel pin)
     {
         if (pin.Parent is not null) pin.Parent.Entry.Children!.Remove(pin.Entry);
         else Settings.Pins.Remove(pin.Entry);
+        CloseSmallFolder(pin.Parent?.Entry);
         SavePins(rebuild: true);
     }
 
@@ -546,6 +558,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         if (pin.IsFolder || !folder.IsFolder) return;
         (pin.Parent?.Entry.Children ?? Settings.Pins).Remove(pin.Entry);
         folder.Entry.Children!.Add(pin.Entry);
+        CloseSmallFolder(pin.Parent?.Entry);
         SavePins(rebuild: true);
     }
 
@@ -555,7 +568,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         var parentIndex = Settings.Pins.IndexOf(pin.Parent.Entry);
         pin.Parent.Entry.Children!.Remove(pin.Entry);
         Settings.Pins.Insert(parentIndex + 1, pin.Entry);
-        if (pin.Parent.Entry.Children!.Count == 0) Settings.Pins.Remove(pin.Parent.Entry);
+        CloseSmallFolder(pin.Parent.Entry);
         SavePins(rebuild: true);
     }
 
@@ -602,10 +615,23 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         _ => false,
     };
 
+    public bool CanMerge(object dragged, object? target) =>
+        target is PinItemViewModel { Parent: null } pin && dragged switch
+        {
+            PinItemViewModel d => !d.IsFolder && !ReferenceEquals(d, pin),
+            AppItemViewModel d => pin.IsFolder || pin.Entry.Target != d.App.Id,
+            _ => false,
+        };
+
     public void Drop(object dragged, object? target, bool intoTarget, string? zone)
     {
         switch (zone)
         {
+            case "outside" when dragged is PinItemViewModel { Parent: not null } inFolder:
+                MovePinOutOfFolder(inFolder);
+                return;
+            case "outside":
+                return;
             case "folder" when OpenFolder is not null && target is not PinItemViewModel { Parent: not null }:
                 // Empty area of the open folder: append to it.
                 DropPin(dragged, OpenFolder, intoTarget: true);
@@ -629,6 +655,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         }
         else if (dragged is AppItemViewModel app)
         {
+            if (targetPin?.Entry.Target == app.App.Id) return;
             if (IsPinned(app.App.Id)) Unpin(app.App.Id); // move existing pin
             entry = PinEntry.ForApp(app.App.Id);
         }
@@ -652,8 +679,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
             list.Insert(index < 0 ? list.Count : index, entry);
         }
 
-        // Folders that became empty disappear.
-        Settings.Pins.RemoveAll(p => p.IsFolder && p.Children!.Count == 0);
+        if (dragged is PinItemViewModel { Parent: { } left }) CloseSmallFolder(left.Entry);
         SavePins(rebuild: true);
     }
 }

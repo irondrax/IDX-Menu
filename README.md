@@ -131,6 +131,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
       Kategorie öffnen und mit Esc schließen
 - [ ] Suche: App-Name, Tippfehler/Abkürzung (z. B. „vsc“), `=5*7`, `>cmd`, „Bluetooth“ (Einstellungsseite)
 - [ ] Pins: anheften, lösen, per Drag & Drop sortieren, Ordner bilden und umbenennen
+- [ ] Zwei angeheftete Apps aufeinanderziehen: Ziel leuchtet auf, Ordner entsteht; App aus dem offenen Ordner herausziehen; bleibt nur eine übrig, verschwindet der Ordner
 - [ ] Windows-10-Stil: Kacheln verschieben, Größe ändern, Gruppen umbenennen
 - [ ] Hell/Dunkel/System, Glas/Acryl/Mica/Blur/Vollton, eigene Akzentfarbe über Farbfelder und „Eigene Farbe“
 - [ ] Sprache Deutsch/Englisch live umschalten

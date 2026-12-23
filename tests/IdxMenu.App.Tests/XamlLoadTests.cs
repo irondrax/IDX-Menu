@@ -252,6 +252,69 @@ public class XamlLoadTests
         Assert.Equal(QuickLinkKind.Videos, Assert.Single(menu.QuickLinks).Kind);
     });
 
+    [Fact]
+    public void AppsDroppedOnEachOtherFormFolder() => RunSta(() =>
+    {
+        EnsureApplication();
+        var settings = new AppSettings { Pins = [.. Enumerable.Range(0, 4).Select(i => PinEntry.ForApp($"app{i}"))] };
+        using var worker = new StaWorker("test");
+        var catalog = new AppCatalog(new NoApps(), null, () => settings);
+        catalog.Set(Enumerable.Range(0, 6).Select(i => new AppEntry { Id = $"app{i}", Name = $"App {i}", LaunchTarget = "x" }).ToList(), save: false);
+        var menu = new StartMenuViewModel(new AppServices
+        {
+            Settings = settings, Catalog = catalog, Usage = new UsageStore(null), Icons = new IconCache(), Search = new SearchService([]),
+            Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
+        });
+        menu.Rebuild();
+        string Pins() => string.Join(" ", settings.Pins.Select(p => p.IsFolder ? $"[{string.Join(" ", p.Children!.Select(c => c.Target))}]" : p.Target));
+        PinItemViewModel Pin(int i) => menu.Pins[i];
+        AppItemViewModel App(int i) => menu.AllApps.First(a => a.App.Id == $"app{i}");
+
+        // The middle of another app makes a folder at its place, the edge only changes the order.
+        Assert.True(menu.CanMerge(Pin(0), Pin(2)));
+        Assert.False(menu.CanMerge(Pin(0), Pin(0)));
+        menu.Drop(Pin(0), Pin(2), intoTarget: true, null);
+        Assert.Equal("app1 [app2 app0] app3", Pins());
+        menu.Drop(Pin(2), Pin(0), intoTarget: false, null);
+        Assert.Equal("app3 app1 [app2 app0]", Pins());
+
+        // Into the folder: a pinned app and one out of the list of all apps. A folder does not go into another item.
+        Assert.False(menu.CanMerge(Pin(2), Pin(0)));
+        menu.Drop(Pin(1), Pin(2), intoTarget: true, null);
+        menu.Drop(App(4), Pin(1), intoTarget: true, null);
+        Assert.Equal("app3 [app2 app0 app1 app4]", Pins());
+
+        // An app dropped onto its own pin stays as it is.
+        Assert.False(menu.CanMerge(App(3), Pin(0)));
+        menu.Drop(App(3), Pin(0), intoTarget: true, null);
+        Assert.Equal("app3 [app2 app0 app1 app4]", Pins());
+
+        // Dragged out of the open folder; the last app left takes the place of the folder.
+        menu.OpenFolder = Pin(1);
+        menu.Drop(Pin(1).Children![0], null, intoTarget: false, "outside");
+        Assert.Equal("app3 [app0 app1 app4] app2", Pins());
+        Assert.True(menu.IsFolderOpen);
+        menu.Drop(Pin(1).Children![0], null, intoTarget: false, "folder");
+        Assert.Equal("app3 [app1 app4 app0] app2", Pins());
+        menu.RemovePin(Pin(1).Children![0]);
+        menu.Drop(Pin(1).Children![0], null, intoTarget: false, "outside");
+        Assert.Equal("app3 app0 app4 app2", Pins());
+        Assert.False(menu.IsFolderOpen);
+    });
+
+    [Theory]
+    [InlineData(96, 90, 48, 45, true)]
+    [InlineData(96, 90, 10, 45, false)]
+    [InlineData(300, 36, 20, 18, true)]
+    [InlineData(300, 36, 150, 4, false)]
+    public void MiddleOfItemTakesDraggedOneIn(double width, double height, double x, double y, bool into) => RunSta(() =>
+    {
+        var item = new Border { Width = width, Height = height };
+        item.Measure(new Size(width, height));
+        item.Arrange(new Rect(0, 0, width, height));
+        Assert.Equal(into, IdxMenu.App.Views.Behaviors.DragReorder.IsInto(item, new Point(x, y)));
+    });
+
     private sealed class NoApps : IAppIndexer
     {
         public IReadOnlyList<AppEntry> Index(CancellationToken cancellationToken) => [];

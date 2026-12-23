@@ -46,6 +46,10 @@ public sealed class BarViewModel : IDragDropHost
         dragged is BarButtonViewModel d && !ReferenceEquals(d, target)
         && !(d.IsGroup && target is BarButtonViewModel { InGroup: true } t && ReferenceEquals(t.Group, d));
 
+    public bool CanMerge(object dragged, object? target) =>
+        dragged is BarButtonViewModel { IsApp: true } d && !ReferenceEquals(d, target)
+        && target is BarButtonViewModel t && (t.IsGroup ? !ReferenceEquals(d.Group, t) : t.IsApp && !t.InGroup);
+
     public void Drop(object dragged, object? target, bool intoTarget, string? zone)
     {
         if (dragged is BarButtonViewModel d) Bar.Drop(d, target as BarButtonViewModel, intoTarget);

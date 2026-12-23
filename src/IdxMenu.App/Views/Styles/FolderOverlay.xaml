@@ -5,10 +5,12 @@
              xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
              Visibility="{Binding IsFolderOpen, Converter={StaticResource BoolToVisibility}}">
     <!-- Content of an opened pin folder, shown above the pins. DataContext: StartMenuViewModel. -->
-    <Grid Background="Transparent" MouseLeftButtonDown="OnBackgroundClick">
+    <Grid Background="Transparent" MouseLeftButtonDown="OnBackgroundClick"
+          b:DragReorder.Host="{Binding}" b:DragReorder.Zone="outside">
         <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
                 CornerRadius="{DynamicResource Card.CornerRadius}" Padding="16" VerticalAlignment="Center" HorizontalAlignment="Center"
-                MinWidth="320" MaxWidth="520" MouseLeftButtonDown="OnCardClick">
+                MinWidth="320" MaxWidth="520" MouseLeftButtonDown="OnCardClick"
+                b:DragReorder.Host="{Binding}" b:DragReorder.Zone="folder">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" />
             </Border.Effect>

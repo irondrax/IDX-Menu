@@ -53,6 +53,7 @@
                         <s:AllAppsList GridColumns="4" />
                     </ScrollViewer>
                     <s:CategoryOverlay Columns="4" />
+                    <s:FolderOverlay />
                 </Grid>
             </Border>
 
