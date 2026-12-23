@@ -25,6 +25,9 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Over" Property="Background" Value="{DynamicResource Item.Hover}" />
                             </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Over" Property="Opacity" Value="0.7" />
+                            </Trigger>
                             <Trigger Property="ToggleButton.IsChecked" Value="True">
                                 <Setter TargetName="Over" Property="Background" Value="{DynamicResource Item.Selected}" />
                             </Trigger>
@@ -32,6 +35,23 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- Arrow that points down while its list is open. -->
+        <Style x:Key="ExpandGlyph" TargetType="ui:SmoothText" BasedOn="{StaticResource Glyph}">
+            <Setter Property="Text" Value="&#xE76C;" />
+            <Setter Property="FontSize" Value="11" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Value="True">
+                    <Setter Property="Text" Value="&#xE70D;" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PercentText" TargetType="ui:SmoothText" BasedOn="{StaticResource Text}">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
         <!-- Thin line, filled up to a round thumb. -->
@@ -70,7 +90,21 @@
                                     <Thumb Focusable="False">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Ellipse Width="18" Height="18" Fill="#FFF2F2F2" Stroke="#30000000" StrokeThickness="1" />
+                                                <!-- The accent dot grows under the pointer and shrinks while dragged. -->
+                                                <Grid Width="20" Height="20" Background="Transparent">
+                                                    <Ellipse Fill="#FFF2F2F2" Stroke="#30000000" StrokeThickness="1" />
+                                                    <Ellipse x:Name="Dot" Width="10" Height="10" Fill="{DynamicResource Accent}" />
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Dot" Property="Width" Value="13" />
+                                                        <Setter TargetName="Dot" Property="Height" Value="13" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Dot" Property="Width" Value="8" />
+                                                        <Setter TargetName="Dot" Property="Height" Value="8" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -177,7 +211,7 @@
         <!-- Button that is not shown yet: a click adds it. -->
         <DataTemplate x:Key="UnusedTile">
             <Button Style="{StaticResource ItemButton}" Background="{DynamicResource Card.Background}" Margin="4,3" Padding="12,8"
-                    Command="{Binding AddCommand}" AutomationProperties.Name="{Binding Title}">
+                    Command="{Binding AddCommand}" ToolTip="{Binding Title}" ToolTipService.InitialShowDelay="700" AutomationProperties.Name="{Binding Title}">
                 <DockPanel>
                     <ui:SmoothText DockPanel.Dock="Right" Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="11" VerticalAlignment="Center" />
                     <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource Glyph}" VerticalAlignment="Center" Margin="0,0,10,0" />
@@ -193,15 +227,15 @@
         <DataTemplate x:Key="Tile">
             <Grid>
             <DockPanel Margin="4">
-                <Button DockPanel.Dock="Right" Style="{StaticResource TilePart}" Tag="More" Width="36" Padding="0" Margin="1,0,0,0"
-                        HorizontalContentAlignment="Center" Command="{Binding MoreCommand}" ToolTip="{loc:Tr Quick_More}"
+                <Button DockPanel.Dock="Right" Style="{StaticResource TilePart}" Tag="More" Width="32" Padding="0" Margin="1,0,0,0"
+                        HorizontalContentAlignment="Center" Command="{Binding MoreCommand}" ToolTip="{loc:Tr Quick_More}" AutomationProperties.Name="{Binding MoreName}"
                         Visibility="{Binding ShowMore, Converter={StaticResource BoolToVisibility}}">
                     <ui:SmoothText Text="&#xE76C;" Style="{StaticResource TileGlyph}" FontSize="10" />
                 </Button>
-                <Button Style="{StaticResource TilePart}" Padding="14,0,6,0" Command="{Binding ToggleCommand}" ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="700"
+                <Button Style="{StaticResource TilePart}" Padding="12,0,6,0" Command="{Binding ToggleCommand}" ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="700"
                         AutomationProperties.Name="{Binding Title}">
                     <DockPanel>
-                        <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource TileGlyph}" Margin="0,0,12,0" />
+                        <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource TileGlyph}" Margin="0,0,10,0" />
                         <StackPanel VerticalAlignment="Center">
                             <ui:SmoothText Text="{Binding Title}" Style="{StaticResource TileText}" FontWeight="SemiBold" />
                             <ui:SmoothText Text="{Binding Subtitle}" Style="{StaticResource TileText}" FontSize="{DynamicResource Font.Small}"
@@ -268,13 +302,19 @@
 
         <!-- Volume -->
         <DockPanel Margin="4,2" Visibility="{Binding HasVolume, Converter={StaticResource BoolToVisibility}}" PreviewMouseWheel="OnWheel">
-            <Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" Width="36" Height="36" Command="{Binding ToggleMuteCommand}" ToolTip="{loc:Tr Quick_Mute}">
-                <ui:SmoothText Text="{Binding VolumeGlyph}" Style="{StaticResource Glyph}" />
+            <Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" Width="36" Height="36" Command="{Binding ToggleMuteCommand}" ToolTip="{Binding MuteText}" AutomationProperties.Name="{Binding MuteText}">
+                <Grid>
+                    <!-- At low volume the glyph has fewer waves and looks shifted to the left: show all of them faintly behind. -->
+                    <ui:SmoothText Text="&#xE995;" Style="{StaticResource Glyph}" Opacity="0.35"
+                                   Visibility="{Binding IsVolumePartial, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:SmoothText Text="{Binding VolumeGlyph}" Style="{StaticResource Glyph}" />
+                </Grid>
             </Button>
-            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="32" Height="36" IsChecked="{Binding ShowAudioDevices}" ToolTip="{loc:Tr Quick_AudioDevice}">
-                <ui:SmoothText Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="11" />
+            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="32" Height="36" IsChecked="{Binding ShowAudioDevices}"
+                          ToolTip="{loc:Tr Quick_AudioDevice}" AutomationProperties.Name="{loc:Tr Quick_AudioDevice}">
+                <ui:SmoothText Style="{StaticResource ExpandGlyph}" />
             </ToggleButton>
-            <ui:SmoothText DockPanel.Dock="Right" Text="{Binding Volume, StringFormat={}{0} %}" Style="{StaticResource Text}" Width="48" TextAlignment="Right" VerticalAlignment="Center" />
+            <ui:SmoothText DockPanel.Dock="Right" Text="{Binding Volume, StringFormat={}{0} %}" Style="{StaticResource PercentText}" />
             <Slider Style="{StaticResource LineSlider}" Value="{Binding Volume}" Margin="6,0" AutomationProperties.Name="{loc:Tr Quick_Volume}" />
         </DockPanel>
         <Border Style="{StaticResource ListCard}" Visibility="{Binding ShowAudioDevices, Converter={StaticResource BoolToVisibility}}">
@@ -299,6 +339,8 @@
             <Grid DockPanel.Dock="Left" Width="36" Height="36">
                 <ui:SmoothText Text="&#xE706;" Style="{StaticResource Glyph}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Grid>
+            <!-- As wide as the row above, so both sliders end at the same place. -->
+            <ui:SmoothText DockPanel.Dock="Right" Text="{Binding Brightness, StringFormat={}{0} %}" Style="{StaticResource PercentText}" Margin="0,0,38,0" />
             <Slider Style="{StaticResource LineSlider}" Value="{Binding Brightness}" Margin="6,0" AutomationProperties.Name="{loc:Tr Quick_Brightness}" />
         </DockPanel>
 

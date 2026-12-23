@@ -132,6 +132,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
         nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
+        nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
     ];
 
@@ -375,8 +376,12 @@ public sealed class BarController : IDisposable
     internal bool IsPreviewOpen => _preview.IsOpen;
 
     /// <summary>The start menu opened (window) or closed (IntPtr.Zero): may change the situation look.</summary>
-    public void SetStartMenuOpen(IntPtr menuWindow) =>
-        _looks?.SetStartMenuMonitor(menuWindow == IntPtr.Zero ? IntPtr.Zero : BarMonitors.FromWindow(menuWindow));
+    public void SetStartMenuOpen(IntPtr menuWindow)
+    {
+        var monitor = menuWindow == IntPtr.Zero ? IntPtr.Zero : BarMonitors.FromWindow(menuWindow);
+        _looks?.SetStartMenuMonitor(monitor);
+        foreach (var host in _hosts) host.ViewModel.IsStartOpen = monitor != IntPtr.Zero && host.Monitor.Handle == monitor;
+    }
 
     public void OnDisplayChanged()
     {
@@ -498,7 +503,15 @@ public sealed class BarController : IDisposable
         }
         var (x, y) = WindowActivator.CursorPosition();
         if ((_hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault()) is not { } host) return;
-        _quickSettings ??= new QuickSettingsWindow(_services);
+        if (_quickSettings is null)
+        {
+            _quickSettings = new QuickSettingsWindow(_services);
+            _quickSettings.IsVisibleChanged += (_, e) =>
+            {
+                if (e.NewValue is false) foreach (var h in _hosts) h.ViewModel.IsQuickSettingsOpen = false;
+            };
+        }
+        host.ViewModel.IsQuickSettingsOpen = true;
         _quickSettings.Open(new MenuAnchor(Settings.Edge, host.BarBounds, host.Monitor.Bounds, false, IsSolid(host.Monitor)));
     }
 

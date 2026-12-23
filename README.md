@@ -179,6 +179,9 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Taskleiste → Eigene Schnelleinstellungen: Panel neben der Leiste, jeder Schalter wirkt und zeigt den Zustand von Windows; Flugmodus und zurück; zweiter Monitor
 - [ ] Schnelleinstellungen → Stift: Schaltflächen ziehen (auch zwischen runden Knöpfen und Kacheln), entfernen, hinzufügen, auf Standard zurücksetzen; bleibt nach Neustart
 - [ ] Schnelleinstellungen: WLAN zeigt den Namen des Netzes, Bluetooth das verbundene Gerät bzw. bei mehreren die Anzahl; Gerät bei offenem Fenster verbinden und trennen
+- [ ] Taskleiste → Markierung der Apps: jede Auswahl für aktiv, im Hintergrund geöffnet und geschlossen wirkt sofort; blinkende App bleibt erkennbar
+- [ ] Hinweise stehen neben der Leiste und nicht darauf; Startknopf und Netzwerk/Ton/Akku bleiben hervorgehoben, solange ihr Fenster offen ist
+- [ ] Allgemein → Einstellungen speichern und laden: speichern, etwas ändern, laden, rückgängig machen; eine fremde Datei wird abgelehnt
 - [ ] Rechtsklick auf das IDX-Symbol hinter dem Pfeil → Einstellungen: Seitenleiste reagiert sofort
 - [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
       kein Flackern; `bar.log` zeigt „others reserve … px“

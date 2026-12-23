@@ -29,6 +29,7 @@ public static class SettingsIndex
         new(SettingsPage.Taskbar, "Set_TaskbarMode", "taskleiste taskbar leiste bar dock ersetzen replace"),
         new(SettingsPage.Taskbar, "Set_BarEdge", "position oben unten links rechts seite top bottom left right side"),
         new(SettingsPage.Taskbar, "Set_BarSpacing", "abstand symbole distance spacing icons gap lücke eng weit"),
+        new(SettingsPage.Taskbar, "Set_BarMarks", "indikator indicator markierung strich punkt rahmen line dot frame aktiv offen geöffnet geschlossen fenster active open closed windows"),
         new(SettingsPage.Taskbar, "Set_BarFloating", "schwebend floating abstand gap plasma kde"),
         new(SettingsPage.Taskbar, "Set_BarLook", "farbe color milchglas frosted glass transparent deckend solid opaque maximiert"),
         new(SettingsPage.Taskbar, "Set_BarStartPlacement", "start startknopf symbol mitte mittig zentriert center reihenfolge order position"),
@@ -58,6 +59,7 @@ public static class SettingsIndex
         new(SettingsPage.General, "Set_OriginalModifier", "original startmenü umschalt shift"),
         new(SettingsPage.General, "Set_TrimMemory", "speicher memory ram"),
         new(SettingsPage.General, "Set_CheckForUpdates", "update aktualisieren automatisch"),
+        new(SettingsPage.General, "Set_Backup", "sichern speichern laden wiederherstellen sicherung datei exportieren importieren backup save load restore export import"),
         new(SettingsPage.About, "Update_Title", "update aktualisieren neue version installieren new"),
         new(SettingsPage.About, "Nav_About", "version info über about hilfe help"),
     ];

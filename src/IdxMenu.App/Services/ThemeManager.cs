@@ -45,7 +45,7 @@ public sealed class ThemeManager
             accentFill = IsDark ? Blend(accentBase, Colors.White, 0.35) : Blend(accentBase, Colors.Black, 0.15);
         }
         AccentRgb = (uint)(accentBase.R << 16 | accentBase.G << 8 | accentBase.B);
-        var onAccent = Luminance(accentFill) > 0.45 ? Colors.Black : Colors.White;
+        var onAccent = Luminance(accentFill) > 0.3 ? Colors.Black : Colors.White;
 
         // Tint: the layer above the backdrop. Solid backdrop → fully opaque.
         var tintBase = IsDark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xF3, 0xF3, 0xF3);

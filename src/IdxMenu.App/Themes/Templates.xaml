@@ -336,6 +336,8 @@
     <Thickness x:Key="Bar.AppMargin">2,0</Thickness>
     <system:Double x:Key="Bar.TrayCellWidth">28</system:Double>
     <system:Double x:Key="Bar.TrayCellHeight">32</system:Double>
+    <!-- Behind the active app and behind a button whose window is open; the bar replaces it to match its color. -->
+    <SolidColorBrush x:Key="Bar.Active" Color="#1EFFFFFF" />
 
     <!-- Square app button with hover/press background; content centered. -->
     <Style x:Key="BarButton" TargetType="ButtonBase" BasedOn="{StaticResource ItemButton}">
@@ -347,28 +349,35 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="ToolTipService.InitialShowDelay" Value="600" />
-        <Setter Property="ToolTipService.Placement" Value="Top" />
+        <!-- Beside the bar, never on it. -->
+        <Setter Property="ToolTipService.Placement" Value="{Binding DataContext.ToolTipSide, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=Top}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ButtonBase">
                     <Grid>
                         <Border Background="Transparent" Margin="{DynamicResource Bar.EdgeReach}" />
+                        <!-- Two layers: the pointer also shows on a button that is highlighted already. -->
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Item.CornerRadius}">
-                            <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="False"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <Border x:Name="Over" CornerRadius="{DynamicResource Item.CornerRadius}">
+                                <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="False"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Border>
                         </Border>
+                        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource Item.CornerRadius}" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Item.Hover}" />
+                            <Setter TargetName="Over" Property="Background" Value="{DynamicResource Item.Hover}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Item.Pressed}" />
+                            <Setter TargetName="Over" Property="Background" Value="{DynamicResource Item.Pressed}" />
                             <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
                         </Trigger>
                         <Trigger Property="ToggleButton.IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Item.Selected}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bar.Active}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -408,5 +417,7 @@
         <Setter Property="Width" Value="{DynamicResource Bar.TrayCellWidth}" />
         <Setter Property="Height" Value="{DynamicResource Bar.TrayCellHeight}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="600" />
+        <Setter Property="ToolTipService.Placement" Value="{Binding DataContext.ToolTipSide, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=Top}" />
     </Style>
 </ResourceDictionary>

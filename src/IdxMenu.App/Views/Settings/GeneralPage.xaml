@@ -22,6 +22,20 @@
         <s:SettingCard Key="Set_CheckForUpdates" DescriptionKey="Set_CheckForUpdates_Desc" Glyph="&#xE895;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CheckForUpdates}" />
         </s:SettingCard>
+        <s:SettingCard Key="Set_Backup" DescriptionKey="Set_Backup_Desc" Glyph="&#xE74E;">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="{loc:Tr Set_Backup_Save}" Command="{Binding SaveBackupCommand}" Margin="0,0,8,0" />
+                <Button Content="{loc:Tr Set_Backup_Load}" Command="{Binding LoadBackupCommand}" />
+            </StackPanel>
+            <s:SettingCard.Footer>
+                <StackPanel Visibility="{Binding HasBackupFooter, Converter={StaticResource BoolToVisibility}}">
+                    <ui:SmoothText Text="{Binding BackupResult}" Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap"
+                                   Visibility="{Binding BackupResult, Converter={StaticResource NullToVisibility}}" />
+                    <Button Content="{loc:Tr Set_Backup_Undo}" Command="{Binding UndoLoadingCommand}" HorizontalAlignment="Left"
+                            Visibility="{Binding CanUndoLoading, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </s:SettingCard.Footer>
+        </s:SettingCard>
         <s:SettingCard Key="Set_IncludePrereleases" Glyph="&#xE7BA;" IsAdvanced="True">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IncludePrereleases}" />
         </s:SettingCard>

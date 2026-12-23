@@ -59,8 +59,8 @@
 
         <!-- One app: icon, optional title, running indicator. -->
         <DataTemplate x:Key="BarApp">
-            <bar:EdgeButton Style="{StaticResource BarButton}" Margin="{DynamicResource Bar.AppMargin}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
-                    ToolTip="{Binding ToolTip}" MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}"
+            <bar:EdgeButton x:Name="Button" Style="{StaticResource BarButton}" Margin="{DynamicResource Bar.AppMargin}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
+                    ToolTip="{Binding HoverText}" AutomationProperties.Name="{Binding ToolTip}" MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}"
                     MouseEnter="OnButtonEnter" MouseLeave="OnButtonLeave" PreviewMouseUp="OnButtonMouseUp">
                 <Grid Height="{Binding ButtonSize}">
                     <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
@@ -73,43 +73,53 @@
                                    MaxWidth="160" TextTrimming="CharacterEllipsis"
                                    Visibility="{Binding ShowTitle, Converter={StaticResource BoolToVisibility}}" />
                     </StackPanel>
-                    <Border x:Name="Indicator" Style="{StaticResource BarIndicator}"
-                            Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+                    <!-- A line while the app runs, and a dot after it when it has several windows. Look and length are settings (BarMark). -->
+                    <StackPanel x:Name="Line" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                Visibility="{Binding Mark.HasLine, Converter={StaticResource BoolToVisibility}}">
+                        <Border x:Name="Indicator" Style="{StaticResource BarIndicator}" Width="{Binding Mark.Length}" Height="{Binding Mark.Thickness}" />
+                        <Border x:Name="Second" Style="{StaticResource BarIndicator}" Width="{Binding Mark.Thickness}" Height="{Binding Mark.Thickness}" Margin="2,0,0,0"
+                                Background="{Binding Background, ElementName=Indicator}"
+                                Visibility="{Binding Mark.HasSecond, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
                 </Grid>
             </bar:EdgeButton>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsActive}" Value="True">
-                    <Setter TargetName="Indicator" Property="Width" Value="16" />
-                    <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource Accent}" />
+                <DataTrigger Binding="{Binding Mark.HasArea}" Value="True">
+                    <Setter TargetName="Button" Property="Background" Value="{DynamicResource Item.Hover}" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding Mark.HasFrame}" Value="True">
+                    <Setter TargetName="Button" Property="BorderThickness" Value="1" />
+                    <Setter TargetName="Button" Property="BorderBrush" Value="{DynamicResource Text.Secondary}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource Accent}" />
+                    <Setter TargetName="Button" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsActive}" Value="True" />
+                        <Condition Binding="{Binding Mark.HasArea}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Button" Property="Background" Value="{DynamicResource Bar.Active}" />
+                </MultiDataTrigger>
+                <!-- An app calls: always seen, whatever marks are chosen. The line alone looks like the active app when the accent is orange. -->
                 <DataTrigger Binding="{Binding IsFlashing}" Value="True">
-                    <Setter TargetName="Indicator" Property="Width" Value="16" />
+                    <Setter TargetName="Button" Property="Background" Value="#4DFF9500" />
+                    <Setter TargetName="Button" Property="BorderBrush" Value="#FFFF9500" />
                     <Setter TargetName="Indicator" Property="Background" Value="#FFFF9500" />
                 </DataTrigger>
                 <!-- Vertical bar: the line stands at the screen edge. -->
                 <DataTrigger Binding="{Binding IsVertical}" Value="True">
-                    <Setter TargetName="Indicator" Property="Width" Value="3" />
-                    <Setter TargetName="Indicator" Property="Height" Value="6" />
-                    <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Right" />
-                    <Setter TargetName="Indicator" Property="VerticalAlignment" Value="Center" />
+                    <Setter TargetName="Indicator" Property="Width" Value="{Binding Mark.Thickness}" />
+                    <Setter TargetName="Indicator" Property="Height" Value="{Binding Mark.Length}" />
+                    <Setter TargetName="Second" Property="Margin" Value="0,2,0,0" />
+                    <Setter TargetName="Line" Property="Orientation" Value="Vertical" />
+                    <Setter TargetName="Line" Property="HorizontalAlignment" Value="Right" />
+                    <Setter TargetName="Line" Property="VerticalAlignment" Value="Center" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsLeftEdge}" Value="True">
-                    <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Left" />
+                    <Setter TargetName="Line" Property="HorizontalAlignment" Value="Left" />
                 </DataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsVertical}" Value="True" />
-                        <Condition Binding="{Binding IsActive}" Value="True" />
-                    </MultiDataTrigger.Conditions>
-                    <Setter TargetName="Indicator" Property="Height" Value="16" />
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsVertical}" Value="True" />
-                        <Condition Binding="{Binding IsFlashing}" Value="True" />
-                    </MultiDataTrigger.Conditions>
-                    <Setter TargetName="Indicator" Property="Height" Value="16" />
-                </MultiDataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 

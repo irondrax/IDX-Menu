@@ -86,6 +86,10 @@
                         <Trigger Property="Description" Value="{x:Null}">
                             <Setter TargetName="DescBlock" Property="Visibility" Value="Collapsed" />
                         </Trigger>
+                        <!-- A footer that is empty at the moment leaves no gap. -->
+                        <DataTrigger Binding="{Binding Footer.Visibility, RelativeSource={RelativeSource Self}}" Value="Collapsed">
+                            <Setter TargetName="FooterHost" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
                         <Trigger Property="Footer" Value="{x:Null}">
                             <Setter TargetName="FooterHost" Property="Visibility" Value="Collapsed" />
                         </Trigger>

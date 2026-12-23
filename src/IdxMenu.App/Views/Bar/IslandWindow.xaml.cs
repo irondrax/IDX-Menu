@@ -75,6 +75,7 @@ public partial class IslandWindow : Window
         Resources["Text.Secondary"] = Frozen(Color.FromArgb((byte)(darkSurface ? 184 : 168), fg.R, fg.G, fg.B));
         Resources["Item.Hover"] = Frozen(Color.FromArgb((byte)(darkSurface ? 20 : 13), overlay.R, overlay.G, overlay.B));
         Resources["Item.Pressed"] = Frozen(Color.FromArgb((byte)(darkSurface ? 13 : 8), overlay.R, overlay.G, overlay.B));
+        Resources["Bar.Active"] = Frozen(Color.FromArgb((byte)(darkSurface ? 30 : 22), overlay.R, overlay.G, overlay.B));
         // Context menus and popups of the bar inherit the text colors above, so they need the matching background.
         var popup = darkSurface ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Color.FromRgb(0xF9, 0xF9, 0xF9);
         Resources["Overlay.Background"] = Frozen(Color.FromArgb(247, popup.R, popup.G, popup.B));

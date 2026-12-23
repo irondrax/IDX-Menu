@@ -23,6 +23,8 @@ public sealed partial class QuickTile(QuickSettingsViewModel owner, QuickButton 
     public string Glyph { get; } = glyph;
     public string Title { get; } = title;
     public bool HasMore => page is not null;
+    /// <summary>Name of the arrow for screen readers.</summary>
+    public string MoreName => $"{Title}: {Loc.Get("Quick_More")}";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Tip))] public partial string? Subtitle { get; set; }
 
     /// <summary>Everything in full: the tile cuts long names off, the round button has no text at all.</summary>
@@ -152,7 +154,10 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IDisposab
     [ObservableProperty] public partial string? BatteryText { get; private set; }
     [ObservableProperty] public partial bool HasVolume { get; private set; }
     [ObservableProperty] public partial int Volume { get; set; }
-    [ObservableProperty] public partial string VolumeGlyph { get; private set; } = VolumeSymbol.Muted;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsVolumePartial))] public partial string VolumeGlyph { get; private set; } = VolumeSymbol.Muted;
+    public bool IsVolumePartial => VolumeSymbol.IsPartial(VolumeGlyph);
+    /// <summary>What a click on the speaker does.</summary>
+    [ObservableProperty] public partial string MuteText { get; private set; } = Loc.Get("Quick_Mute");
     [ObservableProperty] public partial bool HasBrightness { get; private set; }
     [ObservableProperty] public partial int Brightness { get; set; }
     [ObservableProperty] public partial bool ShowAudioDevices { get; set; }
@@ -304,6 +309,7 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IDisposab
         HasVolume = percent is not null;
         Volume = percent ?? 0;
         VolumeGlyph = VolumeSymbol.Glyph(percent, muted);
+        MuteText = Loc.Get(muted ? "Quick_Unmute" : "Quick_Mute");
         _reading = false;
     }
 

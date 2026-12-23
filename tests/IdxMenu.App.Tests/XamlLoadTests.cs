@@ -29,7 +29,7 @@ namespace IdxMenu.App.Tests;
 /// Windows. These tests load every page and view once, with the same application resources the app has,
 /// so such errors fail the build instead of silently breaking a window.
 /// </summary>
-public class XamlLoadTests
+public sealed partial class XamlLoadTests
 {
     private static readonly Assembly AppAssembly = typeof(IdxMenu.App.App).Assembly;
 

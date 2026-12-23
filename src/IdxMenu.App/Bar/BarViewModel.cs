@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using CommunityToolkit.Mvvm.ComponentModel;
 using IdxMenu.App.ViewModels;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
@@ -7,7 +9,7 @@ using IdxMenu.Platform.Bar;
 namespace IdxMenu.App.Bar;
 
 /// <summary>The content of the IDX bar on one monitor (bound by the start, apps and tray islands).</summary>
-public sealed class BarViewModel : IDragDropHost
+public sealed partial class BarViewModel : ObservableObject, IDragDropHost
 {
     public BarViewModel(BarController bar, BarMonitor monitor)
     {
@@ -23,6 +25,18 @@ public sealed class BarViewModel : IDragDropHost
     public BarSettings Settings => Bar.Settings;
     public Orientation Orientation => Settings.Edge is BarEdge.Left or BarEdge.Right ? Orientation.Vertical : Orientation.Horizontal;
     public bool IsVertical => Orientation == Orientation.Vertical;
+    /// <summary>The start menu is open on this monitor: its button stays highlighted.</summary>
+    [ObservableProperty] public partial bool IsStartOpen { get; set; }
+    /// <summary>The own quick settings are open on this monitor.</summary>
+    [ObservableProperty] public partial bool IsQuickSettingsOpen { get; set; }
+    /// <summary>Tooltips open towards the middle of the screen, so they never cover the bar.</summary>
+    public PlacementMode ToolTipSide => Settings.Edge switch
+    {
+        BarEdge.Top => PlacementMode.Bottom,
+        BarEdge.Left => PlacementMode.Right,
+        BarEdge.Right => PlacementMode.Left,
+        _ => PlacementMode.Top,
+    };
     /// <summary>Arrow of the hidden icons, pointing to where they open.</summary>
     public string OverflowGlyph => Settings.Edge switch
     {

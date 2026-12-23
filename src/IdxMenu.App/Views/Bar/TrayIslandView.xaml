@@ -22,6 +22,9 @@
                     <Setter Property="Padding" Value="0" />
                     <Setter Property="Margin" Value="0" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding IsQuickSettingsOpen}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Bar.Active}" />
+                </DataTrigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="OverflowButton" TargetType="ToggleButton" BasedOn="{StaticResource BarButton}">
@@ -40,9 +43,15 @@
                     MouseDown="OnIconDown" MouseUp="OnIconUp">
                 <Grid>
                     <Border Background="Transparent" Margin="{DynamicResource Bar.EdgeReach}" />
+                    <Border x:Name="Over" CornerRadius="{DynamicResource Item.CornerRadius}" />
                     <Image Source="{Binding Icon}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
                 </Grid>
             </Border>
+            <DataTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Over" Property="Background" Value="{DynamicResource Item.Hover}" />
+                </Trigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
         <!-- In the popup there is room: large cells that light up under the pointer. -->
         <DataTemplate x:Key="HiddenTrayIcon">

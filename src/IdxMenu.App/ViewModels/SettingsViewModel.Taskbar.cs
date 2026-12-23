@@ -104,6 +104,10 @@ public sealed partial class SettingsViewModel
     private void OpenWindowsTaskbarSettings() => Platform.Shell.Launcher.Launch("ms-settings:taskbar");
     public BarAlignment BarAlignment { get => B.Alignment; set => Set(value, s => s.Taskbar.Bar.Alignment, (s, v) => s.Taskbar.Bar.Alignment = v, rebuild: false); }
     public int BarSize { get => B.Size; set => Set(value, s => s.Taskbar.Bar.Size, (s, v) => s.Taskbar.Bar.Size = v, rebuild: false); }
+    public IReadOnlyList<BarMarkStyle> BarMarks { get; } = Enum.GetValues<BarMarkStyle>();
+    public BarMarkStyle BarActiveMark { get => B.ActiveMark; set => Set(value, s => s.Taskbar.Bar.ActiveMark, (s, v) => s.Taskbar.Bar.ActiveMark = v, rebuild: false); }
+    public BarMarkStyle BarOpenMark { get => B.OpenMark; set => Set(value, s => s.Taskbar.Bar.OpenMark, (s, v) => s.Taskbar.Bar.OpenMark = v, rebuild: false); }
+    public BarMarkStyle BarClosedMark { get => B.ClosedMark; set => Set(value, s => s.Taskbar.Bar.ClosedMark, (s, v) => s.Taskbar.Bar.ClosedMark = v, rebuild: false); }
     public int BarAppSpacing { get => B.AppSpacing; set => Set(value, s => s.Taskbar.Bar.AppSpacing, (s, v) => s.Taskbar.Bar.AppSpacing = v, rebuild: false); }
     public int BarTraySpacing { get => B.TraySpacing; set => Set(value, s => s.Taskbar.Bar.TraySpacing, (s, v) => s.Taskbar.Bar.TraySpacing = v, rebuild: false); }
     public int BarIconSize { get => B.IconSize; set => Set(value, s => s.Taskbar.Bar.IconSize, (s, v) => s.Taskbar.Bar.IconSize = v, rebuild: false); }

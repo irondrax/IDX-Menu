@@ -48,7 +48,9 @@ public sealed partial class BarButtonViewModel : ObservableObject
     [ObservableProperty] public partial Brush GroupBrush { get; private set; } = Brushes.Transparent;
     [ObservableProperty] public partial Brush GroupBackground { get; private set; } = Brushes.Transparent;
 
-    public bool HasMultipleWindows => WindowCount > 1;
+    /// <summary>Line, area or frame that shows whether the app is active, open or closed.</summary>
+    [ObservableProperty] public partial BarMark Mark { get; private set; }
+
     public double ButtonSize => Math.Max(24, _bar.Settings.Size - 8);
     public double IconSize => _bar.Settings.IconSize;
     /// <summary>Widest a group may get on a vertical bar: one button and the border.</summary>
@@ -57,6 +59,9 @@ public sealed partial class BarButtonViewModel : ObservableObject
     public bool IsVertical => _bar.Settings.Edge is BarEdge.Left or BarEdge.Right;
     public bool IsLeftEdge => _bar.Settings.Edge == BarEdge.Left;
     public string ToolTip => WindowCount > 1 ? $"{Title}\n{Loc.Format("Bar_Windows", WindowCount)}" : Title;
+
+    /// <summary>Text beside the button; the preview of an open window says it already.</summary>
+    public string? HoverText => _bar.Settings.Previews && WindowCount > 0 ? null : ToolTip;
 
     /// <summary>Groups of the bar this app could be moved to (context menu).</summary>
     public IReadOnlyList<BarGroupChoice> GroupChoices => _bar.GroupChoices(this);
@@ -76,6 +81,7 @@ public sealed partial class BarButtonViewModel : ObservableObject
         IsActive = entry.IsActive;
         IsFlashing = entry.Windows.Any(w => w.IsFlashing) || entry.Children.Any(c => c.Windows.Any(w => w.IsFlashing));
         WindowCount = entry.Windows.Count;
+        Mark = BarMark.For(_bar.Settings, WindowCount, IsActive);
 
         if (IsGroup)
         {
@@ -90,8 +96,8 @@ public sealed partial class BarButtonViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(IsPinned));
-        OnPropertyChanged(nameof(HasMultipleWindows));
         OnPropertyChanged(nameof(ToolTip));
+        OnPropertyChanged(nameof(HoverText));
         OnPropertyChanged(nameof(ShowTitle));
         OnPropertyChanged(nameof(Pin));
         OnPropertyChanged(nameof(Windows));

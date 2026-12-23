@@ -58,6 +58,9 @@ public sealed class SettingsStore
         if (!ColorUtil.TryParse(b.Color, out var color)) b.Color = "#202020";
         else b.Color = (color with { A = 255 }).ToString();
         b.Opacity = double.IsFinite(b.Opacity) ? Math.Clamp(b.Opacity, 0, 1) : 0.7;
+        if (!Enum.IsDefined(b.ActiveMark)) b.ActiveMark = BarMarkStyle.LineAndArea;
+        if (!Enum.IsDefined(b.OpenMark)) b.OpenMark = BarMarkStyle.ShortLine;
+        if (!Enum.IsDefined(b.ClosedMark)) b.ClosedMark = BarMarkStyle.None;
         if (string.IsNullOrWhiteSpace(b.StartLabel)) b.StartLabel = null;
         if (!Enum.IsDefined(b.StartPlacement)) b.StartPlacement = BarStartPlacement.Beginning;
         b.StartIconFile = string.IsNullOrWhiteSpace(b.StartIconFile) ? null : Path.GetFileName(b.StartIconFile);

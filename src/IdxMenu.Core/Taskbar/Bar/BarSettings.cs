@@ -162,6 +162,15 @@ public sealed class BarSettings
     /// <summary>Live preview of the windows when hovering an app.</summary>
     public bool Previews { get; set; } = true;
 
+    /// <summary>Mark of the app whose window is in use.</summary>
+    public BarMarkStyle ActiveMark { get; set; } = BarMarkStyle.LineAndArea;
+
+    /// <summary>Mark of apps with a window in the background.</summary>
+    public BarMarkStyle OpenMark { get; set; } = BarMarkStyle.ShortLine;
+
+    /// <summary>Mark of pinned apps that are not open.</summary>
+    public BarMarkStyle ClosedMark { get; set; } = BarMarkStyle.None;
+
     public bool ShowStartButton { get; set; } = true;
 
     public BarStartPlacement StartPlacement { get; set; } = BarStartPlacement.Beginning;

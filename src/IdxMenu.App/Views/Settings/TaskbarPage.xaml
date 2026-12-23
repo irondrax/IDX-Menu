@@ -101,6 +101,31 @@
                 </s:SettingCard.Footer>
             </s:SettingCard>
 
+            <s:SettingCard Key="Set_BarMarks" DescriptionKey="Set_BarMarks_Desc" Glyph="&#xE7C4;">
+                <s:SettingCard.Resources>
+                    <DataTemplate x:Key="BarMarkText"><ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarMark}" /></DataTemplate>
+                </s:SettingCard.Resources>
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <ui:SmoothText Text="{loc:Tr Set_BarMarks_Active}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="200" />
+                            <ComboBox Width="220" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarActiveMark}" ItemTemplate="{StaticResource BarMarkText}"
+                                      AutomationProperties.Name="{loc:Tr Set_BarMarks_Active}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <ui:SmoothText Text="{loc:Tr Set_BarMarks_Open}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="200" />
+                            <ComboBox Width="220" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarOpenMark}" ItemTemplate="{StaticResource BarMarkText}"
+                                      AutomationProperties.Name="{loc:Tr Set_BarMarks_Open}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+                            <ui:SmoothText Text="{loc:Tr Set_BarMarks_Closed}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="200" />
+                            <ComboBox Width="220" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarClosedMark}" ItemTemplate="{StaticResource BarMarkText}"
+                                      AutomationProperties.Name="{loc:Tr Set_BarMarks_Closed}" />
+                        </StackPanel>
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+
             <s:SettingCard Key="Set_BarFloating" DescriptionKey="Set_BarFloating_Desc" Glyph="&#xE8A0;">
                 <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarFloating}" />
             </s:SettingCard>
