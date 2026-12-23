@@ -345,15 +345,30 @@ public sealed partial class XamlLoadTests
         using var worker = new StaWorker("test");
         var catalog = new AppCatalog(new NoApps(), null, () => settings);
         catalog.Set(Enumerable.Range(0, 6).Select(i => new AppEntry { Id = $"app{i}", Name = $"App {i}", LaunchTarget = "x" }).ToList(), save: false);
+        var usage = new UsageStore(null);
         var menu = new StartMenuViewModel(new AppServices
         {
-            Settings = settings, Catalog = catalog, Usage = new UsageStore(null), Icons = new IconCache(), Search = new SearchService([]),
+            Settings = settings, Catalog = catalog, Usage = usage, Icons = new IconCache(), Search = new SearchService([]),
             Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
         });
         menu.Rebuild();
         string Pins() => string.Join(" ", settings.Pins.Select(p => p.IsFolder ? $"[{string.Join(" ", p.Children!.Select(c => c.Target))}]" : p.Target));
         PinItemViewModel Pin(int i) => menu.Pins[i];
         AppItemViewModel App(int i) => menu.AllApps.First(a => a.App.Id == $"app{i}");
+
+        // Pinned apps are not listed a second time under "Most used"; unpinned ones come back at once.
+        foreach (var id in new[] { "app0", "app0", "app0", "app5" }) usage.RecordLaunch(id);
+        menu.Rebuild();
+        string MostUsed() => string.Join(" ", menu.MostUsed.Select(a => a.App.Id));
+        Assert.Equal("app5", MostUsed());
+        menu.Unpin("app0");
+        Assert.Equal("app0 app5", MostUsed());
+        menu.Pin("app5");
+        Assert.Equal("app0", MostUsed());
+        menu.Unpin("app5");
+        settings.Pins.Insert(0, PinEntry.ForApp("app0"));
+        menu.Rebuild();
+        Assert.Equal("app5", MostUsed());
 
         // The middle of another app makes a folder at its place, the edge only changes the order.
         Assert.True(menu.CanMerge(Pin(0), Pin(2)));

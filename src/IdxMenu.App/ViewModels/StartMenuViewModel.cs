@@ -74,12 +74,21 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public IReadOnlyList<PowerItemViewModel> PowerItems { get; private set; }
 
     /// <summary>The first n recent files ("Recommended").</summary>
-    public IReadOnlyList<RecentFileViewModel> RecentTop => Recent.Take(Settings.Layout.RecentCount).ToList();
+    public IReadOnlyList<RecentFileViewModel> RecentTop
+    {
+        get
+        {
+            var pinned = PinnedItems();
+            return Recent.Where(f => !pinned.Contains(f.Path)).Take(Settings.Layout.RecentCount).ToList();
+        }
+    }
+
+    private PinnedItems PinnedItems() => new(Settings.Pins, _services.Catalog.Find);
 
     public bool HasPins => Pins.Count > 0;
     /// <summary>Columns of the tiles style, which follow the number of pins.</summary>
     public int TileColumns => TileGrid.Columns(Pins.Count, Settings.Layout.PinnedColumns);
-    public bool HasRecent => Recent.Count > 0;
+    public bool HasRecent => RecentTop.Count > 0;
     public bool ShowRecent => Settings.General.ShowRecentFiles;
     public bool ShowRecommended => Settings.General.ShowRecentFiles && Settings.Layout is { ShowRecommended: true, RecentCount: > 0 };
     public bool CanExpandPins => Pins.Count > PinsPerPage;
@@ -229,10 +238,12 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     private void RebuildMostUsed()
     {
         MostUsed.Clear();
-        foreach (var id in _services.Usage.MostUsed(Settings.Layout.MostUsedCount * 2))
+        // The next ones move up for the pinned apps.
+        var pinned = PinnedItems();
+        foreach (var id in _services.Usage.MostUsed(int.MaxValue))
         {
-            if (_apps.TryGetValue(id, out var app)) MostUsed.Add(app);
             if (MostUsed.Count >= Settings.Layout.MostUsedCount) break;
+            if (_apps.TryGetValue(id, out var app) && !pinned.Contains(app.App)) MostUsed.Add(app);
         }
         OnPropertyChanged(nameof(ShowMostUsed));
         LeaveHiddenPlaces();
@@ -328,6 +339,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
             foreach (var file in top) _recentItems.Add(file);
         }
         OnPropertyChanged(nameof(RecentTop));
+        OnPropertyChanged(nameof(HasRecent));
     }
 
     /// <summary>Kickoff: the history or the frequently used apps were switched off while they are shown.</summary>
@@ -345,11 +357,10 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         {
             Recent.Clear();
             _recentFiles = [];
-            OnPropertyChanged(nameof(HasRecent));
             ShowRecentTop();
             return;
         }
-        var files = await _services.Recent.GetAsync(Math.Max(Settings.Layout.RecentCount, 12));
+        var files = await _services.Recent.GetAsync(Math.Max(Settings.Layout.RecentCount + 6, 12));
         // Usually nothing changed since the last open: keep the items and their icons (the day is part of the texts).
         if (_recentDay == DateTime.Today && _recentFiles.SequenceEqual(files))
         {
@@ -360,7 +371,6 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         _recentDay = DateTime.Today;
         Recent.Clear();
         foreach (var f in files) Recent.Add(new RecentFileViewModel(this, f));
-        OnPropertyChanged(nameof(HasRecent));
         ShowRecentTop();
     }
 
@@ -596,6 +606,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         _services.SaveSettings();
         if (!rebuild) return;
         RebuildPins();
+        RebuildMostUsed();
+        ShowRecentTop();
         RebuildCategories();
     }
 

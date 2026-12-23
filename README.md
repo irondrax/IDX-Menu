@@ -139,6 +139,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Windows-10-Stil: Kacheln verschieben, Größe ändern, Gruppen umbenennen
 - [ ] Hell/Dunkel/System, Glas/Acryl/Mica/Blur/Vollton, eigene Akzentfarbe über Farbfelder und „Eigene Farbe“
 - [ ] Sprache Deutsch/Englisch live umschalten
+- [ ] Angeheftete Apps (auch in Ordnern) stehen nicht zusätzlich unter „Meistverwendet“ oder „Empfohlen“; nach dem Lösen wieder
 - [ ] Startmenü und Schnelleinstellungen schieben sich vom Rand der Taskleiste herein (unten, oben, links, rechts); Ordner und Kategorien wachsen aus ihrer Kachel; beim Schließen beides rückwärts
 - [ ] Speicher: viele Einstellungen nacheinander ändern → eine halbe Minute später zeigt der Task-Manager wieder unter 300 MB
 - [ ] Energie: Sperren, Abmelden, Energiesparen, Neustart, Herunterfahren
