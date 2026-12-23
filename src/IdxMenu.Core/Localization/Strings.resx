@@ -252,6 +252,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Quick_Wifi" xml:space="preserve"><value>Wi-Fi</value></data>
   <data name="Quick_Windows" xml:space="preserve"><value>Windows …</value></data>
   <data name="Search_App" xml:space="preserve"><value>App</value></data>
+  <data name="Search_Clear" xml:space="preserve"><value>Clear search</value></data>
   <data name="Search_CopyResult" xml:space="preserve"><value>Press Enter to copy the result</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>No results</value></data>
   <data name="Search_OpenPath" xml:space="preserve"><value>Open location</value></data>

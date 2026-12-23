@@ -9,6 +9,7 @@ S = {
 "Search_WebFor": ("Search the web for “{0}”", "Im Web nach „{0}“ suchen"),
 "Search_SettingsPage": ("Settings", "Einstellungen"),
 "Search_SystemTool": ("System tool", "Systemprogramm"),
+"Search_Clear": ("Clear search", "Suche leeren"),
 "Search_App": ("App", "App"),
 "Search_NoResults": ("No results", "Keine Treffer"),
 "Menu_Pinned": ("Pinned", "Angeheftet"),

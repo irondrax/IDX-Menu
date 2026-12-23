@@ -131,6 +131,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Alle vier Stile in den Einstellungen umschalten, Vorschau-Knopf
 - [ ] Stil „Windows 11 (aktuell)“: Angeheftet „Alle anzeigen“, Empfohlen aus/an, Alle als Kategorie/Raster/Liste,
       Kategorie öffnen und mit Esc schließen
+- [ ] Suchfeld: Text eingeben → x rechts leert ihn; „Alle Apps“ scrollen → Buchstabe neben der Bildlaufleiste
 - [ ] Suche: App-Name, Tippfehler/Abkürzung (z. B. „vsc“), `=5*7`, `>cmd`, „Bluetooth“ (Einstellungsseite)
 - [ ] Pins: anheften, lösen, per Drag & Drop sortieren, Ordner bilden und umbenennen
 - [ ] Zwei angeheftete Apps aufeinanderziehen: Ziel leuchtet auf, Ordner entsteht; App aus dem offenen Ordner herausziehen; bleibt nur eine übrig, verschwindet der Ordner

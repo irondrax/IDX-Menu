@@ -49,14 +49,13 @@ public sealed class AppEntry
 
     /// <summary>First letter used to group the "All apps" list ("#" for digits/symbols).</summary>
     [JsonIgnore]
-    public string GroupLetter
+    public string GroupLetter => LetterOf(Name);
+
+    public static string LetterOf(string? name)
     {
-        get
-        {
-            if (string.IsNullOrEmpty(Name)) return "#";
-            var c = char.ToUpperInvariant(TextNormalizer.RemoveDiacritics(Name[0].ToString())[0]);
-            return char.IsLetter(c) ? c.ToString() : "#";
-        }
+        if (string.IsNullOrEmpty(name)) return "#";
+        var c = char.ToUpperInvariant(TextNormalizer.RemoveDiacritics(name[0].ToString())[0]);
+        return char.IsLetter(c) ? c.ToString() : "#";
     }
 
     public override string ToString() => $"{Name} ({Id})";

@@ -18,6 +18,7 @@ using IdxMenu.Core.Search;
 using IdxMenu.Core.Models;
 using IdxMenu.Core.Localization;
 using IdxMenu.Core.Catalog;
+using IdxMenu.App.Views.Behaviors;
 using IdxMenu.App.Views.Styles;
 using IdxMenu.App.ViewModels;
 
@@ -257,6 +258,47 @@ public class XamlLoadTests
             Assert.Equal(mode == AllAppsView.Folders, text.Contains("Ordner1"));
         }
 
+        // The letter beside the scroll bar goes from the first to the last one; categories have no letters.
+        foreach (var mode in Enum.GetValues<AllAppsView>())
+        {
+            settings.Layout.AllAppsView = mode;
+            Shown(AllApps);
+            shown!.Measure(new Size(800, 420));
+            shown.Arrange(new Rect(0, 0, 800, 420));
+            shown.UpdateLayout();
+            var list = Descendants<AllAppsList>(shown).Single();
+            DependencyObject up = list;
+            while (up is not ScrollViewer) up = VisualTreeHelper.GetParent(up);
+            var viewer = (ScrollViewer)up;
+            string? At(double part)
+            {
+                viewer.ScrollToVerticalOffset(viewer.ScrollableHeight * part);
+                shown.UpdateLayout();
+                return ScrollLetter.LetterAt((DependencyObject)list.Content, viewer);
+            }
+            if (mode == AllAppsView.Category) Assert.Null(At(1));
+            else if (viewer.ScrollableHeight > 0) Assert.Equal(mode == AllAppsView.Folders ? "O" : "L", At(1));
+            if (mode is AllAppsView.Grid or AllAppsView.List)
+            {
+                Assert.True(viewer.ScrollableHeight > 0);
+                // "Windows 11 (current)" has the pins above the list.
+                if (style != MenuStyle.Windows11Current) Assert.Equal("A", At(0));
+                var letters = Enumerable.Range(0, 21).Select(i => At(i / 20.0) ?? "").ToList();
+                Assert.Equal(letters.Order(StringComparer.Ordinal), letters);
+            }
+        }
+
+        // The x empties the search box and is only there while it has text.
+        var box = ((IMenuView)shown!).SearchBox!;
+        var clear = Descendants<Button>(box).Single();
+        Assert.Equal(Visibility.Collapsed, clear.Visibility);
+        box.Text = "abc";
+        Assert.Equal(Visibility.Visible, clear.Visibility);
+        clear.Command.Execute(clear.CommandParameter);
+        Assert.Equal("", box.Text);
+        Assert.Equal("", menu.SearchText);
+        Assert.Equal(Visibility.Collapsed, clear.Visibility);
+
         settings.QuickLinks = [new() { Kind = QuickLinkKind.Music, Visible = false }, new() { Kind = QuickLinkKind.Videos }];
         menu.Rebuild();
         Assert.Equal(QuickLinkKind.Videos, Assert.Single(menu.QuickLinks).Kind);
@@ -433,6 +475,16 @@ public class XamlLoadTests
 
     /// <summary>The texts that are not hidden.</summary>
     private static IEnumerable<string> Texts(DependencyObject parent) => VisibleTexts(parent).Select(t => t.Text ?? string.Empty);
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T hit) yield return hit;
+            foreach (var below in Descendants<T>(child)) yield return below;
+        }
+    }
 
     private static IEnumerable<SmoothText> VisibleTexts(DependencyObject parent)
     {

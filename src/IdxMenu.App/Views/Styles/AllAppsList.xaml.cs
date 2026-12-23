@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using IdxMenu.App.Views.Behaviors;
 
 namespace IdxMenu.App.Views.Styles;
 
@@ -14,6 +15,7 @@ public partial class AllAppsList : UserControl
     public AllAppsList()
     {
         InitializeComponent();
+        _ = new ScrollLetter((FrameworkElement)Content);
     }
 
     /// <summary>Apps side by side in the grid.</summary>
