@@ -17,7 +17,8 @@ using IdxMenu.Platform.Visuals;
 namespace IdxMenu.App.Bar;
 
 /// <summary>Where the start menu should open when the IDX bar is shown.</summary>
-/// <param name="CenterOnStart">Center the menu at the Start button (it stands between the apps, not at the beginning).</param>
+/// <param name="Start">The Start button or, when it stands among the centered apps or at the beginning, the whole bar.</param>
+/// <param name="CenterOnStart">Center the menu at <paramref name="Start"/> (the button stands between the apps).</param>
 public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor, bool CenterOnStart);
 
 /// <summary>
@@ -37,7 +38,7 @@ public sealed class BarController : IDisposable
     private bool _running;
     private BarLookWatcher? _looks;
     private readonly DispatcherTimer _rebuildTimer;
-    private bool _settingsOpen;
+    private bool _settingsInUse;
 
     private readonly bool _isRestart;
     private bool _restartRequested;
@@ -307,10 +308,10 @@ public sealed class BarController : IDisposable
         foreach (var host in _hosts) host.SetFullScreen(Shell.HasFullScreenApp(host.Monitor.Handle));
     }
 
-    /// <summary>"Solid while a window is maximized" needs the desktop watcher; it only runs while that is on.</summary>
+    /// <summary>"Solid while a window is maximized" and the floating bar need the desktop watcher; it only runs for them.</summary>
     private void UpdateLookWatcher()
     {
-        if (Settings.OpaqueWhenMaximized && Settings.Fill != BarFill.Solid)
+        if (Settings.Floating || (Settings.OpaqueWhenMaximized && Settings.Fill != BarFill.Solid))
         {
             if (_looks is null)
             {
@@ -330,17 +331,21 @@ public sealed class BarController : IDisposable
     }
 
     /// <summary>
-    /// Never while the settings window is open: a maximized window behind it would keep the bar solid, and choosing
+    /// Never while the settings window is in use: a maximized window behind it would keep the bar solid, and choosing
     /// glass or transparent would seem to do nothing.
     /// </summary>
     internal bool HasMaximizedWindow(BarMonitor monitor) =>
-        !_settingsOpen && (_looks?.HasMaximizedWindow(monitor.Handle) ?? false);
+        !_settingsInUse && (_looks?.HasMaximizedWindow(monitor.Handle) ?? false);
 
-    /// <summary>The settings window opened or closed (see <see cref="HasMaximizedWindow"/>).</summary>
-    public void SetSettingsOpen(bool open)
+    /// <summary>The floating bar goes to the screen edge while a window is maximized or reaches its place.</summary>
+    internal bool HasWindowAtBar(BarMonitor monitor, ScreenRect floatingBar) =>
+        !_settingsInUse && _looks is { } l && (l.HasMaximizedWindow(monitor.Handle) || l.HasWindowIn(floatingBar));
+
+    /// <summary>The settings window got or lost the focus (see <see cref="HasMaximizedWindow"/>).</summary>
+    public void SetSettingsInUse(bool inUse)
     {
-        if (_settingsOpen == open) return;
-        _settingsOpen = open;
+        if (_settingsInUse == inUse) return;
+        _settingsInUse = inUse;
         foreach (var host in _hosts) host.UpdateLook();
     }
 
@@ -456,7 +461,9 @@ public sealed class BarController : IDisposable
         var host = _hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault();
         if (host is null) return null;
         var button = host.StartButtonBounds();
-        return new MenuAnchor(Settings.Edge, button ?? host.BarBounds, host.Monitor.Bounds, button is not null);
+        // Among centered apps the button moves with every opened app; the menu stays in the middle of the bar.
+        var start = button is { } b && Settings.Alignment == BarAlignment.Start ? b : host.BarBounds;
+        return new MenuAnchor(Settings.Edge, start, host.Monitor.Bounds, button is not null);
     }
 
     internal void Click(BarButtonViewModel vm)

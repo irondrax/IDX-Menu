@@ -76,7 +76,7 @@ public static class BarLayout
     }
 
     /// <summary>Places a piece of the bar: <paramref name="offset"/> along the bar, <paramref name="margin"/> away from the edge.</summary>
-    private static LayoutRect Place(BarEdge edge, LayoutRect monitor, double offset, double length, double thickness, double margin) => edge switch
+    internal static LayoutRect Place(BarEdge edge, LayoutRect monitor, double offset, double length, double thickness, double margin) => edge switch
     {
         BarEdge.Top => new(monitor.X + offset, monitor.Y + margin, length, thickness),
         BarEdge.Left => new(monitor.X + margin, monitor.Y + offset, thickness, length),

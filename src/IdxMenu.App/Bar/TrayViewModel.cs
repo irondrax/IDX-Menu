@@ -1,9 +1,11 @@
 using System.Collections;
 using System.Globalization;
+using System.Net.NetworkInformation;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IdxMenu.Core.Localization;
+using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
 
 namespace IdxMenu.App.Bar;
@@ -14,10 +16,15 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     private readonly BarController _bar;
     private readonly DispatcherTimer _clock;
     private readonly DispatcherTimer _status;
+    private readonly Dispatcher _dispatcher;
+    private bool _readingNetwork;
+    private bool _networkChanged;
+    private bool _disposed;
 
     public TrayViewModel(BarController bar, Dispatcher dispatcher)
     {
         _bar = bar;
+        _dispatcher = dispatcher;
         _clock = new DispatcherTimer(DispatcherPriority.Background, dispatcher);
         _clock.Tick += (_, _) => UpdateClock();
         _status = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(5) };
@@ -25,6 +32,8 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         UpdateClock();
         UpdateStatus();
         _status.Start();
+        // Plugging in a cable or losing the Wi-Fi shows right away; whether there is internet Windows finds out a bit later.
+        NetworkChange.NetworkAddressChanged += OnNetworkChanged;
     }
 
     [ObservableProperty] public partial string Time { get; private set; } = string.Empty;
@@ -39,6 +48,8 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
 
     /// <summary>The volume glyph (Volume0..Volume2) shows fewer sound waves than the full one.</summary>
     public bool IsVolumePartial => VolumeGlyph is "\uE992" or "\uE993" or "\uE994";
+    /// <summary>The connection in words, for the tooltip.</summary>
+    [ObservableProperty] public partial string? NetworkText { get; private set; }
     public bool HasBattery => BatteryGlyph is not null;
     public IEnumerable? PinnedIcons => _bar.Shell?.PinnedTrayIcons;
     public IEnumerable? HiddenIcons => _bar.Shell?.HiddenTrayIcons;
@@ -68,7 +79,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         Time = now.ToString(culture.DateTimeFormat.ShortTimePattern, culture);
         Date = now.ToString(culture.DateTimeFormat.ShortDatePattern, culture);
         LongDate = now.ToString(culture.DateTimeFormat.LongDatePattern, culture);
-        ShortDate = now.ToString(Core.Taskbar.Bar.DatePatterns.WithoutYear(culture.DateTimeFormat.ShortDatePattern), culture);
+        ShortDate = now.ToString(DatePatterns.WithoutYear(culture.DateTimeFormat.ShortDatePattern), culture);
         // Next tick right after the minute changes.
         _clock.Stop();
         _clock.Interval = TimeSpan.FromMilliseconds(60_000 - now.Second * 1000 - now.Millisecond + 50);
@@ -78,7 +89,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     private void UpdateStatus()
     {
         var s = SystemStatus.Read();
-        NetworkGlyph = s.NetworkGlyph;
+        UpdateNetwork();
         VolumeGlyph = s.VolumeGlyph;
         BatteryGlyph = s.BatteryGlyph;
         BatteryText = s.BatteryGlyph is null ? null : Loc.Format(s.Charging ? "Bar_BatteryCharging" : "Bar_Battery", s.BatteryPercent);
@@ -86,11 +97,42 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsVolumePartial));
     }
 
+    private void OnNetworkChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(UpdateNetwork);
+
+    private async void UpdateNetwork()
+    {
+        if (_disposed) return;
+        if (_readingNetwork)
+        {
+            _networkChanged = true;
+            return;
+        }
+        _readingNetwork = true;
+        try
+        {
+            do
+            {
+                _networkChanged = false;
+                var state = await Task.Run(NetworkStatus.Read);
+                NetworkGlyph = NetworkSymbol.Glyph(state.Link, state.Internet);
+                var name = Loc.Get("Bar_Network_" + state.Link);
+                NetworkText = state.Internet || state.Link == NetworkLink.None ? name : Loc.Format("Bar_Network_NoInternet", name);
+            }
+            while (_networkChanged && !_disposed);
+        }
+        finally
+        {
+            _readingNetwork = false;
+        }
+    }
+
     [RelayCommand] private static void OpenQuickSettings() => BarShell.ShowQuickSettings();
     [RelayCommand] private static void OpenNotifications() => BarShell.ShowNotifications();
 
     public void Dispose()
     {
+        _disposed = true;
+        NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
         _clock.Stop();
         _status.Stop();
     }

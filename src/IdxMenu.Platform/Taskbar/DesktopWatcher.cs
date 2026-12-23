@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using IdxMenu.Core.Taskbar;
 using IdxMenu.Platform.Interop;
@@ -43,6 +44,9 @@ internal sealed class DesktopWatcher : IDisposable
             Changed?.Invoke(this, EventArgs.Empty);
         };
     }
+
+    /// <summary>Visible bounds of all app windows, from the last <see cref="Snapshot"/>.</summary>
+    public IReadOnlyList<ScreenRect> WindowBounds { get; private set; } = [];
 
     public bool IsRunning => _hooks.Count > 0;
 
@@ -97,6 +101,7 @@ internal sealed class DesktopWatcher : IDisposable
     {
         var activity = new Dictionary<IntPtr, MonitorActivity>();
         var monitorRects = new Dictionary<IntPtr, ScreenRect>();
+        var bounds = new List<ScreenRect>();
 
         void Add(IntPtr monitor, MonitorActivity flag) =>
             activity[monitor] = (activity.TryGetValue(monitor, out var current) ? current : MonitorActivity.None) | flag;
@@ -127,15 +132,20 @@ internal sealed class DesktopWatcher : IDisposable
             if (GetWindowTextLength(hwnd) == 0) return true;
             if (!GetWindowRect(hwnd, out var rect) || rect.Width <= 0 || rect.Height <= 0) return true;
 
+            // Click-through windows over the whole screen are overlays (graphics driver, widgets), no app windows.
+            var overlay = (exStyle & WS_EX_TRANSPARENT) != 0;
+            // Without the invisible resize border around it.
+            if (!overlay) bounds.Add(DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out ScreenRect visible, Marshal.SizeOf<ScreenRect>()) == 0 ? visible : rect);
+
             var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
             if (!monitorRects.TryGetValue(monitor, out var screen))
                 monitorRects[monitor] = screen = WindowInfo.MonitorRect(monitor);
 
-            // Click-through windows over the whole screen are overlays (graphics driver, widgets), not full screen apps.
-            var fullScreen = (exStyle & WS_EX_TRANSPARENT) == 0 && rect.Left <= screen.Left && rect.Top <= screen.Top && rect.Right >= screen.Right && rect.Bottom >= screen.Bottom;
+            var fullScreen = !overlay && rect.Left <= screen.Left && rect.Top <= screen.Top && rect.Right >= screen.Right && rect.Bottom >= screen.Bottom;
             Add(monitor, IsZoomed(hwnd) || fullScreen ? MonitorActivity.VisibleWindow | MonitorActivity.MaximizedWindow : MonitorActivity.VisibleWindow);
             return true;
         }, IntPtr.Zero);
+        WindowBounds = bounds;
 
         // Task view / Alt+Tab are hosted by Explorer and cover every monitor while in the foreground.
         var foreground = GetForegroundWindow();

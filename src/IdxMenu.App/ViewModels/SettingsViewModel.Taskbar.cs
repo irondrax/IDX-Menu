@@ -102,6 +102,7 @@ public sealed partial class SettingsViewModel
     public BarAlignment BarAlignment { get => B.Alignment; set => Set(value, s => s.Taskbar.Bar.Alignment, (s, v) => s.Taskbar.Bar.Alignment = v, rebuild: false); }
     public int BarSize { get => B.Size; set => Set(value, s => s.Taskbar.Bar.Size, (s, v) => s.Taskbar.Bar.Size = v, rebuild: false); }
     public int BarIconSize { get => B.IconSize; set => Set(value, s => s.Taskbar.Bar.IconSize, (s, v) => s.Taskbar.Bar.IconSize = v, rebuild: false); }
+    public bool BarFloating { get => B.Floating; set => Set(value, s => s.Taskbar.Bar.Floating, (s, v) => s.Taskbar.Bar.Floating = v, rebuild: false); }
     public bool BarAutoHide { get => B.AutoHide; set => Set(value, s => s.Taskbar.Bar.AutoHide, (s, v) => s.Taskbar.Bar.AutoHide = v, rebuild: false); }
     public bool BarReserve { get => B.ReserveSpace; set => Set(value, s => s.Taskbar.Bar.ReserveSpace, (s, v) => s.Taskbar.Bar.ReserveSpace = v, rebuild: false); }
     public bool BarAllMonitors { get => B.AllMonitors; set => Set(value, s => s.Taskbar.Bar.AllMonitors, (s, v) => s.Taskbar.Bar.AllMonitors = v, rebuild: false); }

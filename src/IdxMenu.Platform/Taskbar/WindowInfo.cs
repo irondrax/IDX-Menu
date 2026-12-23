@@ -18,7 +18,7 @@ internal static class WindowInfo
 
     /// <summary>Cloaked windows (other virtual desktops, suspended UWP views, closed start menu) are invisible.</summary>
     public static bool IsCloaked(IntPtr hwnd) =>
-        DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, out var cloaked, sizeof(int)) == 0 && cloaked != 0;
+        DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0 && cloaked != 0;
 
     public static uint ProcessId(IntPtr hwnd)
     {

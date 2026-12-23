@@ -311,12 +311,18 @@ public partial class StartMenuWindow : Window
                 x = centered ? work.Left + (work.Width - w) / 2 : startX;
                 break;
         }
-        // Start button between the apps: the menu opens centered at it. The chosen position (left,
-        // center) only means something on a horizontal bar and wins there.
-        if (anchor is { CenterOnStart: true } at)
+        // "Center" is the middle of the bar on every edge. Otherwise, with the Start button between the apps, the
+        // menu opens centered at it or at the bar (see MenuAnchor); "left" wins on a horizontal bar.
+        if (_edge is TaskbarEdge.Left or TaskbarEdge.Right)
         {
-            if (_edge is TaskbarEdge.Left or TaskbarEdge.Right) y = (at.Start.Top + at.Start.Bottom - h) / 2;
-            else if (settings.Appearance.Placement == MenuPlacement.FollowTaskbar) x = (at.Start.Left + at.Start.Right - w) / 2;
+            if (settings.Appearance.Placement == MenuPlacement.Center)
+                y = anchor is { } bar ? (bar.Monitor.Top + bar.Monitor.Bottom - h) / 2 : work.Top + (work.Height - h) / 2;
+            else if (anchor is { CenterOnStart: true } at)
+                y = (at.Start.Top + at.Start.Bottom - h) / 2;
+        }
+        else if (anchor is { CenterOnStart: true } at && settings.Appearance.Placement == MenuPlacement.FollowTaskbar)
+        {
+            x = (at.Start.Left + at.Start.Right - w) / 2;
         }
         x = Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - w));
         y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - h));

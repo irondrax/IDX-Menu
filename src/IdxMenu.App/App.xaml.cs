@@ -389,13 +389,18 @@ public partial class App : Application
             {
                 _settingsWindow = null;
                 if (_menuWindow.IsPreview) _menuWindow.HideMenu();
-                _bar?.SetSettingsOpen(false);
+                _bar?.SetSettingsInUse(false);
                 SaveNow();
                 ScheduleTrim();
             };
             ConnectPreview(_settingsWindow);
+            // Maximized it is a window like any other: the floating bar goes to the edge.
+            var window = _settingsWindow;
+            void InUse(object? sender, EventArgs e) => _bar?.SetSettingsInUse(window.IsActive && window.WindowState != WindowState.Maximized);
+            window.Activated += InUse;
+            window.Deactivated += InUse;
+            window.StateChanged += InUse;
             _settingsWindow.Show();
-            _bar?.SetSettingsOpen(true);
         }
         else if (page is { } p && _settingsWindow.DataContext is SettingsViewModel open)
         {

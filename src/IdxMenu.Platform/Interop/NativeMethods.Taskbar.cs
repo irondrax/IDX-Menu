@@ -35,6 +35,7 @@ internal static partial class NativeMethods
     public const uint WM_DWMCOMPOSITIONCHANGED = 0x031E;
     public const uint WM_APP = 0x8000;
     public const int DWMWA_CLOAKED = 14;
+    public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
 
     [DllImport("user32.dll")]
     public static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
@@ -56,6 +57,9 @@ internal static partial class NativeMethods
 
     [DllImport("dwmapi.dll")]
     public static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out ScreenRect value, int size);
 
     // ---------------------------------------------------------------- processes
     public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;

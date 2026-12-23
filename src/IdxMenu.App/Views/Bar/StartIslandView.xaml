@@ -4,13 +4,13 @@
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar">
     <!-- Start button of the IDX bar. DataContext: BarViewModel. -->
-    <Button Style="{StaticResource BarTextButton}" Click="OnClick" ToolTip="{loc:Tr Bar_Start}"
+    <bar:EdgeButton Style="{StaticResource BarTextButton}" Click="OnClick" ToolTip="{loc:Tr Bar_Start}"
             MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}">
         <StackPanel Orientation="Horizontal">
             <bar:StartIconView Kind="{Binding StartIcon}" File="{Binding StartIconFile}" Width="{Binding IconSize}" Height="{Binding IconSize}"
-                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=bar:EdgeButton}}" />
             <TextBlock Text="{Binding StartLabel}" Style="{StaticResource Text}" FontWeight="SemiBold" Margin="8,0,2,0"
                        Visibility="{Binding HasStartLabel, Converter={StaticResource BoolToVisibility}}" />
         </StackPanel>
-    </Button>
+    </bar:EdgeButton>
 </UserControl>

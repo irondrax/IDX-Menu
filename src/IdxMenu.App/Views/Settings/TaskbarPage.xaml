@@ -83,6 +83,10 @@
                 </StackPanel>
             </s:SettingCard>
 
+            <s:SettingCard Key="Set_BarFloating" DescriptionKey="Set_BarFloating_Desc" Glyph="&#xE8A0;">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarFloating}" />
+            </s:SettingCard>
+
             <!-- Appearance of the bar: its own, independent of the start menu -->
             <s:SettingCard Key="Set_BarLook" DescriptionKey="Set_BarLook_Desc" Glyph="&#xE790;">
                 <s:SettingCard.Footer>

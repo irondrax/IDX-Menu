@@ -1,39 +1,14 @@
-using System.Net.NetworkInformation;
 using static IdxMenu.Platform.Interop.NativeMethods;
 
 namespace IdxMenu.Platform.Bar;
 
-/// <summary>Network, volume and battery state as Segoe Fluent Icons glyphs for the tray island.</summary>
-public sealed record SystemStatusSnapshot(string NetworkGlyph, string VolumeGlyph, string? BatteryGlyph, int BatteryPercent, bool Charging);
+/// <summary>Volume and battery state as Segoe Fluent Icons glyphs for the tray island.</summary>
+public sealed record SystemStatusSnapshot(string VolumeGlyph, string? BatteryGlyph, int BatteryPercent, bool Charging);
 
 public static class SystemStatus
 {
     public static SystemStatusSnapshot Read() =>
-        new(NetworkGlyph(), VolumeGlyph(), BatteryGlyph(out var percent, out var charging), percent, charging);
-
-    private static string NetworkGlyph()
-    {
-        try
-        {
-            if (!NetworkInterface.GetIsNetworkAvailable()) return ""; // no internet
-            var up = NetworkInterface.GetAllNetworkInterfaces()
-                .Where(n => n.OperationalStatus == OperationalStatus.Up
-                            && n.NetworkInterfaceType is not (NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel))
-                .ToList();
-            if (up.Any(n => n.NetworkInterfaceType == NetworkInterfaceType.Ethernet && !IsVirtual(n))) return ""; // ethernet
-            if (up.Any(n => n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)) return ""; // wifi
-            return up.Count > 0 ? "" : "";
-        }
-        catch (NetworkInformationException)
-        {
-            return "";
-        }
-    }
-
-    private static bool IsVirtual(NetworkInterface n) =>
-        n.Description.Contains("Virtual", StringComparison.OrdinalIgnoreCase)
-        || n.Description.Contains("Hyper-V", StringComparison.OrdinalIgnoreCase)
-        || n.Description.Contains("VPN", StringComparison.OrdinalIgnoreCase);
+        new(VolumeGlyph(), BatteryGlyph(out var percent, out var charging), percent, charging);
 
     private static string VolumeGlyph()
     {

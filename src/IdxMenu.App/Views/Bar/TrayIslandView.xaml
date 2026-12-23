@@ -1,7 +1,8 @@
 <UserControl x:Class="IdxMenu.App.Views.Bar.TrayIslandView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:loc="clr-namespace:IdxMenu.App.Localization">
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar">
     <!-- Notification area, system status and clock. DataContext: BarViewModel (tray data in Tray). -->
     <UserControl.Resources>
         <!-- On a bar at the left or right there is little room across: less padding. -->
@@ -36,23 +37,30 @@
             <Border Background="Transparent" Style="{StaticResource TrayCell}" ToolTip="{Binding Title}"
                     MouseEnter="OnIconEnter" MouseLeave="OnIconLeave" MouseMove="OnIconMove"
                     MouseDown="OnIconDown" MouseUp="OnIconUp">
-                <Image Source="{Binding Icon}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
+                <Grid>
+                    <Border Background="Transparent" Margin="{DynamicResource Bar.EdgeReach}" />
+                    <Image Source="{Binding Icon}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
+                </Grid>
             </Border>
         </DataTemplate>
     </UserControl.Resources>
 
     <StackPanel x:Name="Panel" Orientation="{Binding Orientation}">
         <!-- Hidden icons -->
-        <ToggleButton x:Name="Overflow" Style="{StaticResource OverflowButton}"
+        <bar:EdgeToggleButton x:Name="Overflow" Style="{StaticResource OverflowButton}"
                       ToolTip="{loc:Tr Bar_HiddenIcons}"
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
             <TextBlock Text="&#xE70E;" Style="{StaticResource Glyph}" FontSize="11" />
-        </ToggleButton>
+        </bar:EdgeToggleButton>
         <Popup IsOpen="{Binding IsChecked, ElementName=Overflow}" PlacementTarget="{Binding ElementName=Overflow}"
                Placement="Top" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="-8"
                Closed="OnOverflowClosed">
             <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
                     CornerRadius="8" Padding="6" Margin="8">
+                <Border.Resources>
+                    <!-- In the popup there is no screen edge to reach; it would cover the neighbors. -->
+                    <Thickness x:Key="Bar.EdgeReach">0</Thickness>
+                </Border.Resources>
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.3" />
                 </Border.Effect>
@@ -77,11 +85,11 @@
         </ItemsControl>
 
         <!-- Network, volume, battery → quick settings -->
-        <Button Style="{StaticResource StatusButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
+        <bar:EdgeButton Style="{StaticResource StatusButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
                 ToolTip="{loc:Tr Bar_QuickSettings}"
                 Visibility="{Binding Tray.ShowSystemIcons, Converter={StaticResource BoolToVisibility}}">
             <StackPanel Orientation="{Binding Orientation}">
-                <Grid Style="{StaticResource TrayCell}">
+                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.NetworkText}">
                     <TextBlock Text="{Binding Tray.NetworkGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
                 <Grid Style="{StaticResource TrayCell}">
@@ -95,10 +103,10 @@
                     <TextBlock Text="{Binding Tray.BatteryGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
             </StackPanel>
-        </Button>
+        </bar:EdgeButton>
 
         <!-- Clock → notifications and calendar -->
-        <Button Style="{StaticResource TrayTextButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
+        <bar:EdgeButton Style="{StaticResource TrayTextButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
                 ToolTip="{Binding Tray.LongDate}"
                 Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
             <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits. -->
@@ -128,6 +136,6 @@
                     </TextBlock.Style>
                 </TextBlock>
             </StackPanel>
-        </Button>
+        </bar:EdgeButton>
     </StackPanel>
 </UserControl>

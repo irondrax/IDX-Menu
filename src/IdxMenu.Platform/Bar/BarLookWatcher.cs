@@ -1,13 +1,14 @@
 using System.Windows.Threading;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar;
+using IdxMenu.Platform.Interop;
 using IdxMenu.Platform.Taskbar;
 
 namespace IdxMenu.Platform.Bar;
 
 /// <summary>
 /// Watches the desktop (maximized windows, start menu, …) like the Windows taskbar styler does, so the IDX bar
-/// can turn solid while a window on its monitor is maximized.
+/// can turn solid while a window on its monitor is maximized, and the floating bar can go back to the screen edge.
 /// </summary>
 public sealed class BarLookWatcher : IDisposable
 {
@@ -42,6 +43,10 @@ public sealed class BarLookWatcher : IDisposable
     /// <summary>A window on this monitor is maximized.</summary>
     public bool HasMaximizedWindow(IntPtr monitor) =>
         _activity.TryGetValue(monitor, out var a) && (a & MonitorActivity.MaximizedWindow) != 0;
+
+    /// <summary>An app window covers part of this area (physical pixels).</summary>
+    public bool HasWindowIn(ScreenRect area) => _watcher.WindowBounds.Any(w =>
+        w.Left < area.Right && w.Right > area.Left && w.Top < area.Bottom && w.Bottom > area.Top);
 
     public TaskbarLook LookFor(TaskbarSettings settings, IntPtr monitor)
     {

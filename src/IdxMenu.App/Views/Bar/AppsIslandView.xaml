@@ -58,7 +58,7 @@
 
         <!-- One app: icon, optional title, running indicator. -->
         <DataTemplate x:Key="BarApp">
-            <Button Style="{StaticResource BarButton}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
+            <bar:EdgeButton Style="{StaticResource BarButton}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
                     ToolTip="{Binding ToolTip}" MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}"
                     MouseEnter="OnButtonEnter" MouseLeave="OnButtonLeave" PreviewMouseUp="OnButtonMouseUp">
                 <Grid Height="{Binding ButtonSize}">
@@ -75,7 +75,7 @@
                     <Border x:Name="Indicator" Style="{StaticResource BarIndicator}"
                             Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
                 </Grid>
-            </Button>
+            </bar:EdgeButton>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsActive}" Value="True">
                     <Setter TargetName="Indicator" Property="Width" Value="16" />

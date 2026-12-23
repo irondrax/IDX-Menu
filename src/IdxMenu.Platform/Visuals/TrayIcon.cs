@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Windows.Threading;
 using IdxMenu.Platform.Interop;
 using static IdxMenu.Platform.Interop.NativeMethods;
 
@@ -79,13 +80,19 @@ public sealed class TrayIcon : IDisposable
         {
             case NIN_SELECT:
             case NIN_KEYSELECT:
-                Activated?.Invoke(this, EventArgs.Empty);
+                Later(() => Activated?.Invoke(this, EventArgs.Empty));
                 break;
             case WM_CONTEXTMENU:
-                ShowMenu();
+                Later(ShowMenu);
                 break;
         }
     }
+
+    /// <summary>
+    /// With the IDX bar this message arrives in the middle of a mouse event of the bar's own popup. A menu or window
+    /// opened right there left the mouse captured by the closed popup, and clicks in the new window did nothing.
+    /// </summary>
+    private static void Later(Action action) => Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Input, action);
 
     private void ShowMenu()
     {

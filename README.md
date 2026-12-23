@@ -161,6 +161,9 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Infobereich: App-Symbole (Klick, Rechtsklick), ausgeblendete Symbole, Akku/Netzwerk/Lautstärke, Uhr
 - [ ] Vollbild-Video/Spiel → Leiste verschwindet; Explorer neu starten → Leiste bleibt, Windows-Leiste bleibt verborgen
 - [ ] IDX-Menu per Task-Manager „Task beenden“ → Windows-Taskleiste erscheint wieder
+- [ ] Schwebende Leiste einschalten: Abstand rundum; Fenster maximieren oder bis an die Leiste schieben → sie legt sich an den Rand; Klick ganz am Bildschirmrand trifft das Symbol daneben
+- [ ] Netzwerksymbol: Kabel, WLAN, ohne Internet (Warnzeichen) und ganz ohne Verbindung (durchgestrichene Weltkugel)
+- [ ] Rechtsklick auf das IDX-Symbol hinter dem Pfeil → Einstellungen: Seitenleiste reagiert sofort
 - [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
       kein Flackern; `bar.log` zeigt „others reserve … px“
 - [ ] Taskleiste auf „Windows“ und wieder auf „IDX-Leiste“ (oder Voreinstellung anklicken): IDX-Menu startet kurz neu,

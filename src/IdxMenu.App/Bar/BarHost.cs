@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using IdxMenu.App.Views.Bar;
+using IdxMenu.Core.Models;
 using IdxMenu.Core.Taskbar;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
@@ -21,13 +23,26 @@ internal sealed class BarHost : IDisposable
     /// <summary>Space between the island edge and its content, along the bar (DIP).</summary>
     private const double Padding = 6;
 
+    private static readonly TimeSpan FloatTime = TimeSpan.FromMilliseconds(180);
+
     private readonly BarController _bar;
     private readonly Dictionary<IslandKind, IslandWindow> _windows = new();
+    /// <summary>
+    /// Floating bar only: paints the bar, below the window with the content. That one is transparent and reaches to
+    /// the screen edge, so the gap belongs to the buttons too.
+    /// </summary>
+    private readonly IslandWindow? _panel;
+    private readonly BarPanel _content;
+    private double _float; // 0 = at the screen edge, 1 = floating
+    private bool _floating;
+    private double _floatFrom;
+    private Stopwatch? _floatClock;
     private WorkAreaReservation? _reservation;
     private readonly DispatcherTimer _layoutTimer;
     private readonly DispatcherTimer? _autoHideTimer;
     private TaskbarLook? _look;
     private bool? _darkText;
+    private bool _rounded;
     private bool _hidden;
     private bool _fullScreen;
     private DateTime? _leftAt;
@@ -47,7 +62,7 @@ internal sealed class BarHost : IDisposable
         // Always one window over the whole edge. (Islands and dock resized themselves with their content, which
         // made them flicker; they were removed.)
         var vertical = ViewModel.IsVertical;
-        Add(IslandKind.All, new BarPanel(
+        _content = new BarPanel(
             new StartIslandView
             {
                 DataContext = ViewModel,
@@ -55,10 +70,15 @@ internal sealed class BarHost : IDisposable
             },
             new AppsIslandView { DataContext = ViewModel },
             new TrayIslandView { DataContext = ViewModel },
-            vertical, s.Alignment)
+            vertical, s.Alignment);
+        Add(IslandKind.All, _content);
+        if (s.Floating)
         {
-            Margin = vertical ? new Thickness(0, Padding, 0, Padding) : new Thickness(Padding, 0, Padding, 0),
-        });
+            _panel = new IslandWindow(new Border(), ViewModel);
+            _floating = !bar.HasWindowAtBar(monitor, ToPixels(FloatingRect(1), monitor.Scale, monitor.Bounds));
+            _float = _floating ? 1 : 0;
+        }
+        PlaceContent(_float);
 
         // Also without reserved space for the bar: the band of the hidden Windows taskbar must be freed.
         _reservation = reservation ?? new WorkAreaReservation(monitor);
@@ -89,6 +109,7 @@ internal sealed class BarHost : IDisposable
     private void Add(IslandKind kind, FrameworkElement content)
     {
         var window = new IslandWindow(content, ViewModel);
+        window.Resources["Bar.EdgeReach"] = EdgeReach(_bar.Settings.Edge);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
         window.TaskManagerRequested += (_, _) => BarShell.StartTaskManager();
         window.DpiChanged += (_, _) => RequestLayout();
@@ -97,6 +118,7 @@ internal sealed class BarHost : IDisposable
 
     public void Show()
     {
+        _panel?.Show();
         foreach (var w in _windows.Values) w.Show();
         ApplyAppearance(force: true); // showing a window can reset the effect set before
         Relayout();
@@ -121,14 +143,106 @@ internal sealed class BarHost : IDisposable
         var s = _bar.Settings;
         var look = BarAppearance.LookFor(s, _bar.HasMaximizedWindow(Monitor));
         var dark = BarAppearance.IsDarkSurface(s);
-        if (!force && _look == look && _darkText == !dark) return;
+        var rounded = _panel is not null && _floating;
+        if (!force && _look == look && _darkText == !dark && _rounded == rounded) return;
+        _rounded = rounded;
         _look = look;
         _darkText = !dark;
-        foreach (var w in _windows.Values) w.ApplyMaterial(look, darkSurface: dark);
+        _panel?.ApplyMaterial(look, dark, rounded);
+        var content = _panel is null ? look : Invisible;
+        foreach (var w in _windows.Values) w.ApplyMaterial(content, dark);
     }
 
-    /// <summary>A window was maximized or restored somewhere: the bar may switch between its look and solid.</summary>
-    public void UpdateLook() => ApplyAppearance();
+    private static readonly TaskbarLook Invisible = new(TaskbarEffect.Clear, 0, 0, 0, 0, false);
+
+    /// <summary>
+    /// A window was maximized, moved or restored somewhere: the bar may switch between its look and solid, and between
+    /// floating and the screen edge.
+    /// </summary>
+    public void UpdateLook()
+    {
+        UpdateFloating();
+        ApplyAppearance();
+    }
+
+    // ------------------------------------------------------------------ floating
+    private void UpdateFloating()
+    {
+        if (_panel is null || _disposed) return;
+        var floating = !_bar.HasWindowAtBar(Monitor, ToPixels(FloatingRect(1), Monitor.Scale, Monitor.Bounds));
+        if (floating == _floating) return;
+        _floating = floating;
+        _floatFrom = _float;
+        if (!SystemParameters.ClientAreaAnimation || !_bar.Services.Settings.Appearance.Animations)
+        {
+            EndFloating();
+            return;
+        }
+        if (_floatClock is null) CompositionTarget.Rendering += OnFloatFrame;
+        _floatClock = Stopwatch.StartNew();
+    }
+
+    private void OnFloatFrame(object? sender, EventArgs e)
+    {
+        var t = _floatClock is null ? 1 : _floatClock.Elapsed / FloatTime;
+        if (t >= 1)
+        {
+            EndFloating();
+            return;
+        }
+        var eased = 1 - Math.Pow(1 - t, 3);
+        _float = _floatFrom + ((_floating ? 1 : 0) - _floatFrom) * eased;
+        PlaceWindows();
+    }
+
+    private void EndFloating()
+    {
+        if (_floatClock is not null) CompositionTarget.Rendering -= OnFloatFrame;
+        _floatClock = null;
+        _float = _floating ? 1 : 0;
+        Relayout();
+    }
+
+    private double BarThickness => Math.Max(24, _bar.Settings.Size);
+
+    /// <summary>The monitor in device independent pixels.</summary>
+    private LayoutRect MonitorRect
+    {
+        get
+        {
+            var (scale, b) = (Monitor.Scale, Monitor.Bounds);
+            return new LayoutRect(b.Left / scale, b.Top / scale, b.Width / scale, b.Height / scale);
+        }
+    }
+
+    private LayoutRect FloatingRect(double amount) => BarFloating.Panel(_bar.Settings.Edge, MonitorRect, BarThickness, amount);
+
+    /// <summary>Keeps the content on the visible bar, inside a window that is <paramref name="window"/> · gap wider.</summary>
+    private void PlaceContent(double window)
+    {
+        var outside = BarFloating.Gap * _float;
+        var inside = BarFloating.Gap * (window - _float);
+        var along = Padding + outside;
+        _content.Margin = _bar.Settings.Edge switch
+        {
+            BarEdge.Top => new Thickness(along, outside, along, inside),
+            BarEdge.Left => new Thickness(outside, along, inside, along),
+            BarEdge.Right => new Thickness(inside, along, outside, along),
+            _ => new Thickness(along, inside, along, outside),
+        };
+    }
+
+    /// <summary>
+    /// How far the buttons take clicks beyond their own size: to the screen edge, also across the gap of the floating
+    /// bar. More than enough – the window ends there.
+    /// </summary>
+    private static Thickness EdgeReach(BarEdge edge) => edge switch
+    {
+        BarEdge.Top => new Thickness(0, -200, 0, 0),
+        BarEdge.Left => new Thickness(-200, 0, 0, 0),
+        BarEdge.Right => new Thickness(0, 0, -200, 0),
+        _ => new Thickness(0, 0, 0, -200),
+    };
 
     public void SetFullScreen(bool fullScreen)
     {
@@ -142,31 +256,36 @@ internal sealed class BarHost : IDisposable
     {
         if (_disposed) return;
         var s = _bar.Settings;
-        var thickness = Math.Max(24, s.Size);
-        var scale = Monitor.Scale;
-        var b = Monitor.Bounds;
-        var monitor = new LayoutRect(b.Left / scale, b.Top / scale, b.Width / scale, b.Height / scale);
+        PlaceWindows();
+        if (_panel is not null) WindowActivator.SetVisible(_panel.Handle, !_fullScreen);
+        foreach (var window in _windows.Values) WindowActivator.SetVisible(window.Handle, !_fullScreen);
 
-        var result = BarLayout.Compute(s, monitor, 0, 0, 0); // full bar: content sizes do not matter
+        var reserve = BarLayout.Compute(s, MonitorRect, 0, 0, 0).Reserve; // full bar: content sizes do not matter
+        _reservation?.Reserve(s.Edge, (int)Math.Round(reserve * Monitor.Scale));
+        if (Monitor.IsPrimary) _bar.Shell?.SetBarPosition(s.Edge, BarBounds);
+    }
 
-        var placed = new HashSet<IslandKind>();
-        ScreenRect? all = null;
-        foreach (var island in result.Islands)
+    private void PlaceWindows()
+    {
+        var edge = _bar.Settings.Edge;
+        var (scale, b) = (Monitor.Scale, Monitor.Bounds);
+        // While it moves, the window keeps the larger size; the transparent rest does no harm for that moment.
+        var amount = _floatClock is null ? _float : 1;
+        var window = ToPixels(BarFloating.MouseArea(edge, MonitorRect, BarThickness, amount), scale, b);
+        var visible = ToPixels(FloatingRect(_float), scale, b);
+        BarBounds = visible;
+        if (_hidden)
         {
-            if (!_windows.TryGetValue(island.Kind, out var window)) continue;
-            placed.Add(island.Kind);
-            var rect = ToPixels(island.Bounds, scale, b);
-            all = all is { } u ? Union(u, rect) : rect;
-            if (_hidden) rect = Offscreen(rect, s.Edge, (int)Math.Ceiling((thickness + s.Margin) * scale) + 2);
-            window.Place(rect);
-            WindowActivator.SetVisible(window.Handle, !_fullScreen);
+            var distance = (int)Math.Ceiling((BarThickness + BarFloating.Gap) * scale) + 2;
+            window = Offscreen(window, edge, distance);
+            visible = Offscreen(visible, edge, distance);
         }
-        foreach (var (kind, window) in _windows)
-            if (!placed.Contains(kind)) WindowActivator.SetVisible(window.Handle, false);
-
-        BarBounds = all ?? default;
-        _reservation?.Reserve(s.Edge, (int)Math.Round(result.Reserve * scale));
-        if (Monitor.IsPrimary && all is { } bar) _bar.Shell?.SetBarPosition(s.Edge, bar);
+        PlaceContent(amount);
+        foreach (var w in _windows.Values)
+        {
+            w.Place(window);
+            _panel?.PlaceBelow(visible, w.Handle);
+        }
     }
 
     /// <summary>
@@ -210,14 +329,6 @@ internal sealed class BarHost : IDisposable
         var top = X(r.Y);
         return new ScreenRect { Left = left, Top = top, Right = Math.Min(monitor.Right, X(r.Right)), Bottom = Math.Min(monitor.Bottom, X(r.Bottom)) };
     }
-
-    private static ScreenRect Union(ScreenRect a, ScreenRect b) => new()
-    {
-        Left = Math.Min(a.Left, b.Left),
-        Top = Math.Min(a.Top, b.Top),
-        Right = Math.Max(a.Right, b.Right),
-        Bottom = Math.Max(a.Bottom, b.Bottom),
-    };
 
     private static ScreenRect Offscreen(ScreenRect r, BarEdge edge, int distance)
     {
@@ -284,7 +395,10 @@ internal sealed class BarHost : IDisposable
         _disposed = true;
         _layoutTimer.Stop();
         _autoHideTimer?.Stop();
+        if (_floatClock is not null) CompositionTarget.Rendering -= OnFloatFrame;
+        _floatClock = null;
         foreach (var w in _windows.Values) w.Close();
+        _panel?.Close();
         _windows.Clear();
         DetachReservation()?.Dispose();
     }

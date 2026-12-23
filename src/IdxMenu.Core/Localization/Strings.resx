@@ -56,6 +56,11 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_GroupColor" xml:space="preserve"><value>Group color</value></data>
   <data name="Bar_GroupName" xml:space="preserve"><value>Group name</value></data>
   <data name="Bar_HiddenIcons" xml:space="preserve"><value>Show hidden icons</value></data>
+  <data name="Bar_Network_NoInternet" xml:space="preserve"><value>{0} – no internet</value></data>
+  <data name="Bar_Network_None" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Bar_Network_Other" xml:space="preserve"><value>Connected</value></data>
+  <data name="Bar_Network_Wired" xml:space="preserve"><value>Cable (Ethernet)</value></data>
+  <data name="Bar_Network_Wireless" xml:space="preserve"><value>Wi-Fi</value></data>
   <data name="Bar_NewGroup" xml:space="preserve"><value>New group with this app</value></data>
   <data name="Bar_NewWindow" xml:space="preserve"><value>New window</value></data>
   <data name="Bar_Notifications" xml:space="preserve"><value>Notifications and calendar</value></data>
@@ -237,6 +242,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarExplorerGap" xml:space="preserve"><value>The hidden Windows taskbar keeps more space than the IDX bar needs, so maximized windows stop {0} px before the bar. Windows only frees it when “Automatically hide the taskbar” is on – then the space follows the IDX bar exactly.</value></data>
   <data name="Set_BarExplorerSpace" xml:space="preserve"><value>The hidden Windows taskbar (edge: {0}) still keeps its space, so maximized windows leave a strip there. Turn on “Automatically hide the taskbar” in the Windows settings, or put the IDX bar on the same edge.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows taskbar settings</value></data>
+  <data name="Set_BarFloating" xml:space="preserve"><value>Floating bar</value></data>
+  <data name="Set_BarFloating_Desc" xml:space="preserve"><value>Leaves a gap around the bar. When a window is maximized or reaches the bar, it goes back to the screen edge. Clicks in the gap still hit the symbols.</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Combine windows of the same app</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Pinned apps and groups</value></data>
   <data name="Set_BarGroups_Desc" xml:space="preserve"><value>Tip: drag apps onto each other in the bar, or right-click an app → “Add to group”.</value></data>
@@ -250,7 +257,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Only show windows of the same monitor</value></data>
   <data name="Set_BarOpacity" xml:space="preserve"><value>Strength of the color</value></data>
   <data name="Set_BarOpaqueMaximized" xml:space="preserve"><value>Solid while a window is maximized</value></data>
-  <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>The bar shows the chosen color without transparency then. While the settings are open it always shows the chosen look.</value></data>
+  <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>The bar shows the chosen color without transparency then. While you use this window it always shows the chosen look.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live preview when hovering</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>

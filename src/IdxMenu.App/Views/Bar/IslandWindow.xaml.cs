@@ -32,8 +32,11 @@ public partial class IslandWindow : Window
     {
         base.OnSourceInitialized(e);
         _hwnd = new WindowInteropHelper(this).Handle;
-        if (HwndSource.FromHwnd(_hwnd) is { CompositionTarget: { } target })
-            target.BackgroundColor = Colors.Transparent;
+        if (HwndSource.FromHwnd(_hwnd) is { } source)
+        {
+            if (source.CompositionTarget is { } target) target.BackgroundColor = Colors.Transparent;
+            source.AddHook(WndProc);
+        }
         Backdrop.MakeToolWindow(_hwnd);
         Backdrop.MakeNoActivate(_hwnd);
     }
@@ -42,9 +45,10 @@ public partial class IslandWindow : Window
     /// The bar's own look (see <see cref="BarAppearance"/>): the color is painted here, the window effect only adds
     /// blur or transparency behind it. Text, hover and menu colors stay readable on it. Independent of the start menu.
     /// </summary>
-    public void ApplyMaterial(TaskbarLook look, bool darkSurface)
+    /// <param name="rounded">Rounded corners (floating bar).</param>
+    public void ApplyMaterial(TaskbarLook look, bool darkSurface, bool rounded = false)
     {
-        Backdrop.Apply(_hwnd, BackdropKind.Solid, darkSurface, 0, null); // square corners, no border, dark frame
+        Backdrop.Apply(_hwnd, BackdropKind.Solid, darkSurface, rounded ? BarFloating.Gap : 0, null); // no border, dark frame
         Backdrop.ApplyLook(_hwnd, BarAppearance.Underlay(look));
         Root.Background = Frozen(Color.FromArgb(look.A, look.R, look.G, look.B));
 
@@ -75,6 +79,22 @@ public partial class IslandWindow : Window
         var height = Math.Max(1, rect.Height);
         if (WindowActivator.IsAt(_hwnd, rect.Left, rect.Top, width, height)) return;
         WindowActivator.PlaceTopmost(_hwnd, rect.Left, rect.Top, width, height);
+    }
+
+    /// <summary>Moves the window directly below another one of the bar.</summary>
+    public void PlaceBelow(ScreenRect rect, IntPtr above) =>
+        WindowActivator.PlaceBelow(_hwnd, above, rect.Left, rect.Top, Math.Max(1, rect.Width), Math.Max(1, rect.Height));
+
+    /// <summary>
+    /// WS_EX_NOACTIVATE does not hold against windows of the same program: a click on the bar took the activation from
+    /// the settings window, which was then activated again instead of minimized.
+    /// </summary>
+    private static IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WM_MOUSEACTIVATE = 0x0021, MA_NOACTIVATE = 3;
+        if (msg != WM_MOUSEACTIVATE) return IntPtr.Zero;
+        handled = true;
+        return MA_NOACTIVATE;
     }
 
     private void OnSettings(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke(this, EventArgs.Empty);

@@ -133,6 +133,9 @@ public sealed class BarSettings
     /// <summary>The bar becomes solid while a window on its monitor is maximized.</summary>
     public bool OpaqueWhenMaximized { get; set; } = true;
 
+    /// <summary>A gap around the bar until a window is maximized or reaches it (see <see cref="BarFloating"/>).</summary>
+    public bool Floating { get; set; }
+
     public bool AutoHide { get; set; }
 
     /// <summary>Keep maximized windows clear of the bar.</summary>

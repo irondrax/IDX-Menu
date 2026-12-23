@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Interop;
 
@@ -47,10 +48,19 @@ public partial class TrayIslandView : UserControl
 
     private void OnIconUp(object sender, MouseButtonEventArgs e)
     {
-        Forward(sender, TrayMouseAction.Up, e.ChangedButton);
         e.Handled = true;
-        // An icon in the overflow popup usually opens a menu: close the popup.
-        if (Overflow.IsChecked == true && e.ChangedButton is MouseButton.Left or MouseButton.Right) Overflow.IsChecked = false;
+        if (Overflow.IsChecked != true || e.ChangedButton is not (MouseButton.Left or MouseButton.Right))
+        {
+            Forward(sender, TrayMouseAction.Up, e.ChangedButton);
+            return;
+        }
+        // An icon in the overflow popup usually opens a menu or a window. Close the popup first: it holds the mouse
+        // while it is open, and what opens now needs it.
+        if (sender is not FrameworkElement { DataContext: { } icon } element) return;
+        var bounds = ScreenBounds(element);
+        var button = e.ChangedButton;
+        Overflow.IsChecked = false;
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => BarShell.TrayMouse(icon, TrayMouseAction.Up, button, bounds));
     }
 
     private void OnOverflowClosed(object sender, EventArgs e) => Overflow.IsChecked = false;
