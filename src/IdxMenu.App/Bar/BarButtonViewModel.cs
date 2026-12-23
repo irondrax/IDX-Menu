@@ -54,6 +54,7 @@ public sealed partial class BarButtonViewModel : ObservableObject
     public double GroupWidth => Math.Max(ButtonSize, IconSize + 12) + 2;
     public bool ShowTitle => IsApp && _bar.Settings.ShowTitles && !IsVertical; // no room beside the icon on a vertical bar
     public bool IsVertical => _bar.Settings.Edge is BarEdge.Left or BarEdge.Right;
+    public bool IsLeftEdge => _bar.Settings.Edge == BarEdge.Left;
     public string ToolTip => WindowCount > 1 ? $"{Title}\n{Loc.Format("Bar_Windows", WindowCount)}" : Title;
 
     /// <summary>Groups of the bar this app could be moved to (context menu).</summary>

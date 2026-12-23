@@ -120,10 +120,7 @@ public partial class SettingsWindow : Window
         var highContrast = SystemParameters.HighContrast;
         if (_fluentDark == dark && _fluentHighContrast == highContrast && _fluent is not null) return;
         var file = highContrast ? "Fluent.HC.xaml" : dark ? "Fluent.Dark.xaml" : "Fluent.Light.xaml";
-        var theme = new ResourceDictionary
-        {
-            Source = new Uri("pack://application:,,,/PresentationFramework.Fluent;component/Themes/" + file, UriKind.Absolute),
-        };
+        var theme = LoadFluent(file);
         var merged = Resources.MergedDictionaries;
         var index = _fluent is null ? -1 : merged.IndexOf(_fluent);
         if (index >= 0) merged[index] = theme;
@@ -134,6 +131,20 @@ public partial class SettingsWindow : Window
         if (ReadLocalValue(StyleProperty) == DependencyProperty.UnsetValue)
             SetResourceReference(StyleProperty, typeof(Window));
         _appliedMaterial = null; // the window style may have reset the background
+    }
+
+    /// <summary>
+    /// The theme inside another dictionary: WPF recognizes a Fluent file directly in the window's resources and
+    /// then treats the window like one with <c>ThemeMode</c>, with all the trouble described above.
+    /// </summary>
+    public static ResourceDictionary LoadFluent(string file)
+    {
+        var wrapper = new ResourceDictionary();
+        wrapper.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/PresentationFramework.Fluent;component/Themes/" + file, UriKind.Absolute),
+        });
+        return wrapper;
     }
 
     private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

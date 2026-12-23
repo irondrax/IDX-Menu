@@ -75,10 +75,10 @@ public sealed partial class SettingsViewModel
     }
 
     /// <summary>
-    /// The hidden Windows taskbar keeps its space on another edge than the IDX bar (some Windows versions ignore the
-    /// auto-hide request): maximized windows leave a strip there, which only the Windows setting can free.
+    /// The hidden Windows taskbar keeps its space and IDX-Menu could not free it, because another program keeps
+    /// changing the work area back: maximized windows leave a strip, which the Windows setting can free.
     /// </summary>
-    public bool ShowExplorerSpaceHint => IsIdxBar && (ExplorerOnOtherEdge || ExplorerGap > 0);
+    public bool ShowExplorerSpaceHint => IsIdxBar && ExplorerGap > 0;
 
     private bool ExplorerOnOtherEdge =>
         Platform.Visuals.TaskbarInfo.Saved is { AutoHide: false } t && t.Edge.ToString() != B.Edge.ToString();

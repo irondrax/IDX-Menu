@@ -97,12 +97,12 @@ public sealed class ColorSwatchPicker : StackPanel
         var rainbow = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
         for (var i = 0; i <= 6; i++) rainbow.GradientStops.Add(new GradientStop(FromHsv(i * 60, 0.8, 1), i / 6.0));
         _customButton = Swatch(rainbow, "Set_CustomColor", glyph: "");
-        _customButton.Click += (_, _) =>
+        OnToggled(_customButton, () =>
         {
             _custom.Visibility = _customButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
             if (_custom.Visibility == Visibility.Visible && SelectedColor is null) OnSliders();
             SyncFromValue();
-        };
+        });
         _swatches.Children.Add(_customButton);
         SyncFromValue();
     }
@@ -111,13 +111,27 @@ public sealed class ColorSwatchPicker : StackPanel
     {
         var button = Swatch(brush, toolTipKey, glyph: hex is null ? "" : null);
         if (hex is not null) button.ToolTip = hex;
-        button.Click += (_, _) =>
+        OnToggled(button, () =>
         {
             _custom.Visibility = Visibility.Collapsed;
             Commit(hex);
-        };
+        });
         _buttons.Add((hex, button));
         _swatches.Children.Add(button);
+    }
+
+    /// <summary>
+    /// Runs the action when the user switches the button. Not the Click event: screen readers and other accessibility
+    /// tools toggle the button without a click, and the color was not applied.
+    /// </summary>
+    private void OnToggled(ToggleButton button, Action action)
+    {
+        void Toggled(object sender, RoutedEventArgs e)
+        {
+            if (!_syncing) action();
+        }
+        button.Checked += Toggled;
+        button.Unchecked += Toggled;
     }
 
     /// <summary>A round color button; the check mark shows when it is the current color.</summary>

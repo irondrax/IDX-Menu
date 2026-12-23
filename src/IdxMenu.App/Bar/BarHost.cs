@@ -22,7 +22,7 @@ internal sealed class BarHost : IDisposable
 
     private readonly BarController _bar;
     private readonly Dictionary<IslandKind, IslandWindow> _windows = new();
-    private AppBarReservation? _reservation;
+    private WorkAreaReservation? _reservation;
     private readonly DispatcherTimer _layoutTimer;
     private readonly DispatcherTimer? _autoHideTimer;
     private TaskbarLook? _look;
@@ -36,7 +36,7 @@ internal sealed class BarHost : IDisposable
     /// The reserved screen edge of the bar this one replaces. Reusing it keeps the space reserved meanwhile;
     /// releasing and reserving it again made every maximized window jump.
     /// </param>
-    public BarHost(BarController bar, BarMonitor monitor, AppBarReservation? reservation)
+    public BarHost(BarController bar, BarMonitor monitor, WorkAreaReservation? reservation)
     {
         _bar = bar;
         Monitor = monitor;
@@ -55,15 +55,9 @@ internal sealed class BarHost : IDisposable
             Margin = vertical ? new Thickness(0, Padding, 0, Padding) : new Thickness(Padding, 0, Padding, 0),
         });
 
-        if (s.ReserveSpace && !s.AutoHide)
-        {
-            _reservation = reservation ?? new AppBarReservation(monitor);
-            _reservation.GapChanged += OnGapChanged;
-        }
-        else
-        {
-            reservation?.Dispose();
-        }
+        // Also without reserved space for the bar: the band of the hidden Windows taskbar must be freed.
+        _reservation = reservation ?? new WorkAreaReservation(monitor);
+        _reservation.GapChanged += OnGapChanged;
 
         _layoutTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(30) };
         _layoutTimer.Tick += (_, _) =>
@@ -174,7 +168,7 @@ internal sealed class BarHost : IDisposable
         if (Monitor.IsPrimary && all is { } bar) _bar.Shell?.SetBarPosition(s.Edge, bar);
     }
 
-    /// <summary>Pixels between maximized windows and this bar that only Windows can free (see AppBarReservation.Gap).</summary>
+    /// <summary>Pixels between maximized windows and this bar that only Windows can free (see WorkAreaReservation.Gap).</summary>
     public int SpaceGap => _reservation?.Gap ?? 0;
 
     private static ScreenRect ToPixels(LayoutRect r, double scale, ScreenRect monitor)
@@ -245,7 +239,7 @@ internal sealed class BarHost : IDisposable
     private void OnGapChanged(object? sender, EventArgs e) => _bar.OnSpaceGapChanged();
 
     /// <summary>Hands the reserved screen edge over to the bar that replaces this one (call before <see cref="Dispose"/>).</summary>
-    public AppBarReservation? DetachReservation()
+    public WorkAreaReservation? DetachReservation()
     {
         var reservation = _reservation;
         if (reservation is not null) reservation.GapChanged -= OnGapChanged;

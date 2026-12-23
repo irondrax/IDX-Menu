@@ -61,8 +61,8 @@
             <Button Style="{StaticResource BarButton}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
                     ToolTip="{Binding ToolTip}" MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}"
                     MouseEnter="OnButtonEnter" MouseLeave="OnButtonLeave" PreviewMouseUp="OnButtonMouseUp">
-                <Grid>
-                    <StackPanel Orientation="Horizontal" Margin="6,0">
+                <Grid Height="{Binding ButtonSize}">
+                    <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
                         <Grid Width="{Binding IconSize}" Height="{Binding IconSize}">
                             <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
                             <TextBlock Text="&#xE737;" Style="{StaticResource Glyph}" FontSize="16"
@@ -85,6 +85,30 @@
                     <Setter TargetName="Indicator" Property="Width" Value="16" />
                     <Setter TargetName="Indicator" Property="Background" Value="#FFFF9500" />
                 </DataTrigger>
+                <!-- Vertical bar: the line stands at the screen edge. -->
+                <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                    <Setter TargetName="Indicator" Property="Width" Value="3" />
+                    <Setter TargetName="Indicator" Property="Height" Value="6" />
+                    <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Right" />
+                    <Setter TargetName="Indicator" Property="VerticalAlignment" Value="Center" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsLeftEdge}" Value="True">
+                    <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Left" />
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsVertical}" Value="True" />
+                        <Condition Binding="{Binding IsActive}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Indicator" Property="Height" Value="16" />
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsVertical}" Value="True" />
+                        <Condition Binding="{Binding IsFlashing}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Indicator" Property="Height" Value="16" />
+                </MultiDataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 

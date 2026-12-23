@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using IdxMenu.Core.Models;
 using IdxMenu.Platform.Interop;
 
 namespace IdxMenu.Platform.Shell;
@@ -177,6 +178,7 @@ public sealed class IconCache : IDisposable
         {
             for (var i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
         }
+        IconPixels.EnsurePremultiplied(pixels);
 
         var source = BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, pixels, stride);
         source.Freeze();

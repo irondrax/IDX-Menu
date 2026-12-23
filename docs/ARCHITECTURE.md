@@ -97,8 +97,9 @@ ManagedShell (window list, tray, hide Explorer taskbar) ─► BarShell ─► B
 - `BarController` (App) starts/stops the bar for `TaskbarMode.IdxBar`, rebuilds it only when bar settings change,
   handles clicks, pins, groups, drag & drop and the live preview (`PreviewController`, DWM thumbnails via
   `WindowThumbnail`). The start menu asks it for a `MenuAnchor` to open above the start island.
-- `BarHost` places one window over the whole edge in physical pixels, reserves screen space with its own
-  `AppBarReservation` (`SHAppBarMessage`), auto-hides and hides for full-screen apps. (Islands and dock were
+- `BarHost` places one window over the whole edge in physical pixels, keeps maximized windows clear of it with
+  `WorkAreaReservation`, which sets the work area (`SPI_SETWORKAREA`, computed by `WorkAreaPlan` in Core) and does not
+  register an app bar or announce the change – Explorer would reserve the band of its hidden taskbar again –, auto-hides and hides for full-screen apps. (Islands and dock were
   removed: they resized with their content and flickered.) The window (`IslandWindow`, `WS_EX_TOOLWINDOW |
   WS_EX_NOACTIVATE`) gets the bar's own look from `BarAppearance` (Core): an accent-policy effect in the bar
   color – acrylic, solid or clear – and text colors that match it; solid while a window is maximized

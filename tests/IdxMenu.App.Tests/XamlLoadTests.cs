@@ -1,9 +1,11 @@
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using IdxMenu.App.Views;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.App.Views.Settings;
 using IdxMenu.Core.Taskbar.Bar;
@@ -54,12 +56,37 @@ public class XamlLoadTests
     public void FluentThemeLoads(string file) => RunSta(() =>
     {
         EnsureApplication();
-        var theme = new ResourceDictionary
-        {
-            Source = new Uri("pack://application:,,,/PresentationFramework.Fluent;component/Themes/" + file, UriKind.Absolute),
-        };
+        var theme = SettingsWindow.LoadFluent(file);
         Assert.IsType<Style>(theme[typeof(Window)]);
         Assert.NotNull(theme["TextFillColorPrimaryBrush"]);
+    });
+
+    /// <summary>
+    /// WPF replaces a Fluent theme it recognizes in a window on every WM_SETTINGCHANGE (flicker, "cyclic reference").
+    /// The way the settings window loads it must stay unnoticed.
+    /// </summary>
+    [Fact]
+    public void WpfLeavesTheFluentThemeOfTheSettingsWindowAlone() => RunSta(() =>
+    {
+        EnsureApplication();
+        var window = new Window();
+        try
+        {
+            var theme = SettingsWindow.LoadFluent("Fluent.Dark.xaml");
+            window.Resources.MergedDictionaries.Add(theme);
+            new WindowInteropHelper(window).EnsureHandle(); // only then does WPF look after the theme
+            var style = window.FindResource(typeof(TextBox));
+            var manager = typeof(Window).Assembly.GetType("System.Windows.ThemeManager", throwOnError: true)!;
+            var changed = manager.GetMethod("OnSystemThemeChanged", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.NotNull(changed);
+            changed.Invoke(null, null);
+            Assert.Same(theme, Assert.Single(window.Resources.MergedDictionaries));
+            Assert.Same(style, window.FindResource(typeof(TextBox)));
+        }
+        finally
+        {
+            window.Close();
+        }
     });
 
     /// <summary>

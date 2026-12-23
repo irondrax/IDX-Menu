@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using IdxMenu.App.Services;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.Core.Localization;
+using IdxMenu.Core.Models;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
@@ -29,6 +30,7 @@ public sealed class BarController : IDisposable
     private readonly ITaskbarStyler _styler;
     private readonly Dispatcher _dispatcher;
     private readonly List<BarHost> _hosts = new();
+    private readonly List<WorkAreaReservation> _withoutBar = new();
     private readonly PreviewController _preview;
     private int _originalTaskbarState = 2; // ABS_ALWAYSONTOP
     private bool _running;
@@ -224,6 +226,8 @@ public sealed class BarController : IDisposable
         _looks = null;
         foreach (var host in _hosts) host.Dispose();
         _hosts.Clear();
+        foreach (var free in _withoutBar) free.Dispose();
+        _withoutBar.Clear();
         Tray?.Dispose();
         Tray = null;
         var hadShell = Shell is not null;
@@ -263,7 +267,8 @@ public sealed class BarController : IDisposable
         _rebuildTimer.Stop();
         _preview.Hide();
         // Keep the reserved space of every monitor that stays, so maximized windows do not jump.
-        var reservations = new List<AppBarReservation>();
+        var reservations = new List<WorkAreaReservation>(_withoutBar);
+        _withoutBar.Clear();
         foreach (var host in _hosts)
         {
             if (host.DetachReservation() is { } reservation) reservations.Add(reservation);
@@ -278,6 +283,15 @@ public sealed class BarController : IDisposable
             var kept = reservations.Find(r => r.IsFor(monitor));
             if (kept is not null) reservations.Remove(kept);
             _hosts.Add(new BarHost(this, monitor, kept));
+        }
+        // The Windows taskbar is hidden on the monitors without an IDX bar too: free its band there.
+        foreach (var monitor in monitors.Skip(_hosts.Count))
+        {
+            var kept = reservations.Find(r => r.IsFor(monitor));
+            if (kept is not null) reservations.Remove(kept);
+            var free = kept ?? new WorkAreaReservation(monitor);
+            free.Reserve(Settings.Edge, 0);
+            _withoutBar.Add(free);
         }
         foreach (var unused in reservations) unused.Dispose();
         Tray?.Refresh();
@@ -405,7 +419,7 @@ public sealed class BarController : IDisposable
     internal (string? Source, int Pixels) IconSourceOf(BarEntry entry)
     {
         var scale = _hosts.Count > 0 ? _hosts.Max(h => h.Monitor.Scale) : 1.0;
-        var pixels = (int)Math.Round(Settings.IconSize * scale);
+        var pixels = IconPixels.LoadSize((int)Math.Round(Settings.IconSize * scale));
         var appId = entry.Pin?.AppId ?? entry.Windows.FirstOrDefault()?.AppId;
         if (appId is not null && _services.Catalog.Find(appId) is { } app) return (app.LaunchTarget, pixels);
         if (entry.Pin?.Path is { } path) return (path, pixels);
