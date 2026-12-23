@@ -535,9 +535,13 @@ public sealed class BarController : IDisposable
             BarShell.ShowNotifications();
             return;
         }
-        _calendar ??= Popup("IDX calendar", new CalendarView(),
-            new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings, OpenSettings),
-            (vm, open) => vm.IsCalendarOpen = open);
+        if (_calendar is null)
+        {
+            _calendar = Popup("IDX calendar", new CalendarView(),
+                new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings, OpenSettings),
+                (vm, open) => vm.IsCalendarOpen = open);
+            _calendar.Width = CalendarView.WindowWidth;
+        }
         Toggle(_calendar);
     }
 

@@ -11,11 +11,11 @@
             <Setter Property="CornerRadius" Value="{DynamicResource Card.CornerRadius}" />
         </Style>
         <Style x:Key="SmallButton" TargetType="ButtonBase" BasedOn="{StaticResource IconButton}">
-            <Setter Property="Width" Value="32" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
         </Style>
         <Style x:Key="SmallGlyph" TargetType="ui:SmoothText" BasedOn="{StaticResource Glyph}">
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="15" />
         </Style>
 
         <!-- As in the search box, the letters are drawn by SmoothText below the cursor. -->
@@ -28,7 +28,7 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
             <Setter Property="FontSize" Value="{DynamicResource Font.Base}" />
-            <Setter Property="Height" Value="34" />
+            <Setter Property="Height" Value="38" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -63,7 +63,7 @@
         </Style>
 
         <Style x:Key="DayButton" TargetType="Button">
-            <Setter Property="Height" Value="44" />
+            <Setter Property="Height" Value="48" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="Template">
@@ -74,7 +74,7 @@
                             <bar:DayMarks x:Name="Marks" Colors="{Binding Marks}" CornerRadius="{DynamicResource Item.CornerRadius}" IsHitTestVisible="False"
                                           Kind="{Binding DataContext.Mark, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                           Size="{Binding DataContext.MarkSize, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                            <ui:SmoothText x:Name="Number" Text="{Binding Number}" Style="{StaticResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ui:SmoothText x:Name="Number" Text="{Binding Number}" Style="{StaticResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,2" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsOtherMonth}" Value="True">
@@ -99,7 +99,8 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="14">
+    <!-- Larger letters than in the menu, see CalendarView.xaml.cs. -->
+    <Grid x:Name="Page" Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -148,7 +149,7 @@
                                             Command="{Binding DataContext.OpenNotificationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,4">
-                                                <Grid DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,8,0">
+                                                <Grid DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,8,0">
                                                     <ui:SmoothText Text="&#xEA8F;" Style="{StaticResource SmallGlyph}"
                                                                    Visibility="{Binding Icon, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}" />
                                                     <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
@@ -157,14 +158,15 @@
                                                 <ui:SmoothText Text="{Binding AppName}" Style="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis" />
                                             </DockPanel>
                                             <ui:SmoothText Text="{Binding Title}" Style="{StaticResource Text}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                            <ui:SmoothText Text="{Binding Text}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="54"
+                                            <ui:SmoothText Text="{Binding Text}" Style="{StaticResource SecondaryText}" Foreground="{DynamicResource Text.Primary}" Margin="0,2,0,0"
+                                                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="{DynamicResource Calendar.ThreeLines}"
                                                            Visibility="{Binding Text, Converter={StaticResource NullToVisibility}}" />
                                         </StackPanel>
                                     </Button>
                                     <Button Style="{StaticResource SmallButton}" Width="28" Height="28" Margin="0,5,6,0" HorizontalAlignment="Right" VerticalAlignment="Top"
                                             CommandParameter="{Binding}" ToolTip="{loc:Tr Quick_Remove}" AutomationProperties.Name="{loc:Tr Quick_Remove}"
                                             Command="{Binding DataContext.RemoveNotificationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                        <ui:SmoothText Text="&#xE711;" Style="{StaticResource SmallGlyph}" FontSize="10" Foreground="{DynamicResource Text.Secondary}" />
+                                        <ui:SmoothText Text="&#xE711;" Style="{StaticResource SmallGlyph}" FontSize="12" Foreground="{DynamicResource Text.Secondary}" />
                                     </Button>
                                 </Grid>
                             </Border>
@@ -194,7 +196,7 @@
                     <TextBox x:Name="NewTitle" Style="{StaticResource FormBox}" Tag="{loc:Tr Cal_Title}" Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="{loc:Tr Cal_Title}" />
                     <DockPanel Margin="0,8,0,0">
-                        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource PillButton}" Height="34" Margin="8,0,0,0" IsChecked="{Binding NewIsAllDay}">
+                        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource PillButton}" Height="38" Margin="8,0,0,0" IsChecked="{Binding NewIsAllDay}">
                             <ui:SmoothText Text="{loc:Tr Cal_AllDay}" />
                         </ToggleButton>
                         <Grid Visibility="{Binding NewIsAllDay, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">

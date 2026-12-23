@@ -10,7 +10,7 @@ public sealed class DayMarks : FrameworkElement
     public const int MaxColors = 3;
 
     /// <summary>Side of the marked square of a day: room for the number in its middle and the marks below.</summary>
-    public const double Side = 42;
+    public const double Side = 46;
     private const double Gap = 2, Bottom = 4;
 
     public static readonly DependencyProperty ColorsProperty = Register<IReadOnlyList<Brush>?>(nameof(Colors), null);

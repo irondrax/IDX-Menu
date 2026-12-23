@@ -87,15 +87,15 @@ public sealed partial class XamlLoadTests
         EnsureApplication();
         double Height(CalendarSample sample)
         {
-            var view = new CalendarView { Width = 400, DataContext = sample };
-            view.Measure(new Size(400, 2000));
+            var view = new CalendarView { Width = CalendarView.WindowWidth, DataContext = sample };
+            view.Measure(new Size(CalendarView.WindowWidth, 2000));
             view.Arrange(new Rect(view.DesiredSize));
             view.UpdateLayout();
             var texts = Texts(view).ToList();
             var number = Descendants<Button>(view).First(b => b.DataContext is CalendarDay { Number: "15" });
             Assert.Equal(42, Descendants<Button>(view).Count(b => b.DataContext is CalendarDay && b.ActualHeight > 0));
             var y = number.TranslatePoint(default, view).Y;
-            Assert.True(top ? y < 300 : view.ActualHeight - y < 300, $"{y} of {view.ActualHeight}");
+            Assert.True(top ? y < 330 : view.ActualHeight - y < 330, $"{y} of {view.ActualHeight}");
             foreach (var n in sample.Notifications) Assert.Contains(n.Title, texts);
             return view.ActualHeight;
         }
@@ -103,7 +103,7 @@ public sealed partial class XamlLoadTests
         var none = Height(new CalendarSample { IsBarOnTop = top });
         var one = Height(new CalendarSample { IsBarOnTop = top, Notifications = [Note(1)] });
         var many = Height(new CalendarSample { IsBarOnTop = top, Notifications = [.. Enumerable.Range(1, 20).Select(i => Note((uint)i))] });
-        Assert.InRange(one - none, 40, 100);
+        Assert.InRange(one - none, 45, 115);
         Assert.InRange(many - none, 200, 310);
     });
 
@@ -119,25 +119,39 @@ public sealed partial class XamlLoadTests
         var sample = new CalendarSample
         {
             Mark = mark, MarkSize = size,
+            Notifications =
+            [
+                new(new IdxMenu.Platform.Shell.WindowsNotification(1, "", "Beispiel-App", "Neue Nachricht", "Das ist ein erfundener Text, der so lang ist, dass er in mehrere Zeilen umbricht und das Ende zeigt, wenn er noch länger wird als drei ganze Zeilen in diesem Fenster.", DateTime.Now), "16:28"),
+                new(new IdxMenu.Platform.Shell.WindowsNotification(2, "", "Beispiel-App", "Kurz", "Text", DateTime.Now), "09:05"),
+            ],
             Appointments = [.. colors.Select((c, i) => new AppointmentItem("18:00", "Beispiel " + (i + 1), null, false, c))],
         };
         for (var i = 0; i < 3; i++) sample.Days[7 + i].Marks = colors[..(i + 1)];
         sample.Days[14].IsToday = sample.Days[15].IsToday = true;
         sample.Days[15].Marks = colors;
-        var view = new CalendarView { Width = 400, DataContext = sample };
-        view.Measure(new Size(400, 2000));
+        var view = new CalendarView { Width = CalendarView.WindowWidth, DataContext = sample };
+        view.Measure(new Size(CalendarView.WindowWidth, 2000));
         view.Arrange(new Rect(view.DesiredSize));
         view.UpdateLayout();
         // The lists only have their content now: once more with the final height.
-        view.Measure(new Size(400, 2000));
+        view.Measure(new Size(CalendarView.WindowWidth, 2000));
         view.Arrange(new Rect(view.DesiredSize));
         view.UpdateLayout();
-        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(400, (int)view.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)CalendarView.WindowWidth, (int)view.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(view);
         if (Environment.GetEnvironmentVariable("IDX_SHOTS") is { } folder)
         {
             var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
-            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+            var dark = new DrawingVisual();
+            using (var dc = dark.RenderOpen())
+            {
+                var all = new Rect(0, 0, bitmap.PixelWidth, bitmap.PixelHeight);
+                dc.DrawRectangle(Brushes.Black, null, all);
+                dc.DrawImage(bitmap, all);
+            }
+            var picture = new System.Windows.Media.Imaging.RenderTargetBitmap(bitmap.PixelWidth, bitmap.PixelHeight, 96, 96, PixelFormats.Pbgra32);
+            picture.Render(dark);
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(picture));
             using var file = System.IO.File.Create(System.IO.Path.Combine(folder, $"mark-{mark}-{size}.png"));
             encoder.Save(file);
         }
@@ -149,9 +163,9 @@ public sealed partial class XamlLoadTests
 
         // The number is in the middle of the marked square, whatever the marks (the first day has none).
         var (offX, offY) = OffCenter(marks[0]);
-        if (Environment.GetEnvironmentVariable("IDX_SHOTS") is { } log) System.IO.File.WriteAllText(System.IO.Path.Combine(log, $"mitte-{mark}-{size}.txt"), $"{mark} {size}: {offX} {offY}");
+        if (Environment.GetEnvironmentVariable("IDX_SHOTS") is { } log) System.IO.File.WriteAllText(System.IO.Path.Combine(log, $"mitte-{mark}-{size}.txt"), $"{mark} {size}: {offX} {offY} | " + string.Join(" ", new[] { 5, 17, 19, 21, 29, 37 }.Select(i => $"{i + 1}:{OffCenter(marks[i])}")) + "\n");
         Assert.InRange(offX, -1, 1);
-        Assert.InRange(offY, -1, 1);
+        Assert.InRange(offY, -0.5, 0.5);
 
         // How far the middle of the number is from the middle of its field.
         (double X, double Y) OffCenter(FrameworkElement field)
@@ -177,6 +191,25 @@ public sealed partial class XamlLoadTests
                     if (pixels[i + channel] > 80 && pixels[i + (channel + 1) % 3] < 40 && pixels[i + (channel + 2) % 3] < 40) seen.Add(channel);
             return seen.Count;
         }
+    });
+
+    [Fact]
+    public void CalendarHasLargerLettersThanTheMenu_AndFollowsTheFontSizeOfTheDesign() => RunSta(() =>
+    {
+        EnsureApplication();
+        var view = new CalendarView { DataContext = new CalendarSample { Notifications = [new(new IdxMenu.Platform.Shell.WindowsNotification(1, "", "App", "Titel", "Text", DateTime.Now), "16:28")] } };
+        var host = new Grid { Children = { view } };
+        void Layout() { host.Measure(new Size(CalendarView.WindowWidth, 2000)); host.Arrange(new Rect(host.DesiredSize)); host.UpdateLayout(); }
+        double SizeOf(string text) => Descendants<IdxMenu.App.Views.SmoothText>(view).First(t => t.Text == text).FontSize;
+        Layout();
+        Assert.Equal(14, SizeOf("Text"));
+        Assert.Equal(16, SizeOf("Titel"));
+        Assert.Equal(16, SizeOf("15"));
+        host.Resources["Font.Small"] = 15.0;
+        host.Resources["Font.Base"] = 17.5;
+        Layout();
+        Assert.Equal(17, SizeOf("Text"));
+        Assert.Equal(20, SizeOf("Titel"));
     });
 
     private sealed class CalendarSample
