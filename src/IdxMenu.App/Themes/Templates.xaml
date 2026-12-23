@@ -216,28 +216,35 @@
 
     <!-- ============================================================ search results -->
     <DataTemplate x:Key="SearchResultRow" DataType="{x:Type vm:SearchResultViewModel}">
-        <Button x:Name="Btn" Style="{StaticResource ItemButton}" Command="{Binding ExecuteCommand}" Padding="10,8">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition />
-                </Grid.ColumnDefinitions>
-                <Grid Width="{DynamicResource Icon.Small}" Height="{DynamicResource Icon.Small}" Margin="0,0,14,0">
-                    <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource Glyph}"
-                               Visibility="{Binding HasAppIcon, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
-                    <ContentPresenter Content="{Binding App}" ContentTemplate="{StaticResource SmallIconTemplate}"
-                                      Visibility="{Binding HasAppIcon, Converter={StaticResource BoolToVisibility}}" />
+        <!-- Around the button, because the menu belongs to the app and not to the hit. -->
+        <Border x:Name="Menu" DataContext="{Binding App}" ContextMenu="{StaticResource AppContextMenu}">
+            <Button x:Name="Btn" DataContext="{Binding DataContext, RelativeSource={RelativeSource TemplatedParent}}"
+                    Style="{StaticResource ItemButton}" Command="{Binding ExecuteCommand}" Padding="10,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="{DynamicResource Icon.Small}" Height="{DynamicResource Icon.Small}" Margin="0,0,14,0">
+                        <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource Glyph}"
+                                   Visibility="{Binding HasAppIcon, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                        <ContentPresenter Content="{Binding App}" ContentTemplate="{StaticResource SmallIconTemplate}"
+                                          Visibility="{Binding HasAppIcon, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1">
+                        <ui:SmoothText Text="{Binding Title}" Style="{StaticResource Text}" />
+                        <ui:SmoothText Text="{Binding Subtitle}" Style="{StaticResource SecondaryText}"
+                                   Visibility="{Binding Subtitle, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
                 </Grid>
-                <StackPanel Grid.Column="1">
-                    <ui:SmoothText Text="{Binding Title}" Style="{StaticResource Text}" />
-                    <ui:SmoothText Text="{Binding Subtitle}" Style="{StaticResource SecondaryText}"
-                               Visibility="{Binding Subtitle, Converter={StaticResource NullToVisibility}}" />
-                </StackPanel>
-            </Grid>
-        </Button>
+            </Button>
+        </Border>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                 <Setter TargetName="Btn" Property="Background" Value="{DynamicResource Item.Selected}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasAppIcon}" Value="False">
+                <Setter TargetName="Menu" Property="ContextMenuService.IsEnabled" Value="False" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>

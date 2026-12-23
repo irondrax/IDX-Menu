@@ -340,6 +340,20 @@ public sealed partial class XamlLoadTests
         shown!.UpdateLayout();
         Assert.Empty(menu.SearchResults);
         Assert.Contains(Loc.Get("Search_NoResults"), Texts(shown));
+
+        // A right click on an app that was found shows the menu of the app; other hits have none.
+        var hit = new SearchResult { Title = "D-App", Kind = SearchResultKind.App, AppId = "app3" };
+        menu.SearchResults.Add(new SearchResultViewModel(menu, hit, menu.FindApp("app3")));
+        menu.SearchResults.Add(new SearchResultViewModel(menu, hit with { Title = "1+1", Kind = SearchResultKind.Calculation }, null));
+        shown.UpdateLayout();
+        var hits = Descendants<Button>(shown).Where(b => b.DataContext is SearchResultViewModel).ToList();
+        Assert.Equal(["D-App", "1+1"], hits.Select(b => ((SearchResultViewModel)b.DataContext).Title));
+        var around = hits.Select(b => (Border)VisualTreeHelper.GetParent(b)).ToList();
+        Assert.Same(menu.FindApp("app3"), around[0].DataContext);
+        Assert.NotNull(around[0].ContextMenu);
+        Assert.Equal([true, false], around.Select(ContextMenuService.GetIsEnabled));
+        menu.SearchResults.Clear();
+
         menu.ShowAllApps = false;
         menu.ToggleAllAppsCommand.Execute(null);
         Assert.True(menu.ShowAllApps);
