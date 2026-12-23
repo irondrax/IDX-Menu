@@ -238,6 +238,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Backdrop_Desc" xml:space="preserve"><value>Das durchscheinende Material des Startmenüs.</value></data>
   <data name="Set_BarAlignment" xml:space="preserve"><value>Ausrichtung der Apps</value></data>
   <data name="Set_BarAllMonitors" xml:space="preserve"><value>Auf allen Monitoren anzeigen</value></data>
+  <data name="Set_BarAppSpacing" xml:space="preserve"><value>Apps und Startsymbol</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Automatisch ausblenden</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>Die Leiste erscheint, wenn die Maus den Bildschirmrand berührt.</value></data>
   <data name="Set_BarColor" xml:space="preserve"><value>Farbe</value></data>
@@ -272,6 +273,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarShowTitles" xml:space="preserve"><value>Fenstertitel anzeigen</value></data>
   <data name="Set_BarShowTrayIcons" xml:space="preserve"><value>App-Symbole im Infobereich anzeigen</value></data>
   <data name="Set_BarSize" xml:space="preserve"><value>Höhe der Leiste</value></data>
+  <data name="Set_BarSpacing" xml:space="preserve"><value>Abstand der Symbole</value></data>
   <data name="Set_BarStart" xml:space="preserve"><value>Start-Schaltfläche</value></data>
   <data name="Set_BarStartIcon" xml:space="preserve"><value>Startsymbol</value></data>
   <data name="Set_BarStartIcon_Choose" xml:space="preserve"><value>Eigenes Bild…</value></data>
@@ -282,6 +284,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarStartPlacement" xml:space="preserve"><value>Position des Startsymbols</value></data>
   <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>Bei den Apps steht es zusammen mit ihnen in der Mitte. Die Reihenfolge änderst du durch Ziehen auf der Leiste oder mit den Pfeilen in der Liste unten.</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Infobereich und Uhr</value></data>
+  <data name="Set_BarTraySpacing" xml:space="preserve"><value>Infobereich (WLAN, Ton, Akku …)</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Verhalten</value></data>
   <data name="Set_Brightness" xml:space="preserve"><value>Helligkeit</value></data>
   <data name="Set_CheckForUpdates" xml:space="preserve"><value>Automatisch nach Updates suchen</value></data>

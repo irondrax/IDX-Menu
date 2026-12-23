@@ -111,6 +111,7 @@ internal sealed class BarHost : IDisposable
         var window = new IslandWindow(content, ViewModel);
         window.Resources["Bar.EdgeReach"] = EdgeReach(_bar.Settings.Edge);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
+        window.Clicked += (_, _) => _bar.OnClicked();
         window.TaskManagerRequested += (_, _) => BarShell.StartTaskManager();
         window.DpiChanged += (_, _) => RequestLayout();
         _windows[kind] = window;
@@ -141,6 +142,7 @@ internal sealed class BarHost : IDisposable
     public void ApplyAppearance(bool force = false)
     {
         var s = _bar.Settings;
+        ApplySpacing(s);
         var look = BarAppearance.LookFor(s, _bar.HasMaximizedWindow(Monitor));
         var dark = BarAppearance.IsDarkSurface(s);
         var rounded = _panel is not null && _floating;
@@ -151,6 +153,26 @@ internal sealed class BarHost : IDisposable
         _panel?.ApplyMaterial(look, dark, rounded);
         var content = _panel is null ? look : Invisible;
         foreach (var w in _windows.Values) w.ApplyMaterial(content, dark);
+    }
+
+    /// <summary>The distances between the symbols, as resources, so a change needs no new windows.</summary>
+    private void ApplySpacing(BarSettings s)
+    {
+        var half = s.AppSpacing / 2.0;
+        var margin = ViewModel.IsVertical ? new Thickness(0, half, 0, half) : new Thickness(half, 0, half, 0);
+        // Along the bar a cell is the 16 px symbol plus the distance; on a vertical bar a little more, it looks tighter there.
+        var (width, height) = ViewModel.IsVertical ? (28.0, 20.0 + s.TraySpacing) : (16.0 + s.TraySpacing, 32.0);
+        foreach (var w in _windows.Values)
+        {
+            Set(w, "Bar.AppMargin", margin);
+            Set(w, "Bar.TrayCellWidth", width);
+            Set(w, "Bar.TrayCellHeight", height);
+        }
+
+        static void Set(Window window, string key, object value)
+        {
+            if (!value.Equals(window.Resources[key])) window.Resources[key] = value;
+        }
     }
 
     private static readonly TaskbarLook Invisible = new(TaskbarEffect.Clear, 0, 0, 0, 0, false);

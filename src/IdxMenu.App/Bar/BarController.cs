@@ -62,6 +62,8 @@ public sealed class BarController : IDisposable
 
     /// <summary>The start button of a bar was clicked.</summary>
     public event EventHandler? StartRequested;
+    /// <summary>The bar was clicked anywhere but on the Start button.</summary>
+    public event EventHandler? Clicked;
     /// <summary>The strip that the hidden Windows taskbar keeps beyond the bar changed (see <see cref="SpaceGap"/>).</summary>
     public event EventHandler? SpaceGapChanged;
 
@@ -115,6 +117,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.Items), nameof(BarSettings.ImportedWindowsPins), nameof(BarSettings.Fill),
         nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
+        nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing),
     ];
 
     /// <summary>
@@ -454,6 +457,7 @@ public sealed class BarController : IDisposable
                 .ToList();
 
     // ------------------------------------------------------------------ actions
+    internal void OnClicked() => Clicked?.Invoke(this, EventArgs.Empty);
     public void StartClicked() => StartRequested?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Where the menu opens: above the start island of the monitor under the pointer.</summary>

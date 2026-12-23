@@ -410,4 +410,7 @@ S = {
 "Set_MenuMatchBar": ("Same design as the taskbar", "Gleiches Design wie die Taskleiste"),
 "Set_MenuMatchBar_Desc": ("Material, color and opacity come from the IDX bar and follow every change there. The settings for them below then have no effect.", "Material, Farbe und Deckkraft kommen von der IDX-Leiste und folgen jeder Änderung dort. Die Einstellungen dafür hier darunter haben dann keine Wirkung."),
 "Set_MenuWidth": ("Menu width", "Menübreite"),
+"Set_BarAppSpacing": ("Apps and Start", "Apps und Startsymbol"),
+"Set_BarSpacing": ("Distance between the symbols", "Abstand der Symbole"),
+"Set_BarTraySpacing": ("Notification area", "Infobereich (WLAN, Ton, Akku …)"),
 }

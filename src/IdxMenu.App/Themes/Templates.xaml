@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=System.Runtime"
                     xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
                     xmlns:loc="clr-namespace:IdxMenu.App.Localization">
     <!-- Item templates and context menus shared by all menu styles. -->
@@ -304,6 +305,10 @@
 
     <!-- How far bar buttons take the mouse beyond their size; the bar sets it towards its screen edge. -->
     <Thickness x:Key="Bar.EdgeReach">0</Thickness>
+    <!-- Distances between the symbols; the bar replaces them with the chosen ones. -->
+    <Thickness x:Key="Bar.AppMargin">2,0</Thickness>
+    <system:Double x:Key="Bar.TrayCellWidth">28</system:Double>
+    <system:Double x:Key="Bar.TrayCellHeight">32</system:Double>
 
     <!-- Square app button with hover/press background; content centered. -->
     <Style x:Key="BarButton" TargetType="ButtonBase" BasedOn="{StaticResource ItemButton}">
@@ -373,8 +378,8 @@
 
     <!-- Every symbol of the notification area gets a cell of the same size, so all distances are equal. -->
     <Style x:Key="TrayCell" TargetType="FrameworkElement">
-        <Setter Property="Width" Value="28" />
-        <Setter Property="Height" Value="32" />
+        <Setter Property="Width" Value="{DynamicResource Bar.TrayCellWidth}" />
+        <Setter Property="Height" Value="{DynamicResource Bar.TrayCellHeight}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 </ResourceDictionary>

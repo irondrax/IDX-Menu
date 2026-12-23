@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using IdxMenu.Core.Models;
 using IdxMenu.Core.Taskbar;
 using IdxMenu.Core.Taskbar.Bar;
@@ -27,6 +29,16 @@ public partial class IslandWindow : Window
     public IntPtr Handle => _hwnd;
     public event EventHandler? SettingsRequested;
     public event EventHandler? TaskManagerRequested;
+    /// <summary>A click anywhere but on the Start button, raised after the button under it did its work.</summary>
+    public event EventHandler? Clicked;
+
+    protected override void OnPreviewMouseUp(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseUp(e);
+        for (var d = e.OriginalSource as DependencyObject; d is Visual; d = VisualTreeHelper.GetParent(d))
+            if (d is StartIslandView) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Clicked?.Invoke(this, EventArgs.Empty));
+    }
 
     protected override void OnSourceInitialized(EventArgs e)
     {

@@ -4,7 +4,7 @@
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar">
     <!-- Start button of the IDX bar. DataContext: BarViewModel. -->
-    <bar:EdgeButton Style="{StaticResource BarTextButton}" Click="OnClick" ToolTip="{loc:Tr Bar_Start}"
+    <bar:EdgeButton Style="{StaticResource BarTextButton}" Margin="{DynamicResource Bar.AppMargin}" Click="OnClick" ToolTip="{loc:Tr Bar_Start}"
             MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}">
         <StackPanel Orientation="Horizontal">
             <bar:StartIconView Kind="{Binding StartIcon}" File="{Binding StartIconFile}" Width="{Binding IconSize}" Height="{Binding IconSize}"

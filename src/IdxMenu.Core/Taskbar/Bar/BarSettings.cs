@@ -112,6 +112,12 @@ public sealed class BarSettings
     /// <summary>App icon size (DIP).</summary>
     public int IconSize { get; set; } = 26;
 
+    /// <summary>Distance between the app symbols (DIP).</summary>
+    public int AppSpacing { get; set; } = 4;
+
+    /// <summary>Distance between the symbols of the notification area (DIP).</summary>
+    public int TraySpacing { get; set; } = 12;
+
     /// <summary>Distance from the screen edge (DIP); always 0 for the full bar.</summary>
     public int Margin { get; set; }
 

@@ -25,6 +25,7 @@ public static class SettingsIndex
         new(SettingsPage.StartMenu, "Set_HiddenApps", "ausgeblendet hidden verstecken"),
         new(SettingsPage.Taskbar, "Set_TaskbarMode", "taskleiste taskbar leiste bar dock ersetzen replace"),
         new(SettingsPage.Taskbar, "Set_BarEdge", "position oben unten links rechts seite top bottom left right side"),
+        new(SettingsPage.Taskbar, "Set_BarSpacing", "abstand symbole distance spacing icons gap lücke eng weit"),
         new(SettingsPage.Taskbar, "Set_BarFloating", "schwebend floating abstand gap plasma kde"),
         new(SettingsPage.Taskbar, "Set_BarLook", "farbe color milchglas frosted glass transparent deckend solid opaque maximiert"),
         new(SettingsPage.Taskbar, "Set_BarStartPlacement", "start startknopf symbol mitte mittig zentriert center reihenfolge order position"),

@@ -83,6 +83,23 @@
                 </StackPanel>
             </s:SettingCard>
 
+            <s:SettingCard Key="Set_BarSpacing" Glyph="&#xE8AB;">
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="{loc:Tr Set_BarAppSpacing}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="200" />
+                            <Slider Width="200" Minimum="0" Maximum="40" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BarAppSpacing}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding BarAppSpacing}" Style="{StaticResource ValueText}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0">
+                            <TextBlock Text="{loc:Tr Set_BarTraySpacing}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="200" />
+                            <Slider Width="200" Minimum="4" Maximum="40" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BarTraySpacing}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding BarTraySpacing}" Style="{StaticResource ValueText}" />
+                        </StackPanel>
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+
             <s:SettingCard Key="Set_BarFloating" DescriptionKey="Set_BarFloating_Desc" Glyph="&#xE8A0;">
                 <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarFloating}" />
             </s:SettingCard>

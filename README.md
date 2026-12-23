@@ -166,6 +166,8 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Lautstärke ändern, stumm schalten: das Tonsymbol folgt sofort
 - [ ] Pfeil anklicken: ausgeblendete Symbole öffnen sich neben der Leiste, an allen vier Seiten
 - [ ] Menü-Aussehen → „Gleiches Design wie die Taskleiste“: Menü folgt Material, Farbe und Deckkraft der Leiste
+- [ ] Startmenü öffnen, leere Stelle der Leiste oder Desktop anklicken: es schließt sich; danach öffnet der nächste Klick auf Start es wieder (mehrmals)
+- [ ] Taskleiste → Abstand der Symbole: beide Regler wirken sofort, ohne Flackern
 - [ ] Rechtsklick auf das IDX-Symbol hinter dem Pfeil → Einstellungen: Seitenleiste reagiert sofort
 - [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
       kein Flackern; `bar.log` zeigt „others reserve … px“

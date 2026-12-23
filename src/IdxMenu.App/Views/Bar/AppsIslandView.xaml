@@ -58,7 +58,7 @@
 
         <!-- One app: icon, optional title, running indicator. -->
         <DataTemplate x:Key="BarApp">
-            <bar:EdgeButton Style="{StaticResource BarButton}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
+            <bar:EdgeButton Style="{StaticResource BarButton}" Margin="{DynamicResource Bar.AppMargin}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
                     ToolTip="{Binding ToolTip}" MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}"
                     MouseEnter="OnButtonEnter" MouseLeave="OnButtonLeave" PreviewMouseUp="OnButtonMouseUp">
                 <Grid Height="{Binding ButtonSize}">

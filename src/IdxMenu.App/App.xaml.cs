@@ -207,6 +207,7 @@ public partial class App : Application
         _bar = new BarController(_services, _taskbar, Dispatcher, isRestart: e.Args.Contains("--bar-restart", StringComparer.OrdinalIgnoreCase));
         _bar.RestartRequired += (_, _) => RestartForBar();
         _bar.StartRequested += (_, _) => _menuWindow.Toggle(MenuTrigger.StartButton);
+        _bar.Clicked += (_, _) => _menuWindow.OnBarClicked();
         _bar.Failed += (_, message) =>
         {
             ApplyHookOptions();

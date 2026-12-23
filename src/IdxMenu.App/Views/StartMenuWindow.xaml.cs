@@ -34,6 +34,10 @@ public partial class StartMenuWindow : Window
     private DateTime _hiddenAt;
     private readonly DispatcherTimer _refresh;
     private bool _viewOutdated;
+    private readonly DispatcherTimer _focusCheck;
+    private bool _opening;
+    private bool _hadFocus;
+    private IntPtr? _openedOver; // the active window, when Windows did not let the menu become it
     private Window? _previewOwner;
 
     public StartMenuWindow(StartMenuViewModel vm, AppServices services)
@@ -50,6 +54,10 @@ public partial class StartMenuWindow : Window
 
         _refresh = new DispatcherTimer(DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromMilliseconds(150) };
         _refresh.Tick += (_, _) => { _refresh.Stop(); RefreshView(); };
+
+        // Windows does not always report that the menu lost the focus (see OnDeactivated).
+        _focusCheck = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(100) };
+        _focusCheck.Tick += (_, _) => CheckFocus();
 
         // The app list changed (raised at the end of a rebuild): lay the menu out again before it is needed.
         vm.PropertyChanged += (_, e) =>
@@ -188,10 +196,21 @@ public partial class StartMenuWindow : Window
         _ = _vm.RefreshRecentAsync();
 
         PositionWindow();
-        if (!IsVisible) Show();
-        PositionWindow(); // second pass: DPI may have changed when moving to another monitor
-        WindowActivator.Activate(_hwnd);
-        Activate();
+        _opening = true;
+        try
+        {
+            if (!IsVisible) Show();
+            PositionWindow(); // second pass: DPI may have changed when moving to another monitor
+            WindowActivator.Activate(_hwnd);
+            Activate();
+        }
+        finally
+        {
+            _opening = false;
+        }
+        _hadFocus = WindowActivator.IsForeground(_hwnd);
+        _openedOver = null;
+        _focusCheck.Start();
         FocusSearch();
         Animate();
         Shown?.Invoke(this, EventArgs.Empty);
@@ -200,6 +219,7 @@ public partial class StartMenuWindow : Window
     public void HideMenu()
     {
         if (!IsVisible) return;
+        _focusCheck.Stop();
         Hide();
         // A click on the start button also hides the preview, but then the menu has to open.
         if (_previewOwner is null) _hiddenAt = DateTime.UtcNow;
@@ -366,8 +386,33 @@ public partial class StartMenuWindow : Window
 
     private void OnDeactivated(object? sender, EventArgs e)
     {
+        // While the menu opens, Windows passes the activation back and forth: closing here made the menu vanish at
+        // once, and the hidden window kept the focus. When it is a false alarm, CheckFocus notices the real one.
+        if (_opening || WindowActivator.IsForeground(_hwnd)) return;
+        CloseOnFocusLoss();
+    }
+
+    private void CheckFocus()
+    {
+        if (!IsVisible || IsPreview) _focusCheck.Stop();
+        else if (WindowActivator.IsForeground(_hwnd)) _hadFocus = true;
+        else if (_hadFocus) CloseOnFocusLoss();
+        else if (_openedOver is null)
+        {
+            // Did not get the focus when it opened: one more try, then leave the others alone.
+            WindowActivator.Activate(_hwnd);
+            _openedOver = WindowActivator.Foreground;
+        }
+        else if (WindowActivator.Foreground != _openedOver) CloseOnFocusLoss();
+    }
+
+    private void CloseOnFocusLoss()
+    {
         if (_services.Settings.General.CloseOnFocusLoss && !IsPreview) HideMenu();
     }
+
+    /// <summary>The bar was clicked beside the Start button. It never takes the focus, so the menu has to be told.</summary>
+    public void OnBarClicked() => CloseOnFocusLoss();
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {

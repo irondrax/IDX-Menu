@@ -44,6 +44,8 @@ public sealed class SettingsStore
 
     private static void SanitizeBar(BarSettings b)
     {
+        b.AppSpacing = Math.Clamp(b.AppSpacing, 0, 40);
+        b.TraySpacing = Math.Clamp(b.TraySpacing, 4, 40);
         b.Size = Math.Clamp(b.Size, 32, 80);
         b.IconSize = Math.Clamp(b.IconSize, 16, 48);
         b.Spacing = Math.Clamp(b.Spacing, 0, 40);

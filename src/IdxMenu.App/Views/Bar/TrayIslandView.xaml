@@ -24,11 +24,11 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="OverflowButton" TargetType="ToggleButton" BasedOn="{StaticResource BarButton}">
-            <Setter Property="Width" Value="28" />
+            <Setter Property="Width" Value="{DynamicResource Bar.TrayCellWidth}" />
             <Setter Property="Height" Value="{Binding ButtonSize}" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsVertical}" Value="True">
-                    <Setter Property="Height" Value="32" />
+                    <Setter Property="Height" Value="{DynamicResource Bar.TrayCellHeight}" />
                     <Setter Property="Margin" Value="0" />
                 </DataTrigger>
             </Style.Triggers>

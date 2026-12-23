@@ -30,6 +30,9 @@ public static class WindowActivator
         }
     }
 
+    public static IntPtr Foreground => GetForegroundWindow();
+    public static bool IsForeground(IntPtr hwnd) => GetForegroundWindow() == hwnd;
+
     /// <summary>Window rectangle in physical pixels, or null when the window is gone.</summary>
     public static ScreenRect? BoundsOf(IntPtr hwnd) => GetWindowRect(hwnd, out var r) ? r : null;
 

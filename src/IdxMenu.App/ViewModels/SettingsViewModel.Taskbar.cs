@@ -103,6 +103,8 @@ public sealed partial class SettingsViewModel
     private void OpenWindowsTaskbarSettings() => Platform.Shell.Launcher.Launch("ms-settings:taskbar");
     public BarAlignment BarAlignment { get => B.Alignment; set => Set(value, s => s.Taskbar.Bar.Alignment, (s, v) => s.Taskbar.Bar.Alignment = v, rebuild: false); }
     public int BarSize { get => B.Size; set => Set(value, s => s.Taskbar.Bar.Size, (s, v) => s.Taskbar.Bar.Size = v, rebuild: false); }
+    public int BarAppSpacing { get => B.AppSpacing; set => Set(value, s => s.Taskbar.Bar.AppSpacing, (s, v) => s.Taskbar.Bar.AppSpacing = v, rebuild: false); }
+    public int BarTraySpacing { get => B.TraySpacing; set => Set(value, s => s.Taskbar.Bar.TraySpacing, (s, v) => s.Taskbar.Bar.TraySpacing = v, rebuild: false); }
     public int BarIconSize { get => B.IconSize; set => Set(value, s => s.Taskbar.Bar.IconSize, (s, v) => s.Taskbar.Bar.IconSize = v, rebuild: false); }
     public bool BarFloating { get => B.Floating; set => Set(value, s => s.Taskbar.Bar.Floating, (s, v) => s.Taskbar.Bar.Floating = v, rebuild: false); }
     public bool BarAutoHide { get => B.AutoHide; set => Set(value, s => s.Taskbar.Bar.AutoHide, (s, v) => s.Taskbar.Bar.AutoHide = v, rebuild: false); }
