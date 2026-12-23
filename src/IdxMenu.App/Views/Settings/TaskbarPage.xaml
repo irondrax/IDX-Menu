@@ -284,7 +284,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Grid Width="44" Height="38">
-                                            <bar:DayMarks Colors="{Binding Marks}" Kind="{Binding DataContext.CalendarMark, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            <bar:DayMarks Colors="{Binding Marks}" CornerRadius="{DynamicResource Item.CornerRadius}" Kind="{Binding DataContext.CalendarMark, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                           Size="{Binding DataContext.CalendarMarkSize, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                             <ui:SmoothText Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                            Margin="{Binding DataContext.CalendarNumberMargin, RelativeSource={RelativeSource AncestorType=UserControl}}" />

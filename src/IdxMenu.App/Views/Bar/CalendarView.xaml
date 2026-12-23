@@ -70,8 +70,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid Background="Transparent">
-                            <Border x:Name="Round" Width="36" Height="36" CornerRadius="18" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" />
-                            <bar:DayMarks x:Name="Marks" Colors="{Binding Marks}" IsHitTestVisible="False"
+                            <Border x:Name="Round" Width="36" Height="36" CornerRadius="{DynamicResource Item.CornerRadius}" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" />
+                            <bar:DayMarks x:Name="Marks" Colors="{Binding Marks}" CornerRadius="{DynamicResource Item.CornerRadius}" IsHitTestVisible="False"
                                           Kind="{Binding DataContext.Mark, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                           Size="{Binding DataContext.MarkSize, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             <ui:SmoothText x:Name="Number" Text="{Binding Number}" Style="{StaticResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center"

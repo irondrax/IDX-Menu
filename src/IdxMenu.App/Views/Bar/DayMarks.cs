@@ -15,12 +15,17 @@ public sealed class DayMarks : FrameworkElement
     public static readonly DependencyProperty SizeProperty = Register(nameof(Size), 6);
     public static readonly DependencyProperty OutlineProperty = Register<Brush?>(nameof(Outline), null);
 
+    public static readonly DependencyProperty CornerRadiusProperty = Register(nameof(CornerRadius), new CornerRadius(6));
+
     private static DependencyProperty Register<T>(string name, T value) => DependencyProperty.Register(name, typeof(T), typeof(DayMarks),
         new FrameworkPropertyMetadata(value, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public IReadOnlyList<Brush>? Colors { get => (IReadOnlyList<Brush>?)GetValue(ColorsProperty); set => SetValue(ColorsProperty, value); }
     public CalendarMark Kind { get => (CalendarMark)GetValue(KindProperty); set => SetValue(KindProperty, value); }
     public int Size { get => (int)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+
+    /// <summary>Corners of the area, as everywhere in the design.</summary>
+    public CornerRadius CornerRadius { get => (CornerRadius)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
 
     /// <summary>Set on a day that is filled itself (today): the marks get an edge, and an area would not be seen.</summary>
     public Brush? Outline { get => (Brush?)GetValue(OutlineProperty); set => SetValue(OutlineProperty, value); }
@@ -55,7 +60,8 @@ public sealed class DayMarks : FrameworkElement
     {
         var size = Math.Min(36, Math.Min(ActualWidth, ActualHeight));
         var area = new Rect((ActualWidth - size) / 2, (ActualHeight - size) / 2, size, size);
-        dc.PushClip(new EllipseGeometry(area));
+        var radius = Math.Min(CornerRadius.TopLeft, size / 2);
+        dc.PushClip(new RectangleGeometry(area, radius, radius));
         dc.PushOpacity(0.45);
         for (var i = 0; i < count; i++) dc.DrawRectangle(colors[i], null, new Rect(area.X + i * size / count, area.Y, size / count, size));
         dc.Pop();
