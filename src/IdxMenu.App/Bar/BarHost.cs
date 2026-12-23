@@ -155,6 +155,14 @@ internal sealed class BarHost : IDisposable
         foreach (var w in _windows.Values) w.ApplyMaterial(content, dark);
     }
 
+    /// <summary>The desktop background changed: glass shows the old one until its window moves.</summary>
+    public void RefreshGlass()
+    {
+        if (_disposed || _hidden || _fullScreen || _floatClock is not null || _look?.Effect != TaskbarEffect.Acrylic) return;
+        if (_panel is not null) WindowActivator.RefreshBlur(_panel.Handle);
+        else foreach (var w in _windows.Values) WindowActivator.RefreshBlur(w.Handle);
+    }
+
     /// <summary>The distances between the symbols, as resources, so a change needs no new windows.</summary>
     private void ApplySpacing(BarSettings s)
     {

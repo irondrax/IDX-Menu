@@ -39,6 +39,7 @@ public sealed class BarController : IDisposable
     private int _originalTaskbarState = 2; // ABS_ALWAYSONTOP
     private bool _running;
     private BarLookWatcher? _looks;
+    private WallpaperWatcher? _wallpaper;
     private readonly DispatcherTimer _rebuildTimer;
     private bool _settingsInUse;
     private BarPopupWindow? _quickSettings, _calendar;
@@ -256,6 +257,8 @@ public sealed class BarController : IDisposable
         _quickSettingsModel = null;
         _looks?.Dispose();
         _looks = null;
+        _wallpaper?.Dispose();
+        _wallpaper = null;
         foreach (var host in _hosts) host.Dispose();
         _hosts.Clear();
         foreach (var free in _withoutBar) free.Dispose();
@@ -341,6 +344,19 @@ public sealed class BarController : IDisposable
     /// <summary>"Solid while a window is maximized" and the floating bar need the desktop watcher; it only runs for them.</summary>
     private void UpdateLookWatcher()
     {
+        if (Settings.Fill != BarFill.Glass)
+        {
+            _wallpaper?.Dispose();
+            _wallpaper = null;
+        }
+        else if (_wallpaper is null)
+        {
+            _wallpaper = new WallpaperWatcher(_dispatcher);
+            _wallpaper.Refresh += (_, _) =>
+            {
+                foreach (var host in _hosts) host.RefreshGlass();
+            };
+        }
         if (Settings.Floating || (Settings.OpaqueWhenMaximized && Settings.Fill != BarFill.Solid))
         {
             if (_looks is null)

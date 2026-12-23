@@ -64,6 +64,18 @@ public static class WindowActivator
     public static void MoveTopmost(IntPtr hwnd, int x, int y) =>
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0, NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_NOSIZE);
 
+    /// <summary>
+    /// Moves a window one pixel and back at once. Windows then draws the blur behind it again; redrawing the window or
+    /// setting the effect again does not do that.
+    /// </summary>
+    public static void RefreshBlur(IntPtr hwnd)
+    {
+        const uint flags = NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER;
+        if (!NativeMethods.IsWindowVisible(hwnd) || !NativeMethods.GetWindowRect(hwnd, out var r)) return;
+        NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, r.Left + 1, r.Top, 0, 0, flags);
+        NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, 0, 0, flags);
+    }
+
     /// <summary>True when the window already has exactly this rectangle (physical pixels).</summary>
     public static bool IsAt(IntPtr hwnd, int x, int y, int width, int height) =>
         NativeMethods.GetWindowRect(hwnd, out var r) && r.Left == x && r.Top == y && r.Width == width && r.Height == height;
