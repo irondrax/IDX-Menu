@@ -95,9 +95,13 @@
             </ItemsControl.ItemsPanel>
         </ItemsControl>
 
-        <ItemsControl ItemsSource="{Binding AllApps}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
+        <!-- Grid: the apps of each letter side by side below their letter. -->
+        <ItemsControl ItemsSource="{Binding AllAppsView}" ItemTemplate="{StaticResource AppCell}" Focusable="False"
                       b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False"
                       Visibility="{Binding AllAppsMode, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static m:AllAppsView.Grid}}">
+            <ItemsControl.GroupStyle>
+                <GroupStyle HeaderTemplate="{StaticResource LetterHeader}" />
+            </ItemsControl.GroupStyle>
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <UniformGrid Columns="{Binding GridColumns, RelativeSource={RelativeSource AncestorType=s:AllAppsList}}" VerticalAlignment="Top" />

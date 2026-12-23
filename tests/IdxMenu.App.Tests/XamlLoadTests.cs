@@ -186,7 +186,7 @@ public class XamlLoadTests
         var settings = new AppSettings { Style = style };
         using var worker = new StaWorker("test");
         var catalog = new AppCatalog(new NoApps(), null, () => settings);
-        catalog.Set(Enumerable.Range(0, 12).Select(i => new AppEntry { Id = $"app{i}", Name = $"{(char)('A' + i)}-App", LaunchTarget = "x", Folder = "Ordner" + i % 2 }).ToList(), save: false);
+        catalog.Set(Enumerable.Range(0, 12).Select(i => new AppEntry { Id = $"app{i}", Name = i == 1 ? "A2-App" : $"{(char)('A' + i)}-App", LaunchTarget = "x", Folder = "Ordner" + i % 2 }).ToList(), save: false);
         var usage = new UsageStore(null);
         usage.RecordLaunch("app3");
         var menu = new StartMenuViewModel(new AppServices
@@ -195,6 +195,7 @@ public class XamlLoadTests
             Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
         });
 
+        UserControl? shown = null;
         string Shown(Action? navigate = null)
         {
             menu.Rebuild();
@@ -206,6 +207,7 @@ public class XamlLoadTests
                 MenuStyle.Kickoff => new KickoffStyleView(),
                 _ => new ModernStyleView(),
             };
+            shown = view;
             view.DataContext = menu;
             view.Measure(new Size(800, 1600));
             view.Arrange(new Rect(0, 0, 800, 1600));
@@ -237,12 +239,19 @@ public class XamlLoadTests
         settings.General.ShowRecentFiles = false;
         Assert.DoesNotContain(recommended, Shown());
 
+        // Grid and list both have a header for each letter, only the grid has the apps of a letter side by side.
+        double Top(string text) => VisibleTexts(shown!).First(t => t.Text == text).TranslatePoint(default, shown!).Y;
         var views = new HashSet<string>();
         foreach (var mode in Enum.GetValues<AllAppsView>())
         {
             settings.Layout.AllAppsView = mode;
             var text = Shown(AllApps);
-            Assert.True(views.Add(text), $"{mode} looks like another view");
+            if (mode is AllAppsView.Grid or AllAppsView.List)
+            {
+                Assert.Superset(new HashSet<string> { "A", "C", "L" }, text.Split('|').ToHashSet());
+                Assert.Equal(mode == AllAppsView.Grid, Math.Abs(Top("A-App") - Top("A2-App")) < 1);
+            }
+            else Assert.True(views.Add(text), $"{mode} looks like another view");
             Assert.Equal(mode is AllAppsView.Grid or AllAppsView.List, text.Contains("L-App"));
             Assert.Equal(mode == AllAppsView.Folders, text.Contains("Ordner1"));
         }
@@ -321,12 +330,14 @@ public class XamlLoadTests
     }
 
     /// <summary>The texts that are not hidden.</summary>
-    private static IEnumerable<string> Texts(DependencyObject parent)
+    private static IEnumerable<string> Texts(DependencyObject parent) => VisibleTexts(parent).Select(t => t.Text);
+
+    private static IEnumerable<TextBlock> VisibleTexts(DependencyObject parent)
     {
         if (parent is UIElement { Visibility: not Visibility.Visible }) yield break;
-        if (parent is TextBlock text) yield return text.Text;
+        if (parent is TextBlock text) yield return text;
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-            foreach (var found in Texts(VisualTreeHelper.GetChild(parent, i))) yield return found;
+            foreach (var found in VisibleTexts(VisualTreeHelper.GetChild(parent, i))) yield return found;
     }
 
     /// <summary>The app resources as App.xaml has them, plus the settings styles (as the settings window adds them).</summary>

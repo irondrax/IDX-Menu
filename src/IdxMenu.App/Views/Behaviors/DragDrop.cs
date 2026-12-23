@@ -197,7 +197,7 @@ public static class DragReorder
         var current = source;
         while (current is not null && current != root)
         {
-            if (current is FrameworkElement fe && items.ItemContainerGenerator.ItemFromContainer(fe) != DependencyProperty.UnsetValue)
+            if (current is FrameworkElement fe and not GroupItem && items.ItemContainerGenerator.ItemFromContainer(fe) != DependencyProperty.UnsetValue)
                 return fe;
             current = current is Visual or System.Windows.Media.Media3D.Visual3D
                 ? VisualTreeHelper.GetParent(current)
