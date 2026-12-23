@@ -484,3 +484,8 @@ $RECYCLE.BIN/
 
 # native build output
 /build/
+
+# Calendars of the user (addresses are secrets) – never part of the repository
+*.ics
+calendars.dat
+calendar-*.dat
