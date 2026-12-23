@@ -38,6 +38,20 @@ public static class StartIconStore
         }
     }
 
+    /// <summary>Deletes the copy; the file the user chose is left alone.</summary>
+    public static void Remove(string? name, string? directory = null)
+    {
+        if (name is null || !name.StartsWith(Prefix, StringComparison.Ordinal)) return;
+        try
+        {
+            File.Delete(Path.Combine(directory ?? SettingsStore.DefaultDirectory, Path.GetFileName(name)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A small picture is left behind that nobody uses.
+        }
+    }
+
     public static BitmapSource? Load(string? name, string? directory = null) =>
         string.IsNullOrEmpty(name) ? null : Read(Path.Combine(directory ?? SettingsStore.DefaultDirectory, Path.GetFileName(name)));
 

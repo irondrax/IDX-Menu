@@ -68,7 +68,11 @@
                 </ComboBox>
             </s:SettingCard>
             <s:SettingCard Key="Set_BarStartIcon" DescriptionKey="Set_BarStartIcon_Desc" Glyph="&#xEB9F;" IsEnabled="{Binding BarShowStart}">
-                <Button Content="{loc:Tr Set_BarStartIcon_Choose}" Command="{Binding ChooseStartIconCommand}" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="{loc:Tr Set_BarStartIcon_Remove}" Command="{Binding RemoveStartPictureCommand}" Margin="0,0,8,0"
+                            Visibility="{Binding HasStartPicture, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="{loc:Tr Set_BarStartIcon_Choose}" Command="{Binding ChooseStartIconCommand}" />
+                </StackPanel>
                 <s:SettingCard.Footer>
                     <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding BarStartIcons}" SelectedItem="{Binding SelectedBarStartIcon}">
                         <ListBox.ItemTemplate>

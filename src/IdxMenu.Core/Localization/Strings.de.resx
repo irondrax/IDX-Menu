@@ -339,6 +339,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarStartIcon_Desc" xml:space="preserve"><value>Wähle ein Symbol oder nimm ein eigenes Bild.</value></data>
   <data name="Set_BarStartIcon_Files" xml:space="preserve"><value>Bilder und Symbole</value></data>
   <data name="Set_BarStartIcon_Invalid" xml:space="preserve"><value>Diese Datei lässt sich nicht als Symbol verwenden. Wähle ein Bild (PNG, ICO, JPG, BMP oder GIF) mit höchstens 20 MB.</value></data>
+  <data name="Set_BarStartIcon_Remove" xml:space="preserve"><value>Bild entfernen</value></data>
   <data name="Set_BarStartLabel" xml:space="preserve"><value>Beschriftung neben dem Start-Symbol (optional)</value></data>
   <data name="Set_BarStartPlacement" xml:space="preserve"><value>Position des Startsymbols</value></data>
   <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>Bei den Apps steht es zusammen mit ihnen in der Mitte. Die Reihenfolge änderst du durch Ziehen auf der Leiste oder mit den Pfeilen in der Liste oben.</value></data>

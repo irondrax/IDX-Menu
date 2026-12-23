@@ -179,11 +179,24 @@ public sealed partial class SettingsViewModel
             System.Windows.MessageBox.Show(Loc.Get("Set_BarStartIcon_Invalid"), Loc.Get("App_Name"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             return;
         }
+        SetStartPicture(name, BarStartIcon.Custom);
+    }
+
+    public bool HasStartPicture => B.StartIconFile is not null;
+
+    [RelayCommand]
+    private void RemoveStartPicture() => SetStartPicture(null, B.StartIcon == BarStartIcon.Custom ? BarStartIcon.Idx : B.StartIcon);
+
+    private void SetStartPicture(string? name, BarStartIcon icon)
+    {
+        var old = B.StartIconFile;
         B.StartIconFile = name;
-        B.StartIcon = BarStartIcon.Custom;
+        B.StartIcon = icon;
         _app.OnSettingsChanged(rebuildMenu: false);
+        if (old != name) Services.StartIconStore.Remove(old);
         OnPropertyChanged(nameof(BarStartIcons));
         OnPropertyChanged(nameof(SelectedBarStartIcon));
+        OnPropertyChanged(nameof(HasStartPicture));
     }
 
     // ------------------------------------------------------------------ app icons of the notification area

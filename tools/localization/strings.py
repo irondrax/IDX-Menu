@@ -309,6 +309,7 @@ S = {
 "Set_BarStartIcon": ("Start icon", "Startsymbol"),
 "Set_BarStartIcon_Desc": ("Choose an icon or use your own picture.", "Wähle ein Symbol oder nimm ein eigenes Bild."),
 "Set_BarStartIcon_Choose": ("Own picture…", "Eigenes Bild…"),
+"Set_BarStartIcon_Remove": ("Remove picture", "Bild entfernen"),
 "Set_BarStartIcon_Files": ("Pictures and icons", "Bilder und Symbole"),
 "Set_BarStartIcon_Invalid": ("This file cannot be used as an icon. Choose a picture (PNG, ICO, JPG, BMP or GIF) up to 20 MB.", "Diese Datei lässt sich nicht als Symbol verwenden. Wähle ein Bild (PNG, ICO, JPG, BMP oder GIF) mit höchstens 20 MB."),
 "BarStartIcon_Idx": ("Shimsho Shell", "Shimsho Shell"),

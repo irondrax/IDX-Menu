@@ -114,6 +114,9 @@ public sealed partial class XamlLoadTests
             Assert.Equal(256, StartIconStore.Load(name, folder)!.PixelWidth);
             File.WriteAllText(source, "not a picture");
             Assert.Null(StartIconStore.Import(source, folder));
+            StartIconStore.Remove("original.png", folder); // only its own copies
+            StartIconStore.Remove(name, folder);
+            Assert.Equal([source], Directory.GetFiles(folder));
 
             foreach (var kind in Enum.GetValues<BarStartIcon>())
             {
