@@ -1,25 +1,14 @@
 using System.Collections;
 using System.Globalization;
 using System.Net.NetworkInformation;
-using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using IdxMenu.App.Services;
-using IdxMenu.App.ViewModels;
-using IdxMenu.Core.Calendars;
 using IdxMenu.Core.Localization;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
 
 namespace IdxMenu.App.Bar;
-
-/// <summary>What the bar shows of the next appointment, or today when there is none.</summary>
-/// <param name="Day">Day of the month.</param>
-/// <param name="Text">Time, minutes until it begins, or the weekday of an all-day one.</param>
-/// <param name="Weekday">Above the time unless it is today, or the time would be taken for one of today.</param>
-/// <param name="Details">Title, time and place: only in the tooltip, where nobody else reads them by chance.</param>
-public sealed record BarAppointment(string Day, string? Weekday, string Text, string Details, Brush Color, DateTime Date);
 
 /// <summary>Clock, system status and notification area icons – shared by the tray islands of all monitors.</summary>
 public sealed partial class TrayViewModel : ObservableObject, IDisposable
@@ -44,7 +33,6 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         _volume.Changed += OnVolumeChanged;
         UpdateClock();
         UpdateStatus();
-        bar.Services.Calendar.Changed += OnCalendarChanged;
         _status.Start();
         // Plugging in a cable or losing the Wi-Fi shows right away; whether there is internet Windows finds out a bit later.
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
@@ -59,9 +47,6 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial string VolumeGlyph { get; private set; } = "";
     [ObservableProperty] public partial string? BatteryGlyph { get; private set; }
     [ObservableProperty] public partial string? BatteryText { get; private set; }
-
-    /// <summary>The next appointment; null when it is not wanted or no calendar is connected.</summary>
-    [ObservableProperty] public partial BarAppointment? Appointment { get; private set; }
 
     /// <summary>The volume glyph (Volume0..Volume2) shows fewer sound waves than the full one.</summary>
     public bool IsVolumePartial => VolumeSymbol.IsPartial(VolumeGlyph);
@@ -104,43 +89,10 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         Date = now.ToString(culture.DateTimeFormat.ShortDatePattern, culture);
         LongDate = now.ToString(culture.DateTimeFormat.LongDatePattern, culture);
         ShortDate = now.ToString(DatePatterns.WithoutYear(culture.DateTimeFormat.ShortDatePattern), culture);
-        UpdateAppointment();
         // Next tick right after the minute changes.
         _clock.Stop();
         _clock.Interval = TimeSpan.FromMilliseconds(60_000 - now.Second * 1000 - now.Millisecond + 50);
         _clock.Start();
-    }
-
-    private void OnCalendarChanged(object? sender, EventArgs e) => UpdateAppointment();
-
-    /// <summary>Every minute, and when a calendar or the setting changed.</summary>
-    internal void UpdateAppointment()
-    {
-        var calendar = _bar.Services.Calendar;
-        var now = DateTime.Now;
-        Appointment = !_bar.Settings.ShowNextAppointment || !calendar.IsConnected ? null
-            : NextAppointment.Find(calendar.Between(now.AddMinutes(-15), now.AddDays(NextAppointment.Days)), now) is { } next ? Describe(next, now)
-            : Today(now);
-    }
-
-    /// <summary>Nothing is coming up: a gray sheet of today.</summary>
-    public static BarAppointment Today(DateTime now) => new(now.Day.ToString(CultureInfo.CurrentCulture), null, now.ToString("ddd", CultureInfo.CurrentCulture),
-        Loc.Format("Cal_NoneSoon", NextAppointment.Days), CalendarViewModel.BrushOf(null), now.Date);
-
-    public static BarAppointment Describe(Appointment a, DateTime now)
-    {
-        var culture = CultureInfo.CurrentCulture;
-        var date = a.Start < now.Date ? now.Date : a.Start.Date; // an all-day one that began earlier
-        var weekday = date.ToString("ddd", culture);
-        var text = NextAppointment.MinutesUntil(a, now) switch
-        {
-            0 => Loc.Get("Cal_Now"),
-            { } minutes => Loc.Format("Cal_InMinutes", minutes),
-            _ when date == now.Date => a.IsAllDay ? Loc.Get("Cal_Today") : a.Start.ToString("t", culture),
-            _ => a.IsAllDay ? weekday : a.Start.ToString("t", culture),
-        };
-        var lines = new[] { CalendarService.TitleOf(a).ReplaceLineEndings(" "), CalendarService.When(a.IsAllDay ? a with { Start = date } : a, now), a.Location?.ReplaceLineEndings(", ") };
-        return new BarAppointment(date.Day.ToString(culture), date == now.Date || a.IsAllDay ? null : weekday, text, string.Join("\n", lines.Where(l => !string.IsNullOrEmpty(l))), CalendarViewModel.BrushOf(a.Color), date);
     }
 
     private void UpdateStatus()
@@ -200,7 +152,6 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     {
         _disposed = true;
         NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
-        _bar.Services.Calendar.Changed -= OnCalendarChanged;
         _volume.Changed -= OnVolumeChanged;
         _volume.Dispose();
         _clock.Stop();

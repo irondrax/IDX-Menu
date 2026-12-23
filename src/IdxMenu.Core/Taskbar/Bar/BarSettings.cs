@@ -194,9 +194,6 @@ public sealed class BarSettings
     /// <summary>Minutes before an appointment at which to remind; -1 = never.</summary>
     public int ReminderMinutes { get; set; } = 10;
 
-    /// <summary>The next appointment stands at the beginning of the bar, as soon as a calendar is connected.</summary>
-    public bool ShowNextAppointment { get; set; } = true;
-
     public CalendarMark CalendarMark { get; set; } = CalendarMark.Dots;
 
     /// <summary>Diameter of the dots (DIP); lines are half as thick.</summary>

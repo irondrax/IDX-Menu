@@ -13,9 +13,6 @@
             <s:SettingCard Key="Set_BarCalendar" DescriptionKey="Set_BarCalendar_Desc" Glyph="&#xE787;">
                 <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOwnCalendar}" />
             </s:SettingCard>
-            <s:SettingCard Key="Cal_ShowNext" DescriptionKey="Cal_ShowNext_Desc" Glyph="&#xE8BF;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowNextAppointment}" />
-            </s:SettingCard>
             <s:SettingCard Key="Cal_Remind" Glyph="&#xEA8F;">
                 <ComboBox Width="220" ItemsSource="{Binding ReminderChoices}" SelectedItem="{Binding Reminder}"
                           AutomationProperties.Name="{loc:Tr Cal_Remind}">

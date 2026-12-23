@@ -53,8 +53,6 @@ public sealed partial class SettingsViewModel
 
     public bool BarOwnCalendar { get => B.OwnCalendar; set => Set(value, s => s.Taskbar.Bar.OwnCalendar, (s, v) => s.Taskbar.Bar.OwnCalendar = v, rebuild: false); }
 
-    public bool ShowNextAppointment { get => B.ShowNextAppointment; set => Set(value, s => s.Taskbar.Bar.ShowNextAppointment, (s, v) => s.Taskbar.Bar.ShowNextAppointment = v, rebuild: false); }
-
     public IReadOnlyList<ReminderChoice> ReminderChoices { get; } = ReminderPlan.Choices.Select(m => new ReminderChoice(m)).ToList();
 
     public ReminderChoice Reminder

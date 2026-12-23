@@ -21,11 +21,7 @@ namespace IdxMenu.App.Bar;
 /// <param name="Start">The Start button or, when it stands among the centered apps or at the beginning, the whole bar.</param>
 /// <param name="CenterOnStart">Center the menu at <paramref name="Start"/> (the button stands between the apps).</param>
 /// <param name="BarIsSolid">The bar is solid at the moment because a window is maximized.</param>
-public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor, bool CenterOnStart, bool BarIsSolid)
-{
-    /// <summary>A window beside the bar opens at its beginning instead of at the symbols at its end.</summary>
-    public bool AtBeginning { get; init; }
-}
+public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor, bool CenterOnStart, bool BarIsSolid);
 
 /// <summary>
 /// The IDX bar: replaces the Windows taskbar with own island windows on every monitor (see <see cref="BarHost"/>).
@@ -48,8 +44,6 @@ public sealed class BarController : IDisposable
     private bool _settingsInUse;
     private BarPopupWindow? _quickSettings, _calendar;
     private QuickSettingsViewModel? _quickSettingsModel;
-    private CalendarViewModel? _calendarModel;
-    private bool _calendarAtBeginning;
 
     private readonly bool _isRestart;
     private bool _restartRequested;
@@ -129,7 +123,6 @@ public sealed class BarController : IDisposable
             Shell?.SetTrayPins(Settings.TrayPins);
             if (Signature() != _signature) RequestRebuild();
             else UpdateEntries();
-            Tray?.UpdateAppointment();
         }
     }
 
@@ -143,7 +136,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
         nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
         nameof(BarSettings.OwnCalendar), nameof(BarSettings.ReminderMinutes),
-        nameof(BarSettings.ShowNextAppointment), nameof(BarSettings.CalendarMark), nameof(BarSettings.CalendarMarkSize),
+        nameof(BarSettings.CalendarMark), nameof(BarSettings.CalendarMarkSize),
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
     ];
@@ -294,7 +287,6 @@ public sealed class BarController : IDisposable
         _calendar?.Close();
         _quickSettings = _calendar = null;
         _quickSettingsModel = null;
-        _calendarModel = null;
     }
 
     /// <summary>
@@ -523,7 +515,7 @@ public sealed class BarController : IDisposable
     internal void OnClicked(string? button)
     {
         if (button != TrayIslandView.StatusButtonName) _quickSettings?.Leave();
-        if (button is not (TrayIslandView.ClockButtonName or AppointmentView.ButtonName)) _calendar?.Leave();
+        if (button != TrayIslandView.ClockButtonName) _calendar?.Leave();
         Clicked?.Invoke(this, EventArgs.Empty);
     }
 
@@ -551,36 +543,15 @@ public sealed class BarController : IDisposable
             BarShell.ShowNotifications();
             return;
         }
-        ToggleOwnCalendar(null);
-    }
-
-    /// <summary>A click on the next appointment: its day opens, right beside it.</summary>
-    internal void AppointmentClicked()
-    {
-        if (Tray?.Appointment is { } next) ToggleOwnCalendar(next.Date);
-    }
-
-    /// <param name="day">Open at the beginning of the bar with this day; null = today, at the clock.</param>
-    private void ToggleOwnCalendar(DateTime? day)
-    {
         if (_calendar is null)
         {
-            _calendarModel = new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings,
-                () => App.Current.ShowSettings(Core.Settings.SettingsPage.Calendar));
-            _calendar = Popup("IDX calendar", new CalendarView(), _calendarModel, (vm, open) =>
-            {
-                vm.IsCalendarOpen = open && !_calendarAtBeginning;
-                vm.IsAppointmentOpen = open && _calendarAtBeginning;
-            });
+            _calendar = Popup("IDX calendar", new CalendarView(),
+                new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings,
+                    () => App.Current.ShowSettings(Core.Settings.SettingsPage.Calendar)),
+                (vm, open) => vm.IsCalendarOpen = open);
             _calendar.Width = CalendarView.WindowWidth;
         }
-        if (!_calendar.IsOpen || _calendarAtBeginning != (day is not null))
-        {
-            _calendar.Hide(); // still on its way out, or open at the other end of the bar: it opens anew
-            _calendarAtBeginning = day is not null;
-            _calendarModel!.StartAt(day, _calendarAtBeginning);
-        }
-        Toggle(_calendar, _calendarAtBeginning);
+        Toggle(_calendar);
     }
 
     private BarPopupWindow Popup(string title, FrameworkElement view, IBarPopupContent content, Action<BarViewModel, bool> mark)
@@ -595,7 +566,7 @@ public sealed class BarController : IDisposable
 
     private BarHost? _popupHost;
 
-    private void Toggle(BarPopupWindow window, bool atBeginning = false)
+    private void Toggle(BarPopupWindow window)
     {
         if (window.IsOpen)
         {
@@ -606,7 +577,7 @@ public sealed class BarController : IDisposable
         var (x, y) = WindowActivator.CursorPosition();
         if ((_hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault()) is not { } host) return;
         _popupHost = host;
-        window.Open(new MenuAnchor(Settings.Edge, host.BarBounds, host.Monitor.Bounds, false, IsSolid(host.Monitor)) { AtBeginning = atBeginning });
+        window.Open(new MenuAnchor(Settings.Edge, host.BarBounds, host.Monitor.Bounds, false, IsSolid(host.Monitor)));
     }
 
     /// <summary>Opens the own quick settings to arrange their buttons.</summary>

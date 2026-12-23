@@ -99,7 +99,7 @@ public partial class BarPopupWindow : Window
         _slide.In(EdgeSlide.EdgeOf(anchor.Edge));
     }
 
-    /// <summary>Beside the bar, at the end where the symbols are, or at its beginning.</summary>
+    /// <summary>Beside the bar, at the end where the symbols are.</summary>
     private void Place()
     {
         if (WindowActivator.BoundsOf(_hwnd) is not { } own) return;
@@ -113,13 +113,7 @@ public partial class BarPopupWindow : Window
             BarEdge.Top => (bar.Right - own.Width, bar.Bottom + gap),
             _ => (bar.Right - own.Width, bar.Top - gap - own.Height),
         };
-        var vertical = _anchor.Edge is BarEdge.Left or BarEdge.Right;
-        if (_anchor.AtBeginning)
-        {
-            if (vertical) y = Math.Max(bar.Top, monitor.Top + gap);
-            else x = Math.Max(bar.Left, monitor.Left + gap);
-        }
-        if (vertical) y = Math.Min(y, monitor.Bottom - gap - own.Height);
+        if (_anchor.Edge is BarEdge.Left or BarEdge.Right) y = Math.Min(y, monitor.Bottom - gap - own.Height);
         else x = Math.Min(x, monitor.Right - gap - own.Width);
         WindowActivator.MoveTopmost(_hwnd, Math.Max(monitor.Left, x), Math.Max(monitor.Top, y));
     }

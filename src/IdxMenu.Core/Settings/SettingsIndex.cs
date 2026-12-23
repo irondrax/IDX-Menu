@@ -79,7 +79,6 @@ public static class SettingsIndex
         new(SettingsPage.BarTray, "Set_BarTraySpacing", "abstand symbole distance spacing icons gap lücke eng weit"),
         new(SettingsPage.BarTray, "Set_BarQuickSettings", "schnelleinstellungen quick settings gnome wlan bluetooth helligkeit lautstärke volume brightness schaltflächen buttons anordnen"),
         new(SettingsPage.Calendar, "Set_BarCalendar", "kalender calendar benachrichtigungen notifications uhr clock"),
-        new(SettingsPage.Calendar, "Cal_ShowNext", "termin appointment nächster next leiste bar anzeigen show"),
         new(SettingsPage.Calendar, "Cal_Remind", "erinnerung reminder termine appointments benachrichtigung"),
         new(SettingsPage.Calendar, "Cal_Connected", "google kalender calendar farbe color entfernen remove"),
         new(SettingsPage.Calendar, "Cal_Add", "google kalender calendar ical adresse address verbinden connect"),

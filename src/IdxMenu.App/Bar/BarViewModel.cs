@@ -29,9 +29,7 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
     [ObservableProperty] public partial bool IsStartOpen { get; set; }
     /// <summary>The own quick settings are open on this monitor.</summary>
     [ObservableProperty] public partial bool IsQuickSettingsOpen { get; set; }
-    /// <summary>The own calendar was opened with the clock, or with the appointment at the beginning of the bar.</summary>
     [ObservableProperty] public partial bool IsCalendarOpen { get; set; }
-    [ObservableProperty] public partial bool IsAppointmentOpen { get; set; }
     /// <summary>Tooltips open towards the middle of the screen, so they never cover the bar.</summary>
     public PlacementMode ToolTipSide => Settings.Edge switch
     {
