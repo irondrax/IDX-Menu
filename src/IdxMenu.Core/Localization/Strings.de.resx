@@ -14,7 +14,7 @@
   <data name="AllAppsView_Folders" xml:space="preserve"><value>Ordner</value></data>
   <data name="AllAppsView_Grid" xml:space="preserve"><value>Raster</value></data>
   <data name="AllAppsView_List" xml:space="preserve"><value>Liste</value></data>
-  <data name="App_Name" xml:space="preserve"><value>IDX-Menu</value></data>
+  <data name="App_Name" xml:space="preserve"><value>Shimsho Shell</value></data>
   <data name="Backdrop_Acrylic" xml:space="preserve"><value>Acryl</value></data>
   <data name="Backdrop_Acrylic_Desc" xml:space="preserve"><value>Milchig und getönt, wie Windows 11.</value></data>
   <data name="Backdrop_Blur" xml:space="preserve"><value>Weichzeichner</value></data>
@@ -48,7 +48,7 @@
   <data name="BarMark_ShortLine" xml:space="preserve"><value>Kurzer Strich</value></data>
   <data name="BarStartIcon_Custom" xml:space="preserve"><value>Eigenes Bild</value></data>
   <data name="BarStartIcon_Dots" xml:space="preserve"><value>Punkte</value></data>
-  <data name="BarStartIcon_Idx" xml:space="preserve"><value>IDX-Menu</value></data>
+  <data name="BarStartIcon_Idx" xml:space="preserve"><value>Shimsho Shell</value></data>
   <data name="BarStartIcon_Windows" xml:space="preserve"><value>Windows</value></data>
   <data name="BarStartIcon_WindowsPlain" xml:space="preserve"><value>Windows, einfarbig</value></data>
   <data name="BarStartPlacement_Beginning" xml:space="preserve"><value>Am Anfang der Leiste</value></data>
@@ -60,7 +60,7 @@
   <data name="Bar_CloseAll" xml:space="preserve"><value>Alle Fenster schließen</value></data>
   <data name="Bar_CloseWindow" xml:space="preserve"><value>Fenster schließen</value></data>
   <data name="Bar_DeleteGroup" xml:space="preserve"><value>Gruppe auflösen</value></data>
-  <data name="Bar_Failed" xml:space="preserve"><value>Die IDX-Leiste konnte nicht gestartet werden ({0}). Stattdessen wird die Windows-Taskleiste verwendet.
+  <data name="Bar_Failed" xml:space="preserve"><value>Die Shimsho-Leiste konnte nicht gestartet werden ({0}). Stattdessen wird die Windows-Taskleiste verwendet.
 
 Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_GroupColor" xml:space="preserve"><value>Gruppenfarbe</value></data>
@@ -123,7 +123,7 @@ Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Ctx_Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="Ctx_DissolveFolder" xml:space="preserve"><value>Ordner auflösen</value></data>
   <data name="Ctx_Hide" xml:space="preserve"><value>Aus Liste ausblenden</value></data>
-  <data name="Ctx_MenuSettings" xml:space="preserve"><value>IDX-Menu-Einstellungen</value></data>
+  <data name="Ctx_MenuSettings" xml:space="preserve"><value>Shimsho-Shell-Einstellungen</value></data>
   <data name="Ctx_MoveToFolder" xml:space="preserve"><value>In Ordner verschieben</value></data>
   <data name="Ctx_NewFolder" xml:space="preserve"><value>Neuer Ordner</value></data>
   <data name="Ctx_Open" xml:space="preserve"><value>Öffnen</value></data>
@@ -143,12 +143,12 @@ Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Effect_Clear" xml:space="preserve"><value>Durchsichtig</value></data>
   <data name="Effect_Default" xml:space="preserve"><value>Windows-Standard</value></data>
   <data name="Effect_Opaque" xml:space="preserve"><value>Deckend</value></data>
-  <data name="Error_Hooks" xml:space="preserve"><value>Die Windows-Taste konnte nicht abgefangen werden. IDX-Menu kann weiterhin über das Infobereich-Symbol geöffnet werden.</value></data>
+  <data name="Error_Hooks" xml:space="preserve"><value>Die Windows-Taste konnte nicht abgefangen werden. Shimsho Shell kann weiterhin über das Infobereich-Symbol geöffnet werden.</value></data>
   <data name="Error_Launch" xml:space="preserve"><value>„{0}“ konnte nicht gestartet werden.</value></data>
   <data name="Error_Settings" xml:space="preserve"><value>Die Einstellungen konnten nicht geöffnet werden: {0}
 
 Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
-  <data name="Info_AlreadyRunning" xml:space="preserve"><value>IDX-Menu läuft bereits.</value></data>
+  <data name="Info_AlreadyRunning" xml:space="preserve"><value>Shimsho Shell läuft bereits.</value></data>
   <data name="Lang_auto" xml:space="preserve"><value>Systemstandard</value></data>
   <data name="Lang_de" xml:space="preserve"><value>Deutsch</value></data>
   <data name="Lang_en" xml:space="preserve"><value>English</value></data>
@@ -186,11 +186,11 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Nav_StartMenu" xml:space="preserve"><value>Startmenü</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menüstil</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskleiste</value></data>
-  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe des Startmenüs. Es steht zur Kontrolle neben diesem Fenster. Die IDX-Leiste hat ihr eigenes Aussehen im Abschnitt „Taskleiste“.</value></data>
+  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe des Startmenüs. Es steht zur Kontrolle neben diesem Fenster. Die Shimsho-Leiste hat ihr eigenes Aussehen im Abschnitt „Taskleiste“.</value></data>
   <data name="Page_General_Desc" xml:space="preserve"><value>Sprache, Autostart, Öffnen des Menüs, Sicherung und Updates.</value></data>
   <data name="Page_Search_Desc" xml:space="preserve"><value>Was das Suchfeld in Start findet.</value></data>
   <data name="Page_StartMenu_Desc" xml:space="preserve"><value>Wählen Sie, wie Start aussieht und was es zeigt.</value></data>
-  <data name="Page_Taskbar_Desc" xml:space="preserve"><value>Die Windows-Taskleiste behalten oder durch die IDX-Leiste ersetzen.</value></data>
+  <data name="Page_Taskbar_Desc" xml:space="preserve"><value>Die Windows-Taskleiste behalten oder durch die Shimsho-Leiste ersetzen.</value></data>
   <data name="Placement_Center" xml:space="preserve"><value>Mitte</value></data>
   <data name="Placement_FollowTaskbar" xml:space="preserve"><value>Wie Taskleisten-Ausrichtung</value></data>
   <data name="Placement_Left" xml:space="preserve"><value>Links</value></data>
@@ -279,8 +279,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Backup" xml:space="preserve"><value>Einstellungen speichern und laden</value></data>
   <data name="Set_Backup_Confirm" xml:space="preserve"><value>Alle jetzigen Einstellungen ersetzen, auch die angehefteten Apps? Der jetzige Stand wird aufgehoben, Sie können also zurück.</value></data>
   <data name="Set_Backup_Desc" xml:space="preserve"><value>Alles in einer Datei: Stil, Farben, Taskleiste, Schnelleinstellungen und angeheftete Apps.</value></data>
-  <data name="Set_Backup_Files" xml:space="preserve"><value>IDX-Menu-Einstellungen</value></data>
-  <data name="Set_Backup_Invalid" xml:space="preserve"><value>Diese Datei enthält keine Einstellungen von IDX-Menu. Es wurde nichts geändert.</value></data>
+  <data name="Set_Backup_Files" xml:space="preserve"><value>Shimsho-Shell-Einstellungen</value></data>
+  <data name="Set_Backup_Invalid" xml:space="preserve"><value>Diese Datei enthält keine Einstellungen von Shimsho Shell. Es wurde nichts geändert.</value></data>
   <data name="Set_Backup_Load" xml:space="preserve"><value>Laden…</value></data>
   <data name="Set_Backup_Loaded" xml:space="preserve"><value>Geladen: {0}</value></data>
   <data name="Set_Backup_Save" xml:space="preserve"><value>Speichern…</value></data>
@@ -294,11 +294,11 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Automatisch ausblenden</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>Die Leiste erscheint, wenn die Maus den Bildschirmrand berührt.</value></data>
   <data name="Set_BarColor" xml:space="preserve"><value>Farbe</value></data>
-  <data name="Set_BarCredits" xml:space="preserve"><value>Die IDX-Leiste nutzt ManagedShell (Apache-Lizenz 2.0) für Fensterliste und Infobereich.</value></data>
+  <data name="Set_BarCredits" xml:space="preserve"><value>Die Shimsho-Leiste nutzt ManagedShell (Apache-Lizenz 2.0) für Fensterliste und Infobereich.</value></data>
   <data name="Set_BarEdge" xml:space="preserve"><value>Position auf dem Bildschirm</value></data>
-  <data name="Set_BarEdge_Desc" xml:space="preserve"><value>Unten, oben, links oder rechts. Beim ersten Start übernimmt die IDX-Leiste die Seite der Windows-Taskleiste.</value></data>
-  <data name="Set_BarExplorerGap" xml:space="preserve"><value>Die versteckte Windows-Taskleiste hält mehr Platz frei, als die IDX-Leiste braucht – maximierte Fenster enden {0} px vor der Leiste. Windows gibt den Platz nur frei, wenn „Taskleiste automatisch ausblenden“ eingeschaltet ist; danach richtet er sich genau nach der IDX-Leiste.</value></data>
-  <data name="Set_BarExplorerSpace" xml:space="preserve"><value>Die versteckte Windows-Taskleiste (Seite: {0}) hält ihren Platz weiter frei, maximierte Fenster lassen dort einen Streifen. Schalte in den Windows-Einstellungen „Taskleiste automatisch ausblenden“ ein oder setze die IDX-Leiste auf dieselbe Seite.</value></data>
+  <data name="Set_BarEdge_Desc" xml:space="preserve"><value>Unten, oben, links oder rechts. Beim ersten Start übernimmt die Shimsho-Leiste die Seite der Windows-Taskleiste.</value></data>
+  <data name="Set_BarExplorerGap" xml:space="preserve"><value>Die versteckte Windows-Taskleiste hält mehr Platz frei, als die Shimsho-Leiste braucht – maximierte Fenster enden {0} px vor der Leiste. Windows gibt den Platz nur frei, wenn „Taskleiste automatisch ausblenden“ eingeschaltet ist; danach richtet er sich genau nach der Shimsho-Leiste.</value></data>
+  <data name="Set_BarExplorerSpace" xml:space="preserve"><value>Die versteckte Windows-Taskleiste (Seite: {0}) hält ihren Platz weiter frei, maximierte Fenster lassen dort einen Streifen. Schalte in den Windows-Einstellungen „Taskleiste automatisch ausblenden“ ein oder setze die Shimsho-Leiste auf dieselbe Seite.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows-Taskleisteneinstellungen</value></data>
   <data name="Set_BarFloating" xml:space="preserve"><value>Schwebende Leiste</value></data>
   <data name="Set_BarFloating_Desc" xml:space="preserve"><value>Lässt rundum einen Abstand. Ist ein Fenster maximiert oder reicht es bis an die Leiste, legt sie sich wieder an den Rand. Klicks in der Lücke treffen trotzdem die Symbole.</value></data>
@@ -323,7 +323,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>Die Leiste zeigt dann die gewählte Farbe ohne Transparenz. Solange du dieses Fenster benutzt, zeigt sie immer das gewählte Aussehen.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live-Vorschau beim Darüberfahren</value></data>
   <data name="Set_BarQuickSettings" xml:space="preserve"><value>Eigene Schnelleinstellungen</value></data>
-  <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>Ein Klick auf Netzwerk, Ton oder Akku öffnet die Schnelleinstellungen von IDX-Menu (im Stil von GNOME) statt der von Windows.</value></data>
+  <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>Ein Klick auf Netzwerk, Ton oder Akku öffnet die Schnelleinstellungen von Shimsho Shell (im Stil von GNOME) statt der von Windows.</value></data>
   <data name="Set_BarQuickSettings_Edit" xml:space="preserve"><value>Schaltflächen anpassen</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Fenster überdecken die Leiste nicht</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Uhr anzeigen</value></data>
@@ -370,7 +370,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_MenuGap" xml:space="preserve"><value>Abstand zur Taskleiste</value></data>
   <data name="Set_MenuHeight" xml:space="preserve"><value>Menühöhe</value></data>
   <data name="Set_MenuMatchBar" xml:space="preserve"><value>Gleiches Design wie die Taskleiste</value></data>
-  <data name="Set_MenuMatchBar_Desc" xml:space="preserve"><value>Material, Farbe und Deckkraft kommen von der IDX-Leiste und folgen jeder Änderung dort. Die Einstellungen dafür hier darunter haben dann keine Wirkung.</value></data>
+  <data name="Set_MenuMatchBar_Desc" xml:space="preserve"><value>Material, Farbe und Deckkraft kommen von der Shimsho-Leiste und folgen jeder Änderung dort. Die Einstellungen dafür hier darunter haben dann keine Wirkung.</value></data>
   <data name="Set_MenuScale" xml:space="preserve"><value>Menügröße</value></data>
   <data name="Set_MenuStyle" xml:space="preserve"><value>Menüstil</value></data>
   <data name="Set_MenuStyle_Desc" xml:space="preserve"><value>Wie das Startmenü aufgebaut ist.</value></data>
@@ -391,9 +391,9 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_QuickLinks" xml:space="preserve"><value>Orte und Systemlinks</value></data>
   <data name="Set_QuickToggles" xml:space="preserve"><value>Schnelleinstellungen</value></data>
   <data name="Set_RecentCount" xml:space="preserve"><value>Anzahl zuletzt verwendeter Dateien</value></data>
-  <data name="Set_ReplaceCtrlEsc" xml:space="preserve"><value>IDX-Menu auch mit Strg+Esc öffnen</value></data>
-  <data name="Set_ReplaceStartButton" xml:space="preserve"><value>IDX-Menu mit der Start-Schaltfläche öffnen</value></data>
-  <data name="Set_ReplaceWinKey" xml:space="preserve"><value>IDX-Menu mit der Windows-Taste öffnen</value></data>
+  <data name="Set_ReplaceCtrlEsc" xml:space="preserve"><value>Shimsho Shell auch mit Strg+Esc öffnen</value></data>
+  <data name="Set_ReplaceStartButton" xml:space="preserve"><value>Shimsho Shell mit der Start-Schaltfläche öffnen</value></data>
+  <data name="Set_ReplaceWinKey" xml:space="preserve"><value>Shimsho Shell mit der Windows-Taste öffnen</value></data>
   <data name="Set_ResetPage" xml:space="preserve"><value>Standard wiederherstellen</value></data>
   <data name="Set_ResetPage_Confirm" xml:space="preserve"><value>Die Standardeinstellungen dieser Seite wiederherstellen?</value></data>
   <data name="Set_SearchApps" xml:space="preserve"><value>Apps</value></data>
@@ -420,13 +420,13 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_TaskbarHideBorder" xml:space="preserve"><value>Linie am oberen Rand der Taskleiste ausblenden</value></data>
   <data name="Set_TaskbarIntro" xml:space="preserve"><value>Die Windows-Taskleiste durchsichtig, weichgezeichnet, aus Acryl oder deckend machen – je nachdem, was auf dem Bildschirm zu sehen ist.</value></data>
   <data name="Set_TaskbarMode" xml:space="preserve"><value>Taskleiste</value></data>
-  <data name="Set_TaskbarMode_Desc" xml:space="preserve"><value>Die Windows-Taskleiste behalten (mit Effekten) oder durch die IDX-Leiste ersetzen.</value></data>
+  <data name="Set_TaskbarMode_Desc" xml:space="preserve"><value>Die Windows-Taskleiste behalten (mit Effekten) oder durch die Shimsho-Leiste ersetzen.</value></data>
   <data name="Set_TaskbarPerMonitor" xml:space="preserve"><value>Je Monitor entscheiden (ein maximiertes Fenster ändert nur die Taskleiste auf seinem Monitor)</value></data>
   <data name="Set_TaskbarStates" xml:space="preserve"><value>Aussehen je Situation</value></data>
   <data name="Set_TaskbarStates_Desc" xml:space="preserve"><value>Weiter unten stehende Situationen haben Vorrang. Nicht angehakte Situationen werden übersprungen.</value></data>
   <data name="Set_TaskbarUnsupported" xml:space="preserve"><value>Die Anpassung der Taskleiste setzt Windows 11 voraus.</value></data>
   <data name="Set_TaskbarUseHelper" xml:space="preserve"><value>Windows-Taskleistenhintergrund ausblenden (Explorer-Erweiterung)</value></data>
-  <data name="Set_TaskbarUseHelper_Desc" xml:space="preserve"><value>Seit Windows 11 22H2 malt die Taskleiste ihren eigenen Hintergrund über jeden Effekt. IDX-Menu lädt dann eine kleine Erweiterung in den Explorer (dieselbe Technik wie TranslucentTB), die diesen Hintergrund durchsichtig macht. Beim Beenden von IDX-Menu wird das automatisch rückgängig gemacht.</value></data>
+  <data name="Set_TaskbarUseHelper_Desc" xml:space="preserve"><value>Seit Windows 11 22H2 malt die Taskleiste ihren eigenen Hintergrund über jeden Effekt. Shimsho Shell lädt dann eine kleine Erweiterung in den Explorer (dieselbe Technik wie TranslucentTB), die diesen Hintergrund durchsichtig macht. Beim Beenden von Shimsho Shell wird das automatisch rückgängig gemacht.</value></data>
   <data name="Set_Theme" xml:space="preserve"><value>Design</value></data>
   <data name="Set_ThemeQuick" xml:space="preserve"><value>Hell oder dunkel</value></data>
   <data name="Set_TintColor" xml:space="preserve"><value>Tönungsfarbe (leer = automatisch)</value></data>
@@ -437,7 +437,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_WebSearchUrl" xml:space="preserve"><value>Suchmaschinen-URL ({0} = Suchbegriff)</value></data>
   <data name="Set_Welcome" xml:space="preserve"><value>Start und Taskleiste nach Ihrem Geschmack</value></data>
   <data name="Set_Welcome_Desc" xml:space="preserve"><value>Wählen Sie unten ein Aussehen – jedes Detail lässt sich später ändern.</value></data>
-  <data name="Settings_Title" xml:space="preserve"><value>IDX-Menu Einstellungen</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Einstellungen von Shimsho Shell</value></data>
   <data name="Style_Kickoff" xml:space="preserve"><value>Kickoff (KDE)</value></data>
   <data name="Style_Kickoff_Desc" xml:space="preserve"><value>Von KDE Plasma inspiriert: Kategorienleiste, Favoriten, Orte und Verlauf.</value></data>
   <data name="Style_Modern" xml:space="preserve"><value>Modern</value></data>
@@ -453,7 +453,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="TaskbarHelper_Loading" xml:space="preserve"><value>wird geladen …</value></data>
   <data name="TaskbarHelper_Missing" xml:space="preserve"><value>IdxMenu.TaskbarTap.dll fehlt neben IDX-Menu.exe</value></data>
   <data name="TaskbarHelper_Off" xml:space="preserve"><value>nicht aktiv</value></data>
-  <data name="TaskbarMode_IdxBar" xml:space="preserve"><value>IDX-Leiste</value></data>
+  <data name="TaskbarMode_IdxBar" xml:space="preserve"><value>Shimsho-Leiste</value></data>
   <data name="TaskbarMode_IdxBar_Desc" xml:space="preserve"><value>Eigene Leiste mit eigener Farbe, benannten Gruppen und Live-Vorschau.</value></data>
   <data name="TaskbarMode_Windows" xml:space="preserve"><value>Windows-Taskleiste</value></data>
   <data name="TaskbarMode_Windows_Desc" xml:space="preserve"><value>Behält die Windows-Taskleiste und ändert nur ihren Hintergrund.</value></data>
@@ -468,13 +468,13 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Systemeinstellung verwenden</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Beenden</value></data>
   <data name="Tray_InstallUpdate" xml:space="preserve"><value>Update auf Version {0} installieren</value></data>
-  <data name="Tray_OpenMenu" xml:space="preserve"><value>IDX-Menu öffnen</value></data>
+  <data name="Tray_OpenMenu" xml:space="preserve"><value>Shimsho Shell öffnen</value></data>
   <data name="Tray_OpenWindowsStart" xml:space="preserve"><value>Windows-Startmenü öffnen</value></data>
   <data name="Tray_Pause" xml:space="preserve"><value>Pausieren (Windows-Start verwenden)</value></data>
   <data name="Tray_Reload" xml:space="preserve"><value>App-Liste neu laden</value></data>
   <data name="Tray_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
-  <data name="Tray_Tooltip" xml:space="preserve"><value>IDX-Menu</value></data>
-  <data name="Update_Available" xml:space="preserve"><value>Version {0} ist verfügbar. Die Installation dauert wenige Sekunden, danach startet IDX-Menu neu.</value></data>
+  <data name="Tray_Tooltip" xml:space="preserve"><value>Shimsho Shell</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Version {0} ist verfügbar. Die Installation dauert wenige Sekunden, danach startet Shimsho Shell neu.</value></data>
   <data name="Update_Banner" xml:space="preserve"><value>Neue Version {0} verfügbar</value></data>
   <data name="Update_CheckFailed" xml:space="preserve"><value>Die Suche nach Updates ist fehlgeschlagen: {0}</value></data>
   <data name="Update_CheckNow" xml:space="preserve"><value>Nach Updates suchen</value></data>
@@ -482,11 +482,11 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Update_Downloading" xml:space="preserve"><value>Wird heruntergeladen … {0:P0}</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>Das Update ist fehlgeschlagen: {0}. Die bisherige Version bleibt erhalten.</value></data>
   <data name="Update_Install" xml:space="preserve"><value>Version {0} installieren</value></data>
-  <data name="Update_Installing" xml:space="preserve"><value>Wird installiert – IDX-Menu startet gleich neu.</value></data>
-  <data name="Update_NoAccess" xml:space="preserve"><value>IDX-Menu darf den Ordner {0} nicht ändern. Bitte das neue ZIP von Hand entpacken oder IDX-Menu in einen eigenen Ordner legen (z. B. unter %LocalAppData%\Programs).</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Wird installiert – Shimsho Shell startet gleich neu.</value></data>
+  <data name="Update_NoAccess" xml:space="preserve"><value>Shimsho Shell darf den Ordner {0} nicht ändern. Bitte das neue ZIP von Hand entpacken oder Shimsho Shell in einen eigenen Ordner legen (z. B. unter %LocalAppData%\Programs).</value></data>
   <data name="Update_StatusIdle" xml:space="preserve"><value>Installiert: Version {0}</value></data>
   <data name="Update_Title" xml:space="preserve"><value>Updates</value></data>
-  <data name="Update_UpToDate" xml:space="preserve"><value>IDX-Menu ist aktuell (Version {0}).</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Shimsho Shell ist aktuell (Version {0}).</value></data>
   <data name="Update_WhatsNew" xml:space="preserve"><value>Was ist neu?</value></data>
   <data name="Cal_Add" xml:space="preserve"><value>Google-Kalender verbinden</value></data>
   <data name="Cal_AddSteps" xml:space="preserve"><value>In Google Kalender am Computer: Einstellungen → links deinen Kalender wählen → „Kalender integrieren“ → „Privatadresse im iCal-Format“ kopieren und hier einfügen. Für jeden Kalender wiederholen.</value></data>
@@ -503,7 +503,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Cal_Disconnect" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Cal_Failed" xml:space="preserve"><value>Kalender konnte nicht aktualisiert werden.</value></data>
   <data name="Cal_From" xml:space="preserve"><value>Von</value></data>
-  <data name="Cal_Locked" xml:space="preserve"><value>Windows erlaubt IDX-Menu nicht, die Benachrichtigungen zu lesen.</value></data>
+  <data name="Cal_Locked" xml:space="preserve"><value>Windows erlaubt Shimsho Shell nicht, die Benachrichtigungen zu lesen.</value></data>
   <data name="Cal_New" xml:space="preserve"><value>Neuer Termin</value></data>
   <data name="Cal_Next" xml:space="preserve"><value>Nächster Monat</value></data>
   <data name="Cal_NoAppointments" xml:space="preserve"><value>Keine Termine</value></data>
@@ -535,7 +535,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Cal_Until" xml:space="preserve"><value>bis {0}</value></data>
   <data name="Cal_Windows" xml:space="preserve"><value>Benachrichtigungen von Windows, mit Fokus-Timer</value></data>
   <data name="Set_BarCalendar" xml:space="preserve"><value>Eigene Benachrichtigungen und Kalender</value></data>
-  <data name="Set_BarCalendar_Desc" xml:space="preserve"><value>Ein Klick auf die Uhr öffnet ein Fenster von IDX-Menu, das nur so hoch ist wie nötig, mit Benachrichtigungen, Kalender und deinen Terminen.</value></data>
+  <data name="Set_BarCalendar_Desc" xml:space="preserve"><value>Ein Klick auf die Uhr öffnet ein Fenster von Shimsho Shell, das nur so hoch ist wie nötig, mit Benachrichtigungen, Kalender und deinen Terminen.</value></data>
   <data name="Cal_Color" xml:space="preserve"><value>Farbe von {0} ändern</value></data>
   <data name="Cal_Mark" xml:space="preserve"><value>Markierung an Tagen mit Terminen</value></data>
   <data name="Cal_MarkSize" xml:space="preserve"><value>Größe der Markierung</value></data>
@@ -560,7 +560,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Contents" xml:space="preserve"><value>Inhalt</value></data>
   <data name="Set_OpenMenu" xml:space="preserve"><value>Menü öffnen und schließen</value></data>
   <data name="Set_BackupUpdates" xml:space="preserve"><value>Sicherung und Updates</value></data>
-  <data name="Set_NeedsBar" xml:space="preserve"><value>Diese Seite gehört zur IDX-Leiste. Zurzeit wird die Windows-Taskleiste verwendet.</value></data>
+  <data name="Set_NeedsBar" xml:space="preserve"><value>Diese Seite gehört zur Shimsho-Leiste. Zurzeit wird die Windows-Taskleiste verwendet.</value></data>
   <data name="Set_NeedsBar_Button" xml:space="preserve"><value>Taskleiste wählen</value></data>
   <data name="Cal_Calendars" xml:space="preserve"><value>Kalender</value></data>
   <data name="Cal_Connected" xml:space="preserve"><value>Verbundene Kalender</value></data>

@@ -33,7 +33,7 @@ public sealed partial class SettingsViewModel
             Filter = BackupFilter,
             InitialDirectory = Documents,
             DefaultExt = ".json",
-            FileName = $"IDX-Menu {DateTime.Now:yyyy-MM-dd}.json",
+            FileName = $"Shimsho Shell {DateTime.Now:yyyy-MM-dd}.json",
         };
         if (dialog.ShowDialog() != true) return;
         BackupResult = TryWrite(dialog.FileName)
@@ -51,7 +51,7 @@ public sealed partial class SettingsViewModel
             BackupResult = Loc.Get("Set_Backup_Invalid");
             return;
         }
-        if (MessageBox.Show(Loc.Get("Set_Backup_Confirm"), "IDX-Menu", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(Loc.Get("Set_Backup_Confirm"), Loc.Get("App_Name"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         Use(backup, Loc.Format("Set_Backup_Loaded", Path.GetFileName(dialog.FileName)));
     }
 

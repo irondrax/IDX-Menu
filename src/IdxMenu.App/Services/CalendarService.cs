@@ -241,7 +241,7 @@ public sealed class CalendarService : IDisposable
         var shown = System.Text.Encoding.UTF8.GetBytes(_plan.Save());
         Task.Run(() =>
         {
-            WindowsToast.Register("IDX-Menu", Path.Combine(AppContext.BaseDirectory, "Assets", "idx.ico"));
+            WindowsToast.Register("Shimsho Shell", Path.Combine(AppContext.BaseDirectory, "Assets", "idx.ico"));
             foreach (var toast in toasts) WindowsToast.Show(toast);
             WriteProtected(_shownPath, shown);
         });

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:IdxMenu.App.Views"
         xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-        Title="IDX-Menu"
+        Title="Shimsho Shell"
         WindowStyle="None"
         ResizeMode="NoResize"
         ShowInTaskbar="False"

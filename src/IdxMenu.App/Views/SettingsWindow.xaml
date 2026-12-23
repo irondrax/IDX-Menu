@@ -31,7 +31,7 @@
         <DockPanel Margin="12,16,8,16">
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,16">
                 <Image Source="pack://application:,,,/Assets/idx.png" Width="28" Height="28" Margin="0,0,12,0" />
-                <ui:SmoothText Text="IDX-Menu" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <ui:SmoothText Text="Shimsho Shell" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
 
             <!-- settings search -->
@@ -75,7 +75,7 @@
                     <ListBoxItem Tag="{x:Static set:SettingsPage.BarApps}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE718;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_BarApps}" /></StackPanel></ListBoxItem>
                     <ListBoxItem Tag="{x:Static set:SettingsPage.BarTray}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE9E9;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_BarTray}" /></StackPanel></ListBoxItem>
                     <ListBoxItem Tag="{x:Static set:SettingsPage.Calendar}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE787;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Calendar}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem Style="{StaticResource NavHeading}"><ui:SmoothText Text="IDX-Menu" Style="{StaticResource Hint}" FontWeight="SemiBold" /></ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavHeading}"><ui:SmoothText Text="Shimsho Shell" Style="{StaticResource Hint}" FontWeight="SemiBold" /></ListBoxItem>
                     <ListBoxItem Tag="{x:Static set:SettingsPage.General}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE713;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_General}" /></StackPanel></ListBoxItem>
                     <ListBoxItem Tag="{x:Static set:SettingsPage.About}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE946;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_About}" /></StackPanel></ListBoxItem>
                 </ListBox>

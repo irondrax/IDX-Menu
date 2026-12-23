@@ -3,10 +3,10 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Authors>IDX-Menu contributors</Authors>
-    <Product>IDX-Menu</Product>
+    <Authors>Shimsho Shell contributors</Authors>
+    <Product>Shimsho Shell</Product>
     <Version>0.4.4</Version>
-    <Copyright>Copyright © IDX-Menu contributors</Copyright>
+    <Copyright>Copyright © Shimsho Shell contributors</Copyright>
     <!-- Allows building the Windows projects on Linux/macOS (CI and dev containers). -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>

@@ -142,7 +142,7 @@ public partial class App : Application
                 () => _settings.Taskbar.Bar.OwnCalendar ? _settings.Taskbar.Bar.ReminderMinutes : -1),
             SaveSettings = ScheduleSave,
             OpenSettings = ShowSettings,
-            ShowError = message => MessageBox.Show(message, "IDX-Menu", MessageBoxButton.OK, MessageBoxImage.Warning),
+            ShowError = message => MessageBox.Show(message, Loc.Get("App_Name"), MessageBoxButton.OK, MessageBoxImage.Warning),
         };
 
         _ = _services.Calendar.StartAsync();

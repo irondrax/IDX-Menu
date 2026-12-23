@@ -10,7 +10,7 @@
             <StackPanel Orientation="Horizontal">
                 <Image Source="pack://application:,,,/Assets/idx.png" Width="64" Height="64" Margin="0,0,20,0" />
                 <StackPanel VerticalAlignment="Center">
-                    <ui:SmoothText Text="IDX-Menu" FontSize="20" FontWeight="SemiBold" />
+                    <ui:SmoothText Text="Shimsho Shell" FontSize="20" FontWeight="SemiBold" />
                     <ui:SmoothText Text="{Binding Version}" Style="{StaticResource Hint}" />
                     <ui:SmoothText Text="{loc:Tr About_Description}" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="520" />
                 </StackPanel>

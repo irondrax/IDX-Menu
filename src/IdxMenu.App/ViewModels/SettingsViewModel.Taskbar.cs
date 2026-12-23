@@ -176,7 +176,7 @@ public sealed partial class SettingsViewModel
         if (dialog.ShowDialog() != true) return;
         if (Services.StartIconStore.Import(dialog.FileName) is not { } name)
         {
-            System.Windows.MessageBox.Show(Loc.Get("Set_BarStartIcon_Invalid"), "IDX-Menu", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            System.Windows.MessageBox.Show(Loc.Get("Set_BarStartIcon_Invalid"), Loc.Get("App_Name"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             return;
         }
         B.StartIconFile = name;

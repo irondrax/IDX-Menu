@@ -1,9 +1,9 @@
-IDX-Menu uses the following third-party components.
+Shimsho Shell uses the following third-party components.
 
 ================================================================================
 ManagedShell
 https://github.com/cairoshell/ManagedShell
-Used by the IDX bar for the window list, the notification area and hiding the
+Used by the Shimsho bar for the window list, the notification area and hiding the
 Windows taskbar. Licensed under the Apache License, Version 2.0 (full text below).
 Copyright (c) the ManagedShell contributors.
 

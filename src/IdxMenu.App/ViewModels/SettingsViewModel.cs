@@ -132,7 +132,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void ResetPage()
     {
         if (!CanResetPage) return;
-        if (MessageBox.Show(Loc.Get("Set_ResetPage_Confirm"), "IDX-Menu", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if (MessageBox.Show(Loc.Get("Set_ResetPage_Confirm"), Loc.Get("App_Name"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
         SettingsDefaults.Reset(S, Page);
         _app.OnSettingsChanged();

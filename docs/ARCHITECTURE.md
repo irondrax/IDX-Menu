@@ -1,6 +1,6 @@
 # Architecture
 
-IDX-Menu is a single WPF process (.NET 10) split into three assemblies.
+Shimsho Shell is a single WPF process (.NET 10) split into three assemblies.
 
 ```
 IdxMenu.App  ──►  IdxMenu.Platform  ──►  IdxMenu.Core
@@ -25,7 +25,7 @@ Platform independent and covered by `tests/IdxMenu.Core.Tests`.
 - **Catalog** – `AppCatalog` keeps the app list, a JSON cache for instant start, folder tree and categories.
   The actual enumeration is behind `IAppIndexer`.
 - **Localization** – `Strings.resx` / `Strings.de.resx`, `Loc` with runtime language switching.
-- **IDX bar** (`Taskbar/Bar`) – `BarSettings` (mode, layout, edge, sizes, pinned `BarItem`s and named groups),
+- **Shimsho bar** (`Taskbar/Bar`) – `BarSettings` (mode, layout, edge, sizes, pinned `BarItem`s and named groups),
   `BarModel` (merges pins, groups and running windows by AppUserModelID or executable path),
   `BarLayout` (bar rectangle per monitor), `BarAppearance` (bar look → window effect), `BarItemsEditor` (pin, group, move).
 - **Settings UI support** – `Presets` (ready-made looks), `SettingsIndex` (settings search),
@@ -46,7 +46,7 @@ Platform independent and covered by `tests/IdxMenu.Core.Tests`.
   `ShellMessageWindow` (WM_SETTINGCHANGE, display changes, TaskbarCreated).
 - **Taskbar** – see below.
 - **Update** – `Updater` asks the GitHub releases API (`UpdateFeed` in Core picks the newest release with
-  an `IDX-Menu-<tag>.zip` asset on a github.com / githubusercontent.com URL), downloads the ZIP, checks it
+  an `Shimsho Shell-<tag>.zip` asset on a github.com / githubusercontent.com URL), downloads the ZIP, checks it
   against `SHA256SUMS.txt` (required) and unpacks it to `%LocalAppData%\IDX-Menu\update`. Installing
   needs no helper process: Windows lets a running program rename its own files, so each file is renamed to
   `*.old-update` and the new one copied in its place (rolled back on any error). The new process is started
@@ -66,7 +66,7 @@ WinEvent hooks ─► DesktopWatcher ─► per-monitor MonitorActivity ─► T
   out of context, on the UI thread, debounced to 60 ms) and enumerates top-level windows to find visible and
   maximized ones per monitor. The Windows start menu and search are detected as uncloaked `CoreWindow`s of
   `StartMenuExperienceHost.exe` / `SearchHost.exe`; task view as an `XamlExplorerHostIslandWindow` in the foreground.
-  IDX-Menu's own menu reports itself directly.
+  Shimsho Shell's own menu reports itself directly.
 - `TaskbarRules` (Core, unit tested) picks the appearance: task view > search > start menu > maximized window >
   visible window > desktop, skipping states the user disabled.
 - `TaskbarStyler` applies the accent policy and re-applies it at a low interval (default 250 ms, only while a
@@ -76,13 +76,13 @@ WinEvent hooks ─► DesktopWatcher ─► per-monitor MonitorActivity ─► T
   `%LocalAppData%\IDX-Menu\helper` and calls `InitializeXamlDiagnosticsEx` for the Explorer process. The DLL's
   COM object receives the visual tree (`IVisualTreeServiceCallback2`), tracks those two rectangles and sets their
   `Fill` to transparent on request; the original value is restored afterwards. It is controlled through a
-  message-only window (`IdxMenu.TaskbarTap.1`) and watches the IDX-Menu process, restoring the background when
-  IDX-Menu exits or crashes.
+  message-only window (`IdxMenu.TaskbarTap.1`) and watches the Shimsho Shell process, restoring the background when
+  Shimsho Shell exits or crashes.
 - Only one package is shipped: the app is x64 and runs emulated on ARM64 Windows, but explorer.exe is native
   there. `ExplorerTap.ForExplorerArchitecture` asks `IsWow64Process2` for the native machine and then loads
   `IdxMenu.TaskbarTap.arm64.dll` instead of the x64 helper.
 
-## IDX bar
+## Shimsho bar
 
 ```
 ManagedShell (window list, tray, hide Explorer taskbar) ─► BarShell ─► BarController ─► BarHost per monitor
@@ -110,7 +110,7 @@ ManagedShell (window list, tray, hide Explorer taskbar) ─► BarShell ─► B
   the theme of ThemeMode windows on every `WM_SETTINGCHANGE` (including the work area changes of the bar),
   which made the window flicker, reset its material and sometimes threw "cyclic reference … TextBox".
 - Crash safety: while the bar runs, `TaskbarStyler` sets the `TapHideTaskbar` flag in the Explorer helper with
-  the original auto-hide state. When the flag is cleared or the IDX-Menu process disappears, the helper shows
+  the original auto-hide state. When the flag is cleared or the Shimsho Shell process disappears, the helper shows
   `Shell_TrayWnd`/`Shell_SecondaryTrayWnd` again and restores the state. `ProcessExit`/`UnhandledException`
   also restore it.
 

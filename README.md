@@ -1,16 +1,19 @@
-# IDX-Menu
+# Shimsho Shell
+
+*Shimsho* ist Turoyo und bedeutet „Sonne“. Bis Version 0.4.4 hieß das Programm IDX-Menu; Programmdatei, Ordner
+und Adresse des Projekts heißen weiterhin so, damit Einstellungen und Updates erhalten bleiben.
 
 Ein schlanker, stark anpassbarer Ersatz für das Startmenü von **Windows 11** – inspiriert von
 Stardock Start11 v3 und KDE Plasma (Kickoff, KRunner).
-Dazu kommen eine anpassbare Windows-Taskleiste à la TranslucentTB und die **IDX-Leiste** – eine eigene
+Dazu kommen eine anpassbare Windows-Taskleiste à la TranslucentTB und die **Shimsho-Leiste** – eine eigene
 Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
 
-> Status: **Meilenstein 3** (Version 0.3.0, Vorabversion) – IDX-Leiste, Glas-Thema, neuer Menüstil
+> Status: **Meilenstein 3** (Version 0.3.0, Vorabversion) – Shimsho-Leiste, Glas-Thema, neuer Menüstil
 > „Windows 11 (aktuell)“ und neue Einstellungen. Siehe [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Funktionen
 
-- **Ersetzt das Original-Startmenü**: Die Win-Taste, ein Klick auf den Startknopf und Strg+Esc öffnen IDX-Menu.
+- **Ersetzt das Original-Startmenü**: Die Win-Taste, ein Klick auf den Startknopf und Strg+Esc öffnen Shimsho Shell.
   Tastenkombinationen wie Win+E oder Win+R funktionieren weiterhin. **Umschalt+Win** (einstellbar) oder der
   Eintrag im Tray-Menü öffnen das Original.
 - **Fünf Menü-Stile**, live umschaltbar:
@@ -29,7 +32,7 @@ Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
 - **Aussehen**: Hell/Dunkel/System, **Glas**, Acryl, Mica, Blur oder Vollton, Deckkraft, Akzentfarbe
   (System oder eigene), Eckenradius, Icon-/Schrift-/Menügröße, Position (folgt Taskleiste, links, zentriert).
   Glas ist klares Acryl mit hellem Kantenlicht und sanftem Glanz – für Menü und Vorschau.
-- **IDX-Leiste (eigene Taskleiste)**, ersetzt auf Wunsch die Windows-Taskleiste:
+- **Shimsho-Leiste (eigene Taskleiste)**, ersetzt auf Wunsch die Windows-Taskleiste:
   - Durchgehende Leiste an jedem Bildschirmrand, auf allen Monitoren, auf Wunsch automatisch ausblenden
   - **Eigenes Aussehen**, unabhängig vom Startmenü: **Milchglas**, **Feste Farbe** oder **Transparent**, mit Farbe
     und Stärke; auf Wunsch deckend, solange ein Fenster maximiert ist. Schrift und Symbole passen sich der Farbe an.
@@ -59,7 +62,7 @@ Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
 ## Systemvoraussetzungen
 
 - Windows 11 (22H2 oder neuer empfohlen; Mica/Acryl/Glas benötigen Build 22621+) – Intel/AMD oder ARM
-  (auf ARM-Geräten läuft IDX-Menu über die Windows-Emulation, die Taskleisten-Erweiterung nativ)
+  (auf ARM-Geräten läuft Shimsho Shell über die Windows-Emulation, die Taskleisten-Erweiterung nativ)
 - [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 ## Installation
@@ -70,25 +73,25 @@ Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
 2. `IDX-Menu.exe` starten. Das Symbol erscheint im Infobereich der Taskleiste.
 3. In den Einstellungen (Rechtsklick auf das Tray-Symbol) „Mit Windows starten“ aktivieren.
 4. Auf der Seite *Übersicht* eine Vorlage wählen – oder unter *Taskleiste* zwischen Windows-Taskleiste
-   (mit Effekten) und IDX-Leiste wechseln.
+   (mit Effekten) und Shimsho-Leiste wechseln.
 
 ### Updates
 
-Ab Version 0.3.1 aktualisiert sich IDX-Menu selbst: Einmal am Tag fragt es bei GitHub nach einer neuen
+Ab Version 0.3.1 aktualisiert sich Shimsho Shell selbst: Einmal am Tag fragt es bei GitHub nach einer neuen
 Version (abschaltbar unter *Allgemein*). Ist eine da, erscheint sie auf der Seite *Übersicht*, unter *Info*
 und im Tray-Menü. Ein Klick auf „Version … installieren“ lädt das ZIP, prüft es gegen `SHA256SUMS.txt`,
-ersetzt die Programmdateien und startet IDX-Menu neu. Einstellungen bleiben erhalten. Nichts wird ohne
-Ihren Klick installiert. Liegt IDX-Menu in einem Ordner ohne Schreibrechte (z. B. `C:\Program Files`),
+ersetzt die Programmdateien und startet Shimsho Shell neu. Einstellungen bleiben erhalten. Nichts wird ohne
+Ihren Klick installiert. Liegt Shimsho Shell in einem Ordner ohne Schreibrechte (z. B. `C:\Program Files`),
 erscheint ein Hinweis – dann das ZIP wie oben von Hand entpacken.
 
 ### Hinweis zur Taskleiste (Windows 11 22H2 und neuer)
 
 Seit 22H2 zeichnet Windows den Taskleistenhintergrund selbst (XAML) und überdeckt damit jeden Effekt.
-IDX-Menu lädt dafür – wie TranslucentTB – die kleine Erweiterung `IdxMenu.TaskbarTap.dll` über die
+Shimsho Shell lädt dafür – wie TranslucentTB – die kleine Erweiterung `IdxMenu.TaskbarTap.dll` über die
 dokumentierte XAML-Diagnoseschnittstelle in den Explorer. Sie macht nur diesen Hintergrund (und auf Wunsch die
-obere Linie) durchsichtig und stellt ihn wieder her, sobald IDX-Menu beendet wird – auch nach einem Absturz.
+obere Linie) durchsichtig und stellt ihn wieder her, sobald Shimsho Shell beendet wird – auch nach einem Absturz.
 Die Erweiterung lässt sich in den Einstellungen abschalten. Manche Virenscanner melden das Laden von DLLs in den
-Explorer; das ist hier gewollt. Nach einem Neustart des Explorers lädt IDX-Menu sie automatisch erneut.
+Explorer; das ist hier gewollt. Nach einem Neustart des Explorers lädt Shimsho Shell sie automatisch erneut.
 
 Einstellungen liegen in `%AppData%\IDX-Menu\settings.json`, der App-Cache in `%LocalAppData%\IDX-Menu`.
 Ein erneuter Start von `IDX-Menu.exe` öffnet die Einstellungen der laufenden Instanz.
@@ -109,7 +112,7 @@ dotnet publish src/IdxMenu.App/IdxMenu.App.csproj -c Release -r win-x64 --self-c
 
 Die Explorer-Erweiterung für die Taskleiste ist C++ und braucht Visual Studio 2022 (C++-Workload) mit
 Windows SDK sowie CMake. Die fertige DLL kommt neben `IDX-Menu.exe`; für ARM-PCs zusätzlich die ARM64-Fassung
-als `IdxMenu.TaskbarTap.arm64.dll` (`-A ARM64`, IDX-Menu wählt die passende automatisch):
+als `IdxMenu.TaskbarTap.arm64.dll` (`-A ARM64`, Shimsho Shell wählt die passende automatisch):
 
 ```bash
 cmake -S src/IdxMenu.TaskbarTap -B build/tap-x64 -A x64
@@ -125,7 +128,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 
 ## Manuelle Testliste (Windows 11)
 
-- [ ] Win-Taste öffnet/schließt IDX-Menu; Win+E, Win+R, Win+D funktionieren unverändert
+- [ ] Win-Taste öffnet/schließt Shimsho Shell; Win+E, Win+R, Win+D funktionieren unverändert
 - [ ] Umschalt+Win und Tray → „Windows-Startmenü öffnen“ öffnen das Original
 - [ ] Klick auf den Startknopf (zentriert und links ausgerichtete Taskleiste, zweiter Monitor)
 - [ ] Alle vier Stile in den Einstellungen umschalten, Vorschau-Knopf
@@ -147,13 +150,13 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Taskleiste: einschalten → Status „Explorer-Erweiterung: aktiv“; Desktop durchsichtig
 - [ ] Fenster maximieren → Acryl; wiederherstellen/minimieren → wieder durchsichtig
 - [ ] Zwei Monitore: maximiertes Fenster ändert nur die eigene Taskleiste („Je Monitor“)
-- [ ] Windows-Startmenü, IDX-Menu, Suche, Aufgabenansicht (Win+Tab) öffnen → jeweilige Einstellung greift
+- [ ] Windows-Startmenü, Shimsho Shell, Suche, Aufgabenansicht (Win+Tab) öffnen → jeweilige Einstellung greift
 - [ ] Linie oben ausblenden; Hell/Dunkel wechseln
 - [ ] Explorer im Task-Manager neu starten → Effekt kommt nach wenigen Sekunden zurück
-- [ ] IDX-Menu beenden (auch per Task-Manager „Task beenden“) → Taskleiste sieht wieder normal aus
+- [ ] Shimsho Shell beenden (auch per Task-Manager „Task beenden“) → Taskleiste sieht wieder normal aus
 - [ ] Einstellungen: jede Vorlage anwenden, einfache/erweiterte Ansicht, Suche („Glas“, „Uhr“, „Sprache“)
       springt zur Karte, „Standard wiederherstellen“ je Seite, Einstellungsfenster im Menü-Aussehen
-- [ ] IDX-Leiste einschalten → Windows-Taskleiste verschwindet, angeheftete Apps wurden übernommen
+- [ ] Shimsho-Leiste einschalten → Windows-Taskleiste verschwindet, angeheftete Apps wurden übernommen
 - [ ] Unten/oben/links/rechts; zwei Monitore; automatisch ausblenden
 - [ ] Aussehen Milchglas, Feste Farbe, Transparent und Farbe ändern: Leiste ändert sich sofort, ohne Flackern;
       Einstellungsfenster behält seine Farbe; Fenster maximieren → Leiste deckend (falls eingeschaltet)
@@ -168,7 +171,7 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Live-Vorschau beim Darüberfahren, Fenster aus der Vorschau schließen
 - [ ] Infobereich: App-Symbole (Klick, Rechtsklick), ausgeblendete Symbole, Akku/Netzwerk/Lautstärke, Uhr
 - [ ] Vollbild-Video/Spiel → Leiste verschwindet; Explorer neu starten → Leiste bleibt, Windows-Leiste bleibt verborgen
-- [ ] IDX-Menu per Task-Manager „Task beenden“ → Windows-Taskleiste erscheint wieder
+- [ ] Shimsho Shell per Task-Manager „Task beenden“ → Windows-Taskleiste erscheint wieder
 - [ ] Schwebende Leiste einschalten: Abstand rundum; Fenster maximieren oder bis an die Leiste schieben → sie legt sich an den Rand; Klick ganz am Bildschirmrand trifft das Symbol daneben
 - [ ] Netzwerksymbol: Kabel, WLAN, ohne Internet (Warnzeichen) und ganz ohne Verbindung (durchgestrichene Weltkugel)
 - [ ] Lautstärke ändern, stumm schalten: das Tonsymbol folgt sofort
@@ -186,12 +189,12 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] Taskleiste → Markierung der Apps: jede Auswahl für aktiv, im Hintergrund geöffnet und geschlossen wirkt sofort; blinkende App bleibt erkennbar
 - [ ] Hinweise stehen neben der Leiste und nicht darauf; Startknopf und Netzwerk/Ton/Akku bleiben hervorgehoben, solange ihr Fenster offen ist
 - [ ] Allgemein → Einstellungen speichern und laden: speichern, etwas ändern, laden, rückgängig machen; eine fremde Datei wird abgelehnt
-- [ ] Rechtsklick auf das IDX-Symbol hinter dem Pfeil → Einstellungen: Seitenleiste reagiert sofort
-- [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
+- [ ] Rechtsklick auf das Symbol von Shimsho Shell hinter dem Pfeil → Einstellungen: Seitenleiste reagiert sofort
+- [ ] Shimsho-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
       kein Flackern; `bar.log` zeigt „others reserve … px“
-- [ ] Taskleiste auf „Windows“ und wieder auf „IDX-Leiste“ (oder Voreinstellung anklicken): IDX-Menu startet kurz neu,
+- [ ] Taskleiste auf „Windows“ und wieder auf „Shimsho-Leiste“ (oder Voreinstellung anklicken): Shimsho Shell startet kurz neu,
       die Einstellungen öffnen sich wieder auf derselben Seite, keine Fehlermeldung
-- [ ] IDX-Leiste an einer anderen Seite: Hinweis auf der Taskleisten-Seite, Knopf öffnet die Windows-Taskleisteneinstellungen
+- [ ] Shimsho-Leiste an einer anderen Seite: Hinweis auf der Taskleisten-Seite, Knopf öffnet die Windows-Taskleisteneinstellungen
 - [ ] Info → „Nach Updates suchen“ (aktuell bzw. neue Version); „Version … installieren“ → Neustart mit neuer Version,
       `*.old-update`-Dateien sind nach dem Start verschwunden; Tray-Menü zeigt das Update ebenfalls
 - [ ] Arbeitsspeicher im Task-Manager nach einigen Minuten Leerlauf (Ziel: unter ~90 MB)
@@ -201,8 +204,8 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 | Projekt | Inhalt |
 |---|---|
 | `src/IdxMenu.Core` | Plattformunabhängig: Modelle, Einstellungen, Suche, Kategorien, Lokalisierung |
-| `src/IdxMenu.Platform` | Windows-Interop: Hooks, App-Index, Icons, Start/Power, DWM-Effekte, Tray, IDX-Leiste (AppBar, Vorschau, Systemstatus) |
-| `src/IdxMenu.App` | WPF-Oberfläche: Menüfenster, vier Stile, IDX-Leiste, Einstellungen |
+| `src/IdxMenu.Platform` | Windows-Interop: Hooks, App-Index, Icons, Start/Power, DWM-Effekte, Tray, Shimsho-Leiste (AppBar, Vorschau, Systemstatus) |
+| `src/IdxMenu.App` | WPF-Oberfläche: Menüfenster, vier Stile, Shimsho-Leiste, Einstellungen |
 | `src/IdxMenu.TaskbarTap` | Native Explorer-Erweiterung (C++/WinRT) für den Taskleistenhintergrund |
 | `tests/IdxMenu.Core.Tests` | xUnit-Tests für den Core |
 | `tests/IdxMenu.App.Tests` | Lädt jede Seite und Ansicht der Oberfläche einmal (nur unter Windows, läuft in der CI) |
@@ -222,12 +225,12 @@ GitHub-Webinterface angelegtes Release – die Dateien werden dann angehängt.
 
 ## Hinweise
 
-IDX-Menu verändert keine Systemdateien. Es fängt Eingaben über Low-Level-Hooks ab und zeigt ein eigenes
+Shimsho Shell verändert keine Systemdateien. Es fängt Eingaben über Low-Level-Hooks ab und zeigt ein eigenes
 Fenster. Für die Taskleiste wird nur zur Laufzeit die oben beschriebene Erweiterung in den Explorer geladen.
-Wird IDX-Menu beendet, sind sofort wieder das Original-Startmenü und die normale Taskleiste aktiv.
-Mit der IDX-Leiste wird die Windows-Taskleiste nur ausgeblendet und beim Beenden wiederhergestellt.
+Wird Shimsho Shell beendet, sind sofort wieder das Original-Startmenü und die normale Taskleiste aktiv.
+Mit der Shimsho-Leiste wird die Windows-Taskleiste nur ausgeblendet und beim Beenden wiederhergestellt.
 
 ## Danksagung
 
-Die IDX-Leiste nutzt [ManagedShell](https://github.com/cairoshell/ManagedShell) (Apache License 2.0)
+Die Shimsho-Leiste nutzt [ManagedShell](https://github.com/cairoshell/ManagedShell) (Apache License 2.0)
 für Fensterliste, Infobereich und das Ausblenden der Windows-Taskleiste.

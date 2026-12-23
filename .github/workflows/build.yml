@@ -105,4 +105,4 @@ jobs:
           if [ -f "$notes" ]; then flags+=(--notes-file "$notes"); else flags+=(--generate-notes); fi
           # Versions below 1.0 are marked as pre-release.
           case "$TAG" in v0.*) flags+=(--prerelease) ;; esac
-          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "IDX-Menu ${TAG#v}" "${flags[@]}"
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Shimsho Shell ${TAG#v}" "${flags[@]}"
