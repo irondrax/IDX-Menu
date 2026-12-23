@@ -183,6 +183,9 @@ public sealed class BarSettings
     public List<QuickButton> QuickTiles { get; set; } = QuickButtons.DefaultTiles();
 
     public bool ShowTrayIcons { get; set; } = true;
+    /// <summary>App icons that stand on the bar itself; all others are in the small window behind the arrow.</summary>
+    public List<TrayPin> TrayPins { get; set; } = [];
+
     public bool ShowSystemIcons { get; set; } = true;
     public bool ShowClock { get; set; } = true;
     public bool ShowDate { get; set; } = true;

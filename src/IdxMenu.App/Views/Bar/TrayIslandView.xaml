@@ -64,10 +64,12 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <StackPanel x:Name="Panel" Orientation="{Binding Orientation}">
+    <StackPanel x:Name="Panel" Orientation="{Binding Orientation}" Background="Transparent"
+                AllowDrop="True" DragEnter="OnDragOverBar" DragOver="OnDragOverBar" Drop="OnDropOnBar">
         <!-- Hidden icons -->
         <bar:EdgeToggleButton x:Name="Overflow" Style="{StaticResource OverflowButton}"
                       ToolTip="{loc:Tr Bar_HiddenIcons}"
+                      AllowDrop="True" DragEnter="OnDragOverHidden" DragOver="OnDragOverHidden" Drop="OnDropOnHidden"
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
             <ui:SmoothText Text="{Binding OverflowGlyph, Mode=OneTime}" Style="{StaticResource Glyph}" FontSize="11" />
         </bar:EdgeToggleButton>
@@ -75,13 +77,13 @@
         <Popup x:Name="OverflowPopup" IsOpen="{Binding IsChecked, ElementName=Overflow}" PlacementTarget="{Binding ElementName=Overflow}"
                Placement="Custom" CustomPopupPlacementCallback="PlaceOverflow" StaysOpen="True" AllowsTransparency="True" PopupAnimation="Fade"
                Opened="OnOverflowOpened" Closed="OnOverflowClosed">
-            <Grid>
+            <Grid AllowDrop="True" DragEnter="OnDragOverHidden" DragOver="OnDragOverHidden" Drop="OnDropOnHidden">
             <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
                     CornerRadius="8" Padding="8" Margin="8">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.3" />
                 </Border.Effect>
-                <ItemsControl ItemsSource="{Binding Tray.HiddenIcons}" ItemTemplate="{StaticResource HiddenTrayIcon}" MaxWidth="161">
+                <ItemsControl ItemsSource="{Binding Tray.HiddenIcons}" ItemTemplate="{StaticResource HiddenTrayIcon}" MaxWidth="161" MinWidth="40" MinHeight="40">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />

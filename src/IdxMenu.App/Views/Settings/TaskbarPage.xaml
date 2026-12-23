@@ -182,6 +182,27 @@
                 </s:SettingCard.Footer>
             </s:SettingCard>
 
+            <s:SettingCard Key="Set_BarTrayPins" DescriptionKey="Set_BarTrayPins_Desc" Glyph="&#xE840;" IsEnabled="{Binding BarShowTrayIcons}">
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <ui:SmoothText Text="{loc:Tr Set_BarTrayPins_None}" Style="{StaticResource Hint}"
+                                       Visibility="{Binding HasTrayIcons, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                        <ItemsControl ItemsSource="{Binding TrayIcons}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding IsOnBar}"
+                                                  AutomationProperties.Name="{Binding Name}" />
+                                        <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <ui:SmoothText Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+
             <s:SettingCard Key="Set_BarQuickSettings" DescriptionKey="Set_BarQuickSettings_Desc" Glyph="&#xE9E9;">
                 <StackPanel Orientation="Horizontal">
                     <Button Content="{loc:Tr Set_BarQuickSettings_Edit}" Command="{Binding EditQuickSettingsCommand}" Margin="0,0,12,0"

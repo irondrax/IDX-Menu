@@ -76,6 +76,18 @@ public sealed class BarController : IDisposable
 
     internal void OnSpaceGapChanged() => SpaceGapChanged?.Invoke(this, EventArgs.Empty);
 
+    /// <summary>App icons of the notification area came, went or moved.</summary>
+    public event EventHandler? TrayIconsChanged;
+
+    /// <summary>Puts an app icon on the bar or into the small window behind the arrow.</summary>
+    public void SetTrayPin(TrayPin icon, bool onBar)
+    {
+        if (!TrayPins.Set(Settings, icon, onBar)) return;
+        Shell?.SetTrayPins(Settings.TrayPins);
+        _services.SaveSettings();
+        TrayIconsChanged?.Invoke(this, EventArgs.Empty); // also for an app that is not running
+    }
+
     /// <summary>Opening the bar failed; the Windows taskbar stays.</summary>
     public event EventHandler<string>? Failed;
 
@@ -105,6 +117,7 @@ public sealed class BarController : IDisposable
         {
             // Settings change on every click in the settings window: only recreate the windows when the
             // bar itself changed, otherwise just refresh its contents.
+            Shell?.SetTrayPins(Settings.TrayPins);
             if (Signature() != _signature) RequestRebuild();
             else UpdateEntries();
         }
@@ -119,7 +132,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
         nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
-        nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles),
+        nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
     ];
 
     /// <summary>
@@ -154,6 +167,8 @@ public sealed class BarController : IDisposable
             // starts (see SetExplorerTaskbarState).
             BarShell.SetExplorerTaskbarState(BarShell.AutoHideState(_originalTaskbarState));
             Shell = new BarShell(_dispatcher, pinnedTrayIcons: null, largeIcons: true);
+            Shell.SetTrayPins(Settings.TrayPins);
+            Shell.TrayIconsChanged += (_, _) => TrayIconsChanged?.Invoke(this, EventArgs.Empty);
             Shell.WindowsChanged += (_, _) => UpdateEntries();
             Shell.FullScreenChanged += (_, _) => UpdateFullScreen();
             Tray = new TrayViewModel(this, _dispatcher);

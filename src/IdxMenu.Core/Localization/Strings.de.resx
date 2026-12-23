@@ -318,6 +318,9 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarStartPlacement" xml:space="preserve"><value>Position des Startsymbols</value></data>
   <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>Bei den Apps steht es zusammen mit ihnen in der Mitte. Die Reihenfolge änderst du durch Ziehen auf der Leiste oder mit den Pfeilen in der Liste unten.</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Infobereich und Uhr</value></data>
+  <data name="Set_BarTrayPins" xml:space="preserve"><value>App-Symbole in der Leiste</value></data>
+  <data name="Set_BarTrayPins_Desc" xml:space="preserve"><value>Eingeschaltet steht ein Symbol direkt in der Leiste, sonst im kleinen Fenster hinter dem Pfeil. Hin- und herziehen mit der Maus geht auch.</value></data>
+  <data name="Set_BarTrayPins_None" xml:space="preserve"><value>Programme erscheinen hier, sobald sie ein Symbol anzeigen.</value></data>
   <data name="Set_BarTraySpacing" xml:space="preserve"><value>Infobereich (WLAN, Ton, Akku …)</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Verhalten</value></data>
   <data name="Set_Brightness" xml:space="preserve"><value>Helligkeit</value></data>

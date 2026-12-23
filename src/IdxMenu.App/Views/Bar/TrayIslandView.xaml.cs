@@ -17,7 +17,13 @@ public partial class TrayIslandView : UserControl
 {
     internal const string StatusButtonName = "StatusSymbols";
 
+    private const string DragFormat = "IDX-Menu.TrayIcon";
+
+    /// <summary>The icon that is being dragged; shared, because it may be dropped on the bar of another monitor.</summary>
+    private static object? s_dragged;
+
     private readonly DispatcherTimer _overflowWatch;
+    private (object Icon, Point At)? _pressed;
 
     public TrayIslandView()
     {
@@ -49,10 +55,69 @@ public partial class TrayIslandView : UserControl
 
     private void OnIconEnter(object sender, MouseEventArgs e) => Forward(sender, TrayMouseAction.Enter);
     private void OnIconLeave(object sender, MouseEventArgs e) => Forward(sender, TrayMouseAction.Leave);
-    private void OnIconMove(object sender, MouseEventArgs e) => Forward(sender, TrayMouseAction.Move);
+    private void OnIconMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed) _pressed = null;
+        if (_pressed is { } pressed && sender is FrameworkElement { DataContext: { } icon } element && ReferenceEquals(icon, pressed.Icon))
+        {
+            var way = e.GetPosition(this) - pressed.At;
+            if (Math.Abs(way.X) >= SystemParameters.MinimumHorizontalDragDistance * 2 ||
+                Math.Abs(way.Y) >= SystemParameters.MinimumVerticalDragDistance * 2)
+            {
+                _pressed = null;
+                Drag(element, icon);
+                return;
+            }
+        }
+        Forward(sender, TrayMouseAction.Move);
+    }
+
+    // ------------------------------------------------------------------ moving icons between the bar and the small window
+    private void Drag(FrameworkElement element, object icon)
+    {
+        if (BarShell.PinOf(icon) is null) return;
+        _overflowWatch.Stop(); // it would close the popup as soon as the pressed mouse leaves it
+        s_dragged = icon;
+        try
+        {
+            DragDrop.DoDragDrop(element, new DataObject(DragFormat, string.Empty), DragDropEffects.Move);
+        }
+        finally
+        {
+            s_dragged = null;
+            if (Overflow.IsChecked == true) WatchOverflow();
+        }
+    }
+
+    private static bool Accept(DragEventArgs e)
+    {
+        if (s_dragged is null || !e.Data.GetDataPresent(DragFormat)) return false;
+        e.Effects = DragDropEffects.Move;
+        e.Handled = true;
+        return true;
+    }
+
+    private void OnDragOverBar(object sender, DragEventArgs e) => Accept(e);
+
+    private void OnDragOverHidden(object sender, DragEventArgs e)
+    {
+        if (Accept(e)) Overflow.IsChecked = true; // over the arrow: show where it goes
+    }
+
+    private void OnDropOnBar(object sender, DragEventArgs e) => Place(e, onBar: true);
+    private void OnDropOnHidden(object sender, DragEventArgs e) => Place(e, onBar: false);
+
+    private void Place(DragEventArgs e, bool onBar)
+    {
+        if (!Accept(e) || DataContext is not BarViewModel { Tray: { } tray }) return;
+        var icon = s_dragged;
+        // After the drag has ended: moving removes the element it started from.
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => tray.Move(icon, onBar));
+    }
 
     private void OnIconDown(object sender, MouseButtonEventArgs e)
     {
+        if (e.ChangedButton == MouseButton.Left && sender is FrameworkElement { DataContext: { } icon }) _pressed = (icon, e.GetPosition(this));
         Forward(sender, TrayMouseAction.Down, e.ChangedButton);
         e.Handled = true;
     }
@@ -60,6 +125,7 @@ public partial class TrayIslandView : UserControl
     private void OnIconUp(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
+        _pressed = null;
         if (Overflow.IsChecked != true || e.ChangedButton is not (MouseButton.Left or MouseButton.Right))
         {
             Forward(sender, TrayMouseAction.Up, e.ChangedButton);
@@ -98,6 +164,11 @@ public partial class TrayIslandView : UserControl
     }
 
     private void OnOverflowOpened(object sender, EventArgs e)
+    {
+        if (s_dragged is null) WatchOverflow();
+    }
+
+    private void WatchOverflow()
     {
         _ = WindowActivator.MouseWasPressed(); // the click that opened it
         _overflowWatch.Start();

@@ -34,6 +34,7 @@ public static class SettingsIndex
         new(SettingsPage.Taskbar, "Set_BarStartPlacement", "start startknopf symbol mitte mittig zentriert center reihenfolge order position"),
         new(SettingsPage.Taskbar, "Set_BarStartIcon", "start startknopf symbol icon logo windows bild picture"),
         new(SettingsPage.Taskbar, "Set_BarGroups", "gruppe group apps anheften pin"),
+        new(SettingsPage.Taskbar, "Set_BarTrayPins", "infobereich tray symbole icons ausblenden einklappen pfeil hide overflow"),
         new(SettingsPage.Taskbar, "Set_BarTray", "uhr clock datum date infobereich tray symbole icons"),
         new(SettingsPage.Taskbar, "Set_BarQuickSettings", "schnelleinstellungen quick settings gnome wlan bluetooth helligkeit lautstärke volume brightness schaltflächen buttons anordnen"),
         new(SettingsPage.Taskbar, "Set_TaskbarStates", "transparent durchsichtig acryl blur effekt translucent maximiert"),

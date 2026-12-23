@@ -60,8 +60,8 @@ public sealed class BarShell : IDisposable
         if (pinnedTrayIcons is not null) config.PinnedNotifyIcons = pinnedTrayIcons.ToArray();
         _shell = new ShellManager(config);
         CorrectHiddenState(_shell.TrayService);
-        FilterStatusIcons(_shell.NotificationArea.PinnedIcons);
-        FilterStatusIcons(_shell.NotificationArea.UnpinnedIcons);
+        FilterIcons(_shell.NotificationArea.PinnedIcons, onBar: true);
+        FilterIcons(_shell.NotificationArea.UnpinnedIcons, onBar: false);
 
         _debounce = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(50) };
         _debounce.Tick += (_, _) =>
@@ -190,12 +190,64 @@ public sealed class BarShell : IDisposable
 
     private bool _hideStatusIcons;
 
-    private void FilterStatusIcons(ICollectionView? icons)
+    private HashSet<string> _pinnedKeys = [];
+
+    /// <summary>The icons that stand on the bar (<see cref="TrayPins.Key"/>); the others are behind the arrow.</summary>
+    public void SetTrayPins(IEnumerable<TrayPin> pins)
+    {
+        var keys = pins.Select(p => p.Key).ToHashSet();
+        if (keys.SetEquals(_pinnedKeys)) return;
+        _pinnedKeys = keys;
+        _shell.NotificationArea.PinnedIcons?.Refresh();
+        _shell.NotificationArea.UnpinnedIcons?.Refresh();
+    }
+
+    /// <summary>App icons came or went, or moved between the bar and the small window.</summary>
+    public event EventHandler? TrayIconsChanged;
+
+    /// <summary>
+    /// The filter of ManagedShell is replaced: it recognizes icons by path and text, which change with every update of
+    /// the app. The status icons of Windows always belong on the bar, unless it shows its own symbols for them.
+    /// </summary>
+    private void FilterIcons(ICollectionView? icons, bool onBar)
     {
         if (icons is null) return;
-        var original = icons.Filter;
-        icons.Filter = item => (original is null || original(item))
-                               && !(_hideStatusIcons && item is MsNotifyIcon icon && SystemTrayIcons.IsStatusIcon(icon.GUID));
+        icons.Filter = item => item is MsNotifyIcon { IsHidden: false } icon
+                               && (SystemTrayIcons.IsStatusIcon(icon.GUID)
+                                   ? onBar && !_hideStatusIcons
+                                   : onBar == (KeyOf(icon) is { } key && _pinnedKeys.Contains(key)));
+        if (icons is INotifyCollectionChanged changes) changes.CollectionChanged += (_, _) => TrayIconsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static string? KeyOf(MsNotifyIcon icon) => TrayPins.Key(icon.GUID, icon.Path);
+
+    /// <summary>The app icons to choose from, one per <see cref="TrayPins.Key"/>, without the status icons of Windows.</summary>
+    public IReadOnlyList<(TrayPin Pin, ImageSource? Icon)> AppTrayIcons() =>
+        _shell.NotificationArea.TrayIcons
+            .Where(i => !i.IsHidden && !SystemTrayIcons.IsStatusIcon(i.GUID))
+            .Select(i => (Pin: PinOf(i), i.Icon))
+            .Where(i => i.Pin is not null)
+            .DistinctBy(i => i.Pin!.Key)
+            .Select(i => (i.Pin!, (ImageSource?)i.Icon))
+            .ToList();
+
+    /// <summary>How to remember a tray icon (an item of <see cref="PinnedTrayIcons"/>); null for those that cannot be moved.</summary>
+    public static TrayPin? PinOf(object? item)
+    {
+        if (item is not MsNotifyIcon icon || SystemTrayIcons.IsStatusIcon(icon.GUID) || KeyOf(icon) is not { } key) return null;
+        return new TrayPin(key, TrayPins.Name(icon.Title, Description(icon.Path), icon.Path));
+    }
+
+    private static string? Description(string? path)
+    {
+        try
+        {
+            return string.IsNullOrEmpty(path) ? null : System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or ArgumentException or UnauthorizedAccessException)
+        {
+            return null; // the app was removed or updated meanwhile
+        }
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IdxMenu.Core.Localization;
@@ -181,6 +182,31 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(SelectedBarStartIcon));
     }
 
+    // ------------------------------------------------------------------ app icons of the notification area
+    /// <summary>The icons of the running apps, and those on the bar whose app is not running.</summary>
+    public ObservableCollection<TrayIconRow> TrayIcons { get; } = new();
+    public bool HasTrayIcons => TrayIcons.Count > 0;
+
+    private void OnTrayIconsChanged(object? sender, EventArgs e) => UpdateTrayIcons();
+
+    private void UpdateTrayIcons()
+    {
+        var running = _app.Bar?.Shell?.AppTrayIcons() ?? [];
+        var icons = running.Concat(B.TrayPins.Where(p => running.All(r => r.Pin.Key != p.Key)).Select(p => (p, (ImageSource?)null)))
+            .OrderBy(i => i.Item1.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (icons.Select(i => i.Item1.Key).SequenceEqual(TrayIcons.Select(r => r.Key)))
+        {
+            foreach (var row in TrayIcons) row.Refresh(); // the rows stay, and with them the keyboard focus
+            return;
+        }
+        TrayIcons.Clear();
+        foreach (var (pin, icon) in icons) TrayIcons.Add(new TrayIconRow(pin, icon, this));
+        OnPropertyChanged(nameof(HasTrayIcons));
+    }
+
+    internal bool IsOnBar(TrayPin icon) => TrayPins.Contains(B, icon.Key);
+    internal void SetOnBar(TrayPin icon, bool onBar) => _app.Bar?.SetTrayPin(icon, onBar);
+
     // ------------------------------------------------------------------ pinned apps and groups
     public ObservableCollection<BarItemRow> BarItems { get; } = new();
     public bool HasBarItems => BarItems.Count > 0;
@@ -247,6 +273,16 @@ public sealed record BarStartIconChoice(BarStartIcon Icon, string? File)
 {
     public string Name => Loc.Get("BarStartIcon_" + Icon);
     public override string ToString() => Name; // read by screen readers
+}
+
+/// <summary>An app icon of the notification area: on the bar or in the small window.</summary>
+public sealed class TrayIconRow(TrayPin pin, ImageSource? icon, SettingsViewModel owner) : ObservableObject
+{
+    internal string Key => pin.Key;
+    public string Name => pin.Name;
+    public ImageSource? Icon => icon;
+    public bool IsOnBar { get => owner.IsOnBar(pin); set => owner.SetOnBar(pin, value); }
+    internal void Refresh() => OnPropertyChanged(nameof(IsOnBar));
 }
 
 /// <summary>A pinned app or group in the list on the taskbar page.</summary>

@@ -61,6 +61,12 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     public bool ShowClock => _bar.Settings.ShowClock;
     public bool ShowDate => _bar.Settings.ShowDate && _bar.Settings.ShowClock;
 
+    /// <summary>An icon was dragged onto the bar or into the small window.</summary>
+    public void Move(object? icon, bool onBar)
+    {
+        if (BarShell.PinOf(icon) is { } pin) _bar.SetTrayPin(pin, onBar);
+    }
+
     /// <summary>Settings or the shell changed.</summary>
     public void Refresh()
     {

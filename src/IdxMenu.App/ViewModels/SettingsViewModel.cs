@@ -33,10 +33,15 @@ public sealed partial class SettingsViewModel : ObservableObject
             .ToList();
         _app.Taskbar.HelperStateChanged += OnHelperStateChanged;
         _app.Updates.PropertyChanged += OnUpdatesChanged;
-        if (_app.Bar is { } bar) bar.SpaceGapChanged += OnSpaceGapChanged;
+        if (_app.Bar is { } bar)
+        {
+            bar.SpaceGapChanged += OnSpaceGapChanged;
+            bar.TrayIconsChanged += OnTrayIconsChanged;
+        }
         PresetItems = Presets.All.Select(p => new PresetItem(p, this)).ToList();
         RebuildLists();
         RebuildBarItems();
+        UpdateTrayIcons();
     }
 
     private AppSettings S => _app.Settings;
@@ -308,7 +313,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         _app.Taskbar.HelperStateChanged -= OnHelperStateChanged;
         _app.Updates.PropertyChanged -= OnUpdatesChanged;
-        if (_app.Bar is { } bar) bar.SpaceGapChanged -= OnSpaceGapChanged;
+        if (_app.Bar is not { } bar) return;
+        bar.SpaceGapChanged -= OnSpaceGapChanged;
+        bar.TrayIconsChanged -= OnTrayIconsChanged;
     }
 
     // ------------------------------------------------------------------ updates
@@ -447,6 +454,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         RebuildLists();
         RebuildBarItems();
+        UpdateTrayIcons();
         foreach (var state in TaskbarStates) state.Refresh();
         foreach (var preset in PresetItems) preset.Refresh();
         OnSearchQueryChanged(SearchQuery); // result texts follow the language

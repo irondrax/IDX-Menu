@@ -318,6 +318,9 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarStartPlacement" xml:space="preserve"><value>Position of the Start icon</value></data>
   <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>With the apps it stands in the middle together with them. Drag it on the bar to change the order, or use the arrows in the list below.</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Tray and clock</value></data>
+  <data name="Set_BarTrayPins" xml:space="preserve"><value>App icons on the bar</value></data>
+  <data name="Set_BarTrayPins_Desc" xml:space="preserve"><value>Switched on, an icon stands on the bar, otherwise in the small window behind the arrow. Dragging it from one to the other works, too.</value></data>
+  <data name="Set_BarTrayPins_None" xml:space="preserve"><value>Apps appear here as soon as they show an icon.</value></data>
   <data name="Set_BarTraySpacing" xml:space="preserve"><value>Notification area</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Behavior</value></data>
   <data name="Set_Brightness" xml:space="preserve"><value>Brightness</value></data>
