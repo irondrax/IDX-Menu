@@ -36,7 +36,7 @@ public static unsafe class WindowsNotifications
                 if (ReadOne(item) is { } notification) result.Add(notification);
                 WinRt.Release(item);
             }
-            return result.OrderByDescending(n => n.Time).ToList();
+            return result.OrderByDescending(n => n.Time).ThenByDescending(n => n.Id).ToList();
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
         {

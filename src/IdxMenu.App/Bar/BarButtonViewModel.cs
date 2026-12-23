@@ -86,8 +86,12 @@ public sealed partial class BarButtonViewModel : ObservableObject
         if (IsGroup)
         {
             var color = _bar.GroupColor(entry.Pin?.Color);
-            GroupBrush = Frozen(new SolidColorBrush(color));
-            GroupBackground = Frozen(new SolidColorBrush(Color.FromArgb(0x33, color.R, color.G, color.B)));
+            // New brushes draw the group again, and this runs on every title change of a window.
+            if (GroupBrush is not SolidColorBrush { Color: var shown } || shown != color)
+            {
+                GroupBrush = Frozen(new SolidColorBrush(color));
+                GroupBackground = Frozen(new SolidColorBrush(Color.FromArgb(0x33, color.R, color.G, color.B)));
+            }
             SyncChildren(entry.Children);
         }
         else if (IsApp)

@@ -118,8 +118,8 @@ public sealed class AppCatalog
         if (prefixes.Any(p => n.Contains(p, StringComparison.Ordinal))) return true;
         if (words.Any(w => n.Contains(w, StringComparison.Ordinal))) return true;
         var target = app.TargetPath?.ToLowerInvariant() ?? string.Empty;
-        return target.EndsWith(".url") || target.EndsWith(".txt") || target.EndsWith(".chm")
-               || target.EndsWith(".html") || target.EndsWith(".htm") || target.EndsWith(".pdf")
+        return target.EndsWith(".url", StringComparison.Ordinal) || target.EndsWith(".txt", StringComparison.Ordinal) || target.EndsWith(".chm", StringComparison.Ordinal)
+               || target.EndsWith(".html", StringComparison.Ordinal) || target.EndsWith(".htm", StringComparison.Ordinal) || target.EndsWith(".pdf", StringComparison.Ordinal)
                || Path.GetFileName(target.Replace('\\', '/')).StartsWith("unins", StringComparison.Ordinal);
     }
 

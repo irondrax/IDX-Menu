@@ -9,12 +9,24 @@ namespace IdxMenu.Platform.Interop;
 internal static unsafe class WinRt
 {
     private static readonly Guid AsyncInfoId = new("00000036-0000-0000-C000-000000000046");
-    private static int _ready;
+    private static readonly Lock Gate = new();
+    private static bool s_ready;
+
+    /// <summary>Once per process, and finished before anyone goes on: two threads may come at the same time.</summary>
+    private static void EnsureReady()
+    {
+        lock (Gate)
+        {
+            if (s_ready) return;
+            _ = CoIncrementMTAUsage(out _);
+            s_ready = true;
+        }
+    }
 
     /// <summary>The class itself (its static members); zero when Windows does not know it.</summary>
     public static IntPtr Factory(string name, Guid iid)
     {
-        if (Interlocked.Exchange(ref _ready, 1) == 0) _ = CoIncrementMTAUsage(out _);
+        EnsureReady();
         var id = Text(name);
         var created = RoGetActivationFactory(id, ref iid, out var factory);
         Free(id);
@@ -24,7 +36,7 @@ internal static unsafe class WinRt
     /// <summary>A new object of a class without parameters.</summary>
     public static IntPtr Create(string name)
     {
-        if (Interlocked.Exchange(ref _ready, 1) == 0) _ = CoIncrementMTAUsage(out _);
+        EnsureReady();
         var id = Text(name);
         var created = RoActivateInstance(id, out var instance);
         Free(id);

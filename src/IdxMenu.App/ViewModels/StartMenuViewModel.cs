@@ -535,10 +535,15 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
 
     public void Unpin(string appId)
     {
-        Settings.Pins.RemoveAll(p => p.Target == appId);
-        foreach (var f in Settings.Pins.Where(p => p.IsFolder).ToList())
-            if (f.Children!.RemoveAll(c => c.Target == appId) > 0) CloseSmallFolder(f);
+        TakeOut(appId).ForEach(CloseSmallFolder);
         SavePins(rebuild: true);
+    }
+
+    /// <summary>Removes the pin of an app and returns the folders it was in.</summary>
+    private List<PinEntry> TakeOut(string appId)
+    {
+        Settings.Pins.RemoveAll(p => p.Target == appId);
+        return Settings.Pins.Where(p => p.IsFolder && p.Children!.RemoveAll(c => c.Target == appId) > 0).ToList();
     }
 
     /// <summary>Like Windows 11: a folder that lost an app and has only one left makes place for that app.</summary>
@@ -668,16 +673,18 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         var targetPin = target as PinItemViewModel;
 
         PinEntry entry;
+        List<PinEntry> left = []; // folders that lost it; closed at the end, because it may be dropped there again
         if (dragged is PinItemViewModel pin)
         {
             if (ReferenceEquals(pin, targetPin)) return;
             entry = pin.Entry;
             (pin.Parent?.Entry.Children ?? Settings.Pins).Remove(entry);
+            if (pin.Parent is { } parent) left.Add(parent.Entry);
         }
         else if (dragged is AppItemViewModel app)
         {
             if (targetPin?.Entry.Target == app.App.Id) return;
-            if (IsPinned(app.App.Id)) Unpin(app.App.Id); // move existing pin
+            left = TakeOut(app.App.Id); // move existing pin
             entry = PinEntry.ForApp(app.App.Id);
         }
         else return;
@@ -700,7 +707,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
             list.Insert(index < 0 ? list.Count : index, entry);
         }
 
-        if (dragged is PinItemViewModel { Parent: { } left }) CloseSmallFolder(left.Entry);
+        left.ForEach(CloseSmallFolder);
         SavePins(rebuild: true);
     }
 }

@@ -12,7 +12,7 @@ internal static class IcsText
         StringBuilder? current = null;
         while (reader.ReadLine() is { } line)
         {
-            if (line.Length > 0 && line[0] is ' ' or '\t' && line.Length > 0)
+            if (line.Length > 0 && line[0] is ' ' or '\t')
             {
                 current?.Append(line, 1, line.Length - 1);
                 continue;
@@ -54,10 +54,16 @@ internal static class IcsText
         return result.ToString().Trim();
     }
 
-    /// <summary>20261223, 20261223T163000 or the same with Z.</summary>
+    /// <summary>No appointment is longer, and far from the limits of <see cref="DateTime"/> nothing can overflow.</summary>
+    public static readonly TimeSpan MaxLength = TimeSpan.FromDays(36_500);
+    private static readonly DateTime LastTime = new(9000, 12, 31);
+
+    /// <summary>20261223, 20261223T163000 or the same with Z. Some programs write 99991231 for "forever".</summary>
     public static DateTime? Time(string text) =>
-        DateTime.TryParseExact(text.TrimEnd('Z', 'z'), ["yyyyMMdd", "yyyyMMdd'T'HHmmss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
-            ? time : null;
+        DateTime.TryParseExact(text.TrimEnd('Z', 'z'), Formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
+            ? time < LastTime ? time : LastTime : null;
+
+    private static readonly string[] Formats = ["yyyyMMdd", "yyyyMMdd'T'HHmmss"];
 
     /// <summary>P1D, PT1H30M, P2W …</summary>
     public static TimeSpan? Duration(string text)
@@ -78,6 +84,7 @@ internal static class IcsText
                 default: return null;
             }
             number = 0;
+            if (result > MaxLength) result = MaxLength;
         }
         return text.StartsWith('-') ? -result : result;
     }

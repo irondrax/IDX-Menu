@@ -424,6 +424,13 @@ public sealed partial class XamlLoadTests
         menu.Drop(Pin(1).Children![0], null, intoTarget: false, "outside");
         Assert.Equal("app3 app0 app4 app2", Pins());
         Assert.False(menu.IsFolderOpen);
+
+        // Out of the list of all apps into the folder of two it is in already: the folder and both apps stay.
+        menu.Drop(Pin(0), Pin(1), intoTarget: true, null);
+        menu.Drop(App(3), Pin(0), intoTarget: true, null);
+        Assert.Equal("[app0 app3] app4 app2", Pins());
+        menu.Drop(App(3), Pin(1), intoTarget: false, null);
+        Assert.Equal("app0 app3 app4 app2", Pins());
     });
 
     /// <summary>The letters are kept for reuse; the weights of a variable font must not be mixed up.</summary>

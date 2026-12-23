@@ -58,7 +58,7 @@ internal sealed class RecurrenceRule
                     {
                         if (day.Length < 2 || Day(day[^2..]) is not { } weekday) return null;
                         var nth = 0;
-                        if (day.Length > 2 && !int.TryParse(day[..^2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out nth)) return null;
+                        if (day.Length > 2 && !int.TryParse(day[..^2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out nth) || nth is < -53 or > 53) return null;
                         rule._days.Add((nth, weekday));
                     }
                     break;
@@ -78,15 +78,19 @@ internal sealed class RecurrenceRule
         return hasFrequency ? rule : null;
     }
 
-    /// <summary>All start times up to <paramref name="end"/>, in order (wall clock of the series).</summary>
-    public IEnumerable<DateTime> Starts(DateTime first, DateTime end, TimeZoneInfo zone)
+    /// <summary>
+    /// The start times up to <paramref name="end"/>, in order (wall clock of the series). Those before
+    /// <paramref name="from"/> may be left out: a daily series of many years is not gone through from its beginning.
+    /// </summary>
+    public IEnumerable<DateTime> Starts(DateTime first, DateTime from, DateTime end, TimeZoneInfo zone)
     {
         var until = _until;
         if (until is { } u && _untilIsUtc) until = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), zone);
         var found = 0;
         // The first appointment always counts, also when the rule would not name it.
         if (first < end && _count is not <= 0) { found++; yield return first; }
-        for (var i = 0; i < MaxPeriods; i++)
+        var skipped = _count is null ? PeriodsBefore(first, from) : 0; // with a number, each one has to be counted
+        for (var i = skipped; i < skipped + MaxPeriods; i++)
         {
             if (PeriodStart(first, i) is not { } period || period >= end || period > until) yield break;
             foreach (var day in Pick(DaysIn(period, first).Where(MonthFits).Distinct().Order().ToList()))
@@ -98,6 +102,20 @@ internal sealed class RecurrenceRule
                 yield return start;
             }
         }
+    }
+
+    /// <summary>Whole periods that end before <paramref name="from"/>, one less to be on the safe side.</summary>
+    private int PeriodsBefore(DateTime first, DateTime from)
+    {
+        if (from <= first) return 0;
+        var units = _frequency switch
+        {
+            Frequency.Daily => (from.Date - first.Date).Days,
+            Frequency.Weekly => (from.Date - first.Date).Days / 7,
+            Frequency.Monthly => (from.Year - first.Year) * 12 + from.Month - first.Month,
+            _ => from.Year - first.Year,
+        };
+        return Math.Max(0, units / _interval - 1);
     }
 
     private DateTime? PeriodStart(DateTime first, int index)
@@ -174,7 +192,7 @@ internal sealed class RecurrenceRule
     {
         foreach (var part in value.Split(','))
         {
-            if (!int.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)) return false;
+            if (!int.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number) || number is < -366 or > 366) return false;
             into.Add(number);
         }
         return true;

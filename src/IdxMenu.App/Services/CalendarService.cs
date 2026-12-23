@@ -127,7 +127,8 @@ public sealed class CalendarService : IDisposable
         if (!SaveSources(sources)) return CalendarProblem.Storage;
         _sources = sources;
         _files[source.Id] = file;
-        await Task.Run(() => WriteProtected(CachePath(source.Id), bytes));
+        await StoreAsync(source, bytes);
+        if (!IsConnected) return CalendarProblem.None; // removed again meanwhile
         if (_nextRefresh == DateTime.MaxValue) _nextRefresh = DateTime.UtcNow + Interval;
         _timer.Start();
         Changed?.Invoke(this, EventArgs.Empty);
@@ -174,16 +175,22 @@ public sealed class CalendarService : IDisposable
                 }
                 _failed.Remove(source.Id);
                 _files[source.Id] = file;
-                await Task.Run(() => WriteProtected(CachePath(source.Id), bytes));
-                if (_sources.All(s => s.Id != source.Id)) Delete(CachePath(source.Id));
+                await StoreAsync(source, bytes);
             }
         }
         finally
         {
             _refreshing = false;
+            if (IsConnected) _nextRefresh = DateTime.UtcNow + (AnyFailed ? Retry : Interval);
         }
-        if (IsConnected) _nextRefresh = DateTime.UtcNow + (AnyFailed ? Retry : Interval);
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Keeps the appointments for the next start, unless the calendar was removed while they were written.</summary>
+    private async Task StoreAsync(CalendarSource source, byte[] bytes)
+    {
+        await Task.Run(() => WriteProtected(CachePath(source.Id), bytes));
+        if (_sources.All(s => s.Id != source.Id)) Delete(CachePath(source.Id));
     }
 
     private async Task<(byte[]? Bytes, CalendarFile? File, CalendarProblem Problem)> DownloadAsync(Uri address)
@@ -210,8 +217,15 @@ public sealed class CalendarService : IDisposable
 
     private static CalendarFile? Parse(byte[] bytes)
     {
-        using var reader = new StreamReader(new MemoryStream(bytes));
-        return CalendarFile.Read(reader, TimeZoneInfo.Local, DateTime.Today.AddYears(-1));
+        try
+        {
+            using var reader = new StreamReader(new MemoryStream(bytes));
+            return CalendarFile.Read(reader, TimeZoneInfo.Local, DateTime.Today.AddYears(-1));
+        }
+        catch (Exception ex) when (ex is ArgumentException or OverflowException)
+        {
+            return null; // impossible times: one bad calendar must not stop the others
+        }
     }
 
     // ------------------------------------------------------------------ reminders

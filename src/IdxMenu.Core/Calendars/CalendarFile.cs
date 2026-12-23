@@ -95,6 +95,7 @@ public sealed class CalendarFile
                          : begin.IsDate || last.Zone.Equals(begin.Zone) ? last.Time - begin.Time
                          : Utc(last.Time, last.Zone) - Utc(begin.Time, begin.Zone));
         if (length < TimeSpan.Zero) length = TimeSpan.Zero;
+        if (length > IcsText.MaxLength) length = IcsText.MaxLength;
         if (begin.IsDate && length < TimeSpan.FromDays(1)) length = TimeSpan.FromDays(1);
         if (rule is null && extra.Count == 0 && begin.Time + length < notBefore) return;
 
@@ -116,15 +117,15 @@ public sealed class CalendarFile
     public IReadOnlyList<Appointment> Between(DateTime from, DateTime to)
     {
         var result = new List<Appointment>();
+        // Time zones shift by less than a day.
+        var (earliest, end) = (from.AddDays(-1), to.AddDays(1));
         foreach (var e in _events)
         {
-            // Time zones shift by less than a day.
-            var end = to.AddDays(1);
-            IEnumerable<DateTime> starts = e.Rule?.Starts(e.Start, end, e.Zone) ?? [e.Start];
+            IEnumerable<DateTime> starts = e.Rule?.Starts(e.Start, earliest - e.Length, end, e.Zone) ?? [e.Start];
             if (e.Extra.Count > 0) starts = starts.Concat(e.Extra).Distinct();
             foreach (var wall in starts)
             {
-                if (wall >= end || wall + e.Length < from.AddDays(-1) || e.Except.Contains(wall)) continue;
+                if (wall >= end || wall + e.Length < earliest || e.Except.Contains(wall)) continue;
                 var start = e.ToLocal(wall, _local);
                 var finish = start + e.Length;
                 if (start < to && (finish > from || start >= from))

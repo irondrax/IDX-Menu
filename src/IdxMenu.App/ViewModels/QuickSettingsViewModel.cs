@@ -294,10 +294,13 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IBarPopup
         {
             _beforeAirplane.Clear();
             _beforeAirplane.UnionWith(radios.Where(r => r.Value).Select(r => r.Key));
-            return _beforeAirplane.All(kind => Radios.Set(kind, false));
+            return SetAll(_beforeAirplane, false);
         }
         var wanted = _beforeAirplane.Count > 0 ? _beforeAirplane : radios.Keys.ToHashSet();
-        return wanted.All(kind => Radios.Set(kind, true));
+        return SetAll(wanted, true);
+
+        // Every one, also after Windows refused one of them.
+        static bool SetAll(IEnumerable<RadioKind> kinds, bool on) => kinds.Select(kind => Radios.Set(kind, on)).ToList().TrueForAll(ok => ok);
     }
 
     // ------------------------------------------------------------------ sound

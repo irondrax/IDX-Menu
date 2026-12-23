@@ -68,6 +68,42 @@ public class CalendarTests
     public void Rules_InTheYear(string first, string rule, string expected) =>
         Assert.Equal(expected, Starts(Read(Event($"DTSTART;VALUE=DATE:{first}\nRRULE:{rule}")), "2026-01-01", "2027-01-01"));
 
+    /// <summary>With a (never reached) number every appointment is counted from the beginning; without, the old ones are skipped.</summary>
+    [Theory]
+    [InlineData("FREQ=DAILY;INTERVAL=3")]
+    [InlineData("FREQ=DAILY;BYDAY=MO,FR")]
+    [InlineData("FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,WE;WKST=SU")]
+    [InlineData("FREQ=WEEKLY;INTERVAL=3;BYDAY=SU,MO")]
+    [InlineData("FREQ=MONTHLY;INTERVAL=5;BYDAY=-1FR")]
+    [InlineData("FREQ=MONTHLY;BYMONTHDAY=1,-1")]
+    [InlineData("FREQ=YEARLY;INTERVAL=2;BYMONTH=1,12;BYMONTHDAY=1,31")]
+    [InlineData("FREQ=YEARLY")]
+    public void OldSeries_StartsInTheMiddle_WithTheSameResult(string rule)
+    {
+        var lines = $"DTSTART;TZID=Europe/Berlin:19981231T230000\nDURATION:P2D\nRRULE:{rule}";
+        var (skipping, counting) = (Read(Event(lines)), Read(Event(lines + ";COUNT=1000000")));
+        for (var month = new DateTime(1998, 12, 1); month.Year < 2030; month = month.AddMonths(1).AddDays(month.Month % 3))
+        {
+            var expected = counting!.Between(month, month.AddDays(9));
+            Assert.Equal(expected, skipping!.Between(month, month.AddDays(9)));
+        }
+    }
+
+    [Theory]
+    [InlineData("DTSTART;VALUE=DATE:20260105\nRRULE:FREQ=DAILY;UNTIL=99991231")]
+    [InlineData("DTSTART;VALUE=DATE:20260105\nDTEND;VALUE=DATE:99991231\nRRULE:FREQ=DAILY")]
+    [InlineData("DTSTART:20260105T080000Z\nDTEND:99991231T235959Z")]
+    [InlineData("DTSTART:20260105T080000Z\nDURATION:P9999999W9999999W")]
+    [InlineData("DTSTART;TZID=Europe/Berlin:20260105T080000\nRRULE:FREQ=WEEKLY;UNTIL=99991231T235959Z")]
+    [InlineData("DTSTART;VALUE=DATE:20260105\nRRULE:FREQ=MONTHLY;BYDAY=-2147483648MO")]
+    [InlineData("DTSTART;VALUE=DATE:00010101\nRRULE:FREQ=WEEKLY")]
+    public void TimesAtTheLimits_DoNotStopTheCalendar(string lines) =>
+        Assert.NotNull(Read(Event(lines))!.Between(new DateTime(2026, 1, 1), new DateTime(2026, 2, 1)));
+
+    [Fact]
+    public void SeriesUntilForever_IsShown() =>
+        Assert.Equal("02-01 02-02", Starts(Read(Event("DTSTART;VALUE=DATE:20260105\nRRULE:FREQ=DAILY;UNTIL=99991231")), "2026-02-01", "2026-02-03"));
+
     [Fact]
     public void Birthday_ComesBackEveryYear_AndLeapDayOnlyInLeapYears()
     {

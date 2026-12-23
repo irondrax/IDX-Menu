@@ -126,7 +126,7 @@ public sealed class BarController : IDisposable
         }
     }
 
-    private string? _signature;
+    private string? _signature, _popupLanguage;
 
     /// <summary>Bar settings whose change needs no new windows: items (<see cref="UpdateEntries"/>) and the look.</summary>
     private static readonly HashSet<string> LiveProperties =
@@ -251,10 +251,7 @@ public sealed class BarController : IDisposable
         _running = false;
         _rebuildTimer.Stop();
         _preview.Hide();
-        _quickSettings?.Close();
-        _calendar?.Close();
-        _quickSettings = _calendar = null;
-        _quickSettingsModel = null;
+        ClosePopups();
         _looks?.Dispose();
         _looks = null;
         _wallpaper?.Dispose();
@@ -284,6 +281,14 @@ public sealed class BarController : IDisposable
         }
     }
 
+    private void ClosePopups()
+    {
+        _quickSettings?.Close();
+        _calendar?.Close();
+        _quickSettings = _calendar = null;
+        _quickSettingsModel = null;
+    }
+
     /// <summary>
     /// Rebuilds once the changes stop: dragging the height slider or a new monitor raises many of them, and
     /// recreating the bar for each one flickered.
@@ -299,6 +304,9 @@ public sealed class BarController : IDisposable
     {
         if (!_running) return;
         _signature = Signature();
+        // Their texts were read when they were made; the next click makes them anew.
+        if (_popupLanguage != _services.Settings.Language) ClosePopups();
+        _popupLanguage = _services.Settings.Language;
         _rebuildTimer.Stop();
         _preview.Hide();
         // Keep the reserved space of every monitor that stays, so maximized windows do not jump.
@@ -538,7 +546,8 @@ public sealed class BarController : IDisposable
         if (_calendar is null)
         {
             _calendar = Popup("IDX calendar", new CalendarView(),
-                new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings, OpenSettings),
+                new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings,
+                    () => App.Current.ShowSettings(Core.Settings.SettingsPage.Calendar)),
                 (vm, open) => vm.IsCalendarOpen = open);
             _calendar.Width = CalendarView.WindowWidth;
         }

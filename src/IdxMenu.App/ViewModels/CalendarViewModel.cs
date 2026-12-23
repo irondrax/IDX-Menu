@@ -150,7 +150,8 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
         var firstDay = Culture.DateTimeFormat.FirstDayOfWeek;
         var first = _month.AddDays(-(((int)_month.DayOfWeek - (int)firstDay + 7) % 7));
         MonthTitle = _month.ToString("Y", Culture);
-        WeekDays = Enumerable.Range(0, 7).Select(i => Culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)(((int)firstDay + i) % 7))).ToList();
+        var weekDays = Enumerable.Range(0, 7).Select(i => Culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)(((int)firstDay + i) % 7))).ToList();
+        if (!WeekDays.SequenceEqual(weekDays)) WeekDays = weekDays;
         var appointments = _calendar.IsConnected ? _calendar.Between(first, first.AddDays(42)) : [];
         for (var i = 0; i < Days.Count; i++)
         {
@@ -164,9 +165,11 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
             var marks = appointments.Where(a => a.IsOn(date)).Select(BrushFor).Distinct().Take(DayMarks.MaxColors).ToList();
             if (!day.Marks.SequenceEqual(marks)) day.Marks = marks;
         }
-        IsElsewhere = _selected != _today || _month.Month != _today.Month || _month.Year != _today.Year;
+        ShowElsewhere();
         ShowDay();
     }
+
+    private void ShowElsewhere() => IsElsewhere = _selected != _today || _month.Month != _today.Month || _month.Year != _today.Year;
 
     [RelayCommand] private void PreviousMonth() => Move(-1);
     [RelayCommand] private void NextMonth() => Move(1);
@@ -188,7 +191,7 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
         _selected = day.Date;
         // A day of the next month at the edge: the month does not jump away under the pointer.
         foreach (var d in Days) d.IsSelected = d.Date == _selected;
-        IsElsewhere = _selected != _today;
+        ShowElsewhere();
         ShowDay();
     }
 
@@ -293,6 +296,8 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
     public bool IsEmpty => !HasNotifications && !IsLocked;
     [ObservableProperty] public partial bool IsQuiet { get; set; }
 
+    private readonly HashSet<uint> _removed = [];
+
     private async Task ReadNotificationsAsync()
     {
         if (_readingNotifications) return;
@@ -301,7 +306,9 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
         {
             var read = await Task.Run(WindowsNotifications.Read);
             IsLocked = read is null;
-            var list = read ?? [];
+            // One that was just removed here may still be in what was read before.
+            _removed.RemoveWhere(id => read is not null && read.All(n => n.Id != id));
+            var list = (read ?? []).Where(n => !_removed.Contains(n.Id)).ToList();
             // Only touch what changed: the pointer may be on one of them.
             for (var i = Notifications.Count - 1; i >= 0; i--)
                 if (!list.Contains(Notifications[i].Source)) Notifications.RemoveAt(i);
@@ -358,6 +365,7 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
         foreach (var item in items) Notifications.Remove(item);
         NotificationsChanged();
         var ids = items.Select(i => i.Source.Id).ToList();
+        _removed.UnionWith(ids);
         Task.Run(() => ids.ForEach(WindowsNotifications.Remove));
     }
 
