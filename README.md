@@ -36,6 +36,8 @@ Taskleiste mit eigenem Aussehen, benannten App-Gruppen und Live-Vorschau.
     und Stärke; auf Wunsch deckend, solange ein Fenster maximiert ist. Schrift und Symbole passen sich der Farbe an.
   - Angeheftete Apps und **benannte, farbige Gruppen** – per Drag & Drop oder Rechtsklick
     („Neue Gruppe mit dieser App“, „Zu Gruppe hinzufügen“, umbenennen, Farbe)
+  - **Startsymbol** am Anfang oder mittig bei den Apps, per Drag & Drop verschiebbar; mehrere Symbole zur Wahl
+    oder ein eigenes Bild
   - Laufende Fenster mit Anzeige, Klick wechselt/minimiert, Mittelklick öffnet ein neues Fenster
   - **Live-Vorschau** beim Darüberfahren (echte Fenster-Miniaturen, Schließen-Knopf)
   - Infobereich mit App-Symbolen, Netzwerk, Lautstärke, Akku, Uhr und Datum; Klick öffnet
