@@ -17,6 +17,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _clock;
     private readonly DispatcherTimer _status;
     private readonly Dispatcher _dispatcher;
+    private readonly AudioVolume _volume = new();
     private bool _readingNetwork;
     private bool _networkChanged;
     private bool _disposed;
@@ -29,6 +30,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         _clock.Tick += (_, _) => UpdateClock();
         _status = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(5) };
         _status.Tick += (_, _) => UpdateStatus();
+        _volume.Changed += OnVolumeChanged;
         UpdateClock();
         UpdateStatus();
         _status.Start();
@@ -47,7 +49,8 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial string? BatteryText { get; private set; }
 
     /// <summary>The volume glyph (Volume0..Volume2) shows fewer sound waves than the full one.</summary>
-    public bool IsVolumePartial => VolumeGlyph is "\uE992" or "\uE993" or "\uE994";
+    public bool IsVolumePartial => VolumeSymbol.IsPartial(VolumeGlyph);
+    [ObservableProperty] public partial string? VolumeText { get; private set; }
     /// <summary>The connection in words, for the tooltip.</summary>
     [ObservableProperty] public partial string? NetworkText { get; private set; }
     public bool HasBattery => BatteryGlyph is not null;
@@ -90,10 +93,20 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     {
         var s = SystemStatus.Read();
         UpdateNetwork();
-        VolumeGlyph = s.VolumeGlyph;
+        UpdateVolume(); // also finds a new playback device
         BatteryGlyph = s.BatteryGlyph;
         BatteryText = s.BatteryGlyph is null ? null : Loc.Format(s.Charging ? "Bar_BatteryCharging" : "Bar_Battery", s.BatteryPercent);
         OnPropertyChanged(nameof(HasBattery));
+    }
+
+    private void OnVolumeChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(UpdateVolume);
+
+    private void UpdateVolume()
+    {
+        if (_disposed) return;
+        var (percent, muted) = _volume.Read();
+        VolumeGlyph = VolumeSymbol.Glyph(percent, muted);
+        VolumeText = percent is null ? Loc.Get("Bar_VolumeNone") : muted ? Loc.Get("Bar_VolumeMuted") : Loc.Format("Bar_Volume", percent);
         OnPropertyChanged(nameof(IsVolumePartial));
     }
 
@@ -133,6 +146,8 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     {
         _disposed = true;
         NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
+        _volume.Changed -= OnVolumeChanged;
+        _volume.Dispose();
         _clock.Stop();
         _status.Stop();
     }

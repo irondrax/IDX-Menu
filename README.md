@@ -163,6 +163,9 @@ Texte werden in `tools/localization/strings.py` gepflegt und mit
 - [ ] IDX-Menu per Task-Manager „Task beenden“ → Windows-Taskleiste erscheint wieder
 - [ ] Schwebende Leiste einschalten: Abstand rundum; Fenster maximieren oder bis an die Leiste schieben → sie legt sich an den Rand; Klick ganz am Bildschirmrand trifft das Symbol daneben
 - [ ] Netzwerksymbol: Kabel, WLAN, ohne Internet (Warnzeichen) und ganz ohne Verbindung (durchgestrichene Weltkugel)
+- [ ] Lautstärke ändern, stumm schalten: das Tonsymbol folgt sofort
+- [ ] Pfeil anklicken: ausgeblendete Symbole öffnen sich neben der Leiste, an allen vier Seiten
+- [ ] Menü-Aussehen → „Gleiches Design wie die Taskleiste“: Menü folgt Material, Farbe und Deckkraft der Leiste
 - [ ] Rechtsklick auf das IDX-Symbol hinter dem Pfeil → Einstellungen: Seitenleiste reagiert sofort
 - [ ] IDX-Leiste an derselben Seite wie die Windows-Taskleiste (auch rechts): maximiertes Fenster endet direkt an der Leiste,
       kein Flackern; `bar.log` zeigt „others reserve … px“

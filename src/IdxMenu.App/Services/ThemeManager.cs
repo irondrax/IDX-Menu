@@ -49,19 +49,14 @@ public sealed class ThemeManager
 
         // Tint: the layer above the backdrop. Solid backdrop → fully opaque.
         var tintBase = IsDark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xF3, 0xF3, 0xF3);
-        if (a.TintColor is not null && ColorUtil.TryParse(a.TintColor, out var tc)) tintBase = Color.FromRgb(tc.R, tc.G, tc.B);
-        var glass = a.Backdrop == BackdropKind.Glass;
-        var tintAlpha = a.Backdrop switch
-        {
-            BackdropKind.Solid => 1.0,
-            // Glass stays see-through but keeps a minimum scrim so text remains readable on bright wallpapers.
-            BackdropKind.Glass => Math.Clamp(a.TintOpacity, 0.12, 0.6),
-            _ => a.TintOpacity,
-        };
+        var look = MenuAppearance.LookFor(settings);
+        if (look.TintColor is not null && ColorUtil.TryParse(look.TintColor, out var tc)) tintBase = Color.FromRgb(tc.R, tc.G, tc.B);
+        var glass = look.Backdrop == BackdropKind.Glass;
+        var tintAlpha = look.TintAlpha;
         var tint = WithAlpha(tintBase, tintAlpha);
 
         // Text color follows the tint brightness (a custom light tint in dark mode stays readable).
-        var darkSurface = a.TintColor is null ? IsDark : Luminance(tintBase) < 0.4;
+        var darkSurface = look.TintColor is null ? IsDark : Luminance(tintBase) < 0.4;
         var fg = darkSurface ? Colors.White : Color.FromRgb(0x1A, 0x1A, 0x1A);
         var overlayBase = darkSurface ? Colors.White : Colors.Black;
 

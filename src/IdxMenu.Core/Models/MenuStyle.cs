@@ -28,6 +28,8 @@ public enum BackdropKind
     Solid,
     /// <summary>Clear glass: strong blur, very light tint, light edges and a soft sheen.</summary>
     Glass,
+    /// <summary>The desktop shows through sharply, only tinted.</summary>
+    Transparent,
 }
 
 /// <summary>Horizontal placement of the menu relative to the taskbar.</summary>

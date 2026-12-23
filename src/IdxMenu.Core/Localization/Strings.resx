@@ -24,6 +24,8 @@
   <data name="Backdrop_Mica_Desc" xml:space="preserve"><value>Takes on the colors of your wallpaper.</value></data>
   <data name="Backdrop_Solid" xml:space="preserve"><value>Solid</value></data>
   <data name="Backdrop_Solid_Desc" xml:space="preserve"><value>Opaque, no transparency.</value></data>
+  <data name="Backdrop_Transparent" xml:space="preserve"><value>Transparent</value></data>
+  <data name="Backdrop_Transparent_Desc" xml:space="preserve"><value>The desktop shows through sharply.</value></data>
   <data name="BarAlignment_Center" xml:space="preserve"><value>Center</value></data>
   <data name="BarAlignment_Start" xml:space="preserve"><value>Left / top</value></data>
   <data name="BarEdge_Bottom" xml:space="preserve"><value>Bottom</value></data>
@@ -74,6 +76,9 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_Start" xml:space="preserve"><value>Start</value></data>
   <data name="Bar_TaskManager" xml:space="preserve"><value>Task Manager</value></data>
   <data name="Bar_Unpin" xml:space="preserve"><value>Unpin from taskbar</value></data>
+  <data name="Bar_Volume" xml:space="preserve"><value>Volume {0} %</value></data>
+  <data name="Bar_VolumeMuted" xml:space="preserve"><value>Muted</value></data>
+  <data name="Bar_VolumeNone" xml:space="preserve"><value>No playback device</value></data>
   <data name="Bar_Windows" xml:space="preserve"><value>{0} windows</value></data>
   <data name="Btn_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Btn_Close" xml:space="preserve"><value>Close</value></data>
@@ -297,9 +302,14 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximum number of results</value></data>
+  <data name="Set_MenuGap" xml:space="preserve"><value>Distance to the taskbar</value></data>
+  <data name="Set_MenuHeight" xml:space="preserve"><value>Menu height</value></data>
+  <data name="Set_MenuMatchBar" xml:space="preserve"><value>Same design as the taskbar</value></data>
+  <data name="Set_MenuMatchBar_Desc" xml:space="preserve"><value>Material, color and opacity come from the IDX bar and follow every change there. The settings for them below then have no effect.</value></data>
   <data name="Set_MenuScale" xml:space="preserve"><value>Menu size</value></data>
   <data name="Set_MenuStyle" xml:space="preserve"><value>Menu style</value></data>
   <data name="Set_MenuStyle_Desc" xml:space="preserve"><value>How the Start menu is arranged.</value></data>
+  <data name="Set_MenuWidth" xml:space="preserve"><value>Menu width</value></data>
   <data name="Set_MostUsedCount" xml:space="preserve"><value>Number of most used apps</value></data>
   <data name="Set_NoHiddenApps" xml:space="preserve"><value>No hidden apps.</value></data>
   <data name="Set_NoSearchResults" xml:space="preserve"><value>No matching setting.</value></data>

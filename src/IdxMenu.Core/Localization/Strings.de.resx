@@ -24,6 +24,8 @@
   <data name="Backdrop_Mica_Desc" xml:space="preserve"><value>Übernimmt die Farben Ihres Hintergrundbilds.</value></data>
   <data name="Backdrop_Solid" xml:space="preserve"><value>Deckend</value></data>
   <data name="Backdrop_Solid_Desc" xml:space="preserve"><value>Deckend, ohne Transparenz.</value></data>
+  <data name="Backdrop_Transparent" xml:space="preserve"><value>Transparent</value></data>
+  <data name="Backdrop_Transparent_Desc" xml:space="preserve"><value>Der Desktop scheint scharf durch.</value></data>
   <data name="BarAlignment_Center" xml:space="preserve"><value>Mitte</value></data>
   <data name="BarAlignment_Start" xml:space="preserve"><value>Links / oben</value></data>
   <data name="BarEdge_Bottom" xml:space="preserve"><value>Unten</value></data>
@@ -74,6 +76,9 @@ Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_Start" xml:space="preserve"><value>Start</value></data>
   <data name="Bar_TaskManager" xml:space="preserve"><value>Task-Manager</value></data>
   <data name="Bar_Unpin" xml:space="preserve"><value>Von Taskleiste lösen</value></data>
+  <data name="Bar_Volume" xml:space="preserve"><value>Lautstärke {0} %</value></data>
+  <data name="Bar_VolumeMuted" xml:space="preserve"><value>Stumm</value></data>
+  <data name="Bar_VolumeNone" xml:space="preserve"><value>Kein Wiedergabegerät</value></data>
   <data name="Bar_Windows" xml:space="preserve"><value>{0} Fenster</value></data>
   <data name="Btn_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Btn_Close" xml:space="preserve"><value>Schließen</value></data>
@@ -297,9 +302,14 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximale Anzahl Treffer</value></data>
+  <data name="Set_MenuGap" xml:space="preserve"><value>Abstand zur Taskleiste</value></data>
+  <data name="Set_MenuHeight" xml:space="preserve"><value>Menühöhe</value></data>
+  <data name="Set_MenuMatchBar" xml:space="preserve"><value>Gleiches Design wie die Taskleiste</value></data>
+  <data name="Set_MenuMatchBar_Desc" xml:space="preserve"><value>Material, Farbe und Deckkraft kommen von der IDX-Leiste und folgen jeder Änderung dort. Die Einstellungen dafür hier darunter haben dann keine Wirkung.</value></data>
   <data name="Set_MenuScale" xml:space="preserve"><value>Menügröße</value></data>
   <data name="Set_MenuStyle" xml:space="preserve"><value>Menüstil</value></data>
   <data name="Set_MenuStyle_Desc" xml:space="preserve"><value>Wie das Startmenü aufgebaut ist.</value></data>
+  <data name="Set_MenuWidth" xml:space="preserve"><value>Menübreite</value></data>
   <data name="Set_MostUsedCount" xml:space="preserve"><value>Anzahl meistverwendeter Apps</value></data>
   <data name="Set_NoHiddenApps" xml:space="preserve"><value>Keine ausgeblendeten Apps.</value></data>
   <data name="Set_NoSearchResults" xml:space="preserve"><value>Keine passende Einstellung.</value></data>

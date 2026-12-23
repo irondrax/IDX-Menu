@@ -2,27 +2,13 @@ using static IdxMenu.Platform.Interop.NativeMethods;
 
 namespace IdxMenu.Platform.Bar;
 
-/// <summary>Volume and battery state as Segoe Fluent Icons glyphs for the tray island.</summary>
-public sealed record SystemStatusSnapshot(string VolumeGlyph, string? BatteryGlyph, int BatteryPercent, bool Charging);
+/// <summary>Battery state as a Segoe Fluent Icons glyph for the tray island.</summary>
+public sealed record SystemStatusSnapshot(string? BatteryGlyph, int BatteryPercent, bool Charging);
 
 public static class SystemStatus
 {
     public static SystemStatusSnapshot Read() =>
-        new(VolumeGlyph(), BatteryGlyph(out var percent, out var charging), percent, charging);
-
-    private static string VolumeGlyph()
-    {
-        try
-        {
-            if (ManagedShell.Common.Helpers.VolumeHelper.IsVolumeMuted()) return "";
-            var volume = ManagedShell.Common.Helpers.VolumeHelper.GetMasterVolume();
-            return volume <= 0.01f ? "" : volume < 0.34f ? "" : volume < 0.67f ? "" : "";
-        }
-        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidCastException)
-        {
-            return "";
-        }
-    }
+        new(BatteryGlyph(out var percent, out var charging), percent, charging);
 
     /// <summary>Battery glyph or null on machines without a battery.</summary>
     private static string? BatteryGlyph(out int percent, out bool charging)

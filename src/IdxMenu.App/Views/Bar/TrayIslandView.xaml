@@ -43,6 +43,24 @@
                 </Grid>
             </Border>
         </DataTemplate>
+        <!-- In the popup there is room: large cells that light up under the pointer. -->
+        <DataTemplate x:Key="HiddenTrayIcon">
+            <Border Width="40" Height="40" CornerRadius="6" ToolTip="{Binding Title}"
+                    MouseEnter="OnIconEnter" MouseLeave="OnIconLeave" MouseMove="OnIconMove"
+                    MouseDown="OnIconDown" MouseUp="OnIconUp">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource Item.Hover}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Image Source="{Binding Icon}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
+            </Border>
+        </DataTemplate>
     </UserControl.Resources>
 
     <StackPanel x:Name="Panel" Orientation="{Binding Orientation}">
@@ -50,21 +68,18 @@
         <bar:EdgeToggleButton x:Name="Overflow" Style="{StaticResource OverflowButton}"
                       ToolTip="{loc:Tr Bar_HiddenIcons}"
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="&#xE70E;" Style="{StaticResource Glyph}" FontSize="11" />
+            <TextBlock Text="{Binding OverflowGlyph, Mode=OneTime}" Style="{StaticResource Glyph}" FontSize="11" />
         </bar:EdgeToggleButton>
         <Popup IsOpen="{Binding IsChecked, ElementName=Overflow}" PlacementTarget="{Binding ElementName=Overflow}"
-               Placement="Top" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="-8"
+               Placement="Custom" CustomPopupPlacementCallback="PlaceOverflow" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
                Closed="OnOverflowClosed">
+            <Grid>
             <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
-                    CornerRadius="8" Padding="6" Margin="8">
-                <Border.Resources>
-                    <!-- In the popup there is no screen edge to reach; it would cover the neighbors. -->
-                    <Thickness x:Key="Bar.EdgeReach">0</Thickness>
-                </Border.Resources>
+                    CornerRadius="8" Padding="8" Margin="8">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.3" />
                 </Border.Effect>
-                <ItemsControl ItemsSource="{Binding Tray.HiddenIcons}" ItemTemplate="{StaticResource TrayIcon}" MaxWidth="180">
+                <ItemsControl ItemsSource="{Binding Tray.HiddenIcons}" ItemTemplate="{StaticResource HiddenTrayIcon}" MaxWidth="161">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />
@@ -72,6 +87,7 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
             </Border>
+            </Grid>
         </Popup>
 
         <!-- Pinned icons -->
@@ -92,7 +108,7 @@
                 <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.NetworkText}">
                     <TextBlock Text="{Binding Tray.NetworkGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
-                <Grid Style="{StaticResource TrayCell}">
+                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.VolumeText}">
                     <!-- At low volume the glyph has fewer waves and looks shifted to the left: show all of them faintly behind. -->
                     <TextBlock Text="&#xE995;" Style="{StaticResource BarGlyph}" Opacity="0.35"
                                Visibility="{Binding Tray.IsVolumePartial, Converter={StaticResource BoolToVisibility}}" />

@@ -25,6 +25,7 @@ public sealed partial class SettingsViewModel
             Set(value, s => s.Taskbar.Mode, (s, v) => s.Taskbar.Mode = v, rebuild: false);
             OnPropertyChanged(nameof(IsIdxBar));
             OnPropertyChanged(nameof(IsWindowsTaskbar));
+            OnMenuLookChanged();
             OnPropertyChanged(nameof(ShowExplorerSpaceHint));
             OnPropertyChanged(nameof(ExplorerSpaceHint));
             RebuildBarItems(); // the first start imports the Windows pins
@@ -43,6 +44,7 @@ public sealed partial class SettingsViewModel
             Set(value, s => s.Taskbar.Bar.Fill, (s, v) => s.Taskbar.Bar.Fill = v, rebuild: false);
             OnPropertyChanged(nameof(BarHasOpacity));
             OnPropertyChanged(nameof(BarIsSolid));
+            OnMenuLookChanged();
         }
     }
 

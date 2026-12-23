@@ -131,6 +131,9 @@ public sealed class SettingsStore
         a.GridIconSize = Math.Clamp(a.GridIconSize, 16, 64);
         a.FontScale = Math.Clamp(a.FontScale, 0.8, 1.5);
         a.MenuScale = Math.Clamp(a.MenuScale, 0.7, 1.6);
+        a.MenuWidth = Math.Clamp(a.MenuWidth, 0.6, 1.6);
+        a.MenuHeight = Math.Clamp(a.MenuHeight, 0.6, 1.6);
+        a.MenuGap = Math.Clamp(a.MenuGap, 0, 48);
         if (!ColorUtil.TryParse(a.AccentColor, out _)) a.AccentColor = "#0078D4";
         if (a.TintColor is not null && !ColorUtil.TryParse(a.TintColor, out _)) a.TintColor = null;
 

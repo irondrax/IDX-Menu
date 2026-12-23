@@ -82,6 +82,9 @@ public sealed class GeneralSettings
 
 public sealed class AppearanceSettings
 {
+    /// <summary>Take material, color and opacity from the IDX bar (see <see cref="MenuAppearance"/>).</summary>
+    public bool MatchBar { get; set; }
+
     public ThemeMode Theme { get; set; } = ThemeMode.System;
     public BackdropKind Backdrop { get; set; } = BackdropKind.Acrylic;
 
@@ -108,6 +111,13 @@ public sealed class AppearanceSettings
 
     /// <summary>Multiplier for the menu size of the current style.</summary>
     public double MenuScale { get; set; } = 1.0;
+
+    /// <summary>Additional factors for one direction only.</summary>
+    public double MenuWidth { get; set; } = 1.0;
+    public double MenuHeight { get; set; } = 1.0;
+
+    /// <summary>Distance between the menu and the taskbar (DIP).</summary>
+    public int MenuGap { get; set; } = 12;
 
     public MenuPlacement Placement { get; set; } = MenuPlacement.FollowTaskbar;
 

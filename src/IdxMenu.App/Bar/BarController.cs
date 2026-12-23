@@ -19,7 +19,8 @@ namespace IdxMenu.App.Bar;
 /// <summary>Where the start menu should open when the IDX bar is shown.</summary>
 /// <param name="Start">The Start button or, when it stands among the centered apps or at the beginning, the whole bar.</param>
 /// <param name="CenterOnStart">Center the menu at <paramref name="Start"/> (the button stands between the apps).</param>
-public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor, bool CenterOnStart);
+/// <param name="BarIsSolid">The bar is solid at the moment because a window is maximized.</param>
+public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor, bool CenterOnStart, bool BarIsSolid);
 
 /// <summary>
 /// The IDX bar: replaces the Windows taskbar with own island windows on every monitor (see <see cref="BarHost"/>).
@@ -463,7 +464,8 @@ public sealed class BarController : IDisposable
         var button = host.StartButtonBounds();
         // Among centered apps the button moves with every opened app; the menu stays in the middle of the bar.
         var start = button is { } b && Settings.Alignment == BarAlignment.Start ? b : host.BarBounds;
-        return new MenuAnchor(Settings.Edge, start, host.Monitor.Bounds, button is not null);
+        return new MenuAnchor(Settings.Edge, start, host.Monitor.Bounds, button is not null,
+            Settings.OpaqueWhenMaximized && HasMaximizedWindow(host.Monitor));
     }
 
     internal void Click(BarButtonViewModel vm)

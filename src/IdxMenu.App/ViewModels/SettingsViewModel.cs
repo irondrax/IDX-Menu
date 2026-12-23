@@ -189,7 +189,27 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     /// <summary>A solid background covers everything, the strength of the tint has no effect then.</summary>
-    public bool IsTintUsed => S.Appearance.Backdrop != BackdropKind.Solid;
+    public bool IsTintUsed => HasOwnMenuLook && S.Appearance.Backdrop != BackdropKind.Solid;
+
+    /// <summary>Material and color of the menu come from the IDX bar.</summary>
+    public bool MenuMatchesBar
+    {
+        get => S.Appearance.MatchBar;
+        set
+        {
+            Set(value, s => s.Appearance.MatchBar, (s, v) => s.Appearance.MatchBar = v, rebuild: false);
+            OnMenuLookChanged();
+        }
+    }
+    public bool HasOwnMenuLook => !MenuAppearance.FollowsBar(S);
+
+    /// <summary>The menu may show the look of the bar: called when either changed.</summary>
+    private void OnMenuLookChanged()
+    {
+        OnPropertyChanged(nameof(HasOwnMenuLook));
+        OnPropertyChanged(nameof(IsTintUsed));
+        MaterialChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     public BackdropKind Backdrop
     {
@@ -208,6 +228,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     public int GridIconSize { get => S.Appearance.GridIconSize; set => Set(value, s => s.Appearance.GridIconSize, (s, v) => s.Appearance.GridIconSize = v); }
     public double FontScale { get => S.Appearance.FontScale; set => Set(Math.Round(value, 2), s => s.Appearance.FontScale, (s, v) => s.Appearance.FontScale = v, rebuild: false); }
     public double MenuScale { get => S.Appearance.MenuScale; set => Set(Math.Round(value, 2), s => s.Appearance.MenuScale, (s, v) => s.Appearance.MenuScale = v, rebuild: false); }
+    public double MenuWidth { get => S.Appearance.MenuWidth; set => Set(Math.Round(value, 2), s => s.Appearance.MenuWidth, (s, v) => s.Appearance.MenuWidth = v, rebuild: false); }
+    public double MenuHeight { get => S.Appearance.MenuHeight; set => Set(Math.Round(value, 2), s => s.Appearance.MenuHeight, (s, v) => s.Appearance.MenuHeight = v, rebuild: false); }
+    public int MenuGap { get => S.Appearance.MenuGap; set => Set(value, s => s.Appearance.MenuGap, (s, v) => s.Appearance.MenuGap = v, rebuild: false); }
     public MenuPlacement Placement { get => S.Appearance.Placement; set => Set(value, s => s.Appearance.Placement, (s, v) => s.Appearance.Placement = v, rebuild: false); }
     public bool Animations { get => S.Appearance.Animations; set => Set(value, s => s.Appearance.Animations, (s, v) => s.Appearance.Animations = v, rebuild: false); }
     public bool ShowBorder { get => S.Appearance.ShowBorder; set => Set(value, s => s.Appearance.ShowBorder, (s, v) => s.Appearance.ShowBorder = v, rebuild: false); }

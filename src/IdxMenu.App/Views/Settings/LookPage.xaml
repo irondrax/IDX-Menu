@@ -13,7 +13,11 @@
             </ComboBox>
         </s:SettingCard>
 
-        <s:SettingCard Key="Set_Backdrop" DescriptionKey="Set_Backdrop_Desc" Glyph="&#xF5EF;">
+        <s:SettingCard Key="Set_MenuMatchBar" DescriptionKey="Set_MenuMatchBar_Desc" Glyph="&#xE90E;" IsEnabled="{Binding IsIdxBar}">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MenuMatchesBar}" />
+        </s:SettingCard>
+
+        <s:SettingCard Key="Set_Backdrop" DescriptionKey="Set_Backdrop_Desc" Glyph="&#xF5EF;" IsEnabled="{Binding HasOwnMenuLook}">
             <s:SettingCard.Footer>
                 <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding Backdrops}" SelectedItem="{Binding Backdrop}">
                     <ListBox.ItemTemplate>
@@ -46,7 +50,7 @@
                                      Visibility="{Binding UseSystemAccent, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
             </s:SettingCard.Footer>
         </s:SettingCard>
-        <s:SettingCard Key="Set_TintColor" Glyph="&#xE771;">
+        <s:SettingCard Key="Set_TintColor" Glyph="&#xE771;" IsEnabled="{Binding HasOwnMenuLook}">
             <s:SettingCard.Footer>
                 <s:ColorSwatchPicker SelectedColor="{Binding TintColor}" AllowAutomatic="True" />
             </s:SettingCard.Footer>
@@ -60,6 +64,24 @@
             <StackPanel Orientation="Horizontal">
                 <Slider Width="200" Minimum="0.7" Maximum="1.6" SmallChange="0.05" LargeChange="0.1" Value="{Binding MenuScale}" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding MenuScale, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_MenuWidth" Glyph="&#xE8AB;">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0.6" Maximum="1.6" SmallChange="0.05" LargeChange="0.1" Value="{Binding MenuWidth}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding MenuWidth, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_MenuHeight" Glyph="&#xE8CB;">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0.6" Maximum="1.6" SmallChange="0.05" LargeChange="0.1" Value="{Binding MenuHeight}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding MenuHeight, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_MenuGap" Glyph="&#xE90D;">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0" Maximum="48" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MenuGap}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding MenuGap}" Style="{StaticResource ValueText}" />
             </StackPanel>
         </s:SettingCard>
         <s:SettingCard Key="Set_Placement" Glyph="&#xE8A0;">

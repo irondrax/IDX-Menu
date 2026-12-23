@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using IdxMenu.App.Views.Bar;
+using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Visuals;
 
@@ -92,7 +93,7 @@ internal sealed class PreviewController : IDisposable
             .Select(w => new PreviewItem(w.Handle, w.Title, _bar.WindowIcon(w.Handle) ?? vm.Icon))
             .ToList();
         var settings = _bar.Services.Settings;
-        window.ApplyMaterial(settings.Appearance.Backdrop, _bar.Services.Theme.IsDark,
+        window.ApplyMaterial(MenuAppearance.LookFor(settings).Backdrop, _bar.Services.Theme.IsDark,
             settings.Appearance.ShowBorder ? _bar.Services.Theme.AccentRgb : null);
         window.SetItems(items);
         if (!window.IsVisible) window.Show();

@@ -43,12 +43,18 @@ public static class Backdrop
                 DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref type, sizeof(int));
                 break;
 
+            case BackdropKind.Transparent:
+                SetSystemBackdropNone(hwnd);
+                ExtendFrame(hwnd, false);
+                SetAccent(hwnd, AccentState.ACCENT_ENABLE_TRANSPARENTGRADIENT, 0);
+                break;
+
             case BackdropKind.Blur:
             case BackdropKind.Glass:
                 // Glass = plain gaussian blur; tint, edges and sheen are drawn by the WPF content.
                 SetSystemBackdropNone(hwnd);
                 ExtendFrame(hwnd, false);
-                SetAccent(hwnd, AccentState.ACCENT_ENABLE_BLURBEHIND, 0);
+                SetAccent(hwnd, AccentState.ACCENT_ENABLE_BLURBEHIND, 0, useColor: kind == BackdropKind.Glass); // see ApplyLook
                 break;
 
             default:

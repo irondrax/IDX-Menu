@@ -22,7 +22,8 @@ public enum MenuTrigger { Keyboard, StartButton, Tray, Preview }
 /// </summary>
 public partial class StartMenuWindow : Window
 {
-    private const double GapDip = 12;
+    /// <summary>Between the preview and the settings window.</summary>
+    private const double PreviewGapDip = 12;
 
     private readonly StartMenuViewModel _vm;
     private readonly AppServices _services;
@@ -87,7 +88,7 @@ public partial class StartMenuWindow : Window
     {
         if (_hwnd == IntPtr.Zero) return;
         var a = _services.Settings.Appearance;
-        Backdrop.Apply(_hwnd, a.Backdrop, _services.Theme.IsDark, a.CornerRadius, a.ShowBorder ? _services.Theme.AccentRgb : null);
+        Backdrop.Apply(_hwnd, MenuAppearance.LookFor(_services.Settings).Backdrop, _services.Theme.IsDark, a.CornerRadius, a.ShowBorder ? _services.Theme.AccentRgb : null);
 
         // Not on every step of a slider: the old view stays until the changes pause for a moment.
         _viewOutdated = true;
@@ -153,7 +154,7 @@ public partial class StartMenuWindow : Window
         if (_view is null || hwnd == IntPtr.Zero || owner.WindowState != WindowState.Normal || WindowActivator.BoundsOf(hwnd) is not { } o) return null;
         var (work, _, scale) = WindowActivator.MonitorAt((o.Left + o.Right) / 2, (o.Top + o.Bottom) / 2);
         _vm.DpiScale = scale;
-        var gap = (int)Math.Round(GapDip * scale);
+        var gap = (int)Math.Round(PreviewGapDip * scale);
         var (w, h) = MenuSize(work.Width, work.Height, scale);
         if (PreviewPlacement.Beside(o.Left, o.Width, w, gap, work.Left, work.Right, mayMove) is not { } place) return null;
         if (place.SettingsLeft != o.Left) owner.Left += (place.SettingsLeft - o.Left) / scale;
@@ -164,9 +165,10 @@ public partial class StartMenuWindow : Window
     private (int W, int H) MenuSize(int workWidth, int workHeight, double scale)
     {
         var settings = _services.Settings;
+        var a = settings.Appearance;
         var size = _view!.PreferredSize(settings);
-        return ((int)Math.Round(Math.Min(size.Width * settings.Appearance.MenuScale * scale, workWidth - 2 * GapDip * scale)),
-                (int)Math.Round(Math.Min(size.Height * settings.Appearance.MenuScale * scale, workHeight - 2 * GapDip * scale)));
+        return ((int)Math.Round(Math.Min(size.Width * a.MenuScale * a.MenuWidth * scale, workWidth - 2 * a.MenuGap * scale)),
+                (int)Math.Round(Math.Min(size.Height * a.MenuScale * a.MenuHeight * scale, workHeight - 2 * a.MenuGap * scale)));
     }
 
     public void Toggle(MenuTrigger trigger)
@@ -236,12 +238,29 @@ public partial class StartMenuWindow : Window
         }, DispatcherPriority.Input);
     }
 
+    /// <summary>With the look of the bar the menu is solid whenever the bar is.</summary>
+    private void ShowSolid(bool solid)
+    {
+        const string key = "Menu.Tint";
+        if (!solid)
+        {
+            Resources.Remove(key);
+            return;
+        }
+        if (Application.Current.Resources[key] is not SolidColorBrush tint) return;
+        var c = tint.Color;
+        var brush = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
+        brush.Freeze();
+        Resources[key] = brush;
+    }
+
     /// <summary>Places the window above the start button / taskbar of the monitor under the pointer.</summary>
     private void PositionWindow()
     {
         if (_view is null || _hwnd == IntPtr.Zero) return;
         if (_previewOwner is not null)
         {
+            ShowSolid(false);
             if (PreviewBounds(_previewOwner, mayMove: false) is { } p) WindowActivator.PlaceTopmost(_hwnd, p.X, p.Y, p.W, p.H);
             else if (IsVisible) HideMenu(); // no room any more
             return;
@@ -252,6 +271,7 @@ public partial class StartMenuWindow : Window
         _vm.DpiScale = scale;
 
         var anchor = AnchorProvider?.Invoke(cx, cy);
+        ShowSolid(anchor is { BarIsSolid: true } && MenuAppearance.FollowsBar(settings));
         if (anchor is { } a)
         {
             (work, _, scale) = WindowActivator.MonitorAt((a.Start.Left + a.Start.Right) / 2, (a.Start.Top + a.Start.Bottom) / 2);
@@ -280,7 +300,7 @@ public partial class StartMenuWindow : Window
 
         int x, y;
         var (w, h) = MenuSize(work.Width, work.Height, scale);
-        var gap = (int)Math.Round(GapDip * scale);
+        var gap = (int)Math.Round(settings.Appearance.MenuGap * scale);
 
         var centered = settings.Appearance.Placement switch
         {

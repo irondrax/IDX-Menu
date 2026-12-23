@@ -82,7 +82,7 @@ public partial class SettingsWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero || !Backdrop.SupportsSystemBackdrop) return;
 
-        var kind = appearance.SettingsWindowMatchesMenu ? appearance.Backdrop : BackdropKind.Mica;
+        var kind = appearance.SettingsWindowMatchesMenu ? MenuAppearance.LookFor(App.Current.Settings).Backdrop : BackdropKind.Mica;
         if (kind == BackdropKind.Solid) kind = BackdropKind.Mica; // a solid window needs no special material
         // Every settings click raises Theme.Changed: only touch the window when its material really changed,
         // otherwise DWM redraws the backdrop and the window flickers.
@@ -91,7 +91,7 @@ public partial class SettingsWindow : Window
 
         // Mica and acrylic tint themselves; blur and glass show the desktop as it is, so a tint layer keeps the
         // text readable on any wallpaper. The backdrop shows through a transparent window background only.
-        Background = kind is BackdropKind.Blur or BackdropKind.Glass
+        Background = kind is BackdropKind.Blur or BackdropKind.Glass or BackdropKind.Transparent
             ? new SolidColorBrush(dark ? Color.FromArgb(0xD0, 0x20, 0x20, 0x20) : Color.FromArgb(0xD8, 0xF3, 0xF3, 0xF3))
             : Brushes.Transparent;
         if (HwndSource.FromHwnd(hwnd) is { CompositionTarget: { } target })

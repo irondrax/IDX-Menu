@@ -23,6 +23,7 @@ public sealed class Preset
     {
         settings.Style = Style;
         settings.Appearance.Backdrop = Backdrop;
+        settings.Appearance.MatchBar = false; // the preset brings its own menu look
         Configure(settings);
         if (UsesIdxBar) settings.Taskbar.Mode = TaskbarMode.IdxBar;
         SettingsStore.Sanitize(settings);
@@ -30,7 +31,7 @@ public sealed class Preset
 
     /// <summary>True when the settings currently look like this preset (style and material).</summary>
     public bool IsActive(AppSettings settings) =>
-        settings.Style == Style && settings.Appearance.Backdrop == Backdrop
+        settings.Style == Style && settings.Appearance.Backdrop == Backdrop && !MenuAppearance.FollowsBar(settings)
         && (!UsesIdxBar || settings.Taskbar.Mode == TaskbarMode.IdxBar);
 }
 

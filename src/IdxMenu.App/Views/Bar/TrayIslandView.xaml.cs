@@ -1,8 +1,11 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using IdxMenu.App.Bar;
+using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Interop;
 
@@ -61,6 +64,29 @@ public partial class TrayIslandView : UserControl
         var button = e.ChangedButton;
         Overflow.IsChecked = false;
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => BarShell.TrayMouse(icon, TrayMouseAction.Up, button, bounds));
+    }
+
+    /// <summary>
+    /// Beside the bar, centered at the arrow. The sizes are in pixels. The popup has a transparent margin of 8 for its
+    /// shadow, which is also the distance to the bar.
+    /// </summary>
+    private CustomPopupPlacement[] PlaceOverflow(Size popup, Size target, Point offset)
+    {
+        if (DataContext is not BarViewModel bar) return [];
+        var thickness = Math.Max(24, bar.Settings.Size) * VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var across = Math.Max(0, (thickness - (bar.IsVertical ? target.Width : target.Height)) / 2); // arrow to edge of the bar
+        var x = (target.Width - popup.Width) / 2;
+        var y = (target.Height - popup.Height) / 2;
+        return
+        [
+            bar.Settings.Edge switch
+            {
+                BarEdge.Left => new CustomPopupPlacement(new Point(target.Width + across, y), PopupPrimaryAxis.Vertical),
+                BarEdge.Right => new CustomPopupPlacement(new Point(-popup.Width - across, y), PopupPrimaryAxis.Vertical),
+                BarEdge.Top => new CustomPopupPlacement(new Point(x, target.Height + across), PopupPrimaryAxis.Horizontal),
+                _ => new CustomPopupPlacement(new Point(x, -popup.Height - across), PopupPrimaryAxis.Horizontal),
+            },
+        ];
     }
 
     private void OnOverflowClosed(object sender, EventArgs e) => Overflow.IsChecked = false;

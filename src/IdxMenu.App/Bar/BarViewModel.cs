@@ -23,6 +23,14 @@ public sealed class BarViewModel : IDragDropHost
     public BarSettings Settings => Bar.Settings;
     public Orientation Orientation => Settings.Edge is BarEdge.Left or BarEdge.Right ? Orientation.Vertical : Orientation.Horizontal;
     public bool IsVertical => Orientation == Orientation.Vertical;
+    /// <summary>Arrow of the hidden icons, pointing to where they open.</summary>
+    public string OverflowGlyph => Settings.Edge switch
+    {
+        BarEdge.Top => "\uE70D",
+        BarEdge.Left => "\uE76C",
+        BarEdge.Right => "\uE76B",
+        _ => "\uE70E",
+    };
     /// <summary>Square button size in DIP (bar thickness minus a little air).</summary>
     public double ButtonSize => Math.Max(24, Settings.Size - 8);
     public double IconSize => Settings.IconSize;
