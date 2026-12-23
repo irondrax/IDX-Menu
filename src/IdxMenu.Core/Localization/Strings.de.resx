@@ -152,6 +152,11 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Lang_auto" xml:space="preserve"><value>Systemstandard</value></data>
   <data name="Lang_de" xml:space="preserve"><value>Deutsch</value></data>
   <data name="Lang_en" xml:space="preserve"><value>English</value></data>
+  <data name="Load_Cpu" xml:space="preserve"><value>Prozessor</value></data>
+  <data name="Load_Little" xml:space="preserve"><value>unter 1 %</value></data>
+  <data name="Load_Memory" xml:space="preserve"><value>Arbeitsspeicher</value></data>
+  <data name="Load_Percent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="Load_Used" xml:space="preserve"><value>{0} % · {1} von {2} GB</value></data>
   <data name="Menu_All" xml:space="preserve"><value>Alle</value></data>
   <data name="Menu_AllApplications" xml:space="preserve"><value>Alle Anwendungen</value></data>
   <data name="Menu_AllApps" xml:space="preserve"><value>Alle Apps</value></data>
@@ -328,6 +333,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Fenster überdecken die Leiste nicht</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Uhr anzeigen</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Datum anzeigen</value></data>
+  <data name="Set_BarShowLoad" xml:space="preserve"><value>Auslastung von Prozessor und Arbeitsspeicher am Anfang der Leiste anzeigen</value></data>
   <data name="Set_BarShowStart" xml:space="preserve"><value>Start-Schaltfläche anzeigen</value></data>
   <data name="Set_BarShowSystemIcons" xml:space="preserve"><value>Netzwerk, Lautstärke und Akku anzeigen</value></data>
   <data name="Set_BarShowTitles" xml:space="preserve"><value>Fenstertitel anzeigen</value></data>

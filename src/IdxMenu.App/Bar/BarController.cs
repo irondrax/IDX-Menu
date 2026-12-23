@@ -123,6 +123,7 @@ public sealed class BarController : IDisposable
             Shell?.SetTrayPins(Settings.TrayPins);
             if (Signature() != _signature) RequestRebuild();
             else UpdateEntries();
+            UpdateLoad();
         }
     }
 
@@ -135,7 +136,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
         nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
-        nameof(BarSettings.OwnCalendar), nameof(BarSettings.ReminderMinutes),
+        nameof(BarSettings.ShowLoad), nameof(BarSettings.OwnCalendar), nameof(BarSettings.ReminderMinutes),
         nameof(BarSettings.CalendarMark), nameof(BarSettings.CalendarMarkSize),
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
@@ -347,7 +348,10 @@ public sealed class BarController : IDisposable
     {
         if (Shell is null) return;
         foreach (var host in _hosts) host.SetFullScreen(Shell.HasFullScreenApp(host.Monitor.Handle));
+        UpdateLoad();
     }
+
+    private void UpdateLoad() => Tray?.Load.Update(Settings.ShowLoad, paused: _hosts.All(h => h.IsFullScreen));
 
     /// <summary>"Solid while a window is maximized" and the floating bar need the desktop watcher; it only runs for them.</summary>
     private void UpdateLookWatcher()

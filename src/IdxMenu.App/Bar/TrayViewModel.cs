@@ -26,6 +26,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     {
         _bar = bar;
         _dispatcher = dispatcher;
+        Load = new LoadViewModel(dispatcher);
         _clock = new DispatcherTimer(DispatcherPriority.Background, dispatcher);
         _clock.Tick += (_, _) => UpdateClock();
         _status = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(5) };
@@ -60,6 +61,9 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     public bool ShowSystemIcons => _bar.Settings.ShowSystemIcons;
     public bool ShowClock => _bar.Settings.ShowClock;
     public bool ShowDate => _bar.Settings.ShowDate && _bar.Settings.ShowClock;
+
+    /// <summary>Load of processor and memory.</summary>
+    public LoadViewModel Load { get; }
 
     /// <summary>An icon was dragged onto the bar or into the small window.</summary>
     public void Move(object? icon, bool onBar)
@@ -151,6 +155,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _disposed = true;
+        Load.Dispose();
         NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
         _volume.Changed -= OnVolumeChanged;
         _volume.Dispose();

@@ -152,6 +152,11 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Lang_auto" xml:space="preserve"><value>System default</value></data>
   <data name="Lang_de" xml:space="preserve"><value>Deutsch</value></data>
   <data name="Lang_en" xml:space="preserve"><value>English</value></data>
+  <data name="Load_Cpu" xml:space="preserve"><value>Processor</value></data>
+  <data name="Load_Little" xml:space="preserve"><value>under 1 %</value></data>
+  <data name="Load_Memory" xml:space="preserve"><value>Memory</value></data>
+  <data name="Load_Percent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="Load_Used" xml:space="preserve"><value>{0} % · {1} of {2} GB</value></data>
   <data name="Menu_All" xml:space="preserve"><value>All</value></data>
   <data name="Menu_AllApplications" xml:space="preserve"><value>All applications</value></data>
   <data name="Menu_AllApps" xml:space="preserve"><value>All apps</value></data>
@@ -328,6 +333,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Show the date</value></data>
+  <data name="Set_BarShowLoad" xml:space="preserve"><value>Show processor and memory load at the beginning of the bar</value></data>
   <data name="Set_BarShowStart" xml:space="preserve"><value>Show the Start button</value></data>
   <data name="Set_BarShowSystemIcons" xml:space="preserve"><value>Show network, volume and battery</value></data>
   <data name="Set_BarShowTitles" xml:space="preserve"><value>Show window titles</value></data>

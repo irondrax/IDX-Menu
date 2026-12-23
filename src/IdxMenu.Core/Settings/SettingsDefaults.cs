@@ -19,7 +19,7 @@ public static class SettingsDefaults
             or nameof(BarSettings.StartIconFile) or nameof(BarSettings.StartLabel) => SettingsPage.BarApps,
         nameof(BarSettings.TraySpacing) or nameof(BarSettings.OwnQuickSettings) or nameof(BarSettings.QuickTop) or nameof(BarSettings.QuickTiles)
             or nameof(BarSettings.ShowTrayIcons) or nameof(BarSettings.TrayPins) or nameof(BarSettings.ShowSystemIcons)
-            or nameof(BarSettings.ShowClock) or nameof(BarSettings.ShowDate) => SettingsPage.BarTray,
+            or nameof(BarSettings.ShowLoad) or nameof(BarSettings.ShowClock) or nameof(BarSettings.ShowDate) => SettingsPage.BarTray,
         nameof(BarSettings.OwnCalendar) or nameof(BarSettings.ReminderMinutes) or nameof(BarSettings.CalendarMark)
             or nameof(BarSettings.CalendarMarkSize) => SettingsPage.Calendar,
         _ => SettingsPage.Taskbar,

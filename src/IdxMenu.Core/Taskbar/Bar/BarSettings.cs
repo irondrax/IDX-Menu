@@ -210,6 +210,8 @@ public sealed class BarSettings
     public List<TrayPin> TrayPins { get; set; } = [];
 
     public bool ShowSystemIcons { get; set; } = true;
+    /// <summary>Load of processor and memory at the beginning of the bar.</summary>
+    public bool ShowLoad { get; set; } = true;
     public bool ShowClock { get; set; } = true;
     public bool ShowDate { get; set; } = true;
 

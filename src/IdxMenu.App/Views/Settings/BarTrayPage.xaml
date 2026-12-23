@@ -17,6 +17,7 @@
                         <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarShowDate}" IsEnabled="{Binding BarShowClock}" /><ui:SmoothText Text="{loc:Tr Set_BarShowDate}" Style="{StaticResource Label}" /></DockPanel>
                         <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarShowSystemIcons}" /><ui:SmoothText Text="{loc:Tr Set_BarShowSystemIcons}" Style="{StaticResource Label}" /></DockPanel>
                         <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarShowTrayIcons}" /><ui:SmoothText Text="{loc:Tr Set_BarShowTrayIcons}" Style="{StaticResource Label}" /></DockPanel>
+                        <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarShowLoad}" AutomationProperties.Name="{loc:Tr Set_BarShowLoad}" /><ui:SmoothText Text="{loc:Tr Set_BarShowLoad}" Style="{StaticResource Label}" /></DockPanel>
                     </StackPanel>
                 </s:SettingCard.Footer>
             </s:SettingCard>
