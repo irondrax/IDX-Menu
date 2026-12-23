@@ -186,8 +186,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Nav_StartMenu" xml:space="preserve"><value>Start menu</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menu style</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskbar</value></data>
-  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Colors, material and size of the start menu. It is shown beside this window while you change it. The IDX bar has its own look on the page “Taskbar”.</value></data>
-  <data name="Page_General_Desc" xml:space="preserve"><value>Language, start-up and keyboard.</value></data>
+  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Colors, material and size of the start menu. It is shown beside this window while you change it. The IDX bar has its own look on its own page in the section “Taskbar”.</value></data>
+  <data name="Page_General_Desc" xml:space="preserve"><value>Language, start-up, opening the menu, backup and updates.</value></data>
   <data name="Page_Search_Desc" xml:space="preserve"><value>What the search box in Start finds.</value></data>
   <data name="Page_StartMenu_Desc" xml:space="preserve"><value>Choose how Start looks and what it shows.</value></data>
   <data name="Page_Taskbar_Desc" xml:space="preserve"><value>Keep the Windows taskbar or replace it with the IDX bar.</value></data>
@@ -290,7 +290,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Backup_Undone" xml:space="preserve"><value>The previous settings are back.</value></data>
   <data name="Set_BarAlignment" xml:space="preserve"><value>App alignment</value></data>
   <data name="Set_BarAllMonitors" xml:space="preserve"><value>Show on all monitors</value></data>
-  <data name="Set_BarAppSpacing" xml:space="preserve"><value>Apps and Start</value></data>
+  <data name="Set_BarAppSpacing" xml:space="preserve"><value>Distance between the apps</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Hide automatically</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>The bar appears when the mouse touches the screen edge.</value></data>
   <data name="Set_BarColor" xml:space="preserve"><value>Color</value></data>
@@ -333,7 +333,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarShowTitles" xml:space="preserve"><value>Show window titles</value></data>
   <data name="Set_BarShowTrayIcons" xml:space="preserve"><value>Show app icons in the tray</value></data>
   <data name="Set_BarSize" xml:space="preserve"><value>Bar height</value></data>
-  <data name="Set_BarSpacing" xml:space="preserve"><value>Distance between the symbols</value></data>
   <data name="Set_BarStart" xml:space="preserve"><value>Start button</value></data>
   <data name="Set_BarStartIcon" xml:space="preserve"><value>Start icon</value></data>
   <data name="Set_BarStartIcon_Choose" xml:space="preserve"><value>Own picture…</value></data>
@@ -342,19 +341,18 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarStartIcon_Invalid" xml:space="preserve"><value>This file cannot be used as an icon. Choose a picture (PNG, ICO, JPG, BMP or GIF) up to 20 MB.</value></data>
   <data name="Set_BarStartLabel" xml:space="preserve"><value>Label next to the Start icon (optional)</value></data>
   <data name="Set_BarStartPlacement" xml:space="preserve"><value>Position of the Start icon</value></data>
-  <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>With the apps it stands in the middle together with them. Drag it on the bar to change the order, or use the arrows in the list below.</value></data>
+  <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>With the apps it stands in the middle together with them. Drag it on the bar to change the order, or use the arrows in the list above.</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Tray and clock</value></data>
   <data name="Set_BarTrayPins" xml:space="preserve"><value>App icons on the bar</value></data>
   <data name="Set_BarTrayPins_Desc" xml:space="preserve"><value>Switched on, an icon stands on the bar, otherwise in the small window behind the arrow. Dragging it from one to the other works, too.</value></data>
   <data name="Set_BarTrayPins_None" xml:space="preserve"><value>Apps appear here as soon as they show an icon.</value></data>
-  <data name="Set_BarTraySpacing" xml:space="preserve"><value>Notification area</value></data>
+  <data name="Set_BarTraySpacing" xml:space="preserve"><value>Distance between the tray icons</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Behavior</value></data>
   <data name="Set_Brightness" xml:space="preserve"><value>Brightness</value></data>
   <data name="Set_CheckForUpdates" xml:space="preserve"><value>Check for updates automatically</value></data>
   <data name="Set_CheckForUpdates_Desc" xml:space="preserve"><value>Once a day, only on GitHub. Nothing is installed without your click.</value></data>
   <data name="Set_CloseOnFocusLoss" xml:space="preserve"><value>Close the menu when it loses focus</value></data>
   <data name="Set_Color" xml:space="preserve"><value>Color</value></data>
-  <data name="Set_Colors" xml:space="preserve"><value>Colors</value></data>
   <data name="Set_CornerRadius" xml:space="preserve"><value>Corner radius</value></data>
   <data name="Set_CustomColor" xml:space="preserve"><value>Custom color</value></data>
   <data name="Set_Effect" xml:space="preserve"><value>Effect</value></data>
@@ -407,7 +405,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_SearchWeb" xml:space="preserve"><value>Web search</value></data>
   <data name="Set_SettingsGlass" xml:space="preserve"><value>Use the menu look for this window</value></data>
   <data name="Set_SettingsGlass_Desc" xml:space="preserve"><value>Shows the settings window with the material of the menu (e.g. glass).</value></data>
-  <data name="Set_Shape" xml:space="preserve"><value>Size and shape</value></data>
   <data name="Set_ShowAdvanced" xml:space="preserve"><value>Show advanced options</value></data>
   <data name="Set_ShowAdvanced_Desc" xml:space="preserve"><value>Shows every option. The simple view is enough for most people.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Accent colored border</value></data>
@@ -545,4 +542,29 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="CalMark_Dots" xml:space="preserve"><value>Dots</value></data>
   <data name="CalMark_Lines" xml:space="preserve"><value>Lines</value></data>
   <data name="CalMark_Area" xml:space="preserve"><value>Colored area</value></data>
+  <data name="Nav_MenuContent" xml:space="preserve"><value>Style and content</value></data>
+  <data name="Nav_Bar" xml:space="preserve"><value>Position and look</value></data>
+  <data name="Nav_BarApps" xml:space="preserve"><value>Apps and Start button</value></data>
+  <data name="Nav_BarTray" xml:space="preserve"><value>Tray</value></data>
+  <data name="Nav_Calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="Page_BarApps_Desc" xml:space="preserve"><value>Pinned apps, the Start button and how open windows are shown.</value></data>
+  <data name="Page_BarTray_Desc" xml:space="preserve"><value>Clock, network, volume and battery, the icons of running apps and the quick settings.</value></data>
+  <data name="Page_Calendar_Desc" xml:space="preserve"><value>The window behind the clock with notifications, your calendars and reminders.</value></data>
+  <data name="Set_BarPosition" xml:space="preserve"><value>Position and size</value></data>
+  <data name="Set_BarLookGroup" xml:space="preserve"><value>Look</value></data>
+  <data name="Set_BarIcons" xml:space="preserve"><value>Icons</value></data>
+  <data name="Set_BarWindows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Set_ColorsMaterial" xml:space="preserve"><value>Colors and material</value></data>
+  <data name="Set_SizePosition" xml:space="preserve"><value>Size and position</value></data>
+  <data name="Set_TextShape" xml:space="preserve"><value>Text, corners and icons</value></data>
+  <data name="Set_Contents" xml:space="preserve"><value>Content</value></data>
+  <data name="Set_OpenMenu" xml:space="preserve"><value>Open and close the menu</value></data>
+  <data name="Set_BackupUpdates" xml:space="preserve"><value>Backup and updates</value></data>
+  <data name="Set_NeedsBar" xml:space="preserve"><value>This page belongs to the IDX bar. At the moment the Windows taskbar is used.</value></data>
+  <data name="Set_NeedsBar_Button" xml:space="preserve"><value>Choose taskbar</value></data>
+  <data name="Cal_Calendars" xml:space="preserve"><value>Calendars</value></data>
+  <data name="Cal_Connected" xml:space="preserve"><value>Connected calendars</value></data>
+  <data name="Cal_Connected_Desc" xml:space="preserve"><value>Click a circle to change the color of the calendar.</value></data>
+  <data name="Cal_None" xml:space="preserve"><value>No calendar connected yet.</value></data>
+  <data name="Cal_Month" xml:space="preserve"><value>Month view</value></data>
 </root>

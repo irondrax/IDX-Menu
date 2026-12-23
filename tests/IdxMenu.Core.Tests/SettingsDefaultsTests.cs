@@ -16,7 +16,17 @@ public class SettingsDefaultsTests
         s.Taskbar.Bar.Items.Add(BarItem.ForApp("app", null));
         s.Taskbar.Bar.ImportedWindowsPins = true;
 
+        s.Taskbar.Bar.OwnCalendar = true;
+        s.Taskbar.Bar.IconSize = 40;
+
         SettingsDefaults.Reset(s, SettingsPage.Taskbar);
+        Assert.True(s.Taskbar.Bar.OwnCalendar); // on a page of its own
+        Assert.Equal(40, s.Taskbar.Bar.IconSize);
+        SettingsDefaults.Reset(s, SettingsPage.BarApps);
+        Assert.Equal(new BarSettings().IconSize, s.Taskbar.Bar.IconSize);
+        Assert.True(s.Taskbar.Bar.OwnCalendar);
+        SettingsDefaults.Reset(s, SettingsPage.Calendar);
+        Assert.False(s.Taskbar.Bar.OwnCalendar);
 
         Assert.Equal(TaskbarMode.Windows, s.Taskbar.Mode);
         Assert.Equal(new BarSettings().Size, s.Taskbar.Bar.Size);

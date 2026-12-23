@@ -8,6 +8,9 @@ namespace IdxMenu.App.Views.Bar;
 public sealed class DayMarks : FrameworkElement
 {
     public const int MaxColors = 3;
+
+    /// <summary>Side of the marked square of a day: room for the number in its middle and the marks below.</summary>
+    public const double Side = 42;
     private const double Gap = 2, Bottom = 4;
 
     public static readonly DependencyProperty ColorsProperty = Register<IReadOnlyList<Brush>?>(nameof(Colors), null);
@@ -58,7 +61,7 @@ public sealed class DayMarks : FrameworkElement
 
     private void DrawArea(DrawingContext dc, IReadOnlyList<Brush> colors, int count)
     {
-        var size = Math.Min(36, Math.Min(ActualWidth, ActualHeight));
+        var size = Math.Min(Side, Math.Min(ActualWidth, ActualHeight));
         var area = new Rect((ActualWidth - size) / 2, (ActualHeight - size) / 2, size, size);
         var radius = Math.Min(CornerRadius.TopLeft, size / 2);
         dc.PushClip(new RectangleGeometry(area, radius, radius));

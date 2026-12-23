@@ -13,11 +13,11 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </s:SettingCard>
-
         <s:SettingCard Key="Set_MenuMatchBar" DescriptionKey="Set_MenuMatchBar_Desc" Glyph="&#xE90E;" IsEnabled="{Binding IsIdxBar}">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MenuMatchesBar}" />
         </s:SettingCard>
 
+        <ui:SmoothText Text="{loc:Tr Set_ColorsMaterial}" Style="{StaticResource GroupTitle}" />
         <s:SettingCard Key="Set_Backdrop" DescriptionKey="Set_Backdrop_Desc" Glyph="&#xF5EF;" IsEnabled="{Binding HasOwnMenuLook}">
             <s:SettingCard.Footer>
                 <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding Backdrops}" SelectedItem="{Binding Backdrop}">
@@ -32,15 +32,17 @@
                 </ListBox>
             </s:SettingCard.Footer>
         </s:SettingCard>
-
+        <s:SettingCard Key="Set_TintColor" Glyph="&#xE771;" IsEnabled="{Binding HasOwnMenuLook}">
+            <s:SettingCard.Footer>
+                <s:ColorSwatchPicker SelectedColor="{Binding TintColor}" AllowAutomatic="True" />
+            </s:SettingCard.Footer>
+        </s:SettingCard>
         <s:SettingCard Key="Set_TintOpacity" DescriptionKey="Set_TintOpacity_Desc" Glyph="&#xEF1F;" IsEnabled="{Binding IsTintUsed}">
             <StackPanel Orientation="Horizontal">
                 <Slider Width="200" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding TintOpacity}" VerticalAlignment="Center" />
                 <ui:SmoothText Text="{Binding TintOpacity, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
             </StackPanel>
         </s:SettingCard>
-
-        <ui:SmoothText Text="{loc:Tr Set_Colors}" Style="{StaticResource GroupTitle}" />
         <s:SettingCard Key="Set_AccentColor" Glyph="&#xE790;">
             <StackPanel Orientation="Horizontal">
                 <ui:SmoothText Text="{loc:Tr Set_UseSystemAccent}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,10,0" />
@@ -51,16 +53,11 @@
                                      Visibility="{Binding UseSystemAccent, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
             </s:SettingCard.Footer>
         </s:SettingCard>
-        <s:SettingCard Key="Set_TintColor" Glyph="&#xE771;" IsEnabled="{Binding HasOwnMenuLook}">
-            <s:SettingCard.Footer>
-                <s:ColorSwatchPicker SelectedColor="{Binding TintColor}" AllowAutomatic="True" />
-            </s:SettingCard.Footer>
-        </s:SettingCard>
         <s:SettingCard Key="Set_ShowBorder" Glyph="&#xE91F;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowBorder}" />
         </s:SettingCard>
 
-        <ui:SmoothText Text="{loc:Tr Set_Shape}" Style="{StaticResource GroupTitle}" />
+        <ui:SmoothText Text="{loc:Tr Set_SizePosition}" Style="{StaticResource GroupTitle}" />
         <s:SettingCard Key="Set_MenuScale" Glyph="&#xE740;">
             <StackPanel Orientation="Horizontal">
                 <Slider Width="200" Minimum="0.7" Maximum="1.6" SmallChange="0.05" LargeChange="0.1" Value="{Binding MenuScale}" VerticalAlignment="Center" />
@@ -79,12 +76,6 @@
                 <ui:SmoothText Text="{Binding MenuHeight, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
             </StackPanel>
         </s:SettingCard>
-        <s:SettingCard Key="Set_MenuGap" Glyph="&#xE90D;">
-            <StackPanel Orientation="Horizontal">
-                <Slider Width="200" Minimum="0" Maximum="48" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MenuGap}" VerticalAlignment="Center" />
-                <ui:SmoothText Text="{Binding MenuGap}" Style="{StaticResource ValueText}" />
-            </StackPanel>
-        </s:SettingCard>
         <s:SettingCard Key="Set_Placement" Glyph="&#xE8A0;">
             <ComboBox Width="240" ItemsSource="{Binding Placements}" SelectedItem="{Binding Placement}">
                 <ComboBox.ItemTemplate>
@@ -92,13 +83,21 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </s:SettingCard>
+        <s:SettingCard Key="Set_MenuGap" Glyph="&#xE90D;">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0" Maximum="48" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MenuGap}" VerticalAlignment="Center" />
+                <ui:SmoothText Text="{Binding MenuGap}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+
+        <ui:SmoothText Text="{loc:Tr Set_TextShape}" Style="{StaticResource GroupTitle}" />
         <s:SettingCard Key="Set_FontScale" Glyph="&#xE8D2;">
             <StackPanel Orientation="Horizontal">
                 <Slider Width="200" Minimum="0.8" Maximum="1.5" SmallChange="0.05" LargeChange="0.1" Value="{Binding FontScale}" VerticalAlignment="Center" />
                 <ui:SmoothText Text="{Binding FontScale, StringFormat={}{0:P0}}" Style="{StaticResource ValueText}" />
             </StackPanel>
         </s:SettingCard>
-        <s:SettingCard Key="Set_CornerRadius" Glyph="&#xF5ED;" IsAdvanced="True">
+        <s:SettingCard Key="Set_CornerRadius" Glyph="&#xF5ED;">
             <StackPanel Orientation="Horizontal">
                 <Slider Width="200" Minimum="0" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding CornerRadius}" VerticalAlignment="Center" />
                 <ui:SmoothText Text="{Binding CornerRadius}" Style="{StaticResource ValueText}" />
@@ -118,9 +117,6 @@
         </s:SettingCard>
         <s:SettingCard Key="Set_Animations" Glyph="&#xE916;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Animations}" />
-        </s:SettingCard>
-        <s:SettingCard Key="Set_SettingsGlass" DescriptionKey="Set_SettingsGlass_Desc" Glyph="&#xE713;" IsAdvanced="True">
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SettingsGlass}" />
         </s:SettingCard>
     </StackPanel>
 </UserControl>

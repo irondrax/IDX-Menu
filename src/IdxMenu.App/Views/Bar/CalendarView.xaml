@@ -63,19 +63,18 @@
         </Style>
 
         <Style x:Key="DayButton" TargetType="Button">
-            <Setter Property="Height" Value="38" />
+            <Setter Property="Height" Value="44" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid Background="Transparent">
-                            <Border x:Name="Round" Width="36" Height="36" CornerRadius="{DynamicResource Item.CornerRadius}" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" />
+                            <Border x:Name="Round" Width="{x:Static bar:DayMarks.Side}" Height="{x:Static bar:DayMarks.Side}" CornerRadius="{DynamicResource Item.CornerRadius}" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" />
                             <bar:DayMarks x:Name="Marks" Colors="{Binding Marks}" CornerRadius="{DynamicResource Item.CornerRadius}" IsHitTestVisible="False"
                                           Kind="{Binding DataContext.Mark, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                           Size="{Binding DataContext.MarkSize, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                            <ui:SmoothText x:Name="Number" Text="{Binding Number}" Style="{StaticResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Margin="{Binding DataContext.NumberMargin, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <ui:SmoothText x:Name="Number" Text="{Binding Number}" Style="{StaticResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsOtherMonth}" Value="True">

@@ -1,0 +1,150 @@
+<UserControl x:Class="IdxMenu.App.Views.Settings.BarAppsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
+    <UserControl.Resources>
+        <DataTemplate x:Key="BarItemRowTemplate" DataType="{x:Type vm:BarItemRow}">
+            <StackPanel>
+                <DockPanel Margin="0,3">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}">
+                            <ui:SmoothText Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
+                        </Button>
+                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}">
+                            <ui:SmoothText Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
+                        </Button>
+                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding UngroupCommand}" ToolTip="{loc:Tr Bar_DeleteGroup}"
+                                Visibility="{Binding IsGroup, Converter={StaticResource BoolToVisibility}}">
+                            <ui:SmoothText Text="&#xE8F5;" FontFamily="{StaticResource IconFont}" />
+                        </Button>
+                        <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding RemoveCommand}" ToolTip="{loc:Tr Btn_Remove}"
+                                Visibility="{Binding CanRemove, Converter={StaticResource BoolToVisibility}}">
+                            <ui:SmoothText Text="&#xE74D;" FontFamily="{StaticResource IconFont}" />
+                        </Button>
+                    </StackPanel>
+                    <Border Width="10" Height="10" CornerRadius="5" Margin="0,0,10,0" VerticalAlignment="Center"
+                            Background="{Binding Color, TargetNullValue={StaticResource Accent}}"
+                            Visibility="{Binding IsGroup, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
+                    <ui:SmoothText Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Children}" Margin="34,0,0,0"
+                              ItemTemplate="{DynamicResource BarItemRowTemplate}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NeedsBarHint}" Focusable="False"
+                        Visibility="{Binding IsIdxBar, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+        <StackPanel Visibility="{Binding IsIdxBar, Converter={StaticResource BoolToVisibility}}">
+            <s:SettingCard Key="Set_BarGroups" DescriptionKey="Set_BarGroups_Desc" Glyph="&#xE718;">
+                <Button Content="{loc:Tr Set_BarImportPins}" Command="{Binding ImportBarPinsCommand}" />
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <ui:SmoothText Text="{Binding BarImportResult}" Style="{StaticResource Hint}" Margin="0,0,0,6"
+                                   Visibility="{Binding BarImportResult, Converter={StaticResource NullToVisibility}}" />
+                        <ui:SmoothText Text="{loc:Tr Set_BarNoItems}" Style="{StaticResource Hint}"
+                                   Visibility="{Binding HasBarItems, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                        <ItemsControl ItemsSource="{Binding BarItems}" ItemTemplate="{StaticResource BarItemRowTemplate}" />
+                        <ui:SmoothText Text="{loc:Tr Set_BarItemsHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+
+            <ui:SmoothText Text="{loc:Tr Set_BarStart}" Style="{StaticResource GroupTitle}" />
+            <s:SettingCard Key="Set_BarShowStart" Glyph="&#xE8FC;">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarShowStart}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarStartPlacement" DescriptionKey="Set_BarStartPlacement_Desc" Glyph="&#xE8E3;" IsEnabled="{Binding BarShowStart}">
+                <ComboBox Width="200" ItemsSource="{Binding BarStartPlacements}" SelectedItem="{Binding BarStartPlacement}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate><ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarStartPlacement}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarStartIcon" DescriptionKey="Set_BarStartIcon_Desc" Glyph="&#xEB9F;" IsEnabled="{Binding BarShowStart}">
+                <Button Content="{loc:Tr Set_BarStartIcon_Choose}" Command="{Binding ChooseStartIconCommand}" />
+                <s:SettingCard.Footer>
+                    <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding BarStartIcons}" SelectedItem="{Binding SelectedBarStartIcon}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="84" AutomationProperties.Name="{Binding Name}">
+                                    <bar:StartIconView Kind="{Binding Icon}" File="{Binding File}" Width="32" Height="32"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                                    <ui:SmoothText Text="{Binding Name}" Style="{StaticResource Hint}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarStartLabel" Glyph="&#xE8D2;" IsAdvanced="True" IsEnabled="{Binding BarShowStart}">
+                <TextBox Width="200" Text="{Binding BarStartLabel, UpdateSourceTrigger=LostFocus}" />
+            </s:SettingCard>
+
+            <ui:SmoothText Text="{loc:Tr Set_BarIcons}" Style="{StaticResource GroupTitle}" />
+            <s:SettingCard Key="Set_BarAlignment" Glyph="&#xE8E3;">
+                <ComboBox Width="200" ItemsSource="{Binding BarAlignments}" SelectedItem="{Binding BarAlignment}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate><ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarAlignment}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarIconSize" Glyph="&#xE8B9;">
+                <StackPanel Orientation="Horizontal">
+                    <Slider Width="200" Minimum="16" Maximum="48" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BarIconSize}" VerticalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding BarIconSize}" Style="{StaticResource ValueText}" />
+                </StackPanel>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarAppSpacing" Glyph="&#xE8AB;">
+                <StackPanel Orientation="Horizontal">
+                    <Slider Width="200" Minimum="0" Maximum="40" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BarAppSpacing}" VerticalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding BarAppSpacing}" Style="{StaticResource ValueText}" />
+                </StackPanel>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarMarks" DescriptionKey="Set_BarMarks_Desc" Glyph="&#xE7C4;">
+                <s:SettingCard.Resources>
+                    <DataTemplate x:Key="BarMarkText"><ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarMark}" /></DataTemplate>
+                </s:SettingCard.Resources>
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <ui:SmoothText Text="{loc:Tr Set_BarMarks_Active}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="200" />
+                            <ComboBox Width="220" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarActiveMark}" ItemTemplate="{StaticResource BarMarkText}"
+                                      AutomationProperties.Name="{loc:Tr Set_BarMarks_Active}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <ui:SmoothText Text="{loc:Tr Set_BarMarks_Open}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="200" />
+                            <ComboBox Width="220" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarOpenMark}" ItemTemplate="{StaticResource BarMarkText}"
+                                      AutomationProperties.Name="{loc:Tr Set_BarMarks_Open}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+                            <ui:SmoothText Text="{loc:Tr Set_BarMarks_Closed}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="200" />
+                            <ComboBox Width="220" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarClosedMark}" ItemTemplate="{StaticResource BarMarkText}"
+                                      AutomationProperties.Name="{loc:Tr Set_BarMarks_Closed}" />
+                        </StackPanel>
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+
+            <ui:SmoothText Text="{loc:Tr Set_BarWindows}" Style="{StaticResource GroupTitle}" />
+            <s:SettingCard Key="Set_BarPreviews" Glyph="&#xE8A9;">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarPreviews}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarShowTitles" Glyph="&#xE8D2;">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarShowTitles}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarGroupWindows" Glyph="&#xE8F1;">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarGroupWindows}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarOnlyMonitorWindows" Glyph="&#xE7F4;" IsAdvanced="True">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOnlyMonitorWindows}" />
+            </s:SettingCard>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

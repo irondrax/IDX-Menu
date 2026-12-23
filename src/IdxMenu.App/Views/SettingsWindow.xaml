@@ -5,6 +5,7 @@
         xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         xmlns:loc="clr-namespace:IdxMenu.App.Localization"
         xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+        xmlns:set="clr-namespace:IdxMenu.Core.Settings;assembly=IdxMenu.Core"
         xmlns:s="clr-namespace:IdxMenu.App.Views.Settings"
         Title="{loc:Tr Settings_Title}"
         Width="1040" Height="760" MinWidth="780" MinHeight="540"
@@ -62,15 +63,21 @@
             </StackPanel>
 
             <Grid>
-                <ListBox SelectedIndex="{Binding PageIndex}" ItemContainerStyle="{StaticResource NavItem}" BorderThickness="0" Background="Transparent"
+                <ListBox SelectedValue="{Binding Page}" SelectedValuePath="Tag" ItemContainerStyle="{StaticResource NavItem}" BorderThickness="0" Background="Transparent"
                          Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE80F;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Overview}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE8FC;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_StartMenu}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE90E;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Taskbar}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE790;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Look}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE721;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Search}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE713;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_General}" /></StackPanel></ListBoxItem>
-                    <ListBoxItem><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE946;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_About}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.Overview}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE80F;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Overview}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavHeading}"><ui:SmoothText Text="{loc:Tr Nav_StartMenu}" Style="{StaticResource Hint}" FontWeight="SemiBold" /></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.StartMenu}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE8FC;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_MenuContent}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.Appearance}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE790;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Look}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.Search}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE721;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Search}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavHeading}"><ui:SmoothText Text="{loc:Tr Nav_Taskbar}" Style="{StaticResource Hint}" FontWeight="SemiBold" /></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.Taskbar}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE90E;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Bar}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.BarApps}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE718;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_BarApps}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.BarTray}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE9E9;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_BarTray}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.Calendar}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE787;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_Calendar}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavHeading}"><ui:SmoothText Text="IDX-Menu" Style="{StaticResource Hint}" FontWeight="SemiBold" /></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.General}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE713;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_General}" /></StackPanel></ListBoxItem>
+                    <ListBoxItem Tag="{x:Static set:SettingsPage.About}"><StackPanel Orientation="Horizontal"><ui:SmoothText Text="&#xE946;" Style="{StaticResource NavGlyph}" /><ui:SmoothText Text="{loc:Tr Nav_About}" /></StackPanel></ListBoxItem>
                 </ListBox>
 
                 <StackPanel Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}">

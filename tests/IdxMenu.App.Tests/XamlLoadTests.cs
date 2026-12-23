@@ -61,6 +61,28 @@ public sealed partial class XamlLoadTests
         picker.Measure(new Size(600, 400));
     });
 
+    /// <summary>Every setting can be found with the search, on the page it is really on.</summary>
+    [Fact]
+    public void EverySettingIsInTheSearchIndex() => RunSta(() =>
+    {
+        EnsureApplication();
+        (SettingsPage Page, UserControl View)[] pages =
+        [
+            (SettingsPage.StartMenu, new StartMenuPage()), (SettingsPage.Appearance, new LookPage()), (SettingsPage.Search, new SearchPage()),
+            (SettingsPage.Taskbar, new TaskbarPage()), (SettingsPage.BarApps, new BarAppsPage()), (SettingsPage.BarTray, new BarTrayPage()),
+            (SettingsPage.Calendar, new CalendarPage()), (SettingsPage.General, new GeneralPage()),
+        ];
+        var shown = pages.SelectMany(p => Cards(p.View).Select(c => (p.Page, Key: c.Key!, c.IsAdvanced))).ToList();
+        var indexed = SettingsIndex.All.Where(e => e.Page is not (SettingsPage.Overview or SettingsPage.About) && e.TitleKey != "Set_TaskbarStates")
+            .Select(e => (e.Page, Key: e.TitleKey, e.IsAdvanced)).ToList();
+        Assert.Equal(shown.Order(), indexed.Order());
+        Assert.Equal(shown.Count, shown.DistinctBy(c => c.Key).Count());
+        foreach (var (page, _) in pages) Assert.True(Core.Localization.Loc.Exists($"Page_{page}_Desc"));
+
+        static IEnumerable<SettingCard> Cards(DependencyObject root) => LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>()
+            .SelectMany(c => c is SettingCard card ? [card] : Cards(c));
+    });
+
     /// <summary>The settings window loads the Fluent theme itself (SettingsWindow.UseFluent): the files must exist.</summary>
     [Theory]
     [InlineData("Fluent.Light.xaml")]

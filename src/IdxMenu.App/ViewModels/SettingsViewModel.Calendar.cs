@@ -82,7 +82,6 @@ public sealed partial class SettingsViewModel
         {
             Set(value, s => s.Taskbar.Bar.CalendarMark, (s, v) => s.Taskbar.Bar.CalendarMark = v, rebuild: false);
             OnPropertyChanged(nameof(CalendarMarkHasSize));
-            OnPropertyChanged(nameof(CalendarNumberMargin));
         }
     }
 
@@ -92,12 +91,10 @@ public sealed partial class SettingsViewModel
         set
         {
             Set(value, s => s.Taskbar.Bar.CalendarMarkSize, (s, v) => s.Taskbar.Bar.CalendarMarkSize = v, rebuild: false);
-            OnPropertyChanged(nameof(CalendarNumberMargin));
         }
     }
 
     public bool CalendarMarkHasSize => CalendarMark != CalendarMark.Area;
-    public System.Windows.Thickness CalendarNumberMargin => CalendarViewModel.NumberMarginFor(B);
 
     /// <summary>Three days with one, two and three calendars, in the colors of the user.</summary>
     public IReadOnlyList<MarkSample> MarkSamples

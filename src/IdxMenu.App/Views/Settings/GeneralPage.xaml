@@ -16,30 +16,21 @@
         <s:SettingCard Key="Set_StartWithWindows" Glyph="&#xE7E8;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}" />
         </s:SettingCard>
+        <s:SettingCard Key="Set_SettingsGlass" DescriptionKey="Set_SettingsGlass_Desc" Glyph="&#xE713;" IsAdvanced="True">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SettingsGlass}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_TrimMemory" Glyph="&#xE964;" IsAdvanced="True">
+            <StackPanel Orientation="Horizontal">
+                <Slider Width="200" Minimum="0" Maximum="300" TickFrequency="10" IsSnapToTickEnabled="True" Value="{Binding TrimMemoryAfterSeconds}" VerticalAlignment="Center" />
+                <ui:SmoothText Text="{Binding TrimMemoryAfterSeconds}" Style="{StaticResource ValueText}" />
+            </StackPanel>
+        </s:SettingCard>
+
+        <ui:SmoothText Text="{loc:Tr Set_OpenMenu}" Style="{StaticResource GroupTitle}" />
         <s:SettingCard Key="Set_ReplaceWinKey" Glyph="&#xE765;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ReplaceWinKey}" />
         </s:SettingCard>
-        <s:SettingCard Key="Set_CheckForUpdates" DescriptionKey="Set_CheckForUpdates_Desc" Glyph="&#xE895;">
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CheckForUpdates}" />
-        </s:SettingCard>
-        <s:SettingCard Key="Set_Backup" DescriptionKey="Set_Backup_Desc" Glyph="&#xE74E;">
-            <StackPanel Orientation="Horizontal">
-                <Button Content="{loc:Tr Set_Backup_Save}" Command="{Binding SaveBackupCommand}" Margin="0,0,8,0" />
-                <Button Content="{loc:Tr Set_Backup_Load}" Command="{Binding LoadBackupCommand}" />
-            </StackPanel>
-            <s:SettingCard.Footer>
-                <StackPanel Visibility="{Binding HasBackupFooter, Converter={StaticResource BoolToVisibility}}">
-                    <ui:SmoothText Text="{Binding BackupResult}" Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap"
-                                   Visibility="{Binding BackupResult, Converter={StaticResource NullToVisibility}}" />
-                    <Button Content="{loc:Tr Set_Backup_Undo}" Command="{Binding UndoLoadingCommand}" HorizontalAlignment="Left"
-                            Visibility="{Binding CanUndoLoading, Converter={StaticResource BoolToVisibility}}" />
-                </StackPanel>
-            </s:SettingCard.Footer>
-        </s:SettingCard>
-        <s:SettingCard Key="Set_IncludePrereleases" Glyph="&#xE7BA;" IsAdvanced="True">
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IncludePrereleases}" />
-        </s:SettingCard>
-        <s:SettingCard Key="Set_ReplaceStartButton" Glyph="&#xE7C9;" IsAdvanced="True">
+        <s:SettingCard Key="Set_ReplaceStartButton" Glyph="&#xE7C9;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ReplaceStartButton}" />
         </s:SettingCard>
         <s:SettingCard Key="Set_ReplaceCtrlEsc" Glyph="&#xE765;" IsAdvanced="True">
@@ -55,11 +46,27 @@
         <s:SettingCard Key="Set_CloseOnFocusLoss" Glyph="&#xE711;" IsAdvanced="True">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CloseOnFocusLoss}" />
         </s:SettingCard>
-        <s:SettingCard Key="Set_TrimMemory" Glyph="&#xE964;" IsAdvanced="True">
+
+        <ui:SmoothText Text="{loc:Tr Set_BackupUpdates}" Style="{StaticResource GroupTitle}" />
+        <s:SettingCard Key="Set_Backup" DescriptionKey="Set_Backup_Desc" Glyph="&#xE74E;">
             <StackPanel Orientation="Horizontal">
-                <Slider Width="200" Minimum="0" Maximum="300" TickFrequency="10" IsSnapToTickEnabled="True" Value="{Binding TrimMemoryAfterSeconds}" VerticalAlignment="Center" />
-                <ui:SmoothText Text="{Binding TrimMemoryAfterSeconds}" Style="{StaticResource ValueText}" />
+                <Button Content="{loc:Tr Set_Backup_Save}" Command="{Binding SaveBackupCommand}" Margin="0,0,8,0" />
+                <Button Content="{loc:Tr Set_Backup_Load}" Command="{Binding LoadBackupCommand}" />
             </StackPanel>
+            <s:SettingCard.Footer>
+                <StackPanel Visibility="{Binding HasBackupFooter, Converter={StaticResource BoolToVisibility}}">
+                    <ui:SmoothText Text="{Binding BackupResult}" Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap"
+                                   Visibility="{Binding BackupResult, Converter={StaticResource NullToVisibility}}" />
+                    <Button Content="{loc:Tr Set_Backup_Undo}" Command="{Binding UndoLoadingCommand}" HorizontalAlignment="Left"
+                            Visibility="{Binding CanUndoLoading, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </s:SettingCard.Footer>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_CheckForUpdates" DescriptionKey="Set_CheckForUpdates_Desc" Glyph="&#xE895;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CheckForUpdates}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_IncludePrereleases" Glyph="&#xE7BA;" IsAdvanced="True">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IncludePrereleases}" />
         </s:SettingCard>
     </StackPanel>
 </UserControl>

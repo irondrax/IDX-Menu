@@ -1,0 +1,112 @@
+<UserControl x:Class="IdxMenu.App.Views.Settings.CalendarPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
+    <StackPanel>
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NeedsBarHint}" Focusable="False"
+                        Visibility="{Binding IsIdxBar, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+        <StackPanel Visibility="{Binding IsIdxBar, Converter={StaticResource BoolToVisibility}}">
+            <s:SettingCard Key="Set_BarCalendar" DescriptionKey="Set_BarCalendar_Desc" Glyph="&#xE787;">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOwnCalendar}" />
+            </s:SettingCard>
+            <s:SettingCard Key="Cal_Remind" Glyph="&#xEA8F;">
+                <ComboBox Width="220" ItemsSource="{Binding ReminderChoices}" SelectedItem="{Binding Reminder}"
+                          AutomationProperties.Name="{loc:Tr Cal_Remind}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate><ui:SmoothText Text="{Binding Text}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </s:SettingCard>
+
+            <ui:SmoothText Text="{loc:Tr Cal_Calendars}" Style="{StaticResource GroupTitle}" />
+            <s:SettingCard Key="Cal_Connected" DescriptionKey="Cal_Connected_Desc" Glyph="&#xE790;">
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <ui:SmoothText Text="{loc:Tr Cal_None}" Style="{StaticResource Hint}"
+                                       Visibility="{Binding HasItems, ElementName=CalendarList, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                        <ItemsControl x:Name="CalendarList" ItemsSource="{Binding Calendars}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <ToggleButton DockPanel.Dock="Left" IsChecked="{Binding IsChoosing}" Margin="0,0,12,0" Cursor="Hand"
+                                                      ToolTip="{Binding ColorText}" AutomationProperties.Name="{Binding ColorText}">
+                                            <ToggleButton.Template>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Grid Background="Transparent" Width="28" Height="28">
+                                                        <Ellipse x:Name="Ring" Stroke="{DynamicResource AccentFillColorDefaultBrush}" StrokeThickness="2" Visibility="Hidden" />
+                                                        <Ellipse Width="20" Height="20" Fill="{Binding Brush}" Stroke="#40808080" />
+                                                    </Grid>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible" /></Trigger>
+                                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible" /></Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </ToggleButton.Template>
+                                        </ToggleButton>
+                                        <Button DockPanel.Dock="Right" Content="{loc:Tr Cal_Disconnect}" CommandParameter="{Binding}"
+                                                Command="{Binding DataContext.DisconnectCalendarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        <ui:SmoothText DockPanel.Dock="Right" Text="{loc:Tr Cal_Failed}" Style="{StaticResource Hint}" Margin="0,0,12,0" VerticalAlignment="Center"
+                                                       Visibility="{Binding HasFailed, Converter={StaticResource BoolToVisibility}}" />
+                                        <ui:SmoothText Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                                    </DockPanel>
+                                    <s:ColorSwatchPicker SelectedColor="{Binding Color}" Margin="40,4,0,8"
+                                                         Visibility="{Binding IsChoosing, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+            <s:SettingCard Key="Cal_Add" DescriptionKey="Cal_AddSteps" Glyph="&#xE710;">
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Right" Content="{loc:Tr Cal_ConnectButton}" Command="{Binding ConnectCalendarCommand}" Margin="8,0,0,0" />
+                            <TextBox Text="{Binding CalendarAddress, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Cal_Address}" />
+                        </DockPanel>
+                        <ui:SmoothText Text="{Binding CalendarResult}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Visibility="{Binding CalendarResult, Converter={StaticResource NullToVisibility}}" />
+                        <Button Content="{loc:Tr Cal_OpenGoogleSettings}" Command="{Binding OpenGoogleSettingsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        <ui:SmoothText Text="{loc:Tr Cal_Secret}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+
+            <ui:SmoothText Text="{loc:Tr Cal_Month}" Style="{StaticResource GroupTitle}" />
+            <s:SettingCard Key="Cal_Mark" Glyph="&#xE7C1;">
+                <StackPanel Orientation="Horizontal">
+                    <ItemsControl ItemsSource="{Binding MarkSamples}" Focusable="False" Margin="0,0,16,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Width="48" Height="44">
+                                <bar:DayMarks Colors="{Binding Marks}" CornerRadius="{DynamicResource Item.CornerRadius}" Kind="{Binding DataContext.CalendarMark, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              Size="{Binding DataContext.CalendarMarkSize, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <ui:SmoothText Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                    <ComboBox Width="220" ItemsSource="{Binding CalendarMarks}" SelectedItem="{Binding CalendarMark}"
+                          AutomationProperties.Name="{loc:Tr Cal_Mark}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate><ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=CalMark}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                </StackPanel>
+            </s:SettingCard>
+            <s:SettingCard Key="Cal_MarkSize" Glyph="&#xE740;" IsEnabled="{Binding CalendarMarkHasSize}">
+                <StackPanel Orientation="Horizontal">
+                    <Slider Width="200" Minimum="4" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding CalendarMarkSize}" VerticalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding CalendarMarkSize}" Style="{StaticResource ValueText}" />
+                </StackPanel>
+            </s:SettingCard>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

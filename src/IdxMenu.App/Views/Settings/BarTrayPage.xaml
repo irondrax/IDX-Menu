@@ -1,0 +1,58 @@
+<UserControl x:Class="IdxMenu.App.Views.Settings.BarTrayPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
+    <StackPanel>
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NeedsBarHint}" Focusable="False"
+                        Visibility="{Binding IsIdxBar, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+        <StackPanel Visibility="{Binding IsIdxBar, Converter={StaticResource BoolToVisibility}}">
+            <s:SettingCard Key="Set_BarTray" Glyph="&#xE823;">
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarShowClock}" /><ui:SmoothText Text="{loc:Tr Set_BarShowClock}" Style="{StaticResource Label}" /></DockPanel>
+                        <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarShowDate}" IsEnabled="{Binding BarShowClock}" /><ui:SmoothText Text="{loc:Tr Set_BarShowDate}" Style="{StaticResource Label}" /></DockPanel>
+                        <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarShowSystemIcons}" /><ui:SmoothText Text="{loc:Tr Set_BarShowSystemIcons}" Style="{StaticResource Label}" /></DockPanel>
+                        <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BarShowTrayIcons}" /><ui:SmoothText Text="{loc:Tr Set_BarShowTrayIcons}" Style="{StaticResource Label}" /></DockPanel>
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarTrayPins" DescriptionKey="Set_BarTrayPins_Desc" Glyph="&#xE840;" IsEnabled="{Binding BarShowTrayIcons}">
+                <s:SettingCard.Footer>
+                    <StackPanel>
+                        <ui:SmoothText Text="{loc:Tr Set_BarTrayPins_None}" Style="{StaticResource Hint}"
+                                       Visibility="{Binding HasTrayIcons, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                        <ItemsControl ItemsSource="{Binding TrayIcons}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding IsOnBar}"
+                                                  AutomationProperties.Name="{Binding Name}" />
+                                        <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <ui:SmoothText Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </s:SettingCard.Footer>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarTraySpacing" Glyph="&#xE8AB;">
+                <StackPanel Orientation="Horizontal">
+                    <Slider Width="200" Minimum="4" Maximum="40" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BarTraySpacing}" VerticalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding BarTraySpacing}" Style="{StaticResource ValueText}" />
+                </StackPanel>
+            </s:SettingCard>
+            <s:SettingCard Key="Set_BarQuickSettings" DescriptionKey="Set_BarQuickSettings_Desc" Glyph="&#xE9E9;">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="{loc:Tr Set_BarQuickSettings_Edit}" Command="{Binding EditQuickSettingsCommand}" Margin="0,0,12,0"
+                            Visibility="{Binding BarOwnQuickSettings, Converter={StaticResource BoolToVisibility}}" />
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarOwnQuickSettings}" />
+                </StackPanel>
+            </s:SettingCard>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -145,6 +145,23 @@ public sealed partial class XamlLoadTests
         Assert.Equal([0, 1, 2, 3], Enumerable.Range(6, 4).Select(ColorsIn));
         Assert.Equal(3, ColorsIn(15));
 
+        // The number is in the middle of the marked square, whatever the marks (the first day has none).
+        var (offX, offY) = OffCenter(marks[0]);
+        if (Environment.GetEnvironmentVariable("IDX_SHOTS") is { } log) System.IO.File.WriteAllText(System.IO.Path.Combine(log, $"mitte-{mark}-{size}.txt"), $"{mark} {size}: {offX} {offY}");
+        Assert.InRange(offX, -1, 1);
+        Assert.InRange(offY, -1, 1);
+
+        // How far the middle of the number is from the middle of its field.
+        (double X, double Y) OffCenter(FrameworkElement field)
+        {
+            var at = field.TranslatePoint(default, view);
+            var (width, height) = ((int)field.ActualWidth, (int)field.ActualHeight);
+            var pixels = new byte[width * height * 4];
+            bitmap.CopyPixels(new Int32Rect((int)Math.Round(at.X), (int)Math.Round(at.Y), width, height), pixels, width * 4, 0);
+            var ink = Enumerable.Range(0, width * height).Where(i => pixels[i * 4 + 3] > 100).Select(i => (X: i % width, Y: i / width)).ToList();
+            return ((ink.Min(p => p.X) + ink.Max(p => p.X) + 1 - width) / 2.0, (ink.Min(p => p.Y) + ink.Max(p => p.Y) + 1 - height) / 2.0);
+        }
+
         // How many of the three colors are to be seen in the field of this day.
         int ColorsIn(int day)
         {
@@ -173,7 +190,6 @@ public sealed partial class XamlLoadTests
         public string DayTitle => "Heute";
         public Core.Taskbar.Bar.CalendarMark Mark { get; init; }
         public int MarkSize { get; init; } = 6;
-        public Thickness NumberMargin => CalendarViewModel.NumberMarginFor(new() { CalendarMark = Mark, CalendarMarkSize = MarkSize });
         public IReadOnlyList<AppointmentItem> Appointments { get; init; } = [];
         public IReadOnlyList<string> WeekDays { get; } = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
         public IReadOnlyList<CalendarDay> Days { get; } = [.. Enumerable.Range(1, 42).Select(i => new CalendarDay { Number = i.ToString() })];

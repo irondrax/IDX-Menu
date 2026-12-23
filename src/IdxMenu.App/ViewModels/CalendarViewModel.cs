@@ -79,7 +79,6 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
         OnPropertyChanged(nameof(IsBarOnTop));
         OnPropertyChanged(nameof(Mark));
         OnPropertyChanged(nameof(MarkSize));
-        OnPropertyChanged(nameof(NumberMargin));
         Show(DateTime.Today);
         UpdateClock();
         _ = _calendar.RefreshIfOlderAsync(TimeSpan.FromMinutes(1));
@@ -102,10 +101,6 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
 
     public CalendarMark Mark => _settings().CalendarMark;
     public int MarkSize => _settings().CalendarMarkSize;
-    public System.Windows.Thickness NumberMargin => NumberMarginFor(_settings());
-
-    /// <summary>The number moves up a little to make room for the marks below it.</summary>
-    public static System.Windows.Thickness NumberMarginFor(BarSettings s) => new(0, 0, 0, s.CalendarMark == CalendarMark.Area ? 0 : s.CalendarMarkSize - 1);
 
     public static Brush BrushOf(string? hex)
     {

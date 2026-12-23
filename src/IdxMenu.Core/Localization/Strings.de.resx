@@ -186,8 +186,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Nav_StartMenu" xml:space="preserve"><value>Startmenü</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menüstil</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskleiste</value></data>
-  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe des Startmenüs. Es steht zur Kontrolle neben diesem Fenster. Die IDX-Leiste hat ihr eigenes Aussehen auf der Seite „Taskleiste“.</value></data>
-  <data name="Page_General_Desc" xml:space="preserve"><value>Sprache, Autostart und Tastatur.</value></data>
+  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe des Startmenüs. Es steht zur Kontrolle neben diesem Fenster. Die IDX-Leiste hat ihr eigenes Aussehen im Abschnitt „Taskleiste“.</value></data>
+  <data name="Page_General_Desc" xml:space="preserve"><value>Sprache, Autostart, Öffnen des Menüs, Sicherung und Updates.</value></data>
   <data name="Page_Search_Desc" xml:space="preserve"><value>Was das Suchfeld in Start findet.</value></data>
   <data name="Page_StartMenu_Desc" xml:space="preserve"><value>Wählen Sie, wie Start aussieht und was es zeigt.</value></data>
   <data name="Page_Taskbar_Desc" xml:space="preserve"><value>Die Windows-Taskleiste behalten oder durch die IDX-Leiste ersetzen.</value></data>
@@ -290,7 +290,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Backup_Undone" xml:space="preserve"><value>Die vorherigen Einstellungen sind wieder da.</value></data>
   <data name="Set_BarAlignment" xml:space="preserve"><value>Ausrichtung der Apps</value></data>
   <data name="Set_BarAllMonitors" xml:space="preserve"><value>Auf allen Monitoren anzeigen</value></data>
-  <data name="Set_BarAppSpacing" xml:space="preserve"><value>Apps und Startsymbol</value></data>
+  <data name="Set_BarAppSpacing" xml:space="preserve"><value>Abstand der Apps</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Automatisch ausblenden</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>Die Leiste erscheint, wenn die Maus den Bildschirmrand berührt.</value></data>
   <data name="Set_BarColor" xml:space="preserve"><value>Farbe</value></data>
@@ -333,7 +333,6 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarShowTitles" xml:space="preserve"><value>Fenstertitel anzeigen</value></data>
   <data name="Set_BarShowTrayIcons" xml:space="preserve"><value>App-Symbole im Infobereich anzeigen</value></data>
   <data name="Set_BarSize" xml:space="preserve"><value>Höhe der Leiste</value></data>
-  <data name="Set_BarSpacing" xml:space="preserve"><value>Abstand der Symbole</value></data>
   <data name="Set_BarStart" xml:space="preserve"><value>Start-Schaltfläche</value></data>
   <data name="Set_BarStartIcon" xml:space="preserve"><value>Startsymbol</value></data>
   <data name="Set_BarStartIcon_Choose" xml:space="preserve"><value>Eigenes Bild…</value></data>
@@ -342,19 +341,18 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarStartIcon_Invalid" xml:space="preserve"><value>Diese Datei lässt sich nicht als Symbol verwenden. Wähle ein Bild (PNG, ICO, JPG, BMP oder GIF) mit höchstens 20 MB.</value></data>
   <data name="Set_BarStartLabel" xml:space="preserve"><value>Beschriftung neben dem Start-Symbol (optional)</value></data>
   <data name="Set_BarStartPlacement" xml:space="preserve"><value>Position des Startsymbols</value></data>
-  <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>Bei den Apps steht es zusammen mit ihnen in der Mitte. Die Reihenfolge änderst du durch Ziehen auf der Leiste oder mit den Pfeilen in der Liste unten.</value></data>
+  <data name="Set_BarStartPlacement_Desc" xml:space="preserve"><value>Bei den Apps steht es zusammen mit ihnen in der Mitte. Die Reihenfolge änderst du durch Ziehen auf der Leiste oder mit den Pfeilen in der Liste oben.</value></data>
   <data name="Set_BarTray" xml:space="preserve"><value>Infobereich und Uhr</value></data>
   <data name="Set_BarTrayPins" xml:space="preserve"><value>App-Symbole in der Leiste</value></data>
   <data name="Set_BarTrayPins_Desc" xml:space="preserve"><value>Eingeschaltet steht ein Symbol direkt in der Leiste, sonst im kleinen Fenster hinter dem Pfeil. Hin- und herziehen mit der Maus geht auch.</value></data>
   <data name="Set_BarTrayPins_None" xml:space="preserve"><value>Programme erscheinen hier, sobald sie ein Symbol anzeigen.</value></data>
-  <data name="Set_BarTraySpacing" xml:space="preserve"><value>Infobereich (WLAN, Ton, Akku …)</value></data>
+  <data name="Set_BarTraySpacing" xml:space="preserve"><value>Abstand der Symbole im Infobereich</value></data>
   <data name="Set_Behavior" xml:space="preserve"><value>Verhalten</value></data>
   <data name="Set_Brightness" xml:space="preserve"><value>Helligkeit</value></data>
   <data name="Set_CheckForUpdates" xml:space="preserve"><value>Automatisch nach Updates suchen</value></data>
   <data name="Set_CheckForUpdates_Desc" xml:space="preserve"><value>Einmal am Tag, nur bei GitHub. Installiert wird erst nach Ihrem Klick.</value></data>
   <data name="Set_CloseOnFocusLoss" xml:space="preserve"><value>Menü schließen, wenn es den Fokus verliert</value></data>
   <data name="Set_Color" xml:space="preserve"><value>Farbe</value></data>
-  <data name="Set_Colors" xml:space="preserve"><value>Farben</value></data>
   <data name="Set_CornerRadius" xml:space="preserve"><value>Eckenradius</value></data>
   <data name="Set_CustomColor" xml:space="preserve"><value>Eigene Farbe</value></data>
   <data name="Set_Effect" xml:space="preserve"><value>Effekt</value></data>
@@ -407,7 +405,6 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_SearchWeb" xml:space="preserve"><value>Websuche</value></data>
   <data name="Set_SettingsGlass" xml:space="preserve"><value>Dieses Fenster im Menü-Aussehen anzeigen</value></data>
   <data name="Set_SettingsGlass_Desc" xml:space="preserve"><value>Zeigt das Einstellungsfenster mit dem Material des Menüs (z. B. Glas).</value></data>
-  <data name="Set_Shape" xml:space="preserve"><value>Größe und Form</value></data>
   <data name="Set_ShowAdvanced" xml:space="preserve"><value>Erweiterte Optionen anzeigen</value></data>
   <data name="Set_ShowAdvanced_Desc" xml:space="preserve"><value>Zeigt alle Optionen. Für die meisten reicht die einfache Ansicht.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Rahmen in Akzentfarbe</value></data>
@@ -545,4 +542,29 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="CalMark_Dots" xml:space="preserve"><value>Punkte</value></data>
   <data name="CalMark_Lines" xml:space="preserve"><value>Striche</value></data>
   <data name="CalMark_Area" xml:space="preserve"><value>Farbige Fläche</value></data>
+  <data name="Nav_MenuContent" xml:space="preserve"><value>Stil und Inhalt</value></data>
+  <data name="Nav_Bar" xml:space="preserve"><value>Position und Aussehen</value></data>
+  <data name="Nav_BarApps" xml:space="preserve"><value>Apps und Startknopf</value></data>
+  <data name="Nav_BarTray" xml:space="preserve"><value>Infobereich</value></data>
+  <data name="Nav_Calendar" xml:space="preserve"><value>Kalender</value></data>
+  <data name="Page_BarApps_Desc" xml:space="preserve"><value>Angeheftete Apps, der Startknopf und wie offene Fenster angezeigt werden.</value></data>
+  <data name="Page_BarTray_Desc" xml:space="preserve"><value>Uhr, Netzwerk, Lautstärke und Akku, Symbole laufender Programme und die Schnelleinstellungen.</value></data>
+  <data name="Page_Calendar_Desc" xml:space="preserve"><value>Das Fenster hinter der Uhr mit Benachrichtigungen, deinen Kalendern und Erinnerungen.</value></data>
+  <data name="Set_BarPosition" xml:space="preserve"><value>Position und Größe</value></data>
+  <data name="Set_BarLookGroup" xml:space="preserve"><value>Aussehen</value></data>
+  <data name="Set_BarIcons" xml:space="preserve"><value>Symbole</value></data>
+  <data name="Set_BarWindows" xml:space="preserve"><value>Fenster</value></data>
+  <data name="Set_ColorsMaterial" xml:space="preserve"><value>Farben und Material</value></data>
+  <data name="Set_SizePosition" xml:space="preserve"><value>Größe und Position</value></data>
+  <data name="Set_TextShape" xml:space="preserve"><value>Schrift, Ecken und Symbole</value></data>
+  <data name="Set_Contents" xml:space="preserve"><value>Inhalt</value></data>
+  <data name="Set_OpenMenu" xml:space="preserve"><value>Menü öffnen und schließen</value></data>
+  <data name="Set_BackupUpdates" xml:space="preserve"><value>Sicherung und Updates</value></data>
+  <data name="Set_NeedsBar" xml:space="preserve"><value>Diese Seite gehört zur IDX-Leiste. Zurzeit wird die Windows-Taskleiste verwendet.</value></data>
+  <data name="Set_NeedsBar_Button" xml:space="preserve"><value>Taskleiste wählen</value></data>
+  <data name="Cal_Calendars" xml:space="preserve"><value>Kalender</value></data>
+  <data name="Cal_Connected" xml:space="preserve"><value>Verbundene Kalender</value></data>
+  <data name="Cal_Connected_Desc" xml:space="preserve"><value>Klicke auf einen Kreis, um die Farbe des Kalenders zu ändern.</value></data>
+  <data name="Cal_None" xml:space="preserve"><value>Noch kein Kalender verbunden.</value></data>
+  <data name="Cal_Month" xml:space="preserve"><value>Monatsansicht</value></data>
 </root>

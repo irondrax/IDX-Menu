@@ -22,10 +22,7 @@
             </s:SettingCard.Footer>
         </s:SettingCard>
 
-        <ui:SmoothText Text="{loc:Tr Set_Behavior}" Style="{StaticResource GroupTitle}" />
-        <s:SettingCard Key="Set_ShowRecommended" DescriptionKey="Set_ShowRecommended_Desc" Glyph="&#xE734;">
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecommended}" />
-        </s:SettingCard>
+        <ui:SmoothText Text="{loc:Tr Set_Contents}" Style="{StaticResource GroupTitle}" />
         <s:SettingCard Key="Set_AllAppsView" Glyph="&#xE71D;">
             <ComboBox Width="200" ItemsSource="{Binding AllAppsViews}" SelectedItem="{Binding AllAppsView}">
                 <ComboBox.ItemTemplate>
@@ -33,19 +30,40 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </s:SettingCard>
+        <s:SettingCard Key="Set_ShowRecommended" DescriptionKey="Set_ShowRecommended_Desc" Glyph="&#xE734;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecommended}" />
+        </s:SettingCard>
         <s:SettingCard Key="Set_ShowRecent" DescriptionKey="Set_ShowRecent_Desc" Glyph="&#xE81C;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecentFiles}" />
         </s:SettingCard>
         <s:SettingCard Key="Set_ShowMostUsed" Glyph="&#xE734;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowMostUsed}" />
         </s:SettingCard>
-        <s:SettingCard Key="Set_SwitchOnHover" Glyph="&#xE8B0;" IsAdvanced="True">
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SwitchCategoryOnHover}" />
+        <s:SettingCard Key="Set_QuickLinks" Glyph="&#xE8B7;">
+            <s:SettingCard.Footer>
+                <ItemsControl ItemsSource="{Binding QuickLinkItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:QuickLinkItem}">
+                            <DockPanel Margin="0,3">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Visible}" Margin="12,0,0,0" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
+                                            Visibility="{Binding CanMoveUp, Converter={StaticResource BoolToVisibility}}">
+                                        <ui:SmoothText Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
+                                    </Button>
+                                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
+                                            Visibility="{Binding CanMoveDown, Converter={StaticResource BoolToVisibility}}">
+                                        <ui:SmoothText Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
+                                    </Button>
+                                </StackPanel>
+                                <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
+                                <ui:SmoothText Text="{Binding Title}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </s:SettingCard.Footer>
         </s:SettingCard>
-        <s:SettingCard Key="Set_HideUninstallers" Glyph="&#xE74D;" IsAdvanced="True">
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideUninstallers}" />
-        </s:SettingCard>
-
         <s:SettingCard Key="Set_Layout" DescriptionKey="Set_Layout_Desc" Glyph="&#xF0E2;" IsAdvanced="True">
             <s:SettingCard.Footer>
                 <StackPanel>
@@ -72,41 +90,13 @@
                 </StackPanel>
             </s:SettingCard.Footer>
         </s:SettingCard>
-
-        <s:SettingCard Key="Set_QuickLinks" Glyph="&#xE8B7;">
-            <s:SettingCard.Footer>
-                <ItemsControl ItemsSource="{Binding QuickLinkItems}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:QuickLinkItem}">
-                            <DockPanel Margin="0,3">
-                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Visible}" Margin="12,0,0,0" />
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveUpCommand}" ToolTip="{loc:Tr Btn_MoveUp}"
-                                            Visibility="{Binding CanMoveUp, Converter={StaticResource BoolToVisibility}}">
-                                        <ui:SmoothText Text="&#xE70E;" FontFamily="{StaticResource IconFont}" />
-                                    </Button>
-                                    <Button Padding="8,4" Margin="4,0,0,0" MinWidth="0" Command="{Binding MoveDownCommand}" ToolTip="{loc:Tr Btn_MoveDown}"
-                                            Visibility="{Binding CanMoveDown, Converter={StaticResource BoolToVisibility}}">
-                                        <ui:SmoothText Text="&#xE70D;" FontFamily="{StaticResource IconFont}" />
-                                    </Button>
-                                </StackPanel>
-                                <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource GlyphText}" />
-                                <ui:SmoothText Text="{Binding Title}" VerticalAlignment="Center" />
-                            </DockPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </s:SettingCard.Footer>
-        </s:SettingCard>
-
         <s:SettingCard Key="Set_Pins" Glyph="&#xE718;" IsAdvanced="True">
             <Button Content="{loc:Tr Btn_ResetPins}" Command="{Binding ResetPinsCommand}" />
             <s:SettingCard.Footer>
                 <ItemsControl ItemsSource="{Binding Pins}" ItemTemplate="{StaticResource EditableRow}" />
             </s:SettingCard.Footer>
         </s:SettingCard>
-
-        <s:SettingCard Key="Set_HiddenApps" Glyph="&#xED1A;" IsAdvanced="True">
+        <s:SettingCard Key="Set_HiddenApps" Glyph="&#xED1A;">
             <s:SettingCard.Footer>
                 <StackPanel>
                     <ui:SmoothText Text="{loc:Tr Set_NoHiddenApps}" Style="{StaticResource Hint}"
@@ -124,6 +114,12 @@
                     </ItemsControl>
                 </StackPanel>
             </s:SettingCard.Footer>
+        </s:SettingCard>
+        <s:SettingCard Key="Set_HideUninstallers" Glyph="&#xE74D;" IsAdvanced="True">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideUninstallers}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_SwitchOnHover" Glyph="&#xE8B0;" IsAdvanced="True">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SwitchCategoryOnHover}" />
         </s:SettingCard>
     </StackPanel>
 </UserControl>

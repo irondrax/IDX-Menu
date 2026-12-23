@@ -61,7 +61,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Index into <see cref="SettingsPage"/>.</summary>
     [ObservableProperty] public partial int PageIndex { get; set; }
 
-    public SettingsPage Page => (SettingsPage)Math.Clamp(PageIndex, 0, Enum.GetValues<SettingsPage>().Length - 1);
+    public SettingsPage Page
+    {
+        get => (SettingsPage)Math.Clamp(PageIndex, 0, Enum.GetValues<SettingsPage>().Length - 1);
+        set => PageIndex = (int)value;
+    }
+
+    [RelayCommand] private void OpenTaskbarPage() => Page = SettingsPage.Taskbar;
 
     partial void OnPageIndexChanged(int value)
     {
@@ -116,13 +122,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         PageIndex = (int)entry.Page;
         SearchQuery = string.Empty;
-        if (IsAdvancedKey(entry.TitleKey)) ShowAdvanced = true;
+        if (entry.IsAdvanced) ShowAdvanced = true;
         HighlightRequested?.Invoke(this, entry.TitleKey);
     }
-
-    /// <summary>Search keys of cards that only show in the advanced view.</summary>
-    private static bool IsAdvancedKey(string key) => key is "Set_Layout" or "Set_HiddenApps" or "Set_CornerRadius"
-        or "Set_FontScale" or "Set_TrimMemory" or "Set_OriginalModifier" or "Set_Pins" or "Set_IncludePrereleases";
 
     public bool CanResetPage => SettingsDefaults.CanReset(Page);
 
@@ -491,8 +493,11 @@ public static class SettingsPages
     public static string TitleKey(SettingsPage page) => page switch
     {
         SettingsPage.Overview => "Nav_Overview",
-        SettingsPage.StartMenu => "Nav_StartMenu",
-        SettingsPage.Taskbar => "Nav_Taskbar",
+        SettingsPage.StartMenu => "Nav_MenuContent",
+        SettingsPage.Taskbar => "Nav_Bar",
+        SettingsPage.BarApps => "Nav_BarApps",
+        SettingsPage.BarTray => "Nav_BarTray",
+        SettingsPage.Calendar => "Nav_Calendar",
         SettingsPage.Appearance => "Nav_Look",
         SettingsPage.Search => "Nav_Search",
         SettingsPage.General => "Nav_General",
@@ -504,6 +509,9 @@ public static class SettingsPages
         SettingsPage.Overview => "\uE80F",
         SettingsPage.StartMenu => "\uE8FC",
         SettingsPage.Taskbar => "\uE90E",
+        SettingsPage.BarApps => "\uE718",
+        SettingsPage.BarTray => "\uE9E9",
+        SettingsPage.Calendar => "\uE787",
         SettingsPage.Appearance => "\uE790",
         SettingsPage.Search => "\uE721",
         SettingsPage.General => "\uE713",
