@@ -135,6 +135,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
         nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
         nameof(BarSettings.OwnCalendar), nameof(BarSettings.ReminderMinutes),
+        nameof(BarSettings.CalendarMark), nameof(BarSettings.CalendarMarkSize),
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
     ];
@@ -519,7 +520,7 @@ public sealed class BarController : IDisposable
             return;
         }
         _calendar ??= Popup("IDX calendar", new CalendarView(),
-            new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings.Edge == BarEdge.Top, OpenSettings),
+            new CalendarViewModel(_dispatcher, _services.Calendar, _services.Icons, () => Settings, OpenSettings),
             (vm, open) => vm.IsCalendarOpen = open);
         Toggle(_calendar);
     }

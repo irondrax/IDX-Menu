@@ -539,4 +539,10 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Cal_Windows" xml:space="preserve"><value>Benachrichtigungen von Windows, mit Fokus-Timer</value></data>
   <data name="Set_BarCalendar" xml:space="preserve"><value>Eigene Benachrichtigungen und Kalender</value></data>
   <data name="Set_BarCalendar_Desc" xml:space="preserve"><value>Ein Klick auf die Uhr öffnet ein Fenster von IDX-Menu, das nur so hoch ist wie nötig, mit Benachrichtigungen, Kalender und deinen Terminen.</value></data>
+  <data name="Cal_Color" xml:space="preserve"><value>Farbe von {0} ändern</value></data>
+  <data name="Cal_Mark" xml:space="preserve"><value>Markierung an Tagen mit Terminen</value></data>
+  <data name="Cal_MarkSize" xml:space="preserve"><value>Größe der Markierung</value></data>
+  <data name="CalMark_Dots" xml:space="preserve"><value>Punkte</value></data>
+  <data name="CalMark_Lines" xml:space="preserve"><value>Striche</value></data>
+  <data name="CalMark_Area" xml:space="preserve"><value>Farbige Fläche</value></data>
 </root>

@@ -3,6 +3,9 @@ namespace IdxMenu.Core.Calendars;
 /// <summary>One appointment as it takes place, in local time. All-day ones end at the midnight after the last day.</summary>
 public sealed record Appointment(string Id, string Title, string? Location, DateTime Start, DateTime End, bool IsAllDay)
 {
+    /// <summary>Color of its calendar (#RRGGBB).</summary>
+    public string? Color { get; init; }
+
     /// <summary>Takes place (also) on this day.</summary>
     public bool IsOn(DateTime day) => Start < day.Date.AddDays(1) && (End > day.Date || Start >= day.Date);
 }

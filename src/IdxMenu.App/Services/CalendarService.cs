@@ -11,7 +11,7 @@ using IdxMenu.Platform.Shell;
 namespace IdxMenu.App.Services;
 
 /// <summary>A connected calendar. The address is a secret: whoever has it can read the appointments.</summary>
-public sealed record CalendarSource(string Id, string Name, string Address);
+public sealed record CalendarSource(string Id, string Name, string Address, string? Color = null);
 
 public enum CalendarProblem { None, Address, Refused, Offline, NoCalendar, Known, Storage }
 
@@ -25,9 +25,12 @@ public sealed class CalendarService : IDisposable
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(15), Retry = TimeSpan.FromMinutes(2);
     private const long MaxSize = 30 * 1024 * 1024;
 
+    /// <summary>Given to new calendars in this order, so they differ from the start.</summary>
+    private static readonly string[] Palette = ["#3478F6", "#34C759", "#FF9500", "#AF52DE", "#FF2D55", "#30B0C7", "#FFCC00", "#FF3B30"];
+
     private readonly string _listPath, _cacheDirectory, _shownPath;
     private readonly Func<int> _minutesBefore;
-    private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _timer, _saveColors;
     private readonly ReminderPlan _plan = new();
     private readonly HttpClient _http;
     private readonly Dictionary<string, CalendarFile> _files = [];
@@ -46,6 +49,8 @@ public sealed class CalendarService : IDisposable
         _minutesBefore = minutesBefore;
         _timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(20) };
         _timer.Tick += (_, _) => Tick();
+        _saveColors = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(500) };
+        _saveColors.Tick += (_, _) => SaveColors();
     }
 
     /// <summary>Calendars or their appointments changed. On the UI thread.</summary>
@@ -69,7 +74,8 @@ public sealed class CalendarService : IDisposable
             return (list, read, list.Count > 0 && ReadProtected(_shownPath) is { } s ? System.Text.Encoding.UTF8.GetString(s) : null);
         });
         if (_disposed || sources.Count == 0) return;
-        _sources = sources;
+        _sources = [];
+        foreach (var source in sources) _sources.Add(WithColor(source));
         foreach (var (id, file) in files) _files[id] = file;
         if (shown is not null) _plan.Restore(shown);
         _timer.Start();
@@ -80,10 +86,32 @@ public sealed class CalendarService : IDisposable
     /// <summary>What takes place in this time in all calendars, in order.</summary>
     public IReadOnlyList<Appointment> Between(DateTime from, DateTime to)
     {
-        var lists = _sources.Where(s => _files.ContainsKey(s.Id)).Select(s => _files[s.Id].Between(from, to)).ToList();
+        var lists = _sources.Where(s => _files.ContainsKey(s.Id)).Select(s => _files[s.Id].Between(from, to).Select(a => a with { Color = s.Color }).ToList()).ToList();
         return lists.Count == 1 ? lists[0]
             : lists.SelectMany(l => l).DistinctBy(a => (a.Id, a.Start)).OrderBy(a => a.IsAllDay ? a.Start.Date.AddTicks(-1) : a.Start).ToList();
     }
+
+    /// <summary>The color of a calendar (#RRGGBB). Saved a moment later: a slider sends many.</summary>
+    public void SetColor(string id, string color)
+    {
+        var index = _sources.FindIndex(s => s.Id == id);
+        if (index < 0 || _sources[index].Color == color || !ColorUtil.TryParse(color, out _)) return;
+        _sources = [.. _sources];
+        _sources[index] = _sources[index] with { Color = color };
+        _saveColors.Stop();
+        _saveColors.Start();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void SaveColors()
+    {
+        _saveColors.Stop();
+        if (IsConnected) SaveSources(_sources);
+    }
+
+    private CalendarSource WithColor(CalendarSource source) =>
+        ColorUtil.TryParse(source.Color, out _) ? source
+            : source with { Color = Palette.FirstOrDefault(c => _sources.All(s => s.Color != c)) ?? Palette[_sources.Count % Palette.Length] };
 
     /// <summary>Tries the address and keeps it when it leads to a calendar.</summary>
     public async Task<CalendarProblem> ConnectAsync(string? text)
@@ -94,6 +122,7 @@ public sealed class CalendarService : IDisposable
         if (file is null || bytes is null) return problem;
         if (_sources.Any(s => s.Address == address.AbsoluteUri)) return CalendarProblem.Known;
         var source = new CalendarSource(Guid.NewGuid().ToString("N"), string.IsNullOrWhiteSpace(file.Name) ? address.Host : file.Name, address.AbsoluteUri);
+        source = WithColor(source);
         List<CalendarSource> sources = [.. _sources, source];
         if (!SaveSources(sources)) return CalendarProblem.Storage;
         _sources = sources;
@@ -258,6 +287,7 @@ public sealed class CalendarService : IDisposable
 
     public void Dispose()
     {
+        if (_saveColors.IsEnabled) SaveColors();
         _disposed = true;
         _timer.Stop();
         _http.Dispose();

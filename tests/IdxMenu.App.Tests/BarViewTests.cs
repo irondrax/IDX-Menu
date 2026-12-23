@@ -105,6 +105,61 @@ public sealed partial class XamlLoadTests
         Assert.InRange(many - none, 200, 310);
     });
 
+    [Theory]
+    [InlineData(Core.Taskbar.Bar.CalendarMark.Dots, 4)]
+    [InlineData(Core.Taskbar.Bar.CalendarMark.Dots, 8)]
+    [InlineData(Core.Taskbar.Bar.CalendarMark.Lines, 6)]
+    [InlineData(Core.Taskbar.Bar.CalendarMark.Area, 6)]
+    public void DaysAreMarkedInTheColorsOfTheirCalendars(Core.Taskbar.Bar.CalendarMark mark, int size) => RunSta(() =>
+    {
+        EnsureApplication();
+        Brush[] colors = [CalendarViewModel.BrushOf("#FF0000"), CalendarViewModel.BrushOf("#00FF00"), CalendarViewModel.BrushOf("#0000FF")];
+        var sample = new CalendarSample
+        {
+            Mark = mark, MarkSize = size,
+            Appointments = [.. colors.Select((c, i) => new AppointmentItem("18:00", "Beispiel " + (i + 1), null, false, c))],
+        };
+        for (var i = 0; i < 3; i++) sample.Days[7 + i].Marks = colors[..(i + 1)];
+        sample.Days[14].IsToday = sample.Days[15].IsToday = true;
+        sample.Days[15].Marks = colors;
+        var view = new CalendarView { Width = 400, DataContext = sample };
+        view.Measure(new Size(400, 2000));
+        view.Arrange(new Rect(view.DesiredSize));
+        view.UpdateLayout();
+        // The lists only have their content now: once more with the final height.
+        view.Measure(new Size(400, 2000));
+        view.Arrange(new Rect(view.DesiredSize));
+        view.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(400, (int)view.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(view);
+        if (Environment.GetEnvironmentVariable("IDX_SHOTS") is { } folder)
+        {
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+            using var file = System.IO.File.Create(System.IO.Path.Combine(folder, $"mark-{mark}-{size}.png"));
+            encoder.Save(file);
+        }
+
+        var marks = Descendants<DayMarks>(view).ToList();
+        Assert.Equal(42, marks.Count);
+        Assert.Equal([0, 1, 2, 3], Enumerable.Range(6, 4).Select(ColorsIn));
+        Assert.Equal(3, ColorsIn(15));
+
+        // How many of the three colors are to be seen in the field of this day.
+        int ColorsIn(int day)
+        {
+            var at = marks[day].TranslatePoint(default, view);
+            var (width, height) = ((int)marks[day].ActualWidth, (int)marks[day].ActualHeight);
+            var pixels = new byte[width * height * 4];
+            bitmap.CopyPixels(new Int32Rect((int)at.X, (int)at.Y, width, height), pixels, width * 4, 0);
+            var seen = new HashSet<int>();
+            for (var i = 0; i < pixels.Length; i += 4)
+                for (var channel = 0; channel < 3; channel++)
+                    if (pixels[i + channel] > 80 && pixels[i + (channel + 1) % 3] < 40 && pixels[i + (channel + 2) % 3] < 40) seen.Add(channel);
+            return seen.Count;
+        }
+    });
+
     private sealed class CalendarSample
     {
         public bool IsBarOnTop { get; init; }
@@ -116,6 +171,10 @@ public sealed partial class XamlLoadTests
         public bool IsAdding { get; set; }
         public bool HasNoAppointments => true;
         public string DayTitle => "Heute";
+        public Core.Taskbar.Bar.CalendarMark Mark { get; init; }
+        public int MarkSize { get; init; } = 6;
+        public Thickness NumberMargin => CalendarViewModel.NumberMarginFor(new() { CalendarMark = Mark, CalendarMarkSize = MarkSize });
+        public IReadOnlyList<AppointmentItem> Appointments { get; init; } = [];
         public IReadOnlyList<string> WeekDays { get; } = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
         public IReadOnlyList<CalendarDay> Days { get; } = [.. Enumerable.Range(1, 42).Select(i => new CalendarDay { Number = i.ToString() })];
     }

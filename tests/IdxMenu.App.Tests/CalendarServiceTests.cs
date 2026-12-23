@@ -39,6 +39,9 @@ public sealed class CalendarServiceTests : IDisposable
             Assert.Equal(CalendarProblem.None, await service.ConnectAsync(Address));
             Assert.Equal(CalendarProblem.Known, await service.ConnectAsync(Address));
             Assert.Equal("Zahnarzt", Assert.Single(service.Between(day, day.AddDays(1))).Title);
+            Assert.NotNull(service.Sources[0].Color);
+            service.SetColor(service.Sources[0].Id, "unsinn");
+            service.SetColor(service.Sources[0].Id, "#123456");
         }
         var files = Directory.GetFiles(_directory);
         Assert.Equal(2, files.Length);
@@ -55,6 +58,7 @@ public sealed class CalendarServiceTests : IDisposable
         {
             await service.StartAsync();
             Assert.Equal("Privat", Assert.Single(service.Sources).Name);
+            Assert.Equal("#123456", Assert.Single(service.Between(day, day.AddDays(1))).Color);
             Assert.True(service.AnyFailed);
             Assert.Single(service.Between(day, day.AddDays(1)));
             service.Disconnect(service.Sources[0]);

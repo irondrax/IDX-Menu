@@ -243,16 +243,62 @@
                         <ItemsControl ItemsSource="{Binding Calendars}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
+                                    <StackPanel>
                                     <DockPanel Style="{StaticResource Row}">
+                                        <ToggleButton DockPanel.Dock="Left" IsChecked="{Binding IsChoosing}" Margin="0,0,12,0" Cursor="Hand"
+                                                      ToolTip="{Binding ColorText}" AutomationProperties.Name="{Binding ColorText}">
+                                            <ToggleButton.Template>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Grid Background="Transparent" Width="28" Height="28">
+                                                        <Ellipse x:Name="Ring" Stroke="{DynamicResource AccentFillColorDefaultBrush}" StrokeThickness="2" Visibility="Hidden" />
+                                                        <Ellipse Width="20" Height="20" Fill="{Binding Brush}" Stroke="#40808080" />
+                                                    </Grid>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible" /></Trigger>
+                                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible" /></Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </ToggleButton.Template>
+                                        </ToggleButton>
                                         <Button DockPanel.Dock="Right" Content="{loc:Tr Cal_Disconnect}" CommandParameter="{Binding}"
                                                 Command="{Binding DataContext.DisconnectCalendarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                         <ui:SmoothText DockPanel.Dock="Right" Text="{loc:Tr Cal_Failed}" Style="{StaticResource Hint}" Margin="0,0,12,0" VerticalAlignment="Center"
                                                        Visibility="{Binding HasFailed, Converter={StaticResource BoolToVisibility}}" />
                                         <ui:SmoothText Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
                                     </DockPanel>
+                                    <s:ColorSwatchPicker SelectedColor="{Binding Color}" Margin="40,4,0,8"
+                                                         Visibility="{Binding IsChoosing, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <DockPanel Style="{StaticResource Row}">
+                            <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding CalendarMarks}" SelectedItem="{Binding CalendarMark}"
+                                      AutomationProperties.Name="{loc:Tr Cal_Mark}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate><ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=CalMark}" /></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding MarkSamples}" Focusable="False" Margin="0,0,16,0">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Width="44" Height="38">
+                                            <bar:DayMarks Colors="{Binding Marks}" Kind="{Binding DataContext.CalendarMark, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                          Size="{Binding DataContext.CalendarMarkSize, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                            <ui:SmoothText Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Margin="{Binding DataContext.CalendarNumberMargin, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ui:SmoothText Text="{loc:Tr Cal_Mark}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}" Visibility="{Binding CalendarMarkHasSize, Converter={StaticResource BoolToVisibility}}">
+                            <Slider DockPanel.Dock="Right" Width="220" Minimum="4" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding CalendarMarkSize}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Tr Cal_MarkSize}" />
+                            <ui:SmoothText Text="{loc:Tr Cal_MarkSize}" VerticalAlignment="Center" />
+                        </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
                             <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding ReminderChoices}" SelectedItem="{Binding Reminder}"
                                       AutomationProperties.Name="{loc:Tr Cal_Remind}">

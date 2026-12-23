@@ -90,6 +90,9 @@ public sealed class BarItem
         new() { Kind = BarItemKind.Group, Title = title, Color = color, Children = children?.ToList() ?? new() };
 }
 
+/// <summary>How the own calendar marks days with appointments.</summary>
+public enum CalendarMark { Dots, Lines, Area }
+
 /// <summary>Layout and content of the IDX bar.</summary>
 public sealed class BarSettings
 {
@@ -190,6 +193,11 @@ public sealed class BarSettings
 
     /// <summary>Minutes before an appointment at which to remind; -1 = never.</summary>
     public int ReminderMinutes { get; set; } = 10;
+
+    public CalendarMark CalendarMark { get; set; } = CalendarMark.Dots;
+
+    /// <summary>Diameter of the dots (DIP); lines are half as thick.</summary>
+    public int CalendarMarkSize { get; set; } = 6;
 
     /// <summary>Round buttons in the first row of the own quick settings, in order.</summary>
     public List<QuickButton> QuickTop { get; set; } = QuickButtons.DefaultTop();

@@ -529,4 +529,10 @@ S = {
 "Cal_Windows": ("Notifications of Windows, with focus timer", "Benachrichtigungen von Windows, mit Fokus-Timer"),
 "Set_BarCalendar": ("Own notifications and calendar", "Eigene Benachrichtigungen und Kalender"),
 "Set_BarCalendar_Desc": ("A click on the clock opens a window of IDX-Menu that is only as high as needed, with notifications, calendar and your appointments.", "Ein Klick auf die Uhr öffnet ein Fenster von IDX-Menu, das nur so hoch ist wie nötig, mit Benachrichtigungen, Kalender und deinen Terminen."),
+"Cal_Color": ("Change color of {0}", "Farbe von {0} ändern"),
+"Cal_Mark": ("Mark on days with appointments", "Markierung an Tagen mit Terminen"),
+"Cal_MarkSize": ("Size of the mark", "Größe der Markierung"),
+"CalMark_Dots": ("Dots", "Punkte"),
+"CalMark_Lines": ("Lines", "Striche"),
+"CalMark_Area": ("Colored area", "Farbige Fläche"),
 }

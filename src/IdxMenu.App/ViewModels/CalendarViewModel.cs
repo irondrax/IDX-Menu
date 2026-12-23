@@ -8,6 +8,7 @@ using IdxMenu.App.Services;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.Core.Calendars;
 using IdxMenu.Core.Localization;
+using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Controls;
@@ -25,10 +26,11 @@ public sealed partial class CalendarDay : ObservableObject
     [ObservableProperty] public partial bool IsOtherMonth { get; set; }
     [ObservableProperty] public partial bool IsToday { get; set; }
     [ObservableProperty] public partial bool IsSelected { get; set; }
-    [ObservableProperty] public partial bool HasAppointments { get; set; }
+    /// <summary>Colors of the calendars with an appointment on this day.</summary>
+    [ObservableProperty] public partial IReadOnlyList<Brush> Marks { get; set; } = [];
 }
 
-public sealed record AppointmentItem(string Time, string Title, string? Location, bool IsPast);
+public sealed record AppointmentItem(string Time, string Title, string? Location, bool IsPast, Brush Color);
 
 public sealed partial class NotificationItem(WindowsNotification notification, string time) : ObservableObject
 {
@@ -45,17 +47,19 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
 {
     private readonly CalendarService _calendar;
     private readonly IconCache _icons;
-    private readonly Func<bool> _barIsOnTop;
+    private readonly Func<BarSettings> _settings;
+    private readonly Dictionary<string, Brush> _brushes = [];
+    private bool _isOpen;
     private readonly Action _openSettings;
     private readonly DispatcherTimer _clock, _notificationTimer;
     private DateTime _month, _selected, _today;
     private bool _readingNotifications, _readingQuiet;
 
-    public CalendarViewModel(Dispatcher dispatcher, CalendarService calendar, IconCache icons, Func<bool> barIsOnTop, Action openSettings)
+    public CalendarViewModel(Dispatcher dispatcher, CalendarService calendar, IconCache icons, Func<BarSettings> settings, Action openSettings)
     {
         _calendar = calendar;
         _icons = icons;
-        _barIsOnTop = barIsOnTop;
+        _settings = settings;
         _openSettings = openSettings;
         _clock = new DispatcherTimer(DispatcherPriority.Normal, dispatcher);
         _clock.Tick += (_, _) => UpdateClock();
@@ -73,6 +77,9 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
     {
         IsAdding = false;
         OnPropertyChanged(nameof(IsBarOnTop));
+        OnPropertyChanged(nameof(Mark));
+        OnPropertyChanged(nameof(MarkSize));
+        OnPropertyChanged(nameof(NumberMargin));
         Show(DateTime.Today);
         UpdateClock();
         _ = _calendar.RefreshIfOlderAsync(TimeSpan.FromMinutes(1));
@@ -84,13 +91,35 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
     {
         set
         {
+            _isOpen = value;
             _notificationTimer.IsEnabled = value;
             if (!value) _clock.Stop();
         }
     }
 
     /// <summary>The month is always next to the bar, so it stays in place while the lists above it grow.</summary>
-    public bool IsBarOnTop => _barIsOnTop();
+    public bool IsBarOnTop => _settings().Edge == BarEdge.Top;
+
+    public CalendarMark Mark => _settings().CalendarMark;
+    public int MarkSize => _settings().CalendarMarkSize;
+    public System.Windows.Thickness NumberMargin => NumberMarginFor(_settings());
+
+    /// <summary>The number moves up a little to make room for the marks below it.</summary>
+    public static System.Windows.Thickness NumberMarginFor(BarSettings s) => new(0, 0, 0, s.CalendarMark == CalendarMark.Area ? 0 : s.CalendarMarkSize - 1);
+
+    public static Brush BrushOf(string? hex)
+    {
+        var brush = new SolidColorBrush(ColorUtil.TryParse(hex, out var c) ? Color.FromRgb(c.R, c.G, c.B) : Colors.Gray);
+        brush.Freeze();
+        return brush;
+    }
+
+    private Brush BrushFor(Appointment a)
+    {
+        var hex = a.Color ?? string.Empty;
+        if (!_brushes.TryGetValue(hex, out var brush)) _brushes[hex] = brush = BrushOf(hex);
+        return brush;
+    }
 
     // ------------------------------------------------------------------ clock and month
     [ObservableProperty] public partial string Time { get; private set; } = string.Empty;
@@ -137,7 +166,8 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
             day.IsOtherMonth = date.Month != _month.Month;
             day.IsToday = date == _today;
             day.IsSelected = date == _selected;
-            day.HasAppointments = appointments.Any(a => a.IsOn(date));
+            var marks = appointments.Where(a => a.IsOn(date)).Select(BrushFor).Distinct().Take(DayMarks.MaxColors).ToList();
+            if (!day.Marks.SequenceEqual(marks)) day.Marks = marks;
         }
         IsElsewhere = _selected != _today || _month.Month != _today.Month || _month.Year != _today.Year;
         ShowDay();
@@ -183,7 +213,7 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
         var now = DateTime.Now;
         Appointments = _calendar.IsConnected
             ? _calendar.Between(_selected, _selected.AddDays(1))
-                .Select(a => new AppointmentItem(TimeOn(a, _selected), CalendarService.TitleOf(a).ReplaceLineEndings(" "), a.Location?.ReplaceLineEndings(", "), a.End < now))
+                .Select(a => new AppointmentItem(TimeOn(a, _selected), CalendarService.TitleOf(a).ReplaceLineEndings(" "), a.Location?.ReplaceLineEndings(", "), a.End < now, BrushFor(a)))
                 .ToList()
             : [];
         OnPropertyChanged(nameof(IsConnected));
@@ -200,7 +230,10 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
         return a.End == a.Start || a.End > next ? a.Start.ToString("t", Culture) : $"{a.Start.ToString("t", Culture)} – {a.End.ToString("t", Culture)}";
     }
 
-    private void OnCalendarChanged(object? sender, EventArgs e) => Update();
+    private void OnCalendarChanged(object? sender, EventArgs e)
+    {
+        if (_isOpen) Update(); // otherwise read when it opens
+    }
 
     [RelayCommand]
     private void OpenDay()
