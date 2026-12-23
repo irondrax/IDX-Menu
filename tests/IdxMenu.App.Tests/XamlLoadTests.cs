@@ -471,14 +471,72 @@ public sealed partial class XamlLoadTests
     {
         var card = new Rect(100, 200, 400, 240);
         var tile = new Rect(x, y, 100, 90);
-        var (scale, origin) = ZoomOpen.Start(card, tile);
+        var (scale, origin) = ZoomOverlay.OnTile(card, tile);
         var fixedX = card.X + origin.X * card.Width;
         var fixedY = card.Y + origin.Y * card.Height;
         Assert.Equal(0.25, scale, 3);
         Assert.Equal(x + 50, fixedX + (300 - fixedX) * scale, 3);
         Assert.Equal(y + 45, fixedY + (320 - fixedY) * scale, 3);
-        Assert.Equal(new Point(0.5, 0.5), ZoomOpen.Start(card, null).Origin);
+        Assert.Equal(new Point(0.5, 0.5), ZoomOverlay.OnTile(card, null).Origin);
     }
+
+    /// <summary>A closed folder keeps its content until it is back in its tile, and is gone then.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FolderShrinksBackBeforeItIsGone(bool animations) => RunSta(() =>
+    {
+        EnsureApplication();
+        var settings = new AppSettings { Pins = [PinEntry.ForApp("app0"), PinEntry.ForApp("app1"), PinEntry.ForApp("app2")] };
+        settings.Appearance.Animations = animations;
+        using var worker = new StaWorker("test");
+        var catalog = new AppCatalog(new NoApps(), null, () => settings);
+        catalog.Set(Enumerable.Range(0, 3).Select(i => new AppEntry { Id = $"app{i}", Name = $"App {i}", LaunchTarget = "x" }).ToList(), save: false);
+        var menu = new StartMenuViewModel(new AppServices
+        {
+            Settings = settings, Catalog = catalog, Usage = new UsageStore(null), Icons = new IconCache(), Search = new SearchService([]),
+            Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
+        });
+        menu.Rebuild();
+        menu.Drop(menu.Pins[0], menu.Pins[1], intoTarget: true, null);
+        menu.OpenFolder = null;
+
+        var overlay = new FolderOverlay { DataContext = menu };
+        using var source = new HwndSource(new HwndSourceParameters("test", 600, 600) { WindowStyle = unchecked((int)0x90000000), PositionX = -30000, PositionY = -30000 }) { RootVisual = overlay };
+        var cover = (Grid)overlay.FindName("Cover");
+        void Pump(int milliseconds)
+        {
+            var frame = new DispatcherFrame();
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(milliseconds) };
+            timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
+
+        Pump(50);
+        Assert.Equal(Visibility.Collapsed, cover.Visibility);
+        var folder = menu.Pins.First(p => p.IsFolder);
+        menu.OpenFolder = folder;
+        Pump(500);
+        Assert.Equal(Visibility.Visible, cover.Visibility);
+        Assert.Same(folder, overlay.Item);
+
+        menu.OpenFolder = null;
+        Assert.Equal(animations && SystemParameters.ClientAreaAnimation, overlay.IsClosing);
+        if (overlay.IsClosing)
+        {
+            Assert.Same(folder, overlay.Item);
+            // Opened again on the way back.
+            menu.OpenFolder = folder;
+            Assert.False(overlay.IsClosing);
+            Pump(500);
+            Assert.Equal(Visibility.Visible, cover.Visibility);
+            menu.OpenFolder = null;
+            Pump(800);
+        }
+        Assert.Equal(Visibility.Collapsed, cover.Visibility);
+        Assert.Null(overlay.Item);
+    });
 
     /// <summary>Every new view leaves several MB behind: only settings the menu shows may lead to one.</summary>
     [Fact]

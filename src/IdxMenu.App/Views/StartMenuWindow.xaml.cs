@@ -37,6 +37,7 @@ public partial class StartMenuWindow : Window
     private readonly DispatcherTimer _refresh;
     private readonly FocusGuard _focus;
     private Window? _previewOwner;
+    private readonly DispatcherTimer _closing; // runs while the menu slides back to the edge
 
     public StartMenuWindow(StartMenuViewModel vm, AppServices services)
     {
@@ -49,6 +50,10 @@ public partial class StartMenuWindow : Window
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewTextInput += OnPreviewTextInput;
         DpiChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(PositionWindow); };
+
+        // Not the end of the animation: it may never come, e.g. when the computer is being locked.
+        _closing = new DispatcherTimer(DispatcherPriority.Normal) { Interval = CloseTime };
+        _closing.Tick += (_, _) => FinishHide();
 
         _refresh = new DispatcherTimer(DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromMilliseconds(150) };
         _refresh.Tick += (_, _) => { _refresh.Stop(); RefreshView(); };
@@ -121,6 +126,9 @@ public partial class StartMenuWindow : Window
     /// <summary>The menu is shown beside the settings window and follows every change.</summary>
     public bool IsPreview => _previewOwner is not null && IsVisible;
 
+    /// <summary>Open for the user: a menu that is sliding out counts as closed.</summary>
+    private bool IsOpen => IsVisible && !_closing.IsEnabled;
+
     /// <summary>
     /// Shows the menu beside <paramref name="owner"/> without taking the focus. It stays open while settings are
     /// changed. Returns false when there is no room for both.
@@ -128,7 +136,7 @@ public partial class StartMenuWindow : Window
     public bool ShowPreview(Window owner, bool mayMove = true)
     {
         if (IsPreview) return true;
-        HideMenu();
+        HideMenu(animate: false);
         EnsureView();
         if (PreviewBounds(owner, mayMove) is null) return false;
         _ = _vm.RefreshRecentAsync();
@@ -175,7 +183,7 @@ public partial class StartMenuWindow : Window
     public void Toggle(MenuTrigger trigger)
     {
         if (IsPreview) ShowMenu(trigger); // the real menu, at its own place
-        else if (IsVisible) HideMenu();
+        else if (IsOpen) HideMenu();
         // A click on the start button deactivates the menu first (hiding it) – do not reopen right away.
         else if (trigger != MenuTrigger.StartButton || (DateTime.UtcNow - _hiddenAt).TotalMilliseconds > 250)
             ShowMenu(trigger);
@@ -185,6 +193,7 @@ public partial class StartMenuWindow : Window
     {
         // A preview becomes the real menu without hiding.
         _previewOwner = null;
+        if (_closing.IsEnabled) FinishHide();
         EnsureView();
         _ = _vm.RefreshRecentAsync();
 
@@ -199,13 +208,33 @@ public partial class StartMenuWindow : Window
         Shown?.Invoke(this, EventArgs.Empty);
     }
 
-    public void HideMenu()
+    /// <param name="animate">False when something else has to follow at once.</param>
+    public void HideMenu(bool animate = true)
     {
         if (!IsVisible) return;
-        _focus.Stop();
-        Hide();
-        // A click on the start button also hides the preview, but then the menu has to open.
-        if (_previewOwner is null) _hiddenAt = DateTime.UtcNow;
+        if (IsOpen)
+        {
+            _focus.Stop();
+            // A click on the start button also hides the preview, but then the menu has to open.
+            if (_previewOwner is null) _hiddenAt = DateTime.UtcNow;
+            if (animate && _previewOwner is null && Animated)
+            {
+                Root.IsHitTestVisible = false;
+                AnimateBack();
+                _closing.Start();
+                return;
+            }
+        }
+        else if (animate) return; // on its way
+        FinishHide();
+    }
+
+    private void FinishHide()
+    {
+        _closing.Stop();
+        if (IsVisible) Hide();
+        StopAnimation();
+        Root.IsHitTestVisible = true;
         _previewOwner = null;
         _vm.ResetView();
         Hidden?.Invoke(this, EventArgs.Empty);
@@ -382,11 +411,14 @@ public partial class StartMenuWindow : Window
     };
 
     private const double SlideDistance = 64;
+    private static readonly TimeSpan CloseTime = TimeSpan.FromMilliseconds(150);
+
+    private bool Animated => _services.Settings.Appearance.Animations && SystemParameters.ClientAreaAnimation;
 
     private void Animate()
     {
         StopAnimation(); // the edge may have changed since the last time
-        if (!_services.Settings.Appearance.Animations || !SystemParameters.ClientAreaAnimation) return;
+        if (!Animated) return;
         var from = SlideFrom(_edge);
         Root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = new CubicEase() });
         Slide.BeginAnimation(TranslateTransform.XProperty, Move(from.X));
@@ -394,6 +426,18 @@ public partial class StartMenuWindow : Window
 
         static DoubleAnimation Move(double start) =>
             new(start, 0, TimeSpan.FromMilliseconds(240)) { EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut } };
+    }
+
+    /// <summary>The same way back, from wherever the menu is: it may still be sliding in.</summary>
+    private void AnimateBack()
+    {
+        var to = SlideFrom(_edge);
+        Root.BeginAnimation(OpacityProperty, Back(0));
+        Slide.BeginAnimation(TranslateTransform.XProperty, Back(to.X));
+        Slide.BeginAnimation(TranslateTransform.YProperty, Back(to.Y));
+
+        static DoubleAnimation Back(double end) =>
+            new(end, CloseTime) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
     }
 
     private void StopAnimation()

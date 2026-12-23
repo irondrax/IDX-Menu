@@ -189,7 +189,7 @@ public partial class App : Application
         _hook.StartButtonClicked += (_, _) => Dispatcher.BeginInvoke(() => _menuWindow.Toggle(MenuTrigger.StartButton));
         _hook.OriginalMenuRequested += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            _menuWindow.HideMenu();
+            _menuWindow.HideMenu(animate: false);
             Launcher.OpenWindowsStartMenu();
         });
         _hook.Start();

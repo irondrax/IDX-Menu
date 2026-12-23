@@ -1,4 +1,4 @@
-<UserControl x:Class="IdxMenu.App.Views.Styles.CategoryOverlay"
+<s:ZoomOverlay x:Class="IdxMenu.App.Views.Styles.CategoryOverlay"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:IdxMenu.App.Views"
@@ -8,8 +8,7 @@
              xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
     <!-- The apps of a category tile, above the rest of the menu. -->
-    <Grid x:Name="Cover" Background="Transparent" MouseLeftButtonDown="OnCategoryBackgroundClick"
-          Visibility="{Binding IsCategoryOpen, Converter={StaticResource BoolToVisibility}}">
+    <Grid x:Name="Cover" Background="Transparent" MouseLeftButtonDown="OnCategoryBackgroundClick">
         <Border x:Name="Card" Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
                 CornerRadius="{DynamicResource Card.CornerRadius}" Padding="16" Margin="8"
                 MouseLeftButtonDown="OnCategoryCardClick">
@@ -22,11 +21,11 @@
                             Command="{Binding CloseCategoryCommand}" ToolTip="{loc:Tr Btn_Close}">
                         <ui:SmoothText Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="12" />
                     </Button>
-                    <ui:SmoothText Text="{Binding OpenCategory.Glyph}" Style="{StaticResource Glyph}" FontSize="16" Margin="4,0,10,0" VerticalAlignment="Center" />
-                    <ui:SmoothText Text="{Binding OpenCategory.Name}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding Item.Glyph, RelativeSource={RelativeSource AncestorType=s:CategoryOverlay}}" Style="{StaticResource Glyph}" FontSize="16" Margin="4,0,10,0" VerticalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding Item.Name, RelativeSource={RelativeSource AncestorType=s:CategoryOverlay}}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                 </DockPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                    <ItemsControl ItemsSource="{Binding OpenCategory.Items}" ItemTemplate="{DynamicResource AppCell}" Focusable="False"
+                    <ItemsControl ItemsSource="{Binding Item.Items, RelativeSource={RelativeSource AncestorType=s:CategoryOverlay}}" ItemTemplate="{DynamicResource AppCell}" Focusable="False"
                                   b:DragReorder.Host="{Binding}" b:DragReorder.IsTarget="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -38,4 +37,4 @@
             </DockPanel>
         </Border>
     </Grid>
-</UserControl>
+</s:ZoomOverlay>
