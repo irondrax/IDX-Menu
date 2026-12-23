@@ -1,0 +1,49 @@
+<UserControl x:Class="IdxMenu.App.Views.Bar.AppointmentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar">
+    <!-- The next appointment at the beginning of the bar: day and time, never the title. DataContext: BarViewModel. -->
+    <bar:EdgeButton x:Name="Appointment" MinWidth="{Binding ButtonSize}" MinHeight="{Binding ButtonSize}" Click="OnClick" ToolTip="{Binding Tray.Appointment.Details}"
+                    Visibility="{Binding Tray.Appointment, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}">
+        <bar:EdgeButton.Style>
+            <Style TargetType="bar:EdgeButton" BasedOn="{StaticResource BarTextButton}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                        <Setter Property="Padding" Value="0,6" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsAppointmentOpen}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource Bar.Active}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </bar:EdgeButton.Style>
+        <StackPanel Orientation="{Binding Orientation}">
+            <bar:CalendarLeaf Width="{Binding IconSize}" Height="{Binding IconSize}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Color="{Binding Tray.Appointment.Color}" CornerRadius="{DynamicResource Item.CornerRadius}">
+                <Viewbox StretchDirection="Both" Margin="1,0,1,1">
+                    <ui:SmoothText Text="{Binding Tray.Appointment.Day}" FontSize="13" FontWeight="SemiBold" Foreground="#FF202020" />
+                </Viewbox>
+            </bar:CalendarLeaf>
+            <!-- Scaled down when the bar is narrow or the time long ("10:30 PM"). -->
+            <Viewbox StretchDirection="DownOnly" VerticalAlignment="Center">
+                <Viewbox.Style>
+                    <Style TargetType="Viewbox">
+                        <Setter Property="Margin" Value="8,0,0,0" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                                <Setter Property="Margin" Value="1,4,1,0" />
+                                <Setter Property="MaxWidth" Value="{Binding ButtonSize}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Viewbox.Style>
+                <StackPanel>
+                    <ui:SmoothText Text="{Binding Tray.Appointment.Weekday}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}" HorizontalAlignment="Center"
+                                   Visibility="{Binding Tray.Appointment.Weekday, Converter={StaticResource NullToVisibility}}" />
+                    <ui:SmoothText Text="{Binding Tray.Appointment.Text}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Viewbox>
+        </StackPanel>
+    </bar:EdgeButton>
+</UserControl>

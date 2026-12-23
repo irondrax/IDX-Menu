@@ -557,5 +557,10 @@ S = {
 "Cal_Connected": ("Connected calendars", "Verbundene Kalender"),
 "Cal_Connected_Desc": ("Click a circle to change the color of the calendar.", "Klicke auf einen Kreis, um die Farbe des Kalenders zu ändern."),
 "Cal_None": ("No calendar connected yet.", "Noch kein Kalender verbunden."),
+"Cal_ShowNext": ("Show the next appointment on the bar", "Nächsten Termin in der Leiste anzeigen"),
+"Cal_ShowNext_Desc": ("At the beginning of the bar, with day and time. The title only appears when you point at it. Without appointments it shows today.", "Am Anfang der Leiste, mit Tag und Uhrzeit. Der Titel erscheint nur beim Darüberfahren. Ohne Termine steht dort der heutige Tag."),
+"Cal_InMinutes": ("{0} min", "{0} min"),
+"Cal_NoneSoon": ("No appointments in the next {0} days", "Keine Termine in den nächsten {0} Tagen"),
+"Cal_Now": ("Now", "Jetzt"),
 "Cal_Month": ("Month view", "Monatsansicht"),
 }

@@ -40,7 +40,7 @@ public partial class IslandWindow : Window
         for (var d = e.OriginalSource as DependencyObject; d is Visual; d = VisualTreeHelper.GetParent(d))
         {
             if (d is StartIslandView) return;
-            if (d is FrameworkElement { Name: TrayIslandView.StatusButtonName or TrayIslandView.ClockButtonName } own) button = own.Name;
+            if (d is FrameworkElement { Name: TrayIslandView.StatusButtonName or TrayIslandView.ClockButtonName or AppointmentView.ButtonName } own) button = own.Name;
         }
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Clicked?.Invoke(this, button));
     }

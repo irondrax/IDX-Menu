@@ -249,12 +249,13 @@ public sealed class CalendarService : IDisposable
 
     public static string TitleOf(Appointment a) => a.Title.Length > 0 ? a.Title : Loc.Get("Cal_NoTitle");
 
-    private static string When(Appointment a, DateTime now)
+    internal static string When(Appointment a, DateTime now)
     {
-        var time = a.End > a.Start && a.End.Date == a.Start.Date ? $"{a.Start:t} – {a.End:t}" : $"{a.Start:t}";
+        var time = a.IsAllDay ? Loc.Get("Cal_AllDay") : a.End > a.Start && a.End.Date == a.Start.Date ? $"{a.Start:t} – {a.End:t}" : $"{a.Start:t}";
         return a.Start.Date == now.Date ? time
             : a.Start.Date == now.Date.AddDays(1) ? $"{Loc.Get("Cal_Tomorrow")}, {time}"
-            : $"{a.Start:dddd}, {time}";
+            : a.Start < now.Date.AddDays(7) ? $"{a.Start:dddd}, {time}"
+            : $"{a.Start:dddd}, {a.Start.ToString(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.MonthDayPattern)}, {time}";
     }
 
     // ------------------------------------------------------------------ storage

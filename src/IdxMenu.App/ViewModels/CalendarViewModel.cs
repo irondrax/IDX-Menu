@@ -73,13 +73,21 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
     public event EventHandler? CloseRequested;
     private void Close() => CloseRequested?.Invoke(this, EventArgs.Empty);
 
+    private DateTime? _startDay;
+    private bool _atBeginning;
+
+    /// <summary>For the next time the window opens.</summary>
+    /// <param name="day">The day to show; null = today.</param>
+    /// <param name="atBeginning">The window opens at the beginning of the bar.</param>
+    public void StartAt(DateTime? day, bool atBeginning) => (_startDay, _atBeginning) = (day, atBeginning);
+
     public Task OpenAsync()
     {
         IsAdding = false;
         OnPropertyChanged(nameof(IsBarOnTop));
         OnPropertyChanged(nameof(Mark));
         OnPropertyChanged(nameof(MarkSize));
-        Show(DateTime.Today);
+        Show(_startDay ?? DateTime.Today);
         UpdateClock();
         _ = _calendar.RefreshIfOlderAsync(TimeSpan.FromMinutes(1));
         _ = ReadQuietAsync();
@@ -97,7 +105,7 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
     }
 
     /// <summary>The month is always next to the bar, so it stays in place while the lists above it grow.</summary>
-    public bool IsBarOnTop => _settings().Edge == BarEdge.Top;
+    public bool IsBarOnTop => _settings().Edge is var edge && (edge == BarEdge.Top || (_atBeginning && edge is (BarEdge.Left or BarEdge.Right)));
 
     public CalendarMark Mark => _settings().CalendarMark;
     public int MarkSize => _settings().CalendarMarkSize;

@@ -63,10 +63,18 @@ internal sealed class BarHost : IDisposable
         // made them flicker; they were removed.)
         var vertical = ViewModel.IsVertical;
         _content = new BarPanel(
-            new StartIslandView
+            new StackPanel
             {
-                DataContext = ViewModel,
-                Visibility = s.ShowStartButton && s.StartPlacement == BarStartPlacement.Beginning ? Visibility.Visible : Visibility.Collapsed,
+                Orientation = ViewModel.Orientation,
+                Children =
+                {
+                    new StartIslandView
+                    {
+                        DataContext = ViewModel,
+                        Visibility = s.ShowStartButton && s.StartPlacement == BarStartPlacement.Beginning ? Visibility.Visible : Visibility.Collapsed,
+                    },
+                    new AppointmentView { DataContext = ViewModel },
+                },
             },
             new AppsIslandView { DataContext = ViewModel },
             new TrayIslandView { DataContext = ViewModel },

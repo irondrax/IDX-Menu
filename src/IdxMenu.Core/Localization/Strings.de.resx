@@ -504,13 +504,16 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Cal_Disconnect" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Cal_Failed" xml:space="preserve"><value>Kalender konnte nicht aktualisiert werden.</value></data>
   <data name="Cal_From" xml:space="preserve"><value>Von</value></data>
+  <data name="Cal_InMinutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Cal_Locked" xml:space="preserve"><value>Windows erlaubt Shimsho Shell nicht, die Benachrichtigungen zu lesen.</value></data>
   <data name="Cal_New" xml:space="preserve"><value>Neuer Termin</value></data>
   <data name="Cal_Next" xml:space="preserve"><value>Nächster Monat</value></data>
   <data name="Cal_NoAppointments" xml:space="preserve"><value>Keine Termine</value></data>
   <data name="Cal_NoNotifications" xml:space="preserve"><value>Keine neuen Benachrichtigungen</value></data>
   <data name="Cal_NoTitle" xml:space="preserve"><value>(Ohne Titel)</value></data>
+  <data name="Cal_NoneSoon" xml:space="preserve"><value>Keine Termine in den nächsten {0} Tagen</value></data>
   <data name="Cal_Notifications" xml:space="preserve"><value>Benachrichtigungen</value></data>
+  <data name="Cal_Now" xml:space="preserve"><value>Jetzt</value></data>
   <data name="Cal_OpenGoogle" xml:space="preserve"><value>Diesen Tag in Google Kalender öffnen</value></data>
   <data name="Cal_OpenGoogleSettings" xml:space="preserve"><value>Einstellungen von Google Kalender öffnen</value></data>
   <data name="Cal_Previous" xml:space="preserve"><value>Vorheriger Monat</value></data>
@@ -529,6 +532,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Cal_Result_Refused" xml:space="preserve"><value>Google kennt diese Adresse nicht. Bitte kopiere sie noch einmal.</value></data>
   <data name="Cal_Result_Storage" xml:space="preserve"><value>Der Kalender ließ sich nicht speichern. Es wurde nichts geändert.</value></data>
   <data name="Cal_Secret" xml:space="preserve"><value>Die Adresse ist wie ein Passwort: Wer sie hat, kann deine Termine lesen. Sie wird nur auf diesem Computer verschlüsselt gespeichert und gehört nicht zu gespeicherten Einstellungen.</value></data>
+  <data name="Cal_ShowNext" xml:space="preserve"><value>Nächsten Termin in der Leiste anzeigen</value></data>
+  <data name="Cal_ShowNext_Desc" xml:space="preserve"><value>Am Anfang der Leiste, mit Tag und Uhrzeit. Der Titel erscheint nur beim Darüberfahren. Ohne Termine steht dort der heutige Tag.</value></data>
   <data name="Cal_Title" xml:space="preserve"><value>Titel</value></data>
   <data name="Cal_To" xml:space="preserve"><value>Bis</value></data>
   <data name="Cal_Today" xml:space="preserve"><value>Heute</value></data>
