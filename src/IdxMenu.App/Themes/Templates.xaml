@@ -336,7 +336,7 @@
     <Thickness x:Key="Bar.AppMargin">2,0</Thickness>
     <system:Double x:Key="Bar.TrayCellWidth">28</system:Double>
     <system:Double x:Key="Bar.TrayCellHeight">32</system:Double>
-    <!-- Behind the active app and behind a button whose window is open; the bar replaces it to match its color. -->
+    <!-- Behind an open app, if chosen, and behind a button whose window is open; the bar replaces it to match its color. -->
     <SolidColorBrush x:Key="Bar.Active" Color="#1EFFFFFF" />
 
     <!-- Square app button with hover/press background; content centered. -->

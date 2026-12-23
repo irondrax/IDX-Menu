@@ -38,6 +38,7 @@
     <SolidColorBrush x:Key="Accent.Base" Color="#0078D4" />
     <SolidColorBrush x:Key="Accent.Foreground" Color="Black" />
     <SolidColorBrush x:Key="Accent.Subtle" Color="#2E4CC2FF" />
+    <SolidColorBrush x:Key="Accent.Area" Color="#734CC2FF" />
     <SolidColorBrush x:Key="Scroll.Thumb" Color="#59FFFFFF" />
     <CornerRadius x:Key="Menu.CornerRadius">8</CornerRadius>
     <CornerRadius x:Key="Item.CornerRadius">6</CornerRadius>

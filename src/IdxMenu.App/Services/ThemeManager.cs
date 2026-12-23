@@ -79,6 +79,7 @@ public sealed class ThemeManager
         Set(r, "Accent.Base", accentBase);
         Set(r, "Accent.Foreground", onAccent);
         Set(r, "Accent.Subtle", WithAlpha(accentFill, 0.18));
+        Set(r, "Accent.Area", WithAlpha(accentFill, 0.45)); // behind the active app of the bar: seen on any wallpaper
         Set(r, "Scroll.Thumb", WithAlpha(overlayBase, 0.35));
 
         // Glass layers (edge light, sheen); collapsed for every other material.

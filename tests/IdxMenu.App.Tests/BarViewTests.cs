@@ -52,7 +52,9 @@ public sealed partial class XamlLoadTests
         static byte Alpha(Control c) => ((SolidColorBrush)c.Background).Color.A;
         Assert.Equal(0, Alpha(buttons[0]));
         Assert.Equal(0, Alpha(buttons[1]));
-        Assert.True(Alpha(buttons[2]) > 0);
+        Assert.True(Alpha(buttons[2]) > 100); // clearly seen
+        Assert.Equal(0, buttons[2].BorderThickness.Top);
+        Assert.Equal(2, buttons[3].BorderThickness.Top); // an app that calls has a frame, the active one does not
         Assert.NotEqual(((SolidColorBrush)buttons[2].Background).Color, ((SolidColorBrush)buttons[3].Background).Color);
 
         // Line and dot: length along the bar, none for an app that does not run.

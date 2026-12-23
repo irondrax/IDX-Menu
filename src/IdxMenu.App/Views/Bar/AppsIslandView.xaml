@@ -85,7 +85,7 @@
             </bar:EdgeButton>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Mark.HasArea}" Value="True">
-                    <Setter TargetName="Button" Property="Background" Value="{DynamicResource Item.Hover}" />
+                    <Setter TargetName="Button" Property="Background" Value="{DynamicResource Bar.Active}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Mark.HasFrame}" Value="True">
                     <Setter TargetName="Button" Property="BorderThickness" Value="1" />
@@ -100,12 +100,13 @@
                         <Condition Binding="{Binding IsActive}" Value="True" />
                         <Condition Binding="{Binding Mark.HasArea}" Value="True" />
                     </MultiDataTrigger.Conditions>
-                    <Setter TargetName="Button" Property="Background" Value="{DynamicResource Bar.Active}" />
+                    <Setter TargetName="Button" Property="Background" Value="{DynamicResource Accent.Area}" />
                 </MultiDataTrigger>
-                <!-- An app calls: always seen, whatever marks are chosen. The line alone looks like the active app when the accent is orange. -->
+                <!-- An app calls: always seen, whatever marks are chosen. The frame tells it from the active app when the accent is orange. -->
                 <DataTrigger Binding="{Binding IsFlashing}" Value="True">
                     <Setter TargetName="Button" Property="Background" Value="#4DFF9500" />
                     <Setter TargetName="Button" Property="BorderBrush" Value="#FFFF9500" />
+                    <Setter TargetName="Button" Property="BorderThickness" Value="2" />
                     <Setter TargetName="Indicator" Property="Background" Value="#FFFF9500" />
                 </DataTrigger>
                 <!-- Vertical bar: the line stands at the screen edge. -->
