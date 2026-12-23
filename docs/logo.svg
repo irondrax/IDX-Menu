@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Shimsho Shell</title>
+  <rect width="100" height="100" rx="22" fill="#B23A12"/>
+  <path d="M50 15 A35 35 0 0 0 50 85 A16 16 0 0 0 50 53 A19 19 0 0 1 50 15 Z" transform="rotate(28 50 50) translate(-1.5 0)" fill="#FFE2A0"/>
+  <path d="M50 15 A35 35 0 0 0 50 85 A16 16 0 0 0 50 53 A19 19 0 0 1 50 15 Z" transform="rotate(208 50 50) translate(-1.5 0)" fill="#FFB02E"/>
+</svg>

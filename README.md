@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="96" alt="">
+
 # Shimsho Shell
 
 *Shimsho* ist Turoyo und bedeutet „Sonne“. Bis Version 0.4.4 hieß das Programm IDX-Menu; Programmdatei, Ordner
