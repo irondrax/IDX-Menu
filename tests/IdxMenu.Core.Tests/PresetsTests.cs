@@ -36,6 +36,21 @@ public class PresetsTests
     }
 
     [Fact]
+    public void ThePillPresetTurnsThePillsOnAndTheOthersOff()
+    {
+        var settings = new AppSettings();
+        var pills = Presets.Find("Pills")!;
+        pills.Apply(settings);
+        Assert.True(settings.Taskbar.Bar.Floating && settings.Taskbar.Bar.Pills);
+        settings.Taskbar.Bar.Pills = false; // another shape chosen
+        Assert.False(pills.IsActive(settings));
+
+        pills.Apply(settings);
+        Presets.Find("KdePlasma")!.Apply(settings);
+        Assert.False(settings.Taskbar.Bar.Pills);
+    }
+
+    [Fact]
     public void EveryPresetProducesValidSettings()
     {
         foreach (var p in Presets.All)

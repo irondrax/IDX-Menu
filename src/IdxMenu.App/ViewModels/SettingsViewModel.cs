@@ -537,10 +537,10 @@ public sealed partial class PresetItem : ObservableObject
     public string Description => Loc.Get(Preset.DescriptionKey);
     public bool IsActive => Preset.IsActive(IdxMenu.App.App.Current.Settings);
 
-    /// <summary>"Windows", "Islands", "Dock" or "Full": which bar the preview draws.</summary>
-    public string BarShape => _sample.Taskbar.Mode == TaskbarMode.Windows ? "Windows" : _sample.Taskbar.Bar.Layout.ToString();
+    /// <summary>"Windows", "Islands" (pills), "Dock" or "Full": which bar the preview draws.</summary>
+    public string BarShape => _sample.Taskbar.Mode == TaskbarMode.Windows ? "Windows" : Preset.UsesPills ? "Islands" : _sample.Taskbar.Bar.Layout.ToString();
     public System.Windows.CornerRadius MenuCorner => new(Math.Min(6, _sample.Appearance.CornerRadius / 2));
-    public System.Windows.CornerRadius BarCorner => new(_sample.Taskbar.Bar.Rounded && BarShape != "Full" ? 4 : 0);
+    public System.Windows.CornerRadius BarCorner => new(Preset.UsesPills ? 6 : _sample.Taskbar.Bar.Rounded && BarShape != "Full" ? 4 : 0);
     /// <summary>Menu fill of the preview: glass is clear, solid is opaque.</summary>
     public double MenuOpacity => Preset.Backdrop switch
     {

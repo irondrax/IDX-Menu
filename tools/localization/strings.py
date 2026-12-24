@@ -256,6 +256,8 @@ S = {
 "Preset_Windows11_Desc": ("The new Start with acrylic and the Windows taskbar.", "Das neue Start mit Acryl und der Windows-Taskleiste."),
 "Preset_GlassDock": ("Glass", "Glas"),
 "Preset_GlassDock_Desc": ("Clear glass for the menu and the bar.", "Klares Glas für Menü und Leiste."),
+"Preset_Pills": ("Pills", "Pillen"),
+"Preset_Pills_Desc": ("Tiles and a floating bar of glass pills.", "Kacheln und eine schwebende Leiste aus Glaspillen."),
 "Preset_Islands": ("Dark bar", "Dunkle Leiste"),
 "Preset_Islands_Desc": ("Acrylic menu and a solid dark bar.", "Acryl-Menü und eine deckende dunkle Leiste."),
 "Preset_Classic7": ("Classic 7", "Klassisch 7"),

@@ -14,6 +14,8 @@ public sealed class Preset
     public required BackdropKind Backdrop { get; init; }
     /// <summary>True when the preset switches to the IDX bar.</summary>
     public bool UsesIdxBar { get; init; }
+    /// <summary>True when its bar consists of pills; the other presets have one in a single piece.</summary>
+    public bool UsesPills { get; init; }
     public required Action<AppSettings> Configure { get; init; }
 
     public string NameKey => "Preset_" + Id;
@@ -32,7 +34,8 @@ public sealed class Preset
     /// <summary>True when the settings currently look like this preset (style and material).</summary>
     public bool IsActive(AppSettings settings) =>
         settings.Style == Style && settings.Appearance.Backdrop == Backdrop && !MenuAppearance.FollowsBar(settings)
-        && (!UsesIdxBar || settings.Taskbar.Mode == TaskbarMode.IdxBar);
+        && (!UsesIdxBar || settings.Taskbar.Mode == TaskbarMode.IdxBar)
+        && (!UsesPills || settings.Taskbar.Bar.Pills);
 }
 
 public static class Presets
@@ -55,6 +58,16 @@ public static class Presets
             {
                 Look(s, tint: 0.18, corner: 8, border: false);
                 Bar(s, BarFill.Glass, "#202020", 0.25);
+            },
+        },
+        new()
+        {
+            Id = "Pills", Style = MenuStyle.Tiles, Backdrop = BackdropKind.Glass, UsesIdxBar = true, UsesPills = true,
+            Configure = s =>
+            {
+                Look(s, tint: 0.30, corner: 8, border: false);
+                Bar(s, BarFill.Glass, "#1C1C1C", 0.25);
+                (s.Taskbar.Bar.Floating, s.Taskbar.Bar.Pills, s.Taskbar.Bar.PillRoundness) = (true, true, 100);
             },
         },
         new()
@@ -109,5 +122,6 @@ public static class Presets
         s.Taskbar.Bar.Opacity = opacity;
         s.Taskbar.Bar.Alignment = BarAlignment.Center;
         s.Taskbar.Bar.ShowTitles = false;
+        s.Taskbar.Bar.Pills = false;
     }
 }

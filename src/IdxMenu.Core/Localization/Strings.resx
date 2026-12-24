@@ -221,6 +221,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menu with a category sidebar and a full-width bar.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Calm and opaque, without effects.</value></data>
+  <data name="Preset_Pills" xml:space="preserve"><value>Pills</value></data>
+  <data name="Preset_Pills_Desc" xml:space="preserve"><value>Tiles and a floating bar of glass pills.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
   <data name="Preset_Windows11_Desc" xml:space="preserve"><value>The new Start with acrylic and the Windows taskbar.</value></data>
   <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Control Panel</value></data>
