@@ -52,6 +52,9 @@ public sealed partial class QuickTile(QuickSettingsViewModel owner, QuickButton 
 
     [ObservableProperty] public partial bool IsBusy { get; set; }
 
+    /// <summary>Goes through several states: whether it is on afterwards is not known before.</summary>
+    public bool HasSteps { get; init; }
+
     [RelayCommand]
     private async Task Toggle()
     {
@@ -63,7 +66,7 @@ public sealed partial class QuickTile(QuickSettingsViewModel owner, QuickButton 
         }
         IsBusy = true;
         var on = !IsOn;
-        IsOn = on; // show it at once; Refresh corrects it when Windows refused
+        if (!HasSteps) IsOn = on; // show it at once; Refresh corrects it when Windows refused
         try { await Task.Run(() => toggle(on)); }
         finally { IsBusy = false; }
         await owner.RefreshAsync();
@@ -103,11 +106,16 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IBarPopup
         _dispatcher = dispatcher;
         _audio.Changed += OnAudioChanged;
         // Devices connect while the window is open, and Wi-Fi takes a moment after it was switched on.
-        _connectionTimer = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, async (_, _) => await ReadConnectionsAsync(), dispatcher);
+        _connectionTimer = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, async (_, _) =>
+        {
+            await ReadPowerAsync(); // other programs switch it too
+            await ReadConnectionsAsync();
+        }, dispatcher);
         _connectionTimer.Stop();
         _wifi = new(this, QuickButton.Wifi, "\uE701", Loc.Get("Quick_Wifi"), on => Radios.Set(RadioKind.WiFi, on), "ms-settings:network-wifi");
         _bluetooth = new(this, QuickButton.Bluetooth, "\uE702", Loc.Get("Quick_Bluetooth"), on => Radios.Set(RadioKind.Bluetooth, on), "ms-settings:bluetooth");
-        _power = new(this, QuickButton.PowerMode, "\uEC4A", Loc.Get("Quick_PowerMode"), _ => NextPowerMode(), "ms-settings:powersleep");
+        _power = new(this, QuickButton.PowerMode, "\uEC4A", Loc.Get("Quick_PowerMode"), _ => NextPowerMode(),
+            PowerPlans.Read().Count > 1 ? PowerOptions : "ms-settings:powersleep") { HasSteps = true };
         _night = new(this, QuickButton.NightLight, "\uE708", Loc.Get("Quick_NightLight"), NightLight.Set, "ms-settings:nightlight");
         _dark = new(this, QuickButton.DarkStyle, "\uE793", Loc.Get("Quick_DarkStyle"), SystemTheme.SetDark);
         _quiet = new(this, QuickButton.DoNotDisturb, "\uE7ED", Loc.Get("Quick_DoNotDisturb"), DoNotDisturb.Set);
@@ -195,6 +203,21 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IBarPopup
         }
     }
 
+    /// <summary>The power plan, or the power mode where there is only one plan.</summary>
+    private async Task ReadPowerAsync()
+    {
+        var (plans, mode) = await Task.Run(() => (PowerPlans.Read(), PowerMode.Read()));
+        if (_power.IsBusy) return;
+        if (plans.Count > 1 && plans.FirstOrDefault(p => p.IsActive) is { } plan)
+        {
+            Show(_power, !plan.IsBalanced);
+            _power.Subtitle = plan.Name;
+            return;
+        }
+        Show(_power, mode is null ? null : mode != PowerModeKind.Balanced);
+        _power.Subtitle = mode is null ? null : Loc.Get("Quick_PowerMode_" + mode);
+    }
+
     /// <summary>Reads everything from Windows; the slow parts in the background.</summary>
     public async Task RefreshAsync()
     {
@@ -202,13 +225,12 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IBarPopup
         BatteryGlyph = status.BatteryGlyph;
         BatteryText = status.BatteryGlyph is null ? null : $"{status.BatteryPercent} %";
 
-        var (brightness, mode, night, quiet) = await Task.Run(() => (DisplayBrightness.Read(), PowerMode.Read(), NightLight.IsOn, DoNotDisturb.IsOn));
+        var (brightness, night, quiet) = await Task.Run(() => (DisplayBrightness.Read(), NightLight.IsOn, DoNotDisturb.IsOn));
         _reading = true;
         HasBrightness = brightness is not null;
         if (brightness is { } b && !_settingBrightness) Brightness = b;
         _reading = false;
-        Show(_power, mode is null ? null : mode != PowerModeKind.Balanced);
-        _power.Subtitle = mode is null ? null : Loc.Get("Quick_PowerMode_" + mode);
+        await ReadPowerAsync();
         Show(_night, night);
         Show(_dark, SystemTheme.IsAppsDark);
         Show(_quiet, quiet);
@@ -279,7 +301,10 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IBarPopup
         if (!tile.IsBusy) tile.IsOn = state == true;
     }
 
-    private static bool NextPowerMode() => PowerMode.Set(PowerMode.Read() switch
+    /// <summary>The page of the power plans; the settings do not show them.</summary>
+    private const string PowerOptions = "shell:::{025A5937-A6BE-4686-A844-36FE4BEC8B6D}";
+
+    private static bool NextPowerMode() => PowerPlans.Next() || PowerMode.Set(PowerMode.Read() switch
     {
         PowerModeKind.Efficiency => PowerModeKind.Balanced,
         PowerModeKind.Balanced => PowerModeKind.Performance,

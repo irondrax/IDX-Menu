@@ -479,12 +479,10 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>
   <data name="Style_Windows7_Desc" xml:space="preserve"><value>Classic two columns: programs on the left, places and system links on the right.</value></data>
   <data name="SysMenu_DateSettings" xml:space="preserve"><value>Adjust date and time</value></data>
-  <data name="SysMenu_DiagnoseNetwork" xml:space="preserve"><value>Diagnose network problems</value></data>
   <data name="SysMenu_NetworkSettings" xml:space="preserve"><value>Network and Internet settings</value></data>
   <data name="SysMenu_NotificationSettings" xml:space="preserve"><value>Notifications settings</value></data>
   <data name="SysMenu_PowerSettings" xml:space="preserve"><value>Power and sleep settings</value></data>
   <data name="SysMenu_SoundSettings" xml:space="preserve"><value>Sound settings</value></data>
-  <data name="SysMenu_TroubleshootSound" xml:space="preserve"><value>Troubleshoot sound problems</value></data>
   <data name="SysMenu_VolumeMixer" xml:space="preserve"><value>Open volume mixer</value></data>
   <data name="TaskbarHelper_Active" xml:space="preserve"><value>active</value></data>
   <data name="TaskbarHelper_Failed" xml:space="preserve"><value>could not be loaded (error 0x{0:X8}). Try “Reload” in the tray menu after Explorer has started completely.</value></data>

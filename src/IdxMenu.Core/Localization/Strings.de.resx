@@ -479,12 +479,10 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>
   <data name="Style_Windows7_Desc" xml:space="preserve"><value>Klassisch zweispaltig: Programme links, Orte und Systemlinks rechts.</value></data>
   <data name="SysMenu_DateSettings" xml:space="preserve"><value>Datum und Uhrzeit anpassen</value></data>
-  <data name="SysMenu_DiagnoseNetwork" xml:space="preserve"><value>Diagnostizieren von Netzwerkproblemen</value></data>
   <data name="SysMenu_NetworkSettings" xml:space="preserve"><value>Netzwerk- und Interneteinstellungen</value></data>
   <data name="SysMenu_NotificationSettings" xml:space="preserve"><value>Benachrichtigungseinstellungen</value></data>
   <data name="SysMenu_PowerSettings" xml:space="preserve"><value>Energie- und Standbymoduseinstellungen</value></data>
   <data name="SysMenu_SoundSettings" xml:space="preserve"><value>Soundeinstellungen</value></data>
-  <data name="SysMenu_TroubleshootSound" xml:space="preserve"><value>Probleme mit dem Ton beheben</value></data>
   <data name="SysMenu_VolumeMixer" xml:space="preserve"><value>Lautstärkemixer öffnen</value></data>
   <data name="TaskbarHelper_Active" xml:space="preserve"><value>aktiv</value></data>
   <data name="TaskbarHelper_Failed" xml:space="preserve"><value>konnte nicht geladen werden (Fehler 0x{0:X8}). Nach vollständigem Start des Explorers „Neu laden“ im Infobereich-Menü versuchen.</value></data>

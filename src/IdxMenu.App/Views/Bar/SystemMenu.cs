@@ -17,7 +17,7 @@ public enum SystemSymbol
 
 /// <summary>
 /// The context menu Windows 11 has for a symbol of the system: <c>bar:SystemMenu.For="Volume"</c>. Entries and
-/// targets are those of its SystemTray.dll.
+/// targets are those of its SystemTray.dll, without the troubleshooters.
 /// </summary>
 public static class SystemMenu
 {
@@ -29,14 +29,9 @@ public static class SystemMenu
 
     internal static IReadOnlyList<(string Text, string Glyph, string Target)> Entries(SystemSymbol symbol) => symbol switch
     {
-        SystemSymbol.Network =>
-        [
-            ("SysMenu_DiagnoseNetwork", "\uE90F", "ms-contact-support://?ActivationType=NetworkDiagnostics&invoker=SystemTrayIcon"),
-            ("SysMenu_NetworkSettings", "\uE774", "ms-settings:network"),
-        ],
+        SystemSymbol.Network => [("SysMenu_NetworkSettings", "\uE774", "ms-settings:network")],
         SystemSymbol.Volume =>
         [
-            ("SysMenu_TroubleshootSound", "\uE90F", "ms-contact-support://windows-speaker-icon"),
             ("SysMenu_VolumeMixer", "\uE9E9", "ms-settings:apps-volume"),
             ("SysMenu_SoundSettings", "\uE767", "ms-settings:sound"),
         ],
