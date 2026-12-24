@@ -211,7 +211,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Clear glass for the menu and the bar.</value></data>
   <data name="Preset_Islands" xml:space="preserve"><value>Dark bar</value></data>
   <data name="Preset_Islands_Desc" xml:space="preserve"><value>Acrylic menu and a solid dark bar.</value></data>
-  <data name="Preset_KdePlasma" xml:space="preserve"><value>Categories</value></data>
+  <data name="Preset_KdePlasma" xml:space="preserve"><value>KDE Plasma</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menu with a category sidebar and a full-width bar.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Calm and opaque, without effects.</value></data>
@@ -328,7 +328,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>The bar shows the chosen color without transparency then. While you use this window it always shows the chosen look.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live preview when hovering</value></data>
   <data name="Set_BarQuickSettings" xml:space="preserve"><value>Own quick settings</value></data>
-  <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>A click on network, volume or battery opens the quick settings of Shimsho Shell instead of those of Windows.</value></data>
+  <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>A click on network, volume or battery opens the quick settings of Shimsho Shell (in the manner of GNOME) instead of those of Windows.</value></data>
   <data name="Set_BarQuickSettings_Edit" xml:space="preserve"><value>Arrange buttons</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>
@@ -445,8 +445,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Welcome" xml:space="preserve"><value>Make Start and the taskbar your own</value></data>
   <data name="Set_Welcome_Desc" xml:space="preserve"><value>Pick a look below – you can change every detail later.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Shimsho Shell Settings</value></data>
-  <data name="Style_Kickoff" xml:space="preserve"><value>Categories</value></data>
-  <data name="Style_Kickoff_Desc" xml:space="preserve"><value>Category sidebar, favorites, places and history.</value></data>
+  <data name="Style_Kickoff" xml:space="preserve"><value>Categories (KDE)</value></data>
+  <data name="Style_Kickoff_Desc" xml:space="preserve"><value>Inspired by KDE Plasma: category sidebar, favorites, places and history.</value></data>
   <data name="Style_Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, improved: pinned pages with folders, all apps and recommended files.</value></data>
   <data name="Style_Tiles" xml:space="preserve"><value>Tiles</value></data>

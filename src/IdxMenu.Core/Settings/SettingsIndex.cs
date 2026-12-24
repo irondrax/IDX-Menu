@@ -17,7 +17,7 @@ public static class SettingsIndex
     public static readonly IReadOnlyList<SettingsEntry> All =
     [
         new(SettingsPage.Overview, "Set_Presets", "vorlage preset theme design look aussehen stil"),
-        new(SettingsPage.StartMenu, "Set_MenuStyle", "stil style layout windows 7 11 kategorien categories kacheln tiles karten cards"),
+        new(SettingsPage.StartMenu, "Set_MenuStyle", "stil style layout windows 7 11 kde kategorien categories kacheln tiles karten cards"),
         new(SettingsPage.StartMenu, "Set_AllAppsView", "alle apps kategorie raster liste ordner category grid list folders"),
         new(SettingsPage.StartMenu, "Set_ShowRecommended", "empfohlen recommended dateien files"),
         new(SettingsPage.StartMenu, "Set_ShowRecent", "zuletzt recent empfohlen recommended dateien files"),
@@ -53,7 +53,7 @@ public static class SettingsIndex
         new(SettingsPage.Taskbar, "Set_BarSize", "höhe breite dicke größe height size thick"),
         new(SettingsPage.Taskbar, "Set_BarAllMonitors", "monitor bildschirm screen zweiter second"),
         new(SettingsPage.Taskbar, "Set_BarLook", "farbe color milchglas frosted glass transparent deckend solid opaque maximiert"),
-        new(SettingsPage.Taskbar, "Set_BarFloating", "schwebend floating abstand gap"),
+        new(SettingsPage.Taskbar, "Set_BarFloating", "schwebend floating abstand gap plasma kde"),
         new(SettingsPage.Taskbar, "Set_BarAutoHide", "ausblenden verstecken hide"),
         new(SettingsPage.Taskbar, "Set_BarReserve", "maximiert überdecken platz maximized cover"),
         new(SettingsPage.Taskbar, "Set_TaskbarEnabled", "effekte effects transparent"),
@@ -77,7 +77,7 @@ public static class SettingsIndex
         new(SettingsPage.BarTray, "Set_BarTray", "uhr clock datum date infobereich tray symbole icons auslastung cpu ram prozessor arbeitsspeicher load memory"),
         new(SettingsPage.BarTray, "Set_BarTrayPins", "infobereich tray symbole icons ausblenden einklappen pfeil hide overflow"),
         new(SettingsPage.BarTray, "Set_BarTraySpacing", "abstand symbole distance spacing icons gap lücke eng weit"),
-        new(SettingsPage.BarTray, "Set_BarQuickSettings", "schnelleinstellungen quick settings wlan bluetooth helligkeit lautstärke volume brightness schaltflächen buttons anordnen"),
+        new(SettingsPage.BarTray, "Set_BarQuickSettings", "schnelleinstellungen quick settings gnome wlan bluetooth helligkeit lautstärke volume brightness schaltflächen buttons anordnen"),
         new(SettingsPage.Calendar, "Set_BarCalendar", "kalender calendar benachrichtigungen notifications uhr clock"),
         new(SettingsPage.Calendar, "Cal_Remind", "erinnerung reminder termine appointments benachrichtigung"),
         new(SettingsPage.Calendar, "Cal_Connected", "google kalender calendar farbe color entfernen remove"),

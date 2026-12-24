@@ -16,7 +16,7 @@ Startmenü und Taskleiste für <b>Windows 11</b>, so wie du sie haben willst.<br
 
 ## Startmenü
 
-- **Fünf Stile**, jederzeit umschaltbar: Kacheln, klassisch zweispaltig, mit Kategorien-Seitenleiste, modern mit
+- **Fünf Stile**, jederzeit umschaltbar: Kacheln, klassisch zweispaltig, mit Kategorien-Seitenleiste wie in KDE Plasma, modern mit
   Pin-Seiten oder nah am aktuellen Windows-Startmenü
 - **Ordner:** Ziehe ein Programm auf ein anderes, und beide liegen in einem Ordner
 - **Suche:** Programme, Windows-Einstellungen, Befehle, Internetadressen und ein Rechner (`2*21`), auch mit Tippfehlern
@@ -31,7 +31,7 @@ Eine eigene Taskleiste, die die von Windows ersetzt, an jedem Bildschirmrand und
 
 - **Aussehen:** Milchglas, feste Farbe oder transparent, am Rand oder schwebend, in deiner Größe und mit deinen Abständen
 - **Programme:** angeheftet, in farbigen Gruppen mit Namen und mit Live-Vorschau der offenen Fenster
-- **Schnelleinstellungen:** WLAN, Bluetooth, Lautstärke, Helligkeit und mehr. Die Schaltflächen ordnest du selbst an
+- **Schnelleinstellungen** im Stil von GNOME: WLAN, Bluetooth, Lautstärke, Helligkeit und mehr. Die Schaltflächen ordnest du selbst an
 - **Infobereich:** Du entscheidest, welche Symbole sichtbar sind und welche hinter dem Pfeil liegen
 - **Auslastung:** Prozessor und Arbeitsspeicher auf einen Blick, mit den Programmen, die am meisten verbrauchen
 
