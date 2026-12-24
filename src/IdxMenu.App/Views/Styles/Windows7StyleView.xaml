@@ -27,7 +27,7 @@
                               Visibility="{Binding ShowAllPrograms, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
                     <StackPanel>
                         <ItemsControl ItemsSource="{Binding Pins}" ItemTemplate="{StaticResource PinRow}" Focusable="False"
-                                      b:DragReorder.Host="{Binding}" />
+                                      b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True" Background="Transparent" />
                         <Border Height="1" Background="{DynamicResource Divider}" Margin="8,6"
                                 Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}" />
                         <ItemsControl ItemsSource="{Binding MostUsed}" ItemTemplate="{StaticResource AppRow}" Focusable="False"

@@ -129,6 +129,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Color_Yellow" xml:space="preserve"><value>Yellow</value></data>
   <data name="Ctx_ChangeCategory" xml:space="preserve"><value>Change category</value></data>
   <data name="Ctx_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Ctx_DesktopShortcut" xml:space="preserve"><value>Create desktop shortcut</value></data>
   <data name="Ctx_DissolveFolder" xml:space="preserve"><value>Dissolve folder</value></data>
   <data name="Ctx_Hide" xml:space="preserve"><value>Hide from list</value></data>
   <data name="Ctx_MenuSettings" xml:space="preserve"><value>Shimsho Shell settings</value></data>
@@ -153,6 +154,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Effect_Opaque" xml:space="preserve"><value>Opaque</value></data>
   <data name="Error_Hooks" xml:space="preserve"><value>The Windows key could not be intercepted. Shimsho Shell can still be opened from the tray icon.</value></data>
   <data name="Error_Launch" xml:space="preserve"><value>Could not start “{0}”.</value></data>
+  <data name="Error_Shortcut" xml:space="preserve"><value>Could not create a shortcut to “{0}”.</value></data>
   <data name="Error_Settings" xml:space="preserve"><value>The settings could not be opened: {0}
 
 Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>

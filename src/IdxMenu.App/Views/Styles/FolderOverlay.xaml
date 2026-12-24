@@ -26,7 +26,7 @@
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding Item.Children, RelativeSource={RelativeSource AncestorType=s:FolderOverlay}}" ItemTemplate="{DynamicResource PinCell}"
                               b:DragReorder.Host="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                              b:DragReorder.Zone="folder" Focusable="False" MinHeight="90">
+                              b:DragReorder.Zone="folder" b:DragReorder.IsLive="True" Background="Transparent" Focusable="False" MinHeight="90">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Columns="4" />

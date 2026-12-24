@@ -684,6 +684,54 @@ public sealed partial class XamlLoadTests
         Assert.Equal(into, IdxMenu.App.Views.Behaviors.DragReorder.IsInto(item, new Point(x, y)));
     });
 
+    [Fact]
+    public void PinsArePutBesideEachOther() => RunSta(() =>
+    {
+        EnsureApplication();
+        var settings = new AppSettings { Pins = [.. Enumerable.Range(0, 4).Select(i => PinEntry.ForApp($"app{i}"))] };
+        using var worker = new StaWorker("test");
+        var catalog = new AppCatalog(new NoApps(), null, () => settings);
+        catalog.Set(Enumerable.Range(0, 12).Select(i => new AppEntry { Id = $"app{i}", Name = i == 1 ? "A2-App" : $"{(char)('A' + i)}-App", LaunchTarget = "x", Folder = "Ordner" + i % 2 }).ToList(), save: false);
+        var usage = new UsageStore(null);
+        usage.RecordLaunch("app3");
+        var menu = new StartMenuViewModel(new AppServices
+        {
+            Calendar = NoCalendar(),
+            Settings = settings, Catalog = catalog, Usage = usage, Icons = new IconCache(), Search = new SearchService([]),
+            Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
+        });
+
+        menu.Rebuild();
+        string Pins() => string.Join(" ", settings.Pins.Select(p => p.IsFolder ? $"[{string.Join(" ", p.Children!.Select(c => c.Target))}]" : p.Target));
+        menu.Place(menu.Pins[0], menu.Pins[2], after: true);
+        Assert.Equal("app1 app2 app0 app3", Pins());
+        menu.Place(menu.Pins[3], menu.Pins[0], after: false);
+        Assert.Equal("app3 app1 app2 app0", Pins());
+        menu.Drop(menu.Pins[0], menu.Pins[1], intoTarget: true, null);
+        Assert.Equal("[app1 app3] app2 app0", Pins());
+        menu.Place(menu.Pins[0].Children![0], menu.Pins[0].Children![1], after: true); // inside a folder
+        Assert.Equal("[app3 app1] app2 app0", Pins());
+        menu.Place(menu.Pins[0], menu.Pins[2], after: true); // a whole folder
+        Assert.Equal("app2 app0 [app3 app1]", Pins());
+    });
+
+    [Fact]
+    public void ShortcutsArePutOnTheDesktop() => RunSta(() =>
+    {
+        var folder = Directory.CreateTempSubdirectory("idx-desktop").FullName;
+        try
+        {
+            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            Assert.True(Platform.Shell.DesktopShortcut.Create(Path.Combine(windows, "explorer.exe"), "A: B?", null, folder));
+            Assert.True(Platform.Shell.DesktopShortcut.Create("shell:Downloads", "A B", null, folder));
+            Assert.True(Platform.Shell.DesktopShortcut.Create("ms-settings:display", "Page", null, folder));
+            Assert.True(Platform.Shell.DesktopShortcut.Create("unused", "Copy", Path.Combine(folder, "A B.lnk"), folder));
+            Assert.False(Platform.Shell.DesktopShortcut.Create(Path.Combine(folder, "missing.exe"), "None", null, folder));
+            Assert.Equal(["A B (2).lnk", "A B.lnk", "Copy.lnk", "Page.url"], Directory.GetFiles(folder).Select(f => Path.GetFileName(f)!).Order(StringComparer.Ordinal));
+        }
+        finally { Directory.Delete(folder, true); }
+    });
+
     private sealed class NoApps : IAppIndexer
     {
         public IReadOnlyList<AppEntry> Index(CancellationToken cancellationToken) => [];

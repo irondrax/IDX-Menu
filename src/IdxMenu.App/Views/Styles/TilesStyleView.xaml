@@ -111,7 +111,7 @@
                 <StackPanel>
                     <Grid>
                         <ItemsControl ItemsSource="{Binding Pins}" ItemTemplate="{StaticResource PinCell}"
-                                      b:DragReorder.Host="{Binding}" Focusable="False">
+                                      b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True" Background="Transparent" Focusable="False">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Columns="{Binding TileColumns}" VerticalAlignment="Top" />

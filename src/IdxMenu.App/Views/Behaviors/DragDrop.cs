@@ -28,6 +28,15 @@ public static class DragReorder
     public static readonly DependencyProperty IsTargetProperty = DependencyProperty.RegisterAttached(
         "IsTarget", typeof(bool), typeof(DragReorder), new PropertyMetadata(true));
 
+    /// <summary>The items make way while one is dragged over them, see <see cref="LiveReorder"/>.</summary>
+    public static readonly DependencyProperty IsLiveProperty = DependencyProperty.RegisterAttached(
+        "IsLive", typeof(bool), typeof(DragReorder), new PropertyMetadata(false));
+
+    public static bool GetIsLive(DependencyObject d) => (bool)d.GetValue(IsLiveProperty);
+    public static void SetIsLive(DependencyObject d, bool value) => d.SetValue(IsLiveProperty, value);
+
+    private static LiveReorder? _live;
+
     private static readonly DependencyProperty StartPointProperty = DependencyProperty.RegisterAttached(
         "StartPoint", typeof(Point?), typeof(DragReorder), new PropertyMetadata(null));
 
@@ -104,6 +113,9 @@ public static class DragReorder
         finally
         {
             source?.ClearValue(UIElement.OpacityProperty);
+            _live?.Reset();
+            _live = null;
+            ShowMark(null);
             ShowMerge(null);
         }
     }
@@ -113,6 +125,19 @@ public static class DragReorder
         var element = (FrameworkElement)sender;
         var host = GetHost(element);
         var dragged = e.Data.GetData(Format);
+        if (GetIsLive(element) && element is ItemsControl list && host is not null && dragged is not null)
+        {
+            if (!ReferenceEquals(_live?.List, list))
+            {
+                _live?.Reset();
+                _live = new LiveReorder(list, host, dragged);
+            }
+            e.Effects = _live!.Over(e) ? DragDropEffects.Move : DragDropEffects.None;
+            ShowMerge(_live.Merge);
+            ShowMark(_live.Mark);
+            e.Handled = true;
+            return;
+        }
         var container = ContainerAt(element, e.OriginalSource as DependencyObject);
         var target = container?.DataContext ?? OwnContext(element, host);
         e.Effects = GetIsTarget(element) && host is not null && dragged is not null && host.CanDrop(dragged, target)
@@ -123,7 +148,18 @@ public static class DragReorder
         e.Handled = true;
     }
 
-    private static void OnDragLeave(object sender, DragEventArgs e) => ShowMerge(null);
+    private static void OnDragLeave(object sender, DragEventArgs e)
+    {
+        var element = (FrameworkElement)sender;
+        if (ReferenceEquals(_live?.List, element))
+        {
+            // Also comes when the pointer goes from one item to the next.
+            if (new Rect(element.RenderSize).Contains(e.GetPosition(element))) return;
+            _live!.Leave();
+            ShowMark(null);
+        }
+        ShowMerge(null);
+    }
 
     private static void OnDrop(object sender, DragEventArgs e)
     {
@@ -131,6 +167,14 @@ public static class DragReorder
         var host = GetHost(element);
         var dragged = e.Data.GetData(Format);
         if (host is null || dragged is null || !GetIsTarget(element)) return;
+        if (ReferenceEquals(_live?.List, element))
+        {
+            e.Handled = true;
+            var finish = _live!.Over(e) ? _live.Finish(GetZone(element)) : null;
+            ShowMerge(null);
+            if (finish is not null) element.Dispatcher.BeginInvoke(finish);
+            return;
+        }
 
         var container = ContainerAt(element, e.OriginalSource as DependencyObject);
         var target = container?.DataContext ?? OwnContext(element, host);
@@ -164,6 +208,34 @@ public static class DragReorder
         _merge = null;
         if (target is null || AdornerLayer.GetAdornerLayer(target) is not { } layer) return;
         layer.Add(_merge = new MergeAdorner(target));
+    }
+
+    private static MarkAdorner? _mark;
+
+    /// <summary>Marks where an app from another list would be put (null = nowhere).</summary>
+    private static void ShowMark((FrameworkElement Item, bool After)? at)
+    {
+        if (_mark is not null && at is { } same && ReferenceEquals(_mark.AdornedElement, same.Item) && _mark.After == same.After) return;
+        if (_mark is not null) (VisualTreeHelper.GetParent(_mark) as AdornerLayer)?.Remove(_mark);
+        _mark = null;
+        if (at is not { } place || AdornerLayer.GetAdornerLayer(place.Item) is not { } layer) return;
+        layer.Add(_mark = new MarkAdorner(place.Item, place.After));
+    }
+
+    private sealed class MarkAdorner : Adorner
+    {
+        public MarkAdorner(FrameworkElement target, bool after) : base(target) => (After, IsHitTestVisible) = (after, false);
+
+        public bool After { get; }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            var element = (FrameworkElement)AdornedElement;
+            var accent = element.TryFindResource("Accent") as Brush ?? SystemParameters.WindowGlassBrush;
+            double w = element.ActualWidth, h = element.ActualHeight;
+            var line = w > h * 3 ? new Rect(6, After ? h - 1.5 : -1.5, w - 12, 3) : new Rect(After ? w - 1.5 : -1.5, 6, 3, h - 12);
+            dc.DrawRoundedRectangle(accent, null, line, 1.5, 1.5);
+        }
     }
 
     private sealed class MergeAdorner : Adorner

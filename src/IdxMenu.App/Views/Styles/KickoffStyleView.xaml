@@ -47,7 +47,7 @@
                     Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Applications}">
                 <Grid>
                     <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding SelectedCategory.Items}" Padding="0,0,8,0"
-                                  b:DragReorder.Host="{Binding}"
+                                  b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True"
                                   Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
                     <ScrollViewer Style="{StaticResource MenuScroll}" Padding="0,0,8,0"
                                   Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">

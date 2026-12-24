@@ -54,6 +54,7 @@
                                                   Visibility="{Binding CanRunAsAdmin, Converter={StaticResource BoolToVisibility}}" />
                                         <MenuItem Header="{loc:Tr Ctx_OpenLocation}" Command="{Binding OpenLocationCommand}" Icon="&#xED25;"
                                                   Visibility="{Binding CanOpenLocation, Converter={StaticResource BoolToVisibility}}" />
+                                        <MenuItem Header="{loc:Tr Ctx_DesktopShortcut}" Command="{Binding CreateShortcutCommand}" Icon="&#xE71B;" />
                                         <MenuItem Header="{loc:Tr Ctx_Pin}" Command="{Binding TogglePinCommand}" Icon="&#xE718;"
                                                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
                                         <MenuItem Header="{loc:Tr Ctx_Unpin}" Command="{Binding TogglePinCommand}" Icon="&#xE77A;"

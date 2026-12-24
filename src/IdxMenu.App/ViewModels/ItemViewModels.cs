@@ -35,6 +35,7 @@ public sealed partial class AppItemViewModel(StartMenuViewModel menu, AppEntry a
     [RelayCommand] private void Launch() => Menu.Launch(App);
     [RelayCommand] private void RunAsAdmin() => Menu.Launch(App, runAsAdmin: true);
     [RelayCommand] private void OpenLocation() => Menu.Run(() => Launcher.OpenFileLocation(App));
+    [RelayCommand] private void CreateShortcut() => Menu.CreateShortcut(App.LaunchTarget, App.Name, App.ShortcutPath);
     [RelayCommand] private void Uninstall() => Menu.Run(() => Launcher.OpenUninstall(App));
     [RelayCommand] private void TogglePin() { if (IsPinned) Menu.Unpin(App.Id); else Menu.Pin(App.Id); }
     [RelayCommand] private void Hide() => Menu.HideApp(App.Id);
@@ -113,6 +114,15 @@ public sealed partial class PinItemViewModel : IconItemViewModel
         else if (Entry.Target is not null) Menu.LaunchTarget(Entry.Target);
     }
 
+    public bool CanCreateShortcut => App is not null || !IsFolder && Entry.Target is not null;
+
+    [RelayCommand]
+    private void CreateShortcut()
+    {
+        if (App is not null) App.CreateShortcutCommand.Execute(null);
+        else if (Entry.Target is not null) Menu.CreateShortcut(Entry.Target, Title);
+    }
+
     [RelayCommand] private void Unpin() => Menu.RemovePin(this);
     [RelayCommand] private void NewFolder() => Menu.CreateFolderWith(this);
     [RelayCommand] private void RemoveFromFolder() => Menu.MovePinOutOfFolder(this);
@@ -155,6 +165,7 @@ public sealed partial class RecentFileViewModel(StartMenuViewModel menu, RecentF
 
     [RelayCommand] private void Open() => Menu.LaunchTarget(file.Path);
     [RelayCommand] private void OpenLocation() => Menu.Run(() => Launcher.OpenFileLocation(file.Path));
+    [RelayCommand] private void CreateShortcut() => Menu.CreateShortcut(file.Path, file.Name);
 }
 
 /// <summary>A place / system link (Documents, Settings, ...).</summary>

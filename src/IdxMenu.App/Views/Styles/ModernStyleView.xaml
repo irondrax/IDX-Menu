@@ -45,7 +45,7 @@
                     <!-- Pinned page (mouse wheel / PageUp / PageDown switch pages) -->
                     <Grid Grid.Row="1" Background="Transparent" PreviewMouseWheel="OnPinsMouseWheel">
                         <ItemsControl ItemsSource="{Binding CurrentPinPage}" ItemTemplate="{StaticResource PinCell}"
-                                      b:DragReorder.Host="{Binding}" Focusable="False">
+                                      b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True" Background="Transparent" Focusable="False">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Columns="{Binding Settings.Layout.PinnedColumns}" Rows="{Binding Settings.Layout.PinnedRows}" VerticalAlignment="Top" />

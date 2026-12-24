@@ -17,6 +17,7 @@
                   Visibility="{Binding CanRunAsAdmin, Converter={StaticResource BoolToVisibility}}" />
         <MenuItem Header="{loc:Tr Ctx_OpenLocation}" Command="{Binding OpenLocationCommand}" Icon="&#xED25;"
                   Visibility="{Binding CanOpenLocation, Converter={StaticResource BoolToVisibility}}" />
+        <MenuItem Header="{loc:Tr Ctx_DesktopShortcut}" Command="{Binding CreateShortcutCommand}" Icon="&#xE71B;" />
         <Separator />
         <MenuItem Header="{loc:Tr Ctx_Pin}" Command="{Binding TogglePinCommand}" Icon="&#xE718;"
                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
@@ -47,6 +48,8 @@
                   Visibility="{Binding App.CanRunAsAdmin, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
         <MenuItem Header="{loc:Tr Ctx_OpenLocation}" Command="{Binding App.OpenLocationCommand}" Icon="&#xED25;"
                   Visibility="{Binding App.CanOpenLocation, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+        <MenuItem Header="{loc:Tr Ctx_DesktopShortcut}" Command="{Binding CreateShortcutCommand}" Icon="&#xE71B;"
+                  Visibility="{Binding CanCreateShortcut, Converter={StaticResource BoolToVisibility}}" />
         <Separator />
         <MenuItem Header="{loc:Tr Ctx_NewFolder}" Command="{Binding NewFolderCommand}" Icon="&#xE8F4;"
                   Visibility="{Binding IsApp, Converter={StaticResource BoolToVisibility}}" />
@@ -70,6 +73,7 @@
     <ContextMenu x:Key="RecentContextMenu" x:Shared="False">
         <MenuItem Header="{loc:Tr Ctx_Open}" Command="{Binding OpenCommand}" Icon="&#xE8A7;" FontWeight="SemiBold" />
         <MenuItem Header="{loc:Tr Ctx_OpenLocation}" Command="{Binding OpenLocationCommand}" Icon="&#xED25;" />
+        <MenuItem Header="{loc:Tr Ctx_DesktopShortcut}" Command="{Binding CreateShortcutCommand}" Icon="&#xE71B;" />
     </ContextMenu>
 
     <!-- ============================================================ icons -->

@@ -46,7 +46,7 @@
                     </DockPanel>
                     <Grid>
                         <ItemsControl ItemsSource="{Binding VisiblePins}" ItemTemplate="{StaticResource PinCell}"
-                                      b:DragReorder.Host="{Binding}" Focusable="False">
+                                      b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True" Background="Transparent" Focusable="False">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Columns="{Binding Settings.Layout.PinnedColumns}" VerticalAlignment="Top" />

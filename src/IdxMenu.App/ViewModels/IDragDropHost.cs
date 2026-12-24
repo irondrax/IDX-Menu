@@ -13,4 +13,7 @@ public interface IDragDropHost
     /// <param name="intoTarget">True when dropped onto the middle of the target (e.g. into a folder).</param>
     /// <param name="zone">Name of the drop zone (see <c>DragReorder.Zone</c>).</param>
     void Drop(object dragged, object? target, bool intoTarget, string? zone);
+
+    /// <summary>Puts the dragged item directly before or after another one (lists with <c>DragReorder.IsLive</c>).</summary>
+    void Place(object dragged, object neighbor, bool after) => Drop(dragged, neighbor, false, null);
 }

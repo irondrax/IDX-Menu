@@ -485,6 +485,13 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         if (action()) RequestHide?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Puts a shortcut on the desktop and hides the menu, so it can be seen.</summary>
+    public void CreateShortcut(string target, string name, string? shortcut = null)
+    {
+        if (DesktopShortcut.Create(target, name, shortcut)) RequestHide?.Invoke(this, EventArgs.Empty);
+        else _services.ShowError(Loc.Format("Error_Shortcut", name));
+    }
+
     public void Power(PowerAction action)
     {
         RequestHide?.Invoke(this, EventArgs.Empty);
@@ -666,6 +673,33 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
                 DropPin(dragged, target, intoTarget);
                 return;
         }
+    }
+
+    public void Place(object dragged, object neighbor, bool after)
+    {
+        if (neighbor is not PinItemViewModel next) return;
+        var list = next.Parent?.Entry.Children ?? Settings.Pins;
+        PinEntry entry;
+        List<PinEntry> left = [];
+        if (dragged is PinItemViewModel pin)
+        {
+            if (ReferenceEquals(pin.Entry, next.Entry) || pin.IsFolder && next.IsInFolder) return;
+            entry = pin.Entry;
+            (pin.Parent?.Entry.Children ?? Settings.Pins).Remove(entry);
+            if (pin.Parent is { } parent && !ReferenceEquals(parent.Entry.Children, list)) left.Add(parent.Entry);
+        }
+        else if (dragged is AppItemViewModel app)
+        {
+            if (next.Entry.Target == app.App.Id) return;
+            left = TakeOut(app.App.Id);
+            entry = PinEntry.ForApp(app.App.Id);
+        }
+        else return;
+
+        var index = list.IndexOf(next.Entry);
+        list.Insert(index < 0 ? list.Count : after ? index + 1 : index, entry);
+        left.ForEach(CloseSmallFolder);
+        SavePins(rebuild: true);
     }
 
     private void DropPin(object dragged, object? target, bool intoTarget)

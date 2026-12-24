@@ -129,6 +129,7 @@ Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Color_Yellow" xml:space="preserve"><value>Gelb</value></data>
   <data name="Ctx_ChangeCategory" xml:space="preserve"><value>Kategorie ändern</value></data>
   <data name="Ctx_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Ctx_DesktopShortcut" xml:space="preserve"><value>Verknüpfung auf dem Desktop erstellen</value></data>
   <data name="Ctx_DissolveFolder" xml:space="preserve"><value>Ordner auflösen</value></data>
   <data name="Ctx_Hide" xml:space="preserve"><value>Aus Liste ausblenden</value></data>
   <data name="Ctx_MenuSettings" xml:space="preserve"><value>Shimsho-Shell-Einstellungen</value></data>
@@ -153,6 +154,7 @@ Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Effect_Opaque" xml:space="preserve"><value>Deckend</value></data>
   <data name="Error_Hooks" xml:space="preserve"><value>Die Windows-Taste konnte nicht abgefangen werden. Shimsho Shell kann weiterhin über das Infobereich-Symbol geöffnet werden.</value></data>
   <data name="Error_Launch" xml:space="preserve"><value>„{0}“ konnte nicht gestartet werden.</value></data>
+  <data name="Error_Shortcut" xml:space="preserve"><value>Für „{0}“ konnte keine Verknüpfung erstellt werden.</value></data>
   <data name="Error_Settings" xml:space="preserve"><value>Die Einstellungen konnten nicht geöffnet werden: {0}
 
 Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
