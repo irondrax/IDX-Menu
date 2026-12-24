@@ -59,7 +59,20 @@ public class PresetsTests
         Presets.Find(id)!.Apply(settings);
         Assert.Equal(form, settings.Taskbar.Bar.Form());
         Presets.Find("GlassDock")!.Apply(settings);
-        Assert.Equal(BarForm.Floating, settings.Taskbar.Bar.Form());
+        Assert.Equal(BarForm.Attached, settings.Taskbar.Bar.Form());
+    }
+
+    [Fact]
+    public void OnlyDockFloatingAndPillsFloat()
+    {
+        foreach (var p in Presets.All)
+        {
+            var s = new AppSettings();
+            s.Taskbar.Mode = TaskbarMode.IdxBar;
+            s.Taskbar.Bar.SetForm(BarForm.Floating);
+            p.Apply(s);
+            Assert.Equal(p.Id is "Dock" or "Floating" or "Pills", s.Taskbar.Bar.Floating);
+        }
     }
 
     [Fact]
@@ -71,7 +84,7 @@ public class PresetsTests
             p.Apply(s);
             Assert.InRange(s.Appearance.TintOpacity, 0, 1);
             Assert.True(p.IsActive(s), p.Id);
-            Assert.Equal(1, Presets.All.Count(x => x.IsActive(s) && x.Style == p.Style && x.Backdrop == p.Backdrop && x.UsesIdxBar == p.UsesIdxBar));
+            Assert.Single(Presets.All, x => x.IsActive(s));
         }
     }
 }

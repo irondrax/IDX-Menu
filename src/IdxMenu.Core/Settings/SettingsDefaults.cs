@@ -60,7 +60,6 @@ public static class SettingsDefaults
                 break;
 
             case SettingsPage.Appearance:
-                defaults.Appearance.SettingsWindowMatchesMenu = settings.Appearance.SettingsWindowMatchesMenu; // on the page "General"
                 settings.Appearance = defaults.Appearance;
                 break;
 
@@ -80,7 +79,6 @@ public static class SettingsDefaults
                 general.TrimMemoryAfterSeconds = defaults.General.TrimMemoryAfterSeconds;
                 general.CheckForUpdates = defaults.General.CheckForUpdates;
                 general.IncludePrereleases = defaults.General.IncludePrereleases;
-                settings.Appearance.SettingsWindowMatchesMenu = defaults.Appearance.SettingsWindowMatchesMenu;
                 break;
         }
         SettingsStore.Sanitize(settings);

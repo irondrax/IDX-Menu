@@ -82,7 +82,7 @@
                                     <Ellipse Width="5" Height="5" Margin="2,0" Fill="{StaticResource PreviewIcon}" /><Ellipse Width="5" Height="5" Margin="2,0" Fill="{StaticResource PreviewIcon}" />
                                 </StackPanel>
                             </Border>
-                            <Border x:Name="FullBar" Height="12" VerticalAlignment="Bottom" Background="#E61E1E1E" Visibility="Collapsed">
+                            <Border x:Name="FullBar" CornerRadius="{Binding BarCorner}" Height="12" VerticalAlignment="Bottom" Background="#E61E1E1E" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="4,0">
                                     <Ellipse Width="5" Height="5" Margin="2,0" Fill="#4CC2FF" /><Border Width="14" Height="4" Margin="3,0" Background="{StaticResource PreviewIcon}" />
                                     <Border Width="14" Height="4" Margin="3,0" Background="{StaticResource PreviewIcon}" />
@@ -164,6 +164,11 @@
                 <DataTrigger Binding="{Binding BarShape}" Value="Full">
                     <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="FullBar" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding BarShape}" Value="Floating">
+                    <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="FullBar" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="FullBar" Property="Margin" Value="6,0,6,4" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding BarShape}" Value="Dock">
                     <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />

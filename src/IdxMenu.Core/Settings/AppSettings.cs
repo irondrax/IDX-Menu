@@ -125,9 +125,6 @@ public sealed class AppearanceSettings
 
     /// <summary>Show a thin accent colored border around the menu.</summary>
     public bool ShowBorder { get; set; } = true;
-
-    /// <summary>Give the settings window the same material as the menu (Glass, Acrylic …) instead of Mica.</summary>
-    public bool SettingsWindowMatchesMenu { get; set; }
 }
 
 public sealed class SearchSettings

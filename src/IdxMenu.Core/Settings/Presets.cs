@@ -14,8 +14,8 @@ public sealed class Preset
     public required BackdropKind Backdrop { get; init; }
     /// <summary>True when the preset switches to the IDX bar.</summary>
     public bool UsesIdxBar { get; init; }
-    /// <summary>The shape its bar needs; without one it is in a single piece, floating or not as before.</summary>
-    public BarForm? Form { get; init; }
+    /// <summary>The shape of its bar; at the screen edge unless the preset is about another one.</summary>
+    public BarForm Form { get; init; } = BarForm.Attached;
     public required Action<AppSettings> Configure { get; init; }
 
     public string NameKey => "Preset_" + Id;
@@ -27,8 +27,7 @@ public sealed class Preset
         settings.Appearance.Backdrop = Backdrop;
         settings.Appearance.MatchBar = false; // the preset brings its own menu look
         Configure(settings);
-        if (Form is { } form) settings.Taskbar.Bar.SetForm(form);
-        else if (settings.Taskbar.Bar.Form() is BarForm.Pills or BarForm.Dock) settings.Taskbar.Bar.SetForm(BarForm.Floating);
+        settings.Taskbar.Bar.SetForm(Form);
         if (UsesIdxBar) settings.Taskbar.Mode = TaskbarMode.IdxBar;
         SettingsStore.Sanitize(settings);
     }
@@ -37,7 +36,7 @@ public sealed class Preset
     public bool IsActive(AppSettings settings) =>
         settings.Style == Style && settings.Appearance.Backdrop == Backdrop && !MenuAppearance.FollowsBar(settings)
         && (!UsesIdxBar || settings.Taskbar.Mode == TaskbarMode.IdxBar)
-        && (Form is null || settings.Taskbar.Bar.Form() == Form);
+        && (settings.Taskbar.Mode != TaskbarMode.IdxBar || settings.Taskbar.Bar.Form() == Form);
 }
 
 public static class Presets
@@ -60,6 +59,15 @@ public static class Presets
             {
                 Look(s, tint: 0.18, corner: 8, border: false);
                 Bar(s, BarFill.Glass, "#202020", 0.25);
+            },
+        },
+        new()
+        {
+            Id = "Floating", Style = MenuStyle.Modern, Backdrop = BackdropKind.Glass, UsesIdxBar = true, Form = BarForm.Floating,
+            Configure = s =>
+            {
+                Look(s, tint: 0.25, corner: 8, border: false);
+                Bar(s, BarFill.Glass, "#1C1C1C", 0.25);
             },
         },
         new()

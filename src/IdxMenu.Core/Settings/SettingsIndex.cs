@@ -87,7 +87,6 @@ public static class SettingsIndex
         new(SettingsPage.Calendar, "Cal_MarkSize", "indikator punkt größe size"),
         new(SettingsPage.General, "Set_Language", "sprache language deutsch englisch german english"),
         new(SettingsPage.General, "Set_StartWithWindows", "autostart starten boot"),
-        new(SettingsPage.General, "Set_SettingsGlass", "einstellungen fenster settings window glas", IsAdvanced: true),
         new(SettingsPage.General, "Set_TrimMemory", "speicher memory ram", IsAdvanced: true),
         new(SettingsPage.General, "Set_ReplaceWinKey", "windows taste key tastatur keyboard"),
         new(SettingsPage.General, "Set_ReplaceStartButton", "startknopf klick click"),

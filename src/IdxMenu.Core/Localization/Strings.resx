@@ -217,6 +217,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Power_Sleep" xml:space="preserve"><value>Sleep</value></data>
   <data name="Preset_Classic7" xml:space="preserve"><value>Classic 7</value></data>
   <data name="Preset_Classic7_Desc" xml:space="preserve"><value>Two columns and glass like Windows 7.</value></data>
+  <data name="Preset_Floating" xml:space="preserve"><value>Floating</value></data>
+  <data name="Preset_Floating_Desc" xml:space="preserve"><value>Glass menu and a floating bar.</value></data>
   <data name="Preset_GlassDock" xml:space="preserve"><value>Glass</value></data>
   <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Clear glass for the menu and the bar.</value></data>
   <data name="Preset_Islands" xml:space="preserve"><value>Dark bar</value></data>
@@ -441,8 +443,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_SearchSettings" xml:space="preserve"><value>Windows settings and system tools</value></data>
   <data name="Set_SearchSources" xml:space="preserve"><value>Search sources</value></data>
   <data name="Set_SearchWeb" xml:space="preserve"><value>Web search</value></data>
-  <data name="Set_SettingsGlass" xml:space="preserve"><value>Use the menu look for this window</value></data>
-  <data name="Set_SettingsGlass_Desc" xml:space="preserve"><value>Shows the settings window with the material of the menu (e.g. glass).</value></data>
   <data name="Set_ShowAdvanced" xml:space="preserve"><value>Show advanced options</value></data>
   <data name="Set_ShowAdvanced_Desc" xml:space="preserve"><value>Shows every option. The simple view is enough for most people.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Accent colored border</value></data>

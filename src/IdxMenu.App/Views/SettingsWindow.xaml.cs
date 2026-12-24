@@ -25,7 +25,7 @@ public partial class SettingsWindow : Window
     {
         _vm = vm;
         EnsureStyles();
-        UseFluent(IsDark());
+        UseFluent(SystemTheme.IsAppsDark);
         InitializeComponent();
         DataContext = vm;
         vm.RefreshMemoryCommand.Execute(null);
@@ -33,16 +33,14 @@ public partial class SettingsWindow : Window
 
         vm.PropertyChanged += OnViewModelChanged;
         vm.HighlightRequested += OnHighlightRequested;
-        vm.MaterialChanged += OnMaterialChanged;
-        App.Current.Services.Theme.Changed += OnMaterialChanged;
+        App.Current.Services.Theme.Changed += OnThemeChanged;
         Loc.CultureChanged += OnCultureChanged;
         Closed += (_, _) =>
         {
             Loc.CultureChanged -= OnCultureChanged;
             vm.PropertyChanged -= OnViewModelChanged;
             vm.HighlightRequested -= OnHighlightRequested;
-            vm.MaterialChanged -= OnMaterialChanged;
-            App.Current.Services.Theme.Changed -= OnMaterialChanged;
+            App.Current.Services.Theme.Changed -= OnThemeChanged;
             vm.Detach();
         };
     }
@@ -68,46 +66,31 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>
-    /// Mica, or – with "Use the menu look for this window" – the material of the menu (e.g. glass).
-    /// Text colors (Fluent theme) and material always use the same light/dark decision: with the menu look the
-    /// menu's theme, otherwise the Windows app theme. (Windows has separate light/dark switches for apps and for
-    /// Start/taskbar; mixing them gave dark text on a dark window.)
+    /// Always solid, whatever the menu looks like. Light or dark is the choice of Windows for apps, for the texts
+    /// (Fluent theme) and the background alike.
     /// </summary>
     private void ApplyMaterial()
     {
-        var appearance = App.Current.Settings.Appearance;
-        var dark = IsDark();
+        var dark = SystemTheme.IsAppsDark;
         UseFluent(dark);
 
         var hwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd == IntPtr.Zero || !Backdrop.SupportsSystemBackdrop) return;
+        // Every settings click raises Theme.Changed: only touch the window when something changed, or it flickers.
+        if (hwnd == IntPtr.Zero || _appliedDark == dark) return;
+        _appliedDark = dark;
 
-        var kind = appearance.SettingsWindowMatchesMenu ? MenuAppearance.LookFor(App.Current.Settings).Backdrop : BackdropKind.Mica;
-        if (kind == BackdropKind.Solid) kind = BackdropKind.Mica; // a solid window needs no special material
-        // Every settings click raises Theme.Changed: only touch the window when its material really changed,
-        // otherwise DWM redraws the backdrop and the window flickers.
-        if (_appliedMaterial == (kind, dark)) return;
-        _appliedMaterial = (kind, dark);
-
-        // Mica and acrylic tint themselves; blur and glass show the desktop as it is, so a tint layer keeps the
-        // text readable on any wallpaper. The backdrop shows through a transparent window background only.
-        Background = kind is BackdropKind.Blur or BackdropKind.Glass or BackdropKind.Transparent
-            ? new SolidColorBrush(dark ? Color.FromArgb(0xD0, 0x20, 0x20, 0x20) : Color.FromArgb(0xD8, 0xF3, 0xF3, 0xF3))
-            : Brushes.Transparent;
-        if (HwndSource.FromHwnd(hwnd) is { CompositionTarget: { } target })
-            target.BackgroundColor = Colors.Transparent;
-        Backdrop.Apply(hwnd, kind, dark, 8, null);
+        var color = SystemParameters.HighContrast ? SystemColors.WindowColor : dark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xF3, 0xF3, 0xF3);
+        Background = new SolidColorBrush(color);
+        if (HwndSource.FromHwnd(hwnd) is { CompositionTarget: { } target }) target.BackgroundColor = color;
+        Backdrop.Apply(hwnd, BackdropKind.Solid, dark, 8, null);
     }
 
-    private void OnMaterialChanged(object? sender, EventArgs e) => ApplyMaterial();
+    private void OnThemeChanged(object? sender, EventArgs e) => ApplyMaterial();
 
-    private (BackdropKind Kind, bool Dark)? _appliedMaterial;
+    private bool? _appliedDark;
     private ResourceDictionary? _fluent;
     private bool? _fluentDark;
     private bool _fluentHighContrast;
-
-    private static bool IsDark() =>
-        App.Current.Settings.Appearance.SettingsWindowMatchesMenu ? App.Current.Services.Theme.IsDark : SystemTheme.IsAppsDark;
 
     /// <summary>
     /// Loads the WPF Fluent theme into this window by hand instead of setting <c>ThemeMode</c>: WPF re-applies the
@@ -130,7 +113,7 @@ public partial class SettingsWindow : Window
         _fluentHighContrast = highContrast;
         if (ReadLocalValue(StyleProperty) == DependencyProperty.UnsetValue)
             SetResourceReference(StyleProperty, typeof(Window));
-        _appliedMaterial = null; // the window style may have reset the background
+        _appliedDark = null; // the window style may have reset the background
     }
 
     /// <summary>

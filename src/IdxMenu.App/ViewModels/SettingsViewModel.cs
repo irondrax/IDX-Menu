@@ -139,20 +139,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         RefreshAll();
     }
 
-    // ------------------------------------------------------------------ settings window
-    /// <summary>The settings window shows the menu material ("glass settings").</summary>
-    public event EventHandler? MaterialChanged;
-
-    public bool SettingsGlass
-    {
-        get => S.Appearance.SettingsWindowMatchesMenu;
-        set
-        {
-            Set(value, s => s.Appearance.SettingsWindowMatchesMenu, (s, v) => s.Appearance.SettingsWindowMatchesMenu = v, rebuild: false);
-            MaterialChanged?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
     // ------------------------------------------------------------------ general
     public string Language { get => S.Language; set => Set(value, s => s.Language, (s, v) => s.Language = v); }
     public bool StartWithWindows { get => S.General.StartWithWindows; set => Set(value, s => s.General.StartWithWindows, (s, v) => s.General.StartWithWindows = v, rebuild: false); }
@@ -182,7 +168,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         set
         {
             Set(value, s => s.Appearance.Theme, (s, v) => s.Appearance.Theme = v, rebuild: false);
-            MaterialChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -206,7 +191,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(HasOwnMenuLook));
         OnPropertyChanged(nameof(IsTintUsed));
-        MaterialChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public BackdropKind Backdrop
@@ -216,7 +200,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             Set(value, s => s.Appearance.Backdrop, (s, v) => s.Appearance.Backdrop = v, rebuild: false);
             OnPropertyChanged(nameof(IsTintUsed));
-            MaterialChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     public double TintOpacity { get => S.Appearance.TintOpacity; set => Set(Math.Round(value, 2), s => s.Appearance.TintOpacity, (s, v) => s.Appearance.TintOpacity = v, rebuild: false); }
@@ -453,7 +436,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         foreach (var preset in PresetItems) preset.Refresh();
         OnSearchQueryChanged(SearchQuery); // result texts follow the language
         OnPropertyChanged(string.Empty);
-        MaterialChanged?.Invoke(this, EventArgs.Empty);
     }
 
     // ------------------------------------------------------------------ helper

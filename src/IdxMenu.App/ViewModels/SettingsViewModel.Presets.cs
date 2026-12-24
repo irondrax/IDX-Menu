@@ -130,7 +130,7 @@ public sealed partial class PresetItem : ObservableObject
     }
 
     /// <summary>
-    /// Which bar the preview draws: "Windows", "Islands" (pills), "Dock" (with the slim bar at the top) or "Full";
+    /// Which bar the preview draws: "Windows", "Islands" (pills), "Dock" (with the slim bar at the top), "Floating" or "Full";
     /// "Left" and "Right" for an upright one.
     /// </summary>
     public string BarShape
@@ -141,7 +141,7 @@ public sealed partial class PresetItem : ObservableObject
             if (_sample.Taskbar.Mode == TaskbarMode.Windows) return "Windows";
             if (bar.Form() == BarForm.Dock) return "Dock";
             if (bar.Edge is BarEdge.Left or BarEdge.Right) return bar.Edge.ToString();
-            return bar.Form() == BarForm.Pills ? "Islands" : "Full";
+            return bar.Form() switch { BarForm.Pills => "Islands", BarForm.Floating => "Floating", _ => "Full" };
         }
     }
 
@@ -155,7 +155,7 @@ public sealed partial class PresetItem : ObservableObject
     public CornerRadius BarCorner => new(BarShape switch
     {
         "Islands" => 6,
-        "Dock" => 4,
+        "Dock" or "Floating" => 4,
         "Left" or "Right" when IsPills => 5,
         "Left" or "Right" when _sample.Taskbar.Bar.Floating => 3,
         _ => 0,
