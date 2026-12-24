@@ -12,16 +12,19 @@ public sealed class SettingsBackup
     public DateTime SavedAt { get; set; }
     public AppSettings? Settings { get; set; }
 
+    /// <summary>Only for a look of the user's own, see <see cref="UserPresets"/>.</summary>
+    public string? Name { get; set; }
+
     /// <summary>The user's own Start icon; it lies beside the settings, not in them.</summary>
     public byte[]? StartIcon { get; set; }
 
     /// <param name="directory">Where the settings and the Start icon lie.</param>
-    public static void Write(string path, AppSettings settings, string directory, DateTime now)
+    public static void Write(string path, AppSettings settings, string directory, DateTime now, string? name = null)
     {
-        var backup = new SettingsBackup { SavedAt = now, Settings = settings };
-        if (settings.Taskbar.Bar.StartIconFile is { } name)
+        var backup = new SettingsBackup { SavedAt = now, Settings = settings, Name = name };
+        if (settings.Taskbar.Bar.StartIconFile is { } file)
         {
-            var icon = Path.Combine(directory, Path.GetFileName(name));
+            var icon = Path.Combine(directory, Path.GetFileName(file));
             if (File.Exists(icon)) backup.StartIcon = File.ReadAllBytes(icon);
         }
         JsonStore.Save(path, backup);

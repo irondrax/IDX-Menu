@@ -39,7 +39,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             bar.SpaceGapChanged += OnSpaceGapChanged;
             bar.TrayIconsChanged += OnTrayIconsChanged;
         }
-        PresetItems = Presets.All.Select(p => new PresetItem(p, this)).ToList();
+        RebuildPresets();
         RebuildLists();
         RebuildBarItems();
         UpdateTrayIcons();
@@ -139,16 +139,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         RefreshAll();
     }
 
-    // ------------------------------------------------------------------ overview: presets
-    public IReadOnlyList<PresetItem> PresetItems { get; }
-
-    internal void ApplyPreset(Preset preset)
-    {
-        preset.Apply(S);
-        _app.OnSettingsChanged();
-        RefreshAll();
-    }
-
+    // ------------------------------------------------------------------ settings window
     /// <summary>The settings window shows the menu material ("glass settings").</summary>
     public event EventHandler? MaterialChanged;
 
@@ -516,50 +507,6 @@ public static class SettingsPages
         SettingsPage.General => "\uE713",
         _ => "\uE946",
     };
-}
-
-/// <summary>A ready-made look on the overview page, with a small drawn preview.</summary>
-public sealed partial class PresetItem : ObservableObject
-{
-    private readonly SettingsViewModel _owner;
-    private readonly AppSettings _sample = new();
-
-    public PresetItem(Preset preset, SettingsViewModel owner)
-    {
-        Preset = preset;
-        _owner = owner;
-        preset.Apply(_sample);
-    }
-
-    public Preset Preset { get; }
-    public string Name => Loc.Get(Preset.NameKey);
-    public string Description => Loc.Get(Preset.DescriptionKey);
-    public bool IsActive => Preset.IsActive(IdxMenu.App.App.Current.Settings);
-
-    /// <summary>"Windows", "Islands" (pills), "Dock" (with the slim bar at the top) or "Full": which bar the preview draws.</summary>
-    public string BarShape => _sample.Taskbar.Mode == TaskbarMode.Windows ? "Windows" : Preset.Form switch
-    {
-        BarForm.Pills => "Islands",
-        BarForm.Dock => "Dock",
-        _ => "Full",
-    };
-    public System.Windows.CornerRadius MenuCorner => new(Math.Min(6, _sample.Appearance.CornerRadius / 2));
-    public System.Windows.CornerRadius BarCorner => new(BarShape switch { "Islands" => 6, "Dock" => 4, _ => 0 });
-    /// <summary>Menu fill of the preview: glass is clear, solid is opaque.</summary>
-    public double MenuOpacity => Preset.Backdrop switch
-    {
-        BackdropKind.Glass => 0.35,
-        BackdropKind.Solid => 1,
-        BackdropKind.Blur => 0.6,
-        _ => 0.25 + _sample.Appearance.TintOpacity * 0.6,
-    };
-    public bool IsGlass => Preset.Backdrop == BackdropKind.Glass;
-    public bool TwoColumns => Preset.Style is MenuStyle.Windows7 or MenuStyle.Kickoff;
-
-    [RelayCommand] private void Apply() => _owner.ApplyPreset(Preset);
-
-    public void RefreshActive() => OnPropertyChanged(nameof(IsActive));
-    public void Refresh() => OnPropertyChanged(string.Empty);
 }
 
 /// <summary>A row in an editable list (pins, hidden apps).</summary>

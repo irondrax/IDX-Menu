@@ -227,6 +227,14 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Ruhig und deckend, ohne Effekte.</value></data>
   <data name="Preset_Dock" xml:space="preserve"><value>Dock</value></data>
   <data name="Preset_Dock_Desc" xml:space="preserve"><value>Dock und obere Leiste, ähnlich wie GNOME und macOS.</value></data>
+  <data name="Preset_OwnSave" xml:space="preserve"><value>Aktuelle Einstellungen speichern…</value></data>
+  <data name="Preset_OwnName" xml:space="preserve"><value>Name der Vorlage</value></data>
+  <data name="Preset_OwnDefault" xml:space="preserve"><value>Meine Vorlage</value></data>
+  <data name="Preset_OwnSaved" xml:space="preserve"><value>Vom {0}</value></data>
+  <data name="Preset_OwnRename" xml:space="preserve"><value>Umbenennen</value></data>
+  <data name="Preset_OwnReplace" xml:space="preserve"><value>Durch aktuelle Einstellungen ersetzen</value></data>
+  <data name="Preset_OwnReplaceConfirm" xml:space="preserve"><value>Vorlage „{0}“ durch die aktuellen Einstellungen ersetzen?</value></data>
+  <data name="Preset_OwnDeleteConfirm" xml:space="preserve"><value>Vorlage „{0}“ entfernen? Ihre jetzigen Einstellungen bleiben, wie sie sind.</value></data>
   <data name="Preset_Pills" xml:space="preserve"><value>Pillen</value></data>
   <data name="Preset_Pills_Desc" xml:space="preserve"><value>Kacheln und eine schwebende Leiste aus Glaspillen.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
@@ -417,7 +425,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Pixels" xml:space="preserve"><value>{0} px</value></data>
   <data name="Set_Placement" xml:space="preserve"><value>Position</value></data>
   <data name="Set_Presets" xml:space="preserve"><value>Vorlagen</value></data>
-  <data name="Set_Presets_Desc" xml:space="preserve"><value>Ein Klick setzt Menüstil, Material, Farben und Taskleiste. Ihre angehefteten Apps bleiben erhalten.</value></data>
+  <data name="Set_Presets_Desc" xml:space="preserve"><value>Ein Klick setzt Menüstil, Material, Farben und Taskleiste, eine eigene Vorlage alle Einstellungen. Ihre angehefteten Apps bleiben erhalten.</value></data>
   <data name="Set_QuickLinks" xml:space="preserve"><value>Orte und Systemlinks</value></data>
   <data name="Set_QuickToggles" xml:space="preserve"><value>Schnelleinstellungen</value></data>
   <data name="Set_RecentCount" xml:space="preserve"><value>Anzahl zuletzt verwendeter Dateien</value></data>

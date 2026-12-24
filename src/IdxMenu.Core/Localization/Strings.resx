@@ -227,6 +227,14 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Calm and opaque, without effects.</value></data>
   <data name="Preset_Dock" xml:space="preserve"><value>Dock</value></data>
   <data name="Preset_Dock_Desc" xml:space="preserve"><value>Dock and top bar, similar to GNOME and macOS.</value></data>
+  <data name="Preset_OwnSave" xml:space="preserve"><value>Save current settings…</value></data>
+  <data name="Preset_OwnName" xml:space="preserve"><value>Name of the look</value></data>
+  <data name="Preset_OwnDefault" xml:space="preserve"><value>My look</value></data>
+  <data name="Preset_OwnSaved" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="Preset_OwnRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Preset_OwnReplace" xml:space="preserve"><value>Replace with the current settings</value></data>
+  <data name="Preset_OwnReplaceConfirm" xml:space="preserve"><value>Replace the look “{0}” with the current settings?</value></data>
+  <data name="Preset_OwnDeleteConfirm" xml:space="preserve"><value>Remove the look “{0}”? Your current settings stay as they are.</value></data>
   <data name="Preset_Pills" xml:space="preserve"><value>Pills</value></data>
   <data name="Preset_Pills_Desc" xml:space="preserve"><value>Tiles and a floating bar of glass pills.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
@@ -417,7 +425,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Pixels" xml:space="preserve"><value>{0} px</value></data>
   <data name="Set_Placement" xml:space="preserve"><value>Position</value></data>
   <data name="Set_Presets" xml:space="preserve"><value>Looks</value></data>
-  <data name="Set_Presets_Desc" xml:space="preserve"><value>One click sets menu style, material, colors and taskbar. Your pins stay.</value></data>
+  <data name="Set_Presets_Desc" xml:space="preserve"><value>One click sets menu style, material, colors and taskbar; one of your own sets all settings. Your pins stay.</value></data>
   <data name="Set_QuickLinks" xml:space="preserve"><value>Places and system links</value></data>
   <data name="Set_QuickToggles" xml:space="preserve"><value>Quick settings</value></data>
   <data name="Set_RecentCount" xml:space="preserve"><value>Number of recent files</value></data>

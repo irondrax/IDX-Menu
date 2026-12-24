@@ -17,7 +17,7 @@
         <!-- A preset: drawn preview (menu + bar) and name. Vector only, so it stays sharp on every screen. -->
         <DataTemplate x:Key="PresetCard" DataType="{x:Type vm:PresetItem}">
             <Button Command="{Binding ApplyCommand}" Width="196" Margin="0,0,10,10" Padding="0" Cursor="Hand"
-                    HorizontalContentAlignment="Stretch" ToolTip="{Binding Description}">
+                    HorizontalContentAlignment="Stretch" ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
@@ -40,7 +40,8 @@
                 </Button.Template>
                 <StackPanel>
                     <Border Height="104" CornerRadius="5" Background="{StaticResource PreviewWallpaper}" ClipToBounds="True">
-                        <Grid>
+                        <Grid RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform><ScaleTransform ScaleY="{Binding Mirror}" /></Grid.RenderTransform>
                             <!-- menu -->
                             <Border x:Name="Menu" Width="74" Height="62" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,22"
                                     CornerRadius="{Binding MenuCorner}" BorderThickness="1" BorderBrush="#33FFFFFF">
@@ -103,6 +104,18 @@
                                     <Ellipse Width="5" Height="5" Margin="2,0" Fill="#34C759" /><Ellipse Width="5" Height="5" Margin="2,0" Fill="#AF52DE" />
                                 </StackPanel>
                             </Border>
+                            <Grid x:Name="SideBar" Width="12" HorizontalAlignment="Right" Visibility="Collapsed">
+                                <Border x:Name="SideWhole" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
+                                <Grid x:Name="SidePills" Visibility="Collapsed">
+                                    <Border Height="12" VerticalAlignment="Top" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
+                                    <Border Height="42" VerticalAlignment="Center" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
+                                    <Border Height="20" VerticalAlignment="Bottom" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
+                                </Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <Ellipse Width="5" Height="5" Margin="0,2" Fill="#4CC2FF" /><Ellipse Width="5" Height="5" Margin="0,2" Fill="{StaticResource PreviewIcon}" />
+                                    <Ellipse Width="5" Height="5" Margin="0,2" Fill="{StaticResource PreviewIcon}" />
+                                </StackPanel>
+                            </Grid>
                             <Grid x:Name="IslandBar" Height="12" VerticalAlignment="Bottom" Margin="6,0,6,4" Visibility="Collapsed">
                                 <Border Width="12" HorizontalAlignment="Left" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
                                 <Border Width="60" CornerRadius="{Binding BarCorner}" Background="#C8202020">
@@ -115,11 +128,32 @@
                             </Grid>
                         </Grid>
                     </Border>
-                    <ui:SmoothText Text="{Binding Name}" FontWeight="SemiBold" Margin="2,8,2,0" />
-                    <ui:SmoothText Text="{Binding Description}" Style="{StaticResource Hint}" Margin="2,2,2,2" Height="32" TextTrimming="CharacterEllipsis" />
+                    <ui:SmoothText Text="{Binding Name}" FontWeight="SemiBold" Margin="2,8,2,0" TextTrimming="CharacterEllipsis" />
+                    <Grid Margin="2" Height="32">
+                        <ui:SmoothText x:Name="About" Text="{Binding Description}" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis" />
+                        <DockPanel x:Name="OwnRow" Visibility="Collapsed">
+                            <Button DockPanel.Dock="Right" Padding="6,4" Margin="2,0,0,0" MinWidth="0" Command="{Binding DeleteCommand}" ToolTip="{loc:Tr Btn_Remove}"
+                                    AutomationProperties.Name="{loc:Tr Btn_Remove}">
+                                <ui:SmoothText Text="&#xE74D;" FontFamily="{StaticResource IconFont}" />
+                            </Button>
+                            <Button DockPanel.Dock="Right" Padding="6,4" Margin="2,0,0,0" MinWidth="0" Command="{Binding RenameCommand}" ToolTip="{loc:Tr Preset_OwnRename}"
+                                    AutomationProperties.Name="{loc:Tr Preset_OwnRename}">
+                                <ui:SmoothText Text="&#xE8AC;" FontFamily="{StaticResource IconFont}" />
+                            </Button>
+                            <Button DockPanel.Dock="Right" Padding="6,4" Margin="2,0,0,0" MinWidth="0" Command="{Binding ReplaceCommand}" ToolTip="{loc:Tr Preset_OwnReplace}"
+                                    AutomationProperties.Name="{loc:Tr Preset_OwnReplace}">
+                                <ui:SmoothText Text="&#xE74E;" FontFamily="{StaticResource IconFont}" />
+                            </Button>
+                            <ui:SmoothText Text="{Binding Description}" Style="{StaticResource Hint}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Grid>
                 </StackPanel>
             </Button>
             <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                    <Setter TargetName="About" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="OwnRow" Property="Visibility" Value="Visible" />
+                </DataTrigger>
                 <DataTrigger Binding="{Binding IsGlass}" Value="True"><Setter TargetName="Sheen" Property="Visibility" Value="Visible" /></DataTrigger>
                 <DataTrigger Binding="{Binding TwoColumns}" Value="True">
                     <Setter TargetName="Columns" Property="Visibility" Value="Visible" />
@@ -135,6 +169,27 @@
                     <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="DockBar" Property="Visibility" Value="Visible" />
                     <Setter TargetName="TopStrip" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsPills}" Value="True">
+                    <Setter TargetName="SideWhole" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="SidePills" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding BarShape}" Value="Right">
+                    <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="SideBar" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="SideBar" Property="Margin" Value="0,4,4,4" />
+                    <Setter TargetName="Menu" Property="HorizontalAlignment" Value="Right" />
+                    <Setter TargetName="Menu" Property="VerticalAlignment" Value="Center" />
+                    <Setter TargetName="Menu" Property="Margin" Value="0,0,22,0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding BarShape}" Value="Left">
+                    <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="SideBar" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="SideBar" Property="HorizontalAlignment" Value="Left" />
+                    <Setter TargetName="SideBar" Property="Margin" Value="4,4,0,4" />
+                    <Setter TargetName="Menu" Property="HorizontalAlignment" Value="Left" />
+                    <Setter TargetName="Menu" Property="VerticalAlignment" Value="Center" />
+                    <Setter TargetName="Menu" Property="Margin" Value="22,0,0,0" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding BarShape}" Value="Islands">
                     <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />
@@ -157,12 +212,17 @@
             </DockPanel>
         </Border>
         <s:SettingCard Key="Set_Presets" DescriptionKey="Set_Presets_Desc" Glyph="&#xE771;">
+            <Button Content="{loc:Tr Preset_OwnSave}" Command="{Binding SavePresetCommand}" />
             <s:SettingCard.Footer>
-                <ItemsControl ItemsSource="{Binding PresetItems}" ItemTemplate="{StaticResource PresetCard}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
+                <StackPanel>
+                    <ui:SmoothText Text="{Binding PresetResult}" Style="{StaticResource Hint}" Margin="0,0,0,8"
+                                   Visibility="{Binding PresetResult, Converter={StaticResource NullToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding PresetItems}" ItemTemplate="{StaticResource PresetCard}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
             </s:SettingCard.Footer>
         </s:SettingCard>
 
