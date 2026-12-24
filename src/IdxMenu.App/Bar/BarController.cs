@@ -157,7 +157,7 @@ public sealed class BarController : IDisposable
         var parts = typeof(BarSettings).GetProperties()
             .Where(p => !LiveProperties.Contains(p.Name))
             .Select(p => p.Name + "=" + p.GetValue(Settings));
-        return string.Join(";", parts) + $";{_services.Settings.Language}";
+        return string.Join(";", parts) + $";{_services.Settings.Language};{HasDockMotion}"; // the latter also depends on the animations of the design
     }
 
     private void Start()

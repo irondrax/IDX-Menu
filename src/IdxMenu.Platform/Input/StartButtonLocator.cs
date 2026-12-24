@@ -78,20 +78,6 @@ public sealed class StartButtonLocator
         return false;
     }
 
-    /// <summary>Screen rectangle (physical pixels) of the start button closest to the given point.</summary>
-    public ScreenRect? ButtonNear(int x, int y)
-    {
-        ScreenRect? best = null;
-        var bestDistance = long.MaxValue;
-        foreach (var r in _buttons)
-        {
-            long dx = (r.Left + r.Right) / 2 - x, dy = (r.Top + r.Bottom) / 2 - y;
-            var d = dx * dx + dy * dy;
-            if (d < bestDistance) { bestDistance = d; best = r; }
-        }
-        return best;
-    }
-
     private static List<IntPtr> FindTaskbars()
     {
         var list = new List<IntPtr>();

@@ -153,6 +153,25 @@ public sealed class CalendarService : IDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    private TimeZoneInfo _zone = TimeZoneInfo.Local;
+
+    /// <summary>The clock or the time zone changed. The appointments are kept in local time.</summary>
+    public async Task OnTimeChangedAsync()
+    {
+        if (!IsConnected) return;
+        if (!_zone.Equals(TimeZoneInfo.Local))
+        {
+            _zone = TimeZoneInfo.Local;
+            foreach (var id in _sources.Select(s => s.Id).ToList())
+            {
+                var file = await Task.Run(() => ReadProtected(CachePath(id)) is { } bytes ? Parse(bytes) : null);
+                if (_disposed) return;
+                if (file is not null && _sources.Any(s => s.Id == id)) _files[id] = file;
+            }
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Reads the calendars again unless that just happened.</summary>
     public Task RefreshIfOlderAsync(TimeSpan age) =>
         _nextRefresh - Interval + age <= DateTime.UtcNow || AnyFailed ? RefreshAsync() : Task.CompletedTask;

@@ -35,6 +35,44 @@ public class AppCatalogTests
     }
 
     [Fact]
+    public void UnchangedAppsKeepTheirObjects()
+    {
+        var settings = new AppSettings();
+        var catalog = new AppCatalog(new FakeIndexer([]), null, () => settings);
+        var changed = 0;
+        catalog.Changed += (_, _) => changed++;
+        catalog.Set([App("Alpha"), App("Beta"), App("Gamma")], save: false);
+        var (list, alpha) = (catalog.Apps, catalog.Find("alpha"));
+
+        catalog.Set([App("Gamma"), App("Beta"), App("Alpha")], save: false);
+        catalog.Reapply();
+        Assert.Same(list, catalog.Apps);
+        Assert.Equal(1, changed);
+
+        // An update moved the program: name and folder are the same.
+        catalog.Set([App("Alpha"), App("Beta", target: @"C:\new\beta.exe"), App("Gamma")], save: false);
+        Assert.Equal(2, changed);
+        Assert.Equal(@"C:\new\beta.exe", catalog.Find("beta")!.TargetPath);
+        Assert.Same(alpha, catalog.Find("alpha"));
+    }
+
+    [Fact]
+    public void HidingOneAndShowingAnother_IsAChange()
+    {
+        var settings = new AppSettings();
+        settings.HiddenApps.Add("alpha");
+        var catalog = new AppCatalog(new FakeIndexer([]), null, () => settings);
+        catalog.Set([App("Alpha"), App("Beta")], save: false);
+        var changed = 0;
+        catalog.Changed += (_, _) => changed++;
+        settings.HiddenApps.Clear();
+        settings.HiddenApps.Add("beta");
+        catalog.Reapply();
+        Assert.Equal("Alpha", Assert.Single(catalog.Apps).Name);
+        Assert.Equal(1, changed);
+    }
+
+    [Fact]
     public async Task BuildsFolderTree()
     {
         var settings = new AppSettings();

@@ -320,6 +320,7 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
                 Notifications.Insert(i, item);
                 _ = LoadIconAsync(item);
             }
+            while (Notifications.Count > list.Count) Notifications.RemoveAt(Notifications.Count - 1); // the order changed
             NotificationsChanged();
         }
         finally

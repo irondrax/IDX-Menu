@@ -58,5 +58,9 @@ public sealed class AppEntry
         return char.IsLetter(c) ? c.ToString() : "#";
     }
 
+    public bool IsSameAs(AppEntry other) =>
+        (Id, Name, Kind, LaunchTarget, TargetPath, ShortcutPath, Folder, Description)
+        == (other.Id, other.Name, other.Kind, other.LaunchTarget, other.TargetPath, other.ShortcutPath, other.Folder, other.Description);
+
     public override string ToString() => $"{Name} ({Id})";
 }

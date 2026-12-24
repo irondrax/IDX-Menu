@@ -90,8 +90,15 @@ public static class WindowActivator
     /// <summary>The left or right mouse button is down or was pressed since the last call, in any window.</summary>
     public static bool MouseWasPressed() => (GetAsyncKeyState(1) | GetAsyncKeyState(2)) != 0;
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern short GetAsyncKeyState(int key);
+    /// <summary>The pointer is on a window of this program.</summary>
+    public static bool IsOwnWindowAtCursor()
+    {
+        GetCursorPos(out var p);
+        var window = WindowFromPoint(p);
+        if (window == IntPtr.Zero) return false;
+        GetWindowThreadProcessId(window, out var process);
+        return process == Environment.ProcessId;
+    }
 
     public static (int X, int Y) CursorPosition()
     {

@@ -581,6 +581,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         list.Remove(pin.Entry);
         folder.Children!.Add(pin.Entry);
         Settings.Pins.Insert(pin.Parent is null ? Math.Max(0, index) : Settings.Pins.Count, folder);
+        CloseSmallFolder(pin.Parent?.Entry);
         SavePins(rebuild: true);
         OpenFolder = Pins.FirstOrDefault(p => ReferenceEquals(p.Entry, folder));
     }

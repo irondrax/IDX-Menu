@@ -25,6 +25,7 @@ public sealed class InputHookOptions
 ///   <item>Modifier + Win (default Shift) opens the original start menu.</item>
 ///   <item>Left clicks on the taskbar start button are swallowed and open IDX-Menu.</item>
 /// </list>
+/// The mouse is only hooked while it matters: Windows would otherwise ask for every single movement.
 /// Events are raised on the hook thread; subscribers must marshal to their UI thread.
 /// </summary>
 public sealed class InputHook : IDisposable
@@ -44,9 +45,7 @@ public sealed class InputHook : IDisposable
     // Keyboard state (only touched on the hook thread).
     private bool _winDown;
     private bool _winUsedInCombo;
-    private bool _shiftDown;
-    private bool _ctrlDown;
-    private bool _altDown;
+    private uint _winDownAt;
     private bool _swallowNextLeftUp;
 
     public InputHook(InputHookOptions options, StartButtonLocator locator)
@@ -68,6 +67,12 @@ public sealed class InputHook : IDisposable
     /// <summary>True when the hooks are installed.</summary>
     public bool IsActive => _keyboardHook != IntPtr.Zero;
 
+    /// <summary>The options changed.</summary>
+    public void Update()
+    {
+        if (_threadId != 0) PostThreadMessage(_threadId, WM_APP, IntPtr.Zero, IntPtr.Zero);
+    }
+
     public void Start()
     {
         _thread.Start();
@@ -76,18 +81,18 @@ public sealed class InputHook : IDisposable
 
     private void Run()
     {
-        _threadId = GetCurrentThreadId();
         _keyboardProc = KeyboardProc;
         _mouseProc = MouseProc;
         var module = GetModuleHandle(null);
         _keyboardHook = SetWindowsHookEx(WH_KEYBOARD_LL, _keyboardProc, module, 0);
-        _mouseHook = SetWindowsHookEx(WH_MOUSE_LL, _mouseProc, module, 0);
-        if (_keyboardHook == IntPtr.Zero || _mouseHook == IntPtr.Zero)
-            Debug.WriteLine("SetWindowsHookEx failed: " + Marshal.GetLastWin32Error());
+        if (_keyboardHook == IntPtr.Zero) Debug.WriteLine("SetWindowsHookEx failed: " + Marshal.GetLastWin32Error());
+        HookMouse();
+        _threadId = GetCurrentThreadId();
         _started.Set();
 
         while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
         {
+            if (msg.message == WM_APP) HookMouse();
             TranslateMessage(ref msg);
             DispatchMessage(ref msg);
         }
@@ -96,6 +101,27 @@ public sealed class InputHook : IDisposable
         if (_mouseHook != IntPtr.Zero) UnhookWindowsHookEx(_mouseHook);
         _keyboardHook = _mouseHook = IntPtr.Zero;
     }
+
+    /// <summary>Needed for clicks on the Start button of Windows, and to notice Win + click.</summary>
+    private void HookMouse()
+    {
+        var needed = _winDown || _options.ReplaceStartButton;
+        if (needed == (_mouseHook != IntPtr.Zero)) return;
+        if (needed)
+        {
+            _mouseHook = SetWindowsHookEx(WH_MOUSE_LL, _mouseProc!, GetModuleHandle(null), 0);
+            return;
+        }
+        UnhookWindowsHookEx(_mouseHook);
+        _mouseHook = IntPtr.Zero;
+        _swallowNextLeftUp = false;
+    }
+
+    /// <summary>
+    /// Asked of Windows, not remembered: what is released on the lock screen (Win+L, Ctrl+Alt+Del) never arrives here.
+    /// In the hook it is the state before the key that is being handled.
+    /// </summary>
+    private static bool IsDown(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
 
     private IntPtr KeyboardProc(int nCode, IntPtr wParam, IntPtr lParam)
     {
@@ -112,14 +138,7 @@ public sealed class InputHook : IDisposable
         switch (vk)
         {
             case VK_LSHIFT or VK_RSHIFT or VK_SHIFT:
-                _shiftDown = down || (!up && _shiftDown);
-                return CallNextHookEx(_keyboardHook, nCode, wParam, lParam);
             case VK_LCONTROL or VK_RCONTROL or VK_CONTROL:
-                _ctrlDown = down || (!up && _ctrlDown);
-                return CallNextHookEx(_keyboardHook, nCode, wParam, lParam);
-            case VK_LMENU or VK_RMENU or VK_MENU:
-                _altDown = down || (!up && _altDown);
-                if (down && _winDown) _winUsedInCombo = true;
                 return CallNextHookEx(_keyboardHook, nCode, wParam, lParam);
         }
 
@@ -127,11 +146,14 @@ public sealed class InputHook : IDisposable
         {
             if (down)
             {
-                if (!_winDown)
+                // Held down it comes again and again, at the latest after a second.
+                if (!_winDown || !IsDown(vk) || data.time - _winDownAt > 1500)
                 {
                     _winDown = true;
                     _winUsedInCombo = false;
+                    HookMouse();
                 }
+                _winDownAt = data.time;
                 return CallNextHookEx(_keyboardHook, nCode, wParam, lParam);
             }
 
@@ -139,12 +161,13 @@ public sealed class InputHook : IDisposable
             {
                 var wasLone = _winDown && !_winUsedInCombo;
                 _winDown = false;
+                HookMouse();
                 if (!wasLone || _options.Paused) return CallNextHookEx(_keyboardHook, nCode, wParam, lParam);
 
                 var wantsOriginal = _options.OriginalModifier switch
                 {
-                    OriginalMenuModifier.Shift => _shiftDown,
-                    OriginalMenuModifier.Control => _ctrlDown,
+                    OriginalMenuModifier.Shift => IsDown(VK_SHIFT),
+                    OriginalMenuModifier.Control => IsDown(VK_CONTROL),
                     _ => false,
                 };
 
@@ -169,8 +192,8 @@ public sealed class InputHook : IDisposable
             _winUsedInCombo = true; // Win+E, Win+Shift+S, ... keep working untouched
         }
 
-        if (down && vk == VK_ESCAPE && _ctrlDown && !_shiftDown && !_altDown && !_winDown
-            && _options.ReplaceCtrlEsc && _options.ReplaceWinKey && !_options.Paused)
+        if (down && vk == VK_ESCAPE && _options.ReplaceCtrlEsc && _options.ReplaceWinKey && !_options.Paused
+            && IsDown(VK_CONTROL) && !IsDown(VK_SHIFT) && !IsDown(VK_MENU) && !IsDown(VK_LWIN) && !IsDown(VK_RWIN))
         {
             Raise(StartKeyPressed);
             return 1;
@@ -189,7 +212,7 @@ public sealed class InputHook : IDisposable
             // Cheap check; the locator refreshes the start button position asynchronously when the
             // pointer approaches a taskbar, so it is up to date before the user clicks.
             var move = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
-            _locator.NotifyPointer(move.pt.X, move.pt.Y);
+            if (_options.ReplaceStartButton) _locator.NotifyPointer(move.pt.X, move.pt.Y);
             return CallNextHookEx(_mouseHook, nCode, wParam, lParam);
         }
 
@@ -200,7 +223,7 @@ public sealed class InputHook : IDisposable
             _winUsedInCombo = true;
 
         if (!injected && msg == WM_LBUTTONDOWN && _options.ReplaceStartButton && !_options.Paused
-            && !_shiftDown && !_ctrlDown && _locator.HitTest(data.pt.X, data.pt.Y))
+            && _locator.HitTest(data.pt.X, data.pt.Y) && !IsDown(VK_SHIFT) && !IsDown(VK_CONTROL))
         {
             _swallowNextLeftUp = true;
             Raise(StartButtonClicked);

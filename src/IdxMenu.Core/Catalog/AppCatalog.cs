@@ -73,32 +73,44 @@ public sealed class AppCatalog
     }
 
     /// <summary>Re-applies filters after settings changed (hidden apps, uninstaller filter).</summary>
-    public void Reapply() => Set(_all, save: false);
+    public void Reapply()
+    {
+        if (Filter()) Changed?.Invoke(this, EventArgs.Empty);
+    }
 
-    public void Set(IReadOnlyList<AppEntry> apps, bool save)
+    /// <summary>Takes out what the user does not want to see. The list stays the same object when nothing changed.</summary>
+    private bool Filter()
     {
         var settings = _settings();
-        var all = apps
-            .Where(a => !string.IsNullOrWhiteSpace(a.Name) && !string.IsNullOrWhiteSpace(a.Id))
-            .GroupBy(a => a.Id, StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.First())
-            .OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
-            .ToList();
-
-        var visible = all
+        var visible = _all
             .Where(a => !settings.HiddenApps.Contains(a.Id))
             .Where(a => !settings.General.HideUninstallers || !IsNoise(a))
             .ToList();
-
-        var changed = !all.Select(a => a.Id + "|" + a.Name + "|" + a.Folder)
-            .SequenceEqual(_all.Select(a => a.Id + "|" + a.Name + "|" + a.Folder))
-            || visible.Count != _visible.Count;
-
-        _all = all;
+        if (visible.SequenceEqual(_visible)) return false;
         _visible = visible;
-        _byId = all.ToDictionary(a => a.Id, StringComparer.OrdinalIgnoreCase);
+        return true;
+    }
 
-        if (save && _cachePath is not null)
+    public void Set(IReadOnlyList<AppEntry> apps, bool save)
+    {
+        var before = _byId;
+        var all = apps
+            .Where(a => !string.IsNullOrWhiteSpace(a.Name) && !string.IsNullOrWhiteSpace(a.Id))
+            .GroupBy(a => a.Id, StringComparer.OrdinalIgnoreCase)
+            // An app that stayed the same keeps its object, and with it what the menu made of it.
+            .Select(g => before.TryGetValue(g.Key, out var known) && known.IsSameAs(g.First()) ? known : g.First())
+            .OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        var listChanged = !all.SequenceEqual(_all);
+        if (listChanged)
+        {
+            _all = all;
+            _byId = all.ToDictionary(a => a.Id, StringComparer.OrdinalIgnoreCase);
+        }
+        var changed = Filter() || listChanged;
+
+        if (save && _cachePath is not null && (listChanged || !File.Exists(_cachePath)))
         {
             try { JsonStore.Save(_cachePath, all); }
             catch (IOException) { }

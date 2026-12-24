@@ -101,7 +101,7 @@ public sealed partial class LoadViewModel : ObservableObject, IDisposable
         try
         {
             var before = _before;
-            var (now, time, busiest, largest) = await Task.Run(() =>
+            var (now, time, busiest, largest) = await Task.Run<(IReadOnlyList<ProcessSample>, long, List<ProgramRow>?, List<ProgramRow>?)>(() =>
             {
                 var processes = SystemLoadReader.Processes();
                 var stamp = Stopwatch.GetTimestamp();
@@ -109,7 +109,7 @@ public sealed partial class LoadViewModel : ObservableObject, IDisposable
                 var busy = SystemLoad.Busiest(b.Processes, processes, Stopwatch.GetElapsedTime(b.Time, stamp), Environment.ProcessorCount, Rows);
                 return (processes, stamp,
                     busy.Select(p => new ProgramRow(NameOf(p), p.Percent < 0.5 ? Loc.Get("Load_Little") : Loc.Format("Load_Percent", (int)Math.Round(p.Percent)))).ToList(),
-                    (List<ProgramRow>?)SystemLoad.Largest(processes, Rows).Select(p => new ProgramRow(NameOf(p), Size(p.Memory))).ToList());
+                    SystemLoad.Largest(processes, Rows).Select(p => new ProgramRow(NameOf(p), Size(p.Memory))).ToList());
             });
             if (!_watched) return;
             _before = (now, time);

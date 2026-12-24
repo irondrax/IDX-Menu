@@ -35,6 +35,9 @@ internal sealed class LiveReorder
 
     public ItemsControl List => _list;
 
+    /// <summary>The list was made anew during the drag (e.g. an app was installed): its places mean nothing any more.</summary>
+    private bool IsStale => _from >= 0 && (_from >= _list.Items.Count || !ReferenceEquals(_list.Items[_from], _dragged));
+
     /// <summary>The item that would form a folder with the dragged one.</summary>
     public FrameworkElement? Merge { get; private set; }
 
@@ -45,6 +48,7 @@ internal sealed class LiveReorder
     public bool Over(DragEventArgs e)
     {
         (Merge, Mark, _beside) = (null, null, null);
+        if (IsStale) return false;
         var count = _list.Items.Count;
         if (count == 0 || Container(0) is null && Container(_held) is null) return _host.CanDrop(_dragged, null);
         ScrollAtEdge(e);
@@ -85,6 +89,7 @@ internal sealed class LiveReorder
     /// <summary>What the drop does; run it when the drag has ended.</summary>
     public Action? Finish(string? zone)
     {
+        if (IsStale) return null;
         var (host, dragged) = (_host, _dragged);
         if (Merge?.DataContext is { } into) return () => host.Drop(dragged, into, true, zone);
         if (_from < 0)
@@ -147,7 +152,7 @@ internal sealed class LiveReorder
 
     private void Hold(int place)
     {
-        if (_from < 0 || place == _held) return;
+        if (_from < 0 || place == _held || IsStale) return;
         _held = place;
         var animated = SystemParameters.ClientAreaAnimation && (_host as StartMenuViewModel)?.Settings.Appearance.Animations != false;
         for (var i = 0; i < _list.Items.Count; i++)

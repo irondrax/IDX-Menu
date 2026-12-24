@@ -12,6 +12,7 @@ public sealed class ShellMessageWindow : IDisposable
 {
     public const int WM_TRAYICON = 0x8000 + 0x42; // WM_APP + n
     private const int WM_SETTINGCHANGE = 0x001A;
+    private const int WM_TIMECHANGE = 0x001E;
     private const int WM_DISPLAYCHANGE = 0x007E;
     private const int WM_DPICHANGED = 0x02E0;
     private const int WM_DWMCOLORIZATIONCOLORCHANGED = 0x0320;
@@ -45,6 +46,9 @@ public sealed class ShellMessageWindow : IDisposable
     /// </summary>
     public event EventHandler? WorkAreaChanged;
 
+    /// <summary>The clock was set or the time zone changed.</summary>
+    public event EventHandler? TimeChanged;
+
     /// <summary>Monitors, resolution or DPI changed.</summary>
     public event EventHandler? DisplayChanged;
 
@@ -73,6 +77,9 @@ public sealed class ShellMessageWindow : IDisposable
             case WM_DWMCOLORIZATIONCOLORCHANGED:
             case WM_THEMECHANGED:
                 SettingsChanged?.Invoke(this, "ImmersiveColorSet");
+                break;
+            case WM_TIMECHANGE:
+                TimeChanged?.Invoke(this, EventArgs.Empty);
                 break;
             case WM_DISPLAYCHANGE:
             case WM_DPICHANGED:

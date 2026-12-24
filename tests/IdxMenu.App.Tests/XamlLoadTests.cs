@@ -716,6 +716,8 @@ public sealed partial class XamlLoadTests
         menu.OpenFolder = menu.Pins[2];
         menu.SearchText = "a"; // the hits take the place of an open folder
         Assert.Null(menu.OpenFolder);
+        menu.CreateFolderWith(menu.Pins[2].Children![0]); // the old folder has only one app left
+        Assert.Equal("app2 app0 app1 [app3]", Pins());
     });
 
     [Fact]

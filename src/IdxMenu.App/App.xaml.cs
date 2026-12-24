@@ -167,16 +167,22 @@ public partial class App : Application
 
         _messageWindow = new ShellMessageWindow();
         _messageWindow.SettingsChanged += OnSystemSettingsChanged;
-        _messageWindow.WorkAreaChanged += (_, _) => _locator.RefreshAsync(); // the Windows taskbar may have moved
+        _messageWindow.TimeChanged += (_, _) =>
+        {
+            TimeZoneInfo.ClearCachedData();
+            _bar?.Tray?.Refresh();
+            _ = _services.Calendar.OnTimeChangedAsync();
+        };
+        _messageWindow.WorkAreaChanged += (_, _) => FindStartButton(); // the Windows taskbar may have moved
         _messageWindow.DisplayChanged += (_, _) =>
         {
-            _locator.RefreshAsync();
+            FindStartButton();
             _taskbar.Refresh();
             _bar?.OnDisplayChanged();
         };
         _messageWindow.TaskbarCreated += (_, _) =>
         {
-            _locator.RefreshAsync();
+            FindStartButton();
             _taskbar.Refresh(); // Explorer restarted: new taskbar windows, helper must be loaded again
             _bar?.OnExplorerRestarted();
         };
@@ -187,7 +193,7 @@ public partial class App : Application
         _tray.Show();
 
         ApplyHookOptions();
-        _locator.RefreshAsync();
+        FindStartButton();
         _hook = new InputHook(_hookOptions, _locator);
         _hook.StartKeyPressed += (_, _) => Dispatcher.BeginInvoke(() => _menuWindow.Toggle(MenuTrigger.Keyboard));
         _hook.StartButtonClicked += (_, _) => Dispatcher.BeginInvoke(() => _menuWindow.Toggle(MenuTrigger.StartButton));
@@ -319,9 +325,20 @@ public partial class App : Application
     {
         _hookOptions.ReplaceWinKey = _settings.General.ReplaceWinKey;
         // With the IDX bar there is no Windows start button to intercept.
-        _hookOptions.ReplaceStartButton = _settings.General.ReplaceStartButton && _settings.Taskbar.Mode == TaskbarMode.Windows;
+        var button = _settings.General.ReplaceStartButton && _settings.Taskbar.Mode == TaskbarMode.Windows;
+        var changed = _hookOptions.ReplaceStartButton != button;
+        _hookOptions.ReplaceStartButton = button;
         _hookOptions.ReplaceCtrlEsc = _settings.General.ReplaceCtrlEsc;
         _hookOptions.OriginalModifier = _settings.General.OriginalMenuModifier;
+        if (!changed) return;
+        _hook?.Update();
+        FindStartButton();
+    }
+
+    /// <summary>Asking Explorer is slow, so only when its button is used.</summary>
+    private void FindStartButton()
+    {
+        if (_hookOptions.ReplaceStartButton) _locator.RefreshAsync();
     }
 
     private void ScheduleSave()
@@ -348,7 +365,7 @@ public partial class App : Application
             _menuWindow.ApplyAppearance();
             _bar?.ApplyAppearance(force: true);
         }
-        if (area is "TraySettings" or null) _locator.RefreshAsync();
+        if (area is "TraySettings" or null) FindStartButton();
     }
 
     // ------------------------------------------------------------------ memory

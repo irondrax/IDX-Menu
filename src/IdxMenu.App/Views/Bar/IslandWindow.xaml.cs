@@ -20,6 +20,8 @@ public partial class IslandWindow : Window
 
     private readonly bool _perPixel;
 
+    static IslandWindow() => MenuGuard.Register();
+
     /// <param name="content">Fills the window.</param>
     /// <param name="perPixel">
     /// The mouse goes through where nothing is drawn (dock: its symbols stand out of it). Such a window has no material.
