@@ -29,7 +29,7 @@ Eine eigene Taskleiste, die die von Windows ersetzt, an jedem Bildschirmrand und
 
 ![Shimsho-Leiste am rechten Rand mit den Schnelleinstellungen](docs/bilder/leiste-seitlich.png)
 
-- **Aussehen:** Milchglas, feste Farbe oder transparent, am Rand, schwebend oder als einzelne Pillen, in deiner Größe und mit deinen Abständen
+- **Aussehen:** Milchglas, feste Farbe oder transparent, am Rand, schwebend, als einzelne Pillen oder als Dock mit schmaler Leiste oben, in deiner Größe und mit deinen Abständen
 - **Programme:** angeheftet, in farbigen Gruppen mit Namen und mit Live-Vorschau der offenen Fenster
 - **Schnelleinstellungen** im Stil von GNOME: WLAN, Bluetooth, Lautstärke, Helligkeit und mehr. Die Schaltflächen ordnest du selbst an
 - **Infobereich:** Du entscheidest, welche Symbole sichtbar sind und welche hinter dem Pfeil liegen

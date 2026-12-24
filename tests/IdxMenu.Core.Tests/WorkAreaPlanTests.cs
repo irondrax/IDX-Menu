@@ -4,6 +4,11 @@ namespace IdxMenu.Core.Tests;
 
 public class WorkAreaPlanTests
 {
+    [Fact]
+    public void ADockAndASlimBarAtTheTopBothKeepTheirPlace() =>
+        Assert.Equal(new EdgeInsets(0, 30, 42, 0),
+            WorkAreaPlan.Compute(new(0, 0, 48, 0), (BarEdge.Right, 48), default(EdgeInsets).With(BarEdge.Top, 30).With(BarEdge.Right, 42)));
+
     private static readonly EdgeInsets TaskbarRight = new(0, 0, 48, 0);
 
     [Theory]

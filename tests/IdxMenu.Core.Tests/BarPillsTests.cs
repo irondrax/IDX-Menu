@@ -83,6 +83,30 @@ public class BarPillsTests
     public void NothingNextToTheAppsNeedsNoDistance() =>
         Assert.Equal(1000, BarContentLayout.AppsSpace(1000, 0, 0, BarPills.PartGap));
 
+    [Theory]
+    [InlineData(BarForm.Attached)]
+    [InlineData(BarForm.Floating)]
+    [InlineData(BarForm.Pills)]
+    [InlineData(BarForm.Dock)]
+    public void EveryFormSurvivesSaving(BarForm form)
+    {
+        var settings = new AppSettings();
+        settings.Taskbar.Bar.SetForm(form);
+        SettingsStore.Sanitize(settings);
+        Assert.Equal(form, settings.Taskbar.Bar.Form());
+    }
+
+    [Fact]
+    public void TheDockLeavesTheTopToTheSlimBar()
+    {
+        var bar = new BarSettings { Edge = BarEdge.Top };
+        Assert.Equal(BarEdge.Top, bar.AppsEdge());
+        bar.SetForm(BarForm.Dock);
+        Assert.Equal(BarEdge.Bottom, bar.AppsEdge());
+        bar.Edge = BarEdge.Left;
+        Assert.Equal(BarEdge.Left, bar.AppsEdge());
+    }
+
     [Fact]
     public void PillsAlwaysFloat()
     {

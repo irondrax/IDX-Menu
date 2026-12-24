@@ -14,8 +14,8 @@ public sealed class Preset
     public required BackdropKind Backdrop { get; init; }
     /// <summary>True when the preset switches to the IDX bar.</summary>
     public bool UsesIdxBar { get; init; }
-    /// <summary>True when its bar consists of pills; the other presets have one in a single piece.</summary>
-    public bool UsesPills { get; init; }
+    /// <summary>The shape its bar needs; without one it is in a single piece, floating or not as before.</summary>
+    public BarForm? Form { get; init; }
     public required Action<AppSettings> Configure { get; init; }
 
     public string NameKey => "Preset_" + Id;
@@ -27,6 +27,8 @@ public sealed class Preset
         settings.Appearance.Backdrop = Backdrop;
         settings.Appearance.MatchBar = false; // the preset brings its own menu look
         Configure(settings);
+        if (Form is { } form) settings.Taskbar.Bar.SetForm(form);
+        else if (settings.Taskbar.Bar.Form() is BarForm.Pills or BarForm.Dock) settings.Taskbar.Bar.SetForm(BarForm.Floating);
         if (UsesIdxBar) settings.Taskbar.Mode = TaskbarMode.IdxBar;
         SettingsStore.Sanitize(settings);
     }
@@ -35,7 +37,7 @@ public sealed class Preset
     public bool IsActive(AppSettings settings) =>
         settings.Style == Style && settings.Appearance.Backdrop == Backdrop && !MenuAppearance.FollowsBar(settings)
         && (!UsesIdxBar || settings.Taskbar.Mode == TaskbarMode.IdxBar)
-        && (!UsesPills || settings.Taskbar.Bar.Pills);
+        && (Form is null || settings.Taskbar.Bar.Form() == Form);
 }
 
 public static class Presets
@@ -62,12 +64,22 @@ public static class Presets
         },
         new()
         {
-            Id = "Pills", Style = MenuStyle.Tiles, Backdrop = BackdropKind.Glass, UsesIdxBar = true, UsesPills = true,
+            Id = "Pills", Style = MenuStyle.Tiles, Backdrop = BackdropKind.Glass, UsesIdxBar = true, Form = BarForm.Pills,
             Configure = s =>
             {
                 Look(s, tint: 0.30, corner: 8, border: false);
                 Bar(s, BarFill.Glass, "#1C1C1C", 0.25);
-                (s.Taskbar.Bar.Floating, s.Taskbar.Bar.Pills, s.Taskbar.Bar.PillRoundness) = (true, true, 100);
+                s.Taskbar.Bar.PillRoundness = 100;
+            },
+        },
+        new()
+        {
+            Id = "Dock", Style = MenuStyle.Tiles, Backdrop = BackdropKind.Acrylic, UsesIdxBar = true, Form = BarForm.Dock,
+            Configure = s =>
+            {
+                Look(s, tint: 0.45, corner: 8, border: false);
+                Bar(s, BarFill.Glass, "#1C1C1C", 0.35);
+                s.Taskbar.Bar.PillRoundness = 60;
             },
         },
         new()
@@ -122,6 +134,5 @@ public static class Presets
         s.Taskbar.Bar.Opacity = opacity;
         s.Taskbar.Bar.Alignment = BarAlignment.Center;
         s.Taskbar.Bar.ShowTitles = false;
-        s.Taskbar.Bar.Pills = false;
     }
 }

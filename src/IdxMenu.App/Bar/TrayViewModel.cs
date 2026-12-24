@@ -44,6 +44,8 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial string LongDate { get; private set; } = string.Empty;
     /// <summary>Day and month only, for the narrow clock of a bar on the left or right.</summary>
     [ObservableProperty] public partial string ShortDate { get; private set; } = string.Empty;
+    /// <summary>Weekday, day and month in short, for the slim bar at the top.</summary>
+    [ObservableProperty] public partial string DayText { get; private set; } = string.Empty;
     [ObservableProperty] public partial string NetworkGlyph { get; private set; } = "";
     [ObservableProperty] public partial string VolumeGlyph { get; private set; } = "";
     [ObservableProperty] public partial string? BatteryGlyph { get; private set; }
@@ -93,6 +95,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
         Date = now.ToString(culture.DateTimeFormat.ShortDatePattern, culture);
         LongDate = now.ToString(culture.DateTimeFormat.LongDatePattern, culture);
         ShortDate = now.ToString(DatePatterns.WithoutYear(culture.DateTimeFormat.ShortDatePattern), culture);
+        DayText = now.ToString("ddd " + culture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM"), culture);
         // Next tick right after the minute changes.
         _clock.Stop();
         _clock.Interval = TimeSpan.FromMilliseconds(60_000 - now.Second * 1000 - now.Millisecond + 50);

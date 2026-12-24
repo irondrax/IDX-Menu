@@ -100,11 +100,18 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
-                                Visibility="{Binding BarHasPills, Converter={StaticResource BoolToVisibility}}">
+                                Visibility="{Binding BarHasRoundness, Converter={StaticResource BoolToVisibility}}">
                         <ui:SmoothText Text="{loc:Tr Set_BarPillRoundness}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="140" />
                         <Slider Width="200" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
                                 Value="{Binding BarPillRoundness}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Tr Set_BarPillRoundness}" />
                         <ui:SmoothText Text="{Binding BarPillRoundness, StringFormat={}{0} %}" Style="{StaticResource ValueText}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                Visibility="{Binding BarHasDock, Converter={StaticResource BoolToVisibility}}">
+                        <ui:SmoothText Text="{loc:Tr Set_BarTopSize}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="140" />
+                        <Slider Width="200" Minimum="26" Maximum="44" TickFrequency="2" IsSnapToTickEnabled="True"
+                                Value="{Binding BarTopSize}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Tr Set_BarTopSize}" />
+                        <ui:SmoothText Text="{Binding BarTopSize}" Style="{StaticResource ValueText}" />
                     </StackPanel>
                     </StackPanel>
                 </s:SettingCard.Footer>

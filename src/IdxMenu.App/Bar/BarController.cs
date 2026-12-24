@@ -327,15 +327,16 @@ public sealed class BarController : IDisposable
         {
             var kept = reservations.Find(r => r.IsFor(monitor));
             if (kept is not null) reservations.Remove(kept);
-            _hosts.Add(new BarHost(this, monitor, kept));
+            if (Settings.Dock) _hosts.Add(new BarHost(this, monitor, BarRole.TopBar, null));
+            _hosts.Add(new BarHost(this, monitor, Settings.Dock ? BarRole.Dock : BarRole.Whole, kept));
         }
         // The Windows taskbar is hidden on the monitors without an IDX bar too: free its band there.
-        foreach (var monitor in monitors.Skip(_hosts.Count))
+        foreach (var monitor in monitors.Skip(Settings.AllMonitors ? monitors.Count : 1))
         {
             var kept = reservations.Find(r => r.IsFor(monitor));
             if (kept is not null) reservations.Remove(kept);
             var free = kept ?? new WorkAreaReservation(monitor);
-            free.Reserve(Settings.Edge, 0);
+            free.Reserve(default);
             _withoutBar.Add(free);
         }
         foreach (var unused in reservations) unused.Dispose();
@@ -461,9 +462,16 @@ public sealed class BarController : IDisposable
         var windows = Shell.Windows();
         BarItemsEditor.PlaceStart(Settings.Items, Settings.StartPlacement);
         var showStart = Settings.ShowStartButton && Settings.StartPlacement == BarStartPlacement.WithApps;
-        var perMonitor = Settings.OnlyWindowsOfMonitor && _hosts.Count > 1;
+        var perMonitor = Settings.OnlyWindowsOfMonitor && _hosts.Count(h => h.HasApps) > 1;
+        var active = windows.FirstOrDefault(w => w.IsActive);
         foreach (var host in _hosts)
         {
+            if (!host.HasApps)
+            {
+                if (active is not null) host.ViewModel.ActiveApp = active.Monitor == host.Monitor.Key ? NameOf(active) : null;
+                else host.ViewModel.ActiveApp = null;
+                continue;
+            }
             var mine = perMonitor ? WindowsFor(host, windows) : windows;
             host.ViewModel.Update(BarModel.Build(Settings.Items, mine, Settings.GroupWindows, showStart));
         }
@@ -476,6 +484,28 @@ public sealed class BarController : IDisposable
         var known = _hosts.Select(h => h.Monitor.Key).ToHashSet();
         return windows.Where(w => w.Monitor == host.Monitor.Key || (host.Monitor.IsPrimary && !known.Contains(w.Monitor))).ToList();
     }
+
+    /// <summary>The program of a window, or its title when the program is not known.</summary>
+    private string NameOf(RunningWindow window)
+    {
+        if (window.AppId is { } id && _services.Catalog.Find(id) is { } app) return app.Name;
+        if (window.ExePath is not { } path) return window.Title;
+        if (_programNames.TryGetValue(path, out var known)) return known ?? window.Title;
+        string? name = null;
+        try
+        {
+            name = FileVersionInfo.GetVersionInfo(path).FileDescription;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Debug.WriteLine(ex);
+        }
+        if (string.IsNullOrWhiteSpace(name)) name = null;
+        _programNames[path] = name;
+        return name ?? window.Title;
+    }
+
+    private readonly Dictionary<string, string?> _programNames = new(StringComparer.OrdinalIgnoreCase);
 
     internal string TitleOf(BarEntry entry)
     {
@@ -580,9 +610,11 @@ public sealed class BarController : IDisposable
         }
         window.Hide(); // still on its way out: finish that first
         var (x, y) = WindowActivator.CursorPosition();
-        if ((_hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault()) is not { } host) return;
+        if (HostAt(x, y, h => h.HasTray) is not { } host) return;
         _popupHost = host;
-        window.Open(new MenuAnchor(Settings.Edge, host.BarBounds, host.Monitor.Bounds, false, IsSolid(host.Monitor)));
+        // On the slim bar at the top the clock is in the middle.
+        var middle = host.Role == BarRole.TopBar && window == _calendar;
+        window.Open(new MenuAnchor(host.Edge, host.BarBounds, host.Monitor.Bounds, middle, IsSolid(host.Monitor)));
     }
 
     /// <summary>Opens the own quick settings to arrange their buttons.</summary>
@@ -597,15 +629,19 @@ public sealed class BarController : IDisposable
 
     public void StartClicked() => StartRequested?.Invoke(this, EventArgs.Empty);
 
+    private BarHost? HostAt(int x, int y, Func<BarHost, bool> wanted) =>
+        _hosts.FirstOrDefault(h => wanted(h) && h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault(wanted);
+
     /// <summary>Where the menu opens: above the start island of the monitor under the pointer.</summary>
     public MenuAnchor? AnchorAt(int x, int y)
     {
-        var host = _hosts.FirstOrDefault(h => h.Monitor.Bounds.Contains(x, y)) ?? _hosts.FirstOrDefault();
-        if (host is null) return null;
+        // With a dock the Start button is between its apps or at the beginning of the slim bar.
+        var onTopBar = Settings is { Dock: true, ShowStartButton: true, StartPlacement: BarStartPlacement.Beginning };
+        if (HostAt(x, y, h => onTopBar ? h.HasTray : h.HasApps) is not { } host) return null;
         var button = host.StartButtonBounds();
         // Among centered apps the button moves with every opened app; the menu stays in the middle of the bar.
         var start = button is { } b && Settings.Alignment == BarAlignment.Start ? b : host.BarBounds;
-        return new MenuAnchor(Settings.Edge, start, host.Monitor.Bounds, button is not null,
+        return new MenuAnchor(host.Edge, start, host.Monitor.Bounds, button is not null,
             IsSolid(host.Monitor));
     }
 

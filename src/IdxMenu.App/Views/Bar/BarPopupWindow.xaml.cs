@@ -99,7 +99,7 @@ public partial class BarPopupWindow : Window
         _slide.In(EdgeSlide.EdgeOf(anchor.Edge));
     }
 
-    /// <summary>Beside the bar, at the end where the symbols are.</summary>
+    /// <summary>Beside the bar, at the end where the symbols are, or in the middle (see <see cref="MenuAnchor.CenterOnStart"/>).</summary>
     private void Place()
     {
         if (WindowActivator.BoundsOf(_hwnd) is not { } own) return;
@@ -110,6 +110,7 @@ public partial class BarPopupWindow : Window
         {
             BarEdge.Left => (bar.Right + gap, bar.Bottom - own.Height),
             BarEdge.Right => (bar.Left - gap - own.Width, bar.Bottom - own.Height),
+            BarEdge.Top when _anchor.CenterOnStart => ((bar.Left + bar.Right - own.Width) / 2, bar.Bottom + gap),
             BarEdge.Top => (bar.Right - own.Width, bar.Bottom + gap),
             _ => (bar.Right - own.Width, bar.Top - gap - own.Height),
         };

@@ -1,7 +1,18 @@
 namespace IdxMenu.Core.Taskbar.Bar;
 
-/// <summary>What the bar looks like: at the screen edge, floating in one piece, or floating pills.</summary>
-public enum BarForm { Attached, Floating, Pills }
+/// <summary>What the bar looks like: at the screen edge, floating in one piece, floating pills, or a dock with a slim bar at the top.</summary>
+public enum BarForm { Attached, Floating, Pills, Dock }
+
+/// <summary>What one bar window of a monitor contains.</summary>
+public enum BarRole
+{
+    /// <summary>Everything.</summary>
+    Whole,
+    /// <summary>The apps, together with a <see cref="TopBar"/>.</summary>
+    Dock,
+    /// <summary>Everything but the apps, at the top of the screen.</summary>
+    TopBar,
+}
 
 /// <summary>From where to where something reaches along the bar (DIP from the beginning of the monitor).</summary>
 public readonly record struct BarSpan(double From, double To)

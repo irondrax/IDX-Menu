@@ -56,8 +56,8 @@ public sealed partial class BarButtonViewModel : ObservableObject
     /// <summary>Widest a group may get on a vertical bar: one button and the border.</summary>
     public double GroupWidth => Math.Max(ButtonSize, IconSize + 12) + 2;
     public bool ShowTitle => IsApp && _bar.Settings.ShowTitles && !IsVertical; // no room beside the icon on a vertical bar
-    public bool IsVertical => _bar.Settings.Edge is BarEdge.Left or BarEdge.Right;
-    public bool IsLeftEdge => _bar.Settings.Edge == BarEdge.Left;
+    public bool IsVertical => _bar.Settings.AppsEdge() is BarEdge.Left or BarEdge.Right;
+    public bool IsLeftEdge => _bar.Settings.AppsEdge() == BarEdge.Left;
     public string ToolTip => WindowCount > 1 ? $"{Title}\n{Loc.Format("Bar_Windows", WindowCount)}" : Title;
 
     /// <summary>Text beside the button; the preview of an open window says it already.</summary>

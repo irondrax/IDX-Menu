@@ -97,7 +97,7 @@ public sealed partial class CalendarViewModel : ObservableObject, IBarPopupConte
     }
 
     /// <summary>The month is always next to the bar, so it stays in place while the lists above it grow.</summary>
-    public bool IsBarOnTop => _settings().Edge == BarEdge.Top;
+    public bool IsBarOnTop => _settings() is { Dock: true } or { Edge: BarEdge.Top };
 
     public CalendarMark Mark => _settings().CalendarMark;
     public int MarkSize => _settings().CalendarMarkSize;

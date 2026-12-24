@@ -34,6 +34,9 @@ public partial class TrayIslandView : UserControl
         Unloaded += (_, _) => _overflowWatch.Stop();
     }
 
+    /// <summary>The slim bar at the top has its clock in the middle.</summary>
+    public bool HasClock { init { if (!value) Clock.Visibility = Visibility.Collapsed; } }
+
     private static void Forward(object sender, TrayMouseAction action, MouseButton button = MouseButton.Left)
     {
         if (sender is not FrameworkElement { DataContext: { } icon } element) return;
@@ -144,8 +147,8 @@ public partial class TrayIslandView : UserControl
     /// <summary>The click that makes the app open its window; see <see cref="TrayWindowPlacer"/>.</summary>
     private void Release(object icon, MouseButton button, ScreenRect bounds)
     {
-        if (button == MouseButton.Left && DataContext is BarViewModel { Settings: { } settings })
-            BarShell.WatchWindowOf(icon, settings.Edge, settings.Size, bounds);
+        if (button == MouseButton.Left && DataContext is BarViewModel bar)
+            BarShell.WatchWindowOf(icon, bar.Edge, (int)bar.Thickness, bounds);
         BarShell.TrayMouse(icon, TrayMouseAction.Up, button, bounds);
     }
 
@@ -156,13 +159,13 @@ public partial class TrayIslandView : UserControl
     private CustomPopupPlacement[] PlaceOverflow(Size popup, Size target, Point offset)
     {
         if (DataContext is not BarViewModel bar) return [];
-        var thickness = Math.Max(24, bar.Settings.Size) * VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var thickness = bar.Thickness * VisualTreeHelper.GetDpi(this).DpiScaleX;
         var across = Math.Max(0, (thickness - (bar.IsVertical ? target.Width : target.Height)) / 2); // arrow to edge of the bar
         var x = (target.Width - popup.Width) / 2;
         var y = (target.Height - popup.Height) / 2;
         return
         [
-            bar.Settings.Edge switch
+            bar.Edge switch
             {
                 BarEdge.Left => new CustomPopupPlacement(new Point(target.Width + across, y), PopupPrimaryAxis.Vertical),
                 BarEdge.Right => new CustomPopupPlacement(new Point(-popup.Width - across, y), PopupPrimaryAxis.Vertical),

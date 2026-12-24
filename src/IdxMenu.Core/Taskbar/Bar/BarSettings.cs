@@ -148,7 +148,24 @@ public sealed class BarSettings
     /// <summary>The floating bar consists of pills behind its parts (see <see cref="BarPills"/>).</summary>
     public bool Pills { get; set; }
 
-    /// <summary>How round the ends of the pills are, in percent: 0 = square, 100 = half circles.</summary>
+    /// <summary>
+    /// The apps are in a floating dock at the chosen edge; clock, notification area and load are in a slim bar at the
+    /// top of the screen.
+    /// </summary>
+    public bool Dock { get; set; }
+
+    /// <summary>Height of the slim bar above the dock design (DIP).</summary>
+    public int TopBarSize { get; set; } = 30;
+
+    /// <summary>Where the apps are: the top belongs to the slim bar when there is a dock.</summary>
+    public BarEdge AppsEdge() => Dock && Edge == BarEdge.Top ? BarEdge.Bottom : Edge;
+
+    public BarForm Form() => !Floating ? BarForm.Attached : Dock ? BarForm.Dock : Pills ? BarForm.Pills : BarForm.Floating;
+
+    public void SetForm(BarForm form) =>
+        (Floating, Pills, Dock) = (form != BarForm.Attached, form == BarForm.Pills, form == BarForm.Dock);
+
+    /// <summary>How round the ends of the pills and of the dock are, in percent: 0 = square, 100 = half circles.</summary>
     public int PillRoundness { get; set; } = 100;
 
     public bool AutoHide { get; set; }

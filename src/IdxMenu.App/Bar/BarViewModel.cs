@@ -11,8 +11,9 @@ namespace IdxMenu.App.Bar;
 /// <summary>The content of the IDX bar on one monitor (bound by the start, apps and tray islands).</summary>
 public sealed partial class BarViewModel : ObservableObject, IDragDropHost
 {
-    public BarViewModel(BarController bar, BarMonitor monitor)
+    public BarViewModel(BarController bar, BarMonitor monitor, BarRole role)
     {
+        Role = role;
         Bar = bar;
         Monitor = monitor;
     }
@@ -23,7 +24,13 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
     public ObservableCollection<BarButtonViewModel> Items { get; } = new();
 
     public BarSettings Settings => Bar.Settings;
-    public Orientation Orientation => Settings.Edge is BarEdge.Left or BarEdge.Right ? Orientation.Vertical : Orientation.Horizontal;
+    public BarRole Role { get; }
+    public BarEdge Edge => Role == BarRole.TopBar ? BarEdge.Top : Settings.AppsEdge();
+    /// <summary>Of the visible bar (DIP).</summary>
+    public double Thickness => Math.Max(24, Role == BarRole.TopBar ? Settings.TopBarSize : Settings.Size);
+    /// <summary>Name of the program in use, for the slim bar at the top.</summary>
+    [ObservableProperty] public partial string? ActiveApp { get; set; }
+    public Orientation Orientation => Edge is BarEdge.Left or BarEdge.Right ? Orientation.Vertical : Orientation.Horizontal;
     public bool IsVertical => Orientation == Orientation.Vertical;
     /// <summary>The start menu is open on this monitor: its button stays highlighted.</summary>
     [ObservableProperty] public partial bool IsStartOpen { get; set; }
@@ -31,7 +38,7 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
     [ObservableProperty] public partial bool IsQuickSettingsOpen { get; set; }
     [ObservableProperty] public partial bool IsCalendarOpen { get; set; }
     /// <summary>Tooltips open towards the middle of the screen, so they never cover the bar.</summary>
-    public PlacementMode ToolTipSide => Settings.Edge switch
+    public PlacementMode ToolTipSide => Edge switch
     {
         BarEdge.Top => PlacementMode.Bottom,
         BarEdge.Left => PlacementMode.Right,
@@ -39,7 +46,7 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
         _ => PlacementMode.Top,
     };
     /// <summary>Arrow of the hidden icons, pointing to where they open.</summary>
-    public string OverflowGlyph => Settings.Edge switch
+    public string OverflowGlyph => Edge switch
     {
         BarEdge.Top => "\uE70D",
         BarEdge.Left => "\uE76C",
@@ -47,8 +54,8 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
         _ => "\uE70E",
     };
     /// <summary>Square button size in DIP (bar thickness minus a little air).</summary>
-    public double ButtonSize => Math.Max(24, Settings.Size - 8);
-    public double IconSize => Settings.IconSize;
+    public double ButtonSize => Math.Max(24, Thickness - 8);
+    public double IconSize => Role == BarRole.TopBar ? Math.Min(18, Settings.IconSize) : Settings.IconSize;
     public BarStartIcon StartIcon => Settings.StartIcon;
     public string? StartIconFile => Settings.StartIconFile;
     public string? StartLabel => Settings.StartLabel;

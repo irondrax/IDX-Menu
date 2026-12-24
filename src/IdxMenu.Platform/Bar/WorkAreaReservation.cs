@@ -29,8 +29,7 @@ public sealed class WorkAreaReservation : IDisposable
     private readonly DispatcherTimer _debounce;
     private readonly DispatcherTimer _recheck;
     private readonly Queue<DateTime> _corrections = new();
-    private BarEdge _edge = BarEdge.Bottom;
-    private int _wanted;
+    private EdgeInsets _wanted;
     private bool _active;
     private int _rechecks;
     private ScreenRect _explorer;   // the work area as Explorer computed it
@@ -83,12 +82,10 @@ public sealed class WorkAreaReservation : IDisposable
     /// <summary>True when this belongs to exactly this monitor (same handle, position and size).</summary>
     public bool IsFor(BarMonitor monitor) => _monitor.Handle == monitor.Handle && _monitor.Bounds.Equals(monitor.Bounds);
 
-    /// <summary>Keeps <paramref name="thicknessPx"/> physical pixels free at the edge and nothing for the Windows taskbar.</summary>
-    public void Reserve(BarEdge edge, int thicknessPx)
+    /// <summary>Keeps these physical pixels free at the edges and nothing for the Windows taskbar.</summary>
+    public void Reserve(EdgeInsets wanted)
     {
-        var wanted = Math.Max(0, thicknessPx);
-        if (_active && edge == _edge && wanted == _wanted) return;
-        _edge = edge;
+        if (_active && wanted == _wanted) return;
         _wanted = wanted;
         if (!_active)
         {
@@ -122,11 +119,11 @@ public sealed class WorkAreaReservation : IDisposable
         Remember(current);
 
         var taskbar = WindowsTaskbar();
-        var insets = WorkAreaPlan.Compute(InsetsOf(_explorer), taskbar, _edge, _wanted);
+        var insets = WorkAreaPlan.Compute(InsetsOf(_explorer), taskbar, _wanted);
         var b = _monitor.Bounds;
         var target = new ScreenRect { Left = b.Left + insets.Left, Top = b.Top + insets.Top, Right = b.Right - insets.Right, Bottom = b.Bottom - insets.Bottom };
 
-        var log = $"monitor {b.Left},{b.Top}-{b.Right},{b.Bottom}: Explorer keeps {InsetsOf(_explorer)}, taskbar {(taskbar is { } t ? $"{t.Edge} {t.Thickness}" : "none")}, IDX bar {_edge} {_wanted} -> {insets}";
+        var log = $"monitor {b.Left},{b.Top}-{b.Right},{b.Bottom}: Explorer keeps {InsetsOf(_explorer)}, taskbar {(taskbar is { } t ? $"{t.Edge} {t.Thickness}" : "none")}, IDX bar {_wanted} -> {insets}";
         if (log != _lastLog)
         {
             _lastLog = log;

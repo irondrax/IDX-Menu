@@ -56,37 +56,39 @@ internal sealed class BarHost : IDisposable
     /// The reserved screen edge of the bar this one replaces. Reusing it keeps the space reserved meanwhile;
     /// releasing and reserving it again made every maximized window jump.
     /// </param>
-    public BarHost(BarController bar, BarMonitor monitor, WorkAreaReservation? reservation)
+    public BarHost(BarController bar, BarMonitor monitor, BarRole role, WorkAreaReservation? reservation)
     {
         _bar = bar;
         Monitor = monitor;
-        ViewModel = new BarViewModel(bar, monitor);
+        ViewModel = new BarViewModel(bar, monitor, role);
         var s = bar.Settings;
 
         // Always one window over the whole edge. (Islands and dock resized themselves with their content, which
         // made them flicker; they were removed.)
         var vertical = ViewModel.IsVertical;
-        _content = new BarPanel(
-            new StackPanel
-            {
-                Orientation = ViewModel.Orientation,
-                Children =
-                {
-                    new StartIslandView
-                    {
-                        DataContext = ViewModel,
-                        Visibility = s.ShowStartButton && s.StartPlacement == BarStartPlacement.Beginning ? Visibility.Visible : Visibility.Collapsed,
-                    },
-                    new LoadView { DataContext = ViewModel },
-                },
-            },
-            new AppsIslandView { DataContext = ViewModel },
-            new TrayIslandView { DataContext = ViewModel },
-            vertical, s.Alignment, s.Pills ? BarPills.PartGap : 0);
-        Add(IslandKind.All, _content);
-        if (s.Floating)
+        FrameworkElement start = role == BarRole.Dock ? new Border() : new StackPanel
         {
-            if (s.Pills) _panes = PaneWindow.Create();
+            Orientation = ViewModel.Orientation,
+            Children =
+            {
+                new StartIslandView
+                {
+                    DataContext = ViewModel,
+                    Visibility = s.ShowStartButton && s.StartPlacement == BarStartPlacement.Beginning ? Visibility.Visible : Visibility.Collapsed,
+                },
+                new LoadView { DataContext = ViewModel },
+            },
+        };
+        if (role == BarRole.TopBar) ((StackPanel)start).Children.Add(new ActiveAppView { DataContext = ViewModel });
+        _content = new BarPanel(
+            start,
+            role == BarRole.TopBar ? new TopClockView { DataContext = ViewModel } : new AppsIslandView { DataContext = ViewModel },
+            role == BarRole.Dock ? new Border() : new TrayIslandView { DataContext = ViewModel, HasClock = role != BarRole.TopBar },
+            vertical, role == BarRole.TopBar ? BarAlignment.Center : s.Alignment, s.Pills ? BarPills.PartGap : 0);
+        Add(IslandKind.All, _content);
+        if (s.Floating && role != BarRole.TopBar)
+        {
+            if (s.Pills || s.Dock) _panes = PaneWindow.Create();
             if (_panes is null) _panel = new IslandWindow(new Border(), ViewModel);
             else _content.PartsChanged += (_, _) => ShowPills();
             _floating = !bar.HasWindowAtBar(monitor, ToPixels(FloatingRect(1), monitor.Scale, monitor.Bounds));
@@ -95,8 +97,12 @@ internal sealed class BarHost : IDisposable
         PlaceContent(_float);
 
         // Also without reserved space for the bar: the band of the hidden Windows taskbar must be freed.
-        _reservation = reservation ?? new WorkAreaReservation(monitor);
-        _reservation.GapChanged += OnGapChanged;
+        // The slim bar at the top leaves that to the dock of its monitor: a monitor has only one work area.
+        if (role != BarRole.TopBar)
+        {
+            _reservation = reservation ?? new WorkAreaReservation(monitor);
+            _reservation.GapChanged += OnGapChanged;
+        }
 
         _layoutTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(30) };
         _layoutTimer.Tick += (_, _) =>
@@ -105,7 +111,7 @@ internal sealed class BarHost : IDisposable
             Relayout();
         };
 
-        if (s.AutoHide)
+        if (HidesItself)
         {
             _hidden = true;
             _otherMonitors.AddRange(BarMonitors.All().Where(m => m.Handle != monitor.Handle).Select(m => Rect(m.Bounds)));
@@ -119,13 +125,19 @@ internal sealed class BarHost : IDisposable
 
     public BarMonitor Monitor { get; }
     public BarViewModel ViewModel { get; }
+    public BarRole Role => ViewModel.Role;
+    public BarEdge Edge => ViewModel.Edge;
+    public bool HasApps => Role != BarRole.TopBar;
+    public bool HasTray => Role != BarRole.Dock;
+    /// <summary>The slim bar at the top always stays: there is the clock.</summary>
+    private bool HidesItself => _bar.Settings.AutoHide && Role != BarRole.TopBar;
     /// <summary>Screen rectangle of the whole bar (all islands).</summary>
     public ScreenRect BarBounds { get; private set; }
 
     private void Add(IslandKind kind, FrameworkElement content)
     {
         var window = new IslandWindow(content, ViewModel);
-        window.Resources["Bar.EdgeReach"] = EdgeReach(_bar.Settings.Edge);
+        window.Resources["Bar.EdgeReach"] = EdgeReach(Edge);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
         window.Clicked += (_, button) => _bar.OnClicked(button);
         window.TaskManagerRequested += (_, _) => BarShell.StartTaskManager();
@@ -193,7 +205,7 @@ internal sealed class BarHost : IDisposable
         var half = s.AppSpacing / 2.0;
         var margin = ViewModel.IsVertical ? new Thickness(0, half, 0, half) : new Thickness(half, 0, half, 0);
         // Along the bar a cell is the 16 px symbol plus the distance; on a vertical bar a little more, it looks tighter there.
-        var (width, height) = ViewModel.IsVertical ? (28.0, 20.0 + s.TraySpacing) : (16.0 + s.TraySpacing, 32.0);
+        var (width, height) = ViewModel.IsVertical ? (28.0, 20.0 + s.TraySpacing) : (16.0 + s.TraySpacing, Math.Min(32.0, BarThickness));
         foreach (var w in _windows.Values)
         {
             Set(w, "Bar.AppMargin", margin);
@@ -269,7 +281,7 @@ internal sealed class BarHost : IDisposable
     private void ShowPills()
     {
         if (_panes is null || _disposed || _look is not { } look) return;
-        var edge = _bar.Settings.Edge;
+        var edge = Edge;
         var scale = Monitor.Scale;
         var begin = Padding + BarFloating.Gap * _float;
         var parts = _content.Parts.Select(p => new BarSpan(begin + p.From, begin + p.To)).ToList();
@@ -287,24 +299,25 @@ internal sealed class BarHost : IDisposable
 
     /// <summary>The window of the pills: the bar with the gap, whether it floats or not.</summary>
     private ScreenRect PillWindowRect =>
-        ToPixels(BarFloating.MouseArea(_bar.Settings.Edge, MonitorRect, BarThickness, 1), Monitor.Scale, Monitor.Bounds);
+        ToPixels(BarFloating.MouseArea(Edge, MonitorRect, BarThickness, 1), Monitor.Scale, Monitor.Bounds);
 
     /// <summary>Space between the island edge and its content, along the bar (DIP).</summary>
     private double Padding => _panes is null ? 6 : BarPills.Padding;
 
-    private double BarThickness => Math.Max(24, _bar.Settings.Size);
+    private double BarThickness => ViewModel.Thickness;
 
-    /// <summary>The monitor in device independent pixels.</summary>
+    /// <summary>The monitor in device independent pixels; for the dock without the slim bar at the top.</summary>
     private LayoutRect MonitorRect
     {
         get
         {
             var (scale, b) = (Monitor.Scale, Monitor.Bounds);
-            return new LayoutRect(b.Left / scale, b.Top / scale, b.Width / scale, b.Height / scale);
+            var top = Role == BarRole.Dock ? _bar.Settings.TopBarSize : 0;
+            return new LayoutRect(b.Left / scale, b.Top / scale + top, b.Width / scale, b.Height / scale - top);
         }
     }
 
-    private LayoutRect FloatingRect(double amount) => BarFloating.Panel(_bar.Settings.Edge, MonitorRect, BarThickness, amount);
+    private LayoutRect FloatingRect(double amount) => BarFloating.Panel(Edge, MonitorRect, BarThickness, amount);
 
     /// <summary>Keeps the content on the visible bar, inside a window that is <paramref name="window"/> · gap wider.</summary>
     private void PlaceContent(double window)
@@ -312,7 +325,7 @@ internal sealed class BarHost : IDisposable
         var outside = BarFloating.Gap * _float;
         var inside = BarFloating.Gap * (window - _float);
         var along = Padding + outside;
-        _content.Margin = _bar.Settings.Edge switch
+        _content.Margin = Edge switch
         {
             BarEdge.Top => new Thickness(along, outside, along, inside),
             BarEdge.Left => new Thickness(outside, along, inside, along),
@@ -354,14 +367,16 @@ internal sealed class BarHost : IDisposable
         if (_panes is not null) WindowActivator.SetVisible(_panes.Handle, shown);
         foreach (var window in _windows.Values) WindowActivator.SetVisible(window.Handle, shown);
 
-        var reserve = BarLayout.Compute(s, MonitorRect, 0, 0, 0).Reserve; // full bar: content sizes do not matter
-        _reservation?.Reserve(s.Edge, (int)Math.Round(reserve * Monitor.Scale));
-        if (Monitor.IsPrimary) _bar.Shell?.SetBarPosition(s.Edge, BarBounds);
+        int Pixels(double size) => s.ReserveSpace ? (int)Math.Round(size * Monitor.Scale) : 0;
+        _reservation?.Reserve(default(EdgeInsets)
+            .With(BarEdge.Top, Role == BarRole.Dock ? Pixels(s.TopBarSize) : 0)
+            .With(Edge, HidesItself ? 0 : Pixels(BarThickness)));
+        if (Monitor.IsPrimary && HasTray) _bar.Shell?.SetBarPosition(Edge, BarBounds);
     }
 
     private void PlaceWindows()
     {
-        var edge = _bar.Settings.Edge;
+        var edge = Edge;
         var (scale, b) = (Monitor.Scale, Monitor.Bounds);
         // While it moves, the window keeps the larger size; the transparent rest does no harm for that moment.
         var amount = _floatClock is null ? _float : 1;
@@ -435,7 +450,7 @@ internal sealed class BarHost : IDisposable
     {
         var before = _pointer;
         _pointer = WindowActivator.CursorPosition();
-        var (edge, monitor) = (_bar.Settings.Edge, Rect(Monitor.Bounds));
+        var (edge, monitor) = (Edge, Rect(Monitor.Bounds));
         // Keep it open while the pointer is on it or a menu / popup of the bar is open.
         var busy = _windows.Values.Any(w => w.IsMouseOver) || Mouse.Captured is not null || _bar.IsPreviewOpen;
 

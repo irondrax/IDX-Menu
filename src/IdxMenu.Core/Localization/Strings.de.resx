@@ -41,6 +41,8 @@
   <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>Der Desktop scheint durch, auf Wunsch leicht getönt.</value></data>
   <data name="BarForm_Attached" xml:space="preserve"><value>Am Rand</value></data>
   <data name="BarForm_Attached_Desc" xml:space="preserve"><value>Eine Leiste über die ganze Bildschirmkante.</value></data>
+  <data name="BarForm_Dock" xml:space="preserve"><value>Dock</value></data>
+  <data name="BarForm_Dock_Desc" xml:space="preserve"><value>Schwebendes Dock mit deinen Apps, dazu oben eine schmale Leiste mit Uhr und Infobereich.</value></data>
   <data name="BarForm_Floating" xml:space="preserve"><value>Schwebend</value></data>
   <data name="BarForm_Floating_Desc" xml:space="preserve"><value>In einem Stück, mit Abstand rundum.</value></data>
   <data name="BarForm_Pills" xml:space="preserve"><value>Pillen</value></data>
@@ -221,6 +223,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menü mit Kategorienleiste und eine durchgehende Leiste.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Ruhig und deckend, ohne Effekte.</value></data>
+  <data name="Preset_Dock" xml:space="preserve"><value>Dock</value></data>
+  <data name="Preset_Dock_Desc" xml:space="preserve"><value>Dock und obere Leiste, ähnlich wie GNOME und macOS.</value></data>
   <data name="Preset_Pills" xml:space="preserve"><value>Pillen</value></data>
   <data name="Preset_Pills_Desc" xml:space="preserve"><value>Kacheln und eine schwebende Leiste aus Glaspillen.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
@@ -314,7 +318,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarExplorerSpace" xml:space="preserve"><value>Die versteckte Windows-Taskleiste (Seite: {0}) hält ihren Platz weiter frei, maximierte Fenster lassen dort einen Streifen. Schalte in den Windows-Einstellungen „Taskleiste automatisch ausblenden“ ein oder setze die Shimsho-Leiste auf dieselbe Seite.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows-Taskleisteneinstellungen</value></data>
   <data name="Set_BarForm" xml:space="preserve"><value>Form</value></data>
-  <data name="Set_BarForm_Desc" xml:space="preserve"><value>Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste und Pillen zur normalen Leiste am Rand. Klicks in der Lücke treffen trotzdem die Symbole.</value></data>
+  <data name="Set_BarForm_Desc" xml:space="preserve"><value>Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste, Pillen und Dock zur normalen Leiste am Rand. Klicks in der Lücke treffen trotzdem die Symbole.</value></data>
+  <data name="Set_BarTopSize" xml:space="preserve"><value>Höhe der oberen Leiste</value></data>
   <data name="Set_BarPillRoundness" xml:space="preserve"><value>Eckenrundung</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Fenster derselben App zusammenfassen</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Angeheftete Apps und Gruppen</value></data>

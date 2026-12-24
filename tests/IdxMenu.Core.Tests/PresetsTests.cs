@@ -50,6 +50,18 @@ public class PresetsTests
         Assert.False(settings.Taskbar.Bar.Pills);
     }
 
+    [Theory]
+    [InlineData("Pills", BarForm.Pills)]
+    [InlineData("Dock", BarForm.Dock)]
+    public void ShapesGoAwayWithAnotherPreset(string id, BarForm form)
+    {
+        var settings = new AppSettings();
+        Presets.Find(id)!.Apply(settings);
+        Assert.Equal(form, settings.Taskbar.Bar.Form());
+        Presets.Find("GlassDock")!.Apply(settings);
+        Assert.Equal(BarForm.Floating, settings.Taskbar.Bar.Form());
+    }
+
     [Fact]
     public void EveryPresetProducesValidSettings()
     {

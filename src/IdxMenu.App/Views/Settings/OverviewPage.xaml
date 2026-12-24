@@ -87,6 +87,15 @@
                                     <Border Width="14" Height="4" Margin="3,0" Background="{StaticResource PreviewIcon}" />
                                 </StackPanel>
                             </Border>
+                            <Border x:Name="TopStrip" Height="9" VerticalAlignment="Top" Background="#C8202020" Visibility="Collapsed">
+                                <Grid>
+                                    <Border Width="16" Height="3" Margin="5,0" HorizontalAlignment="Left" Background="{StaticResource PreviewIcon}" />
+                                    <Border Width="20" Height="3" HorizontalAlignment="Center" Background="{StaticResource PreviewIcon}" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="4,0">
+                                        <Ellipse Width="3" Height="3" Margin="1.5,0" Fill="{StaticResource PreviewIcon}" /><Ellipse Width="3" Height="3" Margin="1.5,0" Fill="{StaticResource PreviewIcon}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
                             <Border x:Name="DockBar" Width="74" Height="12" VerticalAlignment="Bottom" Margin="0,0,0,4"
                                     CornerRadius="{Binding BarCorner}" Background="#88FFFFFF" BorderBrush="#AAFFFFFF" BorderThickness="0.5" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -125,6 +134,7 @@
                 <DataTrigger Binding="{Binding BarShape}" Value="Dock">
                     <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="DockBar" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="TopStrip" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding BarShape}" Value="Islands">
                     <Setter TargetName="WindowsBar" Property="Visibility" Value="Collapsed" />

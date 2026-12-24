@@ -1,0 +1,9 @@
+<UserControl x:Class="IdxMenu.App.Views.Bar.ActiveAppView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             IsHitTestVisible="False">
+    <!-- Name of the program in use, on the slim bar at the top. DataContext: BarViewModel. -->
+    <ui:SmoothText Text="{Binding ActiveApp}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Base}" FontWeight="SemiBold"
+                   Margin="8,0" MaxWidth="320" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+</UserControl>

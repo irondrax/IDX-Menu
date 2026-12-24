@@ -32,12 +32,17 @@ public static class WorkAreaPlan
     /// <param name="explorer">What Explorer keeps free by itself.</param>
     /// <param name="taskbar">Edge and thickness of the hidden Windows taskbar on this monitor, if it has one.</param>
     /// <param name="barThickness">Space for the IDX bar; 0 if it hides automatically or may cover windows.</param>
-    public static EdgeInsets Compute(EdgeInsets explorer, (BarEdge Edge, int Thickness)? taskbar, BarEdge barEdge, int barThickness)
+    public static EdgeInsets Compute(EdgeInsets explorer, (BarEdge Edge, int Thickness)? taskbar, BarEdge barEdge, int barThickness) =>
+        Compute(explorer, taskbar, default(EdgeInsets).With(barEdge, barThickness));
+
+    /// <param name="bars">Space for the bars of the program at every edge.</param>
+    public static EdgeInsets Compute(EdgeInsets explorer, (BarEdge Edge, int Thickness)? taskbar, EdgeInsets bars)
     {
         var result = explorer;
         // More than the taskbar at its edge: another app bar sits next to it and keeps its place.
         if (taskbar is { } t && explorer[t.Edge] <= t.Thickness + Slack) result = result.With(t.Edge, 0);
-        return result.With(barEdge, Math.Max(result[barEdge], Math.Max(0, barThickness)));
+        foreach (var edge in Enum.GetValues<BarEdge>()) result = result.With(edge, Math.Max(result[edge], bars[edge]));
+        return result;
     }
 
     /// <summary>True when Explorer reserves nothing but its taskbar (or less, with auto-hide).</summary>

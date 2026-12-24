@@ -41,6 +41,8 @@
   <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>The desktop shows through, optionally lightly tinted.</value></data>
   <data name="BarForm_Attached" xml:space="preserve"><value>At the edge</value></data>
   <data name="BarForm_Attached_Desc" xml:space="preserve"><value>One bar along the whole screen edge.</value></data>
+  <data name="BarForm_Dock" xml:space="preserve"><value>Dock</value></data>
+  <data name="BarForm_Dock_Desc" xml:space="preserve"><value>Floating dock with your apps, and a slim bar at the top with clock and notification area.</value></data>
   <data name="BarForm_Floating" xml:space="preserve"><value>Floating</value></data>
   <data name="BarForm_Floating_Desc" xml:space="preserve"><value>In one piece, with a gap all around.</value></data>
   <data name="BarForm_Pills" xml:space="preserve"><value>Pills</value></data>
@@ -221,6 +223,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menu with a category sidebar and a full-width bar.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Calm and opaque, without effects.</value></data>
+  <data name="Preset_Dock" xml:space="preserve"><value>Dock</value></data>
+  <data name="Preset_Dock_Desc" xml:space="preserve"><value>Dock and top bar, similar to GNOME and macOS.</value></data>
   <data name="Preset_Pills" xml:space="preserve"><value>Pills</value></data>
   <data name="Preset_Pills_Desc" xml:space="preserve"><value>Tiles and a floating bar of glass pills.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
@@ -314,7 +318,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarExplorerSpace" xml:space="preserve"><value>The hidden Windows taskbar (edge: {0}) still keeps its space, so maximized windows leave a strip there. Turn on “Automatically hide the taskbar” in the Windows settings, or put the Shimsho bar on the same edge.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows taskbar settings</value></data>
   <data name="Set_BarForm" xml:space="preserve"><value>Shape</value></data>
-  <data name="Set_BarForm_Desc" xml:space="preserve"><value>When a window is maximized or reaches the bar, floating bar and pills become a normal bar at the screen edge. Clicks in the gap still hit the symbols.</value></data>
+  <data name="Set_BarForm_Desc" xml:space="preserve"><value>When a window is maximized or reaches the bar, floating bar, pills and dock become a normal bar at the screen edge. Clicks in the gap still hit the symbols.</value></data>
+  <data name="Set_BarTopSize" xml:space="preserve"><value>Height of the top bar</value></data>
   <data name="Set_BarPillRoundness" xml:space="preserve"><value>Roundness of the corners</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Combine windows of the same app</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Pinned apps and groups</value></data>

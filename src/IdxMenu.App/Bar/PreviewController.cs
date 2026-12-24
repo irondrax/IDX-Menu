@@ -116,7 +116,7 @@ internal sealed class PreviewController : IDisposable
         var (work, _, _) = WindowActivator.MonitorAt((int)(topLeft.X + bw / 2), (int)(topLeft.Y + bh / 2));
 
         double x, y;
-        switch (_bar.Settings.Edge)
+        switch (_bar.Settings.AppsEdge())
         {
             case BarEdge.Top:
                 x = topLeft.X + bw / 2 - ww / 2;
