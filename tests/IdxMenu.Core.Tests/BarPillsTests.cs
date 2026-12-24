@@ -1,0 +1,92 @@
+using IdxMenu.Core.Settings;
+using IdxMenu.Core.Taskbar.Bar;
+
+namespace IdxMenu.Core.Tests;
+
+public class BarPillsTests
+{
+    private static readonly LayoutRect Monitor = new(-1920, 0, 1920, 1080);
+    private static readonly BarSpan[] Parts = [new(16, 96), new(400, 700), new(860, 1064)];
+
+    [Theory]
+    [InlineData(BarEdge.Bottom)]
+    [InlineData(BarEdge.Top)]
+    [InlineData(BarEdge.Left)]
+    [InlineData(BarEdge.Right)]
+    public void WithAMaximizedWindowItIsTheNormalBarInOnePiece(BarEdge edge)
+    {
+        var bar = Assert.Single(BarPills.Compute(edge, Monitor, 42, Parts, 0));
+        Assert.Equal(BarFloating.Panel(edge, Monitor, 42, 0), bar);
+        Assert.Equal(0, BarPills.Radius(42, 0));
+    }
+
+    [Fact]
+    public void PillsFloatAroundTheirContent()
+    {
+        var pills = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, 1);
+        Assert.Equal([new(-50, 8, 42, 96), new(-50, 392, 42, 316), new(-50, 852, 42, 220)], pills);
+        Assert.Equal(21, BarPills.Radius(42, 1));
+    }
+
+    [Fact]
+    public void PartsWithoutContentGetNoPill()
+    {
+        var pills = BarPills.Compute(BarEdge.Bottom, Monitor, 42, [new(0, 0), new(900, 1000), new(1900, 1900)], 1);
+        Assert.Equal(new LayoutRect(-1028, 1030, 116, 42), Assert.Single(pills));
+    }
+
+    [Fact]
+    public void ASingleSymbolGetsACircle()
+    {
+        var pill = Assert.Single(BarPills.Compute(BarEdge.Bottom, Monitor, 60, [new(100, 120)], 1));
+        Assert.Equal((60, 60), (pill.Width, pill.Height));
+        Assert.Equal(-1920 + 110, pill.X + pill.Width / 2);
+    }
+
+    [Fact]
+    public void OnTheWayTheyGrowTowardsEachOtherWithoutOverlapping()
+    {
+        var before = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, 1);
+        for (var amount = 0.9; amount > 0.001; amount -= 0.1)
+        {
+            var now = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, amount);
+            Assert.Equal(3, now.Count);
+            for (var i = 0; i < 3; i++)
+            {
+                Assert.True(now[i].Y <= before[i].Y && now[i].Bottom >= before[i].Bottom);
+                Assert.True(now[i].X > before[i].X); // towards the screen edge
+                if (i > 0) Assert.True(now[i].Y >= now[i - 1].Bottom);
+            }
+            before = now;
+        }
+        var last = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, 1e-9);
+        Assert.Equal(0, last[0].Y, 3);
+        Assert.Equal(last[0].Bottom, last[1].Y, 3);
+        Assert.Equal(last[1].Bottom, last[2].Y, 3);
+        Assert.Equal(1080, last[2].Bottom, 3);
+    }
+
+    [Theory]
+    [InlineData(BarAlignment.Start, 400)]
+    [InlineData(BarAlignment.Center, 400)]
+    [InlineData(BarAlignment.Center, 5000)]
+    public void NeighborsKeepTheirDistance(BarAlignment alignment, double apps)
+    {
+        var p = BarContentLayout.Compute(1000, 350, apps, 200, alignment, BarPills.PartGap);
+        Assert.True(p.AppsOffset - 350 >= BarPills.PartGap);
+        Assert.True(p.TrayOffset - (p.AppsOffset + p.AppsLength) >= BarPills.PartGap);
+    }
+
+    [Fact]
+    public void NothingNextToTheAppsNeedsNoDistance() =>
+        Assert.Equal(1000, BarContentLayout.AppsSpace(1000, 0, 0, BarPills.PartGap));
+
+    [Fact]
+    public void PillsAlwaysFloat()
+    {
+        var settings = new AppSettings();
+        settings.Taskbar.Bar.Pills = true;
+        SettingsStore.Sanitize(settings);
+        Assert.True(settings.Taskbar.Bar.Floating);
+    }
+}

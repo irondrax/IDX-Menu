@@ -16,18 +16,28 @@ public sealed class BarPanel : Panel
     private readonly UIElement _tray;
     private readonly bool _vertical;
     private readonly BarAlignment _alignment;
+    private readonly double _gap;
+    private readonly BarSpan[] _parts = new BarSpan[3];
 
-    public BarPanel(UIElement start, UIElement apps, UIElement tray, bool vertical, BarAlignment alignment)
+    /// <param name="gap">The least distance between the three parts (pills need some).</param>
+    public BarPanel(UIElement start, UIElement apps, UIElement tray, bool vertical, BarAlignment alignment, double gap = 0)
     {
         _start = start;
         _apps = new Viewbox { Child = apps, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };
         _tray = tray;
         _vertical = vertical;
         _alignment = alignment;
+        _gap = gap;
         Children.Add(_apps);
         Children.Add(_start);
         Children.Add(_tray);
     }
+
+    /// <summary>Where start, apps and tray are along the bar, from the beginning of this panel; empty ones have no length.</summary>
+    public IReadOnlyList<BarSpan> Parts => _parts;
+
+    /// <summary>Raised when <see cref="Parts"/> changed.</summary>
+    public event EventHandler? PartsChanged;
 
     private double Along(Size s) => _vertical ? s.Height : s.Width;
     private double Across(Size s) => _vertical ? s.Width : s.Height;
@@ -39,7 +49,7 @@ public sealed class BarPanel : Panel
         var free = Make(double.PositiveInfinity, across);
         _start.Measure(free);
         _tray.Measure(free);
-        var space = BarContentLayout.AppsSpace(Along(available), Along(_start.DesiredSize), Along(_tray.DesiredSize));
+        var space = BarContentLayout.AppsSpace(Along(available), Along(_start.DesiredSize), Along(_tray.DesiredSize), _gap);
         _apps.Measure(Make(space, across));
 
         // Fills the bar window; without a limit (never the case in the window) the content decides.
@@ -55,11 +65,19 @@ public sealed class BarPanel : Panel
     {
         var start = Along(_start.DesiredSize);
         var tray = Along(_tray.DesiredSize);
-        var p = BarContentLayout.Compute(Along(size), start, Along(_apps.DesiredSize), tray, _alignment);
+        var p = BarContentLayout.Compute(Along(size), start, Along(_apps.DesiredSize), tray, _alignment, _gap);
         Place(_start, 0, start, size);
         Place(_apps, p.AppsOffset, p.AppsLength, size);
         Place(_tray, p.TrayOffset, tray, size);
+        Report(new BarSpan(0, start), new BarSpan(p.AppsOffset, p.AppsOffset + p.AppsLength), new BarSpan(p.TrayOffset, p.TrayOffset + tray));
         return size;
+    }
+
+    private void Report(params ReadOnlySpan<BarSpan> parts)
+    {
+        if (parts.SequenceEqual(_parts)) return;
+        parts.CopyTo(_parts);
+        PartsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void Place(UIElement child, double offset, double length, Size size)

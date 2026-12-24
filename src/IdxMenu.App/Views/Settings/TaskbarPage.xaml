@@ -86,8 +86,19 @@
                     </StackPanel>
                 </s:SettingCard.Footer>
             </s:SettingCard>
-            <s:SettingCard Key="Set_BarFloating" DescriptionKey="Set_BarFloating_Desc" Glyph="&#xE8A0;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarFloating}" />
+            <s:SettingCard Key="Set_BarForm" DescriptionKey="Set_BarForm_Desc" Glyph="&#xE8A0;">
+                <s:SettingCard.Footer>
+                    <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding BarForms}" SelectedItem="{Binding BarForm}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="170" Margin="0,0,16,0">
+                                    <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarForm}" FontWeight="SemiBold" />
+                                    <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarForm:Desc}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </s:SettingCard.Footer>
             </s:SettingCard>
 
             <ui:SmoothText Text="{loc:Tr Set_Behavior}" Style="{StaticResource GroupTitle}" />

@@ -20,10 +20,9 @@ namespace IdxMenu.App.Bar;
 /// </summary>
 internal sealed class BarHost : IDisposable
 {
-    /// <summary>Space between the island edge and its content, along the bar (DIP).</summary>
-    private const double Padding = 6;
-
     private static readonly TimeSpan FloatTime = TimeSpan.FromMilliseconds(180);
+    /// <summary>The pills have a longer way to go than a bar in one piece.</summary>
+    private static readonly TimeSpan PillTime = TimeSpan.FromMilliseconds(400);
 
     private readonly BarController _bar;
     private readonly Dictionary<IslandKind, IslandWindow> _windows = new();
@@ -32,11 +31,14 @@ internal sealed class BarHost : IDisposable
     /// the screen edge, so the gap belongs to the buttons too.
     /// </summary>
     private readonly IslandWindow? _panel;
+    /// <summary>Pill design only: paints the pills instead of <see cref="_panel"/>.</summary>
+    private readonly PaneWindow? _panes;
     private readonly BarPanel _content;
     private double _float; // 0 = at the screen edge, 1 = floating
     private bool _floating;
     private double _floatFrom;
     private Stopwatch? _floatClock;
+    private double _tint, _tintFrom; // strength of the color of the pills
     private WorkAreaReservation? _reservation;
     private readonly DispatcherTimer _layoutTimer;
     private readonly DispatcherTimer? _autoHideTimer;
@@ -78,11 +80,13 @@ internal sealed class BarHost : IDisposable
             },
             new AppsIslandView { DataContext = ViewModel },
             new TrayIslandView { DataContext = ViewModel },
-            vertical, s.Alignment);
+            vertical, s.Alignment, s.Pills ? BarPills.PartGap : 0);
         Add(IslandKind.All, _content);
         if (s.Floating)
         {
-            _panel = new IslandWindow(new Border(), ViewModel);
+            if (s.Pills) _panes = PaneWindow.Create();
+            if (_panes is null) _panel = new IslandWindow(new Border(), ViewModel);
+            else _content.PartsChanged += (_, _) => ShowPills();
             _floating = !bar.HasWindowAtBar(monitor, ToPixels(FloatingRect(1), monitor.Scale, monitor.Bounds));
             _float = _floating ? 1 : 0;
         }
@@ -155,19 +159,23 @@ internal sealed class BarHost : IDisposable
         var dark = BarAppearance.IsDarkSurface(s);
         var rounded = _panel is not null && _floating;
         if (!force && _look == look && _darkText == !dark && _rounded == rounded) return;
+        if (_look is null) _tint = look.A;
         _rounded = rounded;
         _look = look;
         _darkText = !dark;
         _panel?.ApplyMaterial(look, dark, rounded);
-        var content = _panel is null ? look : Invisible;
+        var content = _panel is null && _panes is null ? look : Invisible;
         foreach (var w in _windows.Values) w.ApplyMaterial(content, dark);
+        if (_floatClock is null) _tint = look.A; // otherwise it fades while the pills move
+        ShowPills();
     }
 
     /// <summary>The desktop background changed: glass shows the old one until its window moves.</summary>
     public void RefreshGlass()
     {
         if (_disposed || _hidden || _fullScreen || _floatClock is not null || _look?.Effect != TaskbarEffect.Acrylic) return;
-        if (_panel is not null) WindowActivator.RefreshBlur(_panel.Handle);
+        if (_panes is not null) WindowActivator.RefreshBlur(_panes.Handle);
+        else if (_panel is not null) WindowActivator.RefreshBlur(_panel.Handle);
         else foreach (var w in _windows.Values) WindowActivator.RefreshBlur(w.Handle);
     }
 
@@ -206,11 +214,12 @@ internal sealed class BarHost : IDisposable
     // ------------------------------------------------------------------ floating
     private void UpdateFloating()
     {
-        if (_panel is null || _disposed) return;
+        if ((_panel is null && _panes is null) || _disposed) return;
         var floating = !_bar.HasWindowAtBar(Monitor, ToPixels(FloatingRect(1), Monitor.Scale, Monitor.Bounds));
         if (floating == _floating) return;
         _floating = floating;
         _floatFrom = _float;
+        _tintFrom = _tint;
         if (!SystemParameters.ClientAreaAnimation || !_bar.Services.Settings.Appearance.Animations)
         {
             EndFloating();
@@ -222,14 +231,17 @@ internal sealed class BarHost : IDisposable
 
     private void OnFloatFrame(object? sender, EventArgs e)
     {
-        var t = _floatClock is null ? 1 : _floatClock.Elapsed / FloatTime;
+        var t = _floatClock is null ? 1 : _floatClock.Elapsed / (_panes is null ? FloatTime : PillTime);
         if (t >= 1)
         {
             EndFloating();
             return;
         }
-        var eased = 1 - Math.Pow(1 - t, 3);
+        // The pills change their shape on the way: they start and end gently.
+        var eased = _panes is not null && t < 0.5 ? 4 * t * t * t
+            : (_panes is null ? 1 : 4) * -Math.Pow(1 - t, 3) + 1;
         _float = _floatFrom + ((_floating ? 1 : 0) - _floatFrom) * eased;
+        _tint = _tintFrom + ((_look?.A ?? 0) - _tintFrom) * eased;
         PlaceWindows();
     }
 
@@ -238,8 +250,39 @@ internal sealed class BarHost : IDisposable
         if (_floatClock is not null) CompositionTarget.Rendering -= OnFloatFrame;
         _floatClock = null;
         _float = _floating ? 1 : 0;
+        _tint = _look?.A ?? 0;
         Relayout();
     }
+
+    /// <summary>
+    /// Draws the pills behind the three parts of the bar. Their window never moves or changes its size for that, so
+    /// neither new symbols nor the way to the screen edge and back can flicker.
+    /// </summary>
+    private void ShowPills()
+    {
+        if (_panes is null || _disposed || _look is not { } look) return;
+        var edge = _bar.Settings.Edge;
+        var scale = Monitor.Scale;
+        var begin = Padding + BarFloating.Gap * _float;
+        var parts = _content.Parts.Select(p => new BarSpan(begin + p.From, begin + p.To)).ToList();
+        var window = PillWindowRect;
+        // At rest on whole pixels, so the straight sides are sharp.
+        double Pixel(double v, int origin) => (_floatClock is null ? Math.Round(v * scale) : v * scale) - origin;
+        var radius = BarPills.Radius(BarThickness, _float) * scale;
+        var panes = BarPills.Compute(edge, MonitorRect, BarThickness, parts, _float)
+            .Select(r => new Pane(Pixel(r.X, window.Left), Pixel(r.Y, window.Top), Pixel(r.Right, window.Left), Pixel(r.Bottom, window.Top), radius))
+            .ToList();
+        var alpha = (uint)Math.Clamp(Math.Round(_tint), 0, 255);
+        var glass = _bar.Settings.Fill == BarFill.Glass && alpha < 255;
+        _panes.Show(panes, alpha << 24 | (uint)look.R << 16 | (uint)look.G << 8 | look.B, glass);
+    }
+
+    /// <summary>The window of the pills: the bar with the gap, whether it floats or not.</summary>
+    private ScreenRect PillWindowRect =>
+        ToPixels(BarFloating.MouseArea(_bar.Settings.Edge, MonitorRect, BarThickness, 1), Monitor.Scale, Monitor.Bounds);
+
+    /// <summary>Space between the island edge and its content, along the bar (DIP).</summary>
+    private double Padding => _panes is null ? 6 : BarPills.Padding;
 
     private double BarThickness => Math.Max(24, _bar.Settings.Size);
 
@@ -298,6 +341,7 @@ internal sealed class BarHost : IDisposable
         var s = _bar.Settings;
         PlaceWindows();
         if (_panel is not null) WindowActivator.SetVisible(_panel.Handle, !_fullScreen);
+        if (_panes is not null) WindowActivator.SetVisible(_panes.Handle, !_fullScreen);
         foreach (var window in _windows.Values) WindowActivator.SetVisible(window.Handle, !_fullScreen);
 
         var reserve = BarLayout.Compute(s, MonitorRect, 0, 0, 0).Reserve; // full bar: content sizes do not matter
@@ -313,19 +357,26 @@ internal sealed class BarHost : IDisposable
         var amount = _floatClock is null ? _float : 1;
         var window = ToPixels(BarFloating.MouseArea(edge, MonitorRect, BarThickness, amount), scale, b);
         var visible = ToPixels(FloatingRect(_float), scale, b);
+        var pills = PillWindowRect;
         BarBounds = visible;
         if (_hidden)
         {
             var distance = (int)Math.Ceiling((BarThickness + BarFloating.Gap) * scale) + 2;
             window = Offscreen(window, edge, distance);
             visible = Offscreen(visible, edge, distance);
+            pills = Offscreen(pills, edge, distance);
         }
         PlaceContent(amount);
         foreach (var w in _windows.Values)
         {
             w.Place(window);
             _panel?.PlaceBelow(visible, w.Handle);
+            if (_panes is not null && _floatClock is null)
+                WindowActivator.PlaceBelow(_panes.Handle, w.Handle, pills.Left, pills.Top, pills.Width, pills.Height);
         }
+        if (_panes is null) return;
+        _content.UpdateLayout(); // the symbols and their pills move in the same frame
+        ShowPills();
     }
 
     /// <summary>
@@ -439,6 +490,7 @@ internal sealed class BarHost : IDisposable
         _floatClock = null;
         foreach (var w in _windows.Values) w.Close();
         _panel?.Close();
+        _panes?.Dispose();
         _windows.Clear();
         DetachReservation()?.Dispose();
     }

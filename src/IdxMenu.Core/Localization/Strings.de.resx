@@ -39,6 +39,12 @@
   <data name="BarFill_Solid_Desc" xml:space="preserve"><value>Deckend in der gewählten Farbe.</value></data>
   <data name="BarFill_Transparent" xml:space="preserve"><value>Transparent</value></data>
   <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>Der Desktop scheint durch, auf Wunsch leicht getönt.</value></data>
+  <data name="BarForm_Attached" xml:space="preserve"><value>Am Rand</value></data>
+  <data name="BarForm_Attached_Desc" xml:space="preserve"><value>Eine Leiste über die ganze Bildschirmkante.</value></data>
+  <data name="BarForm_Floating" xml:space="preserve"><value>Schwebend</value></data>
+  <data name="BarForm_Floating_Desc" xml:space="preserve"><value>In einem Stück, mit Abstand rundum.</value></data>
+  <data name="BarForm_Pills" xml:space="preserve"><value>Pillen</value></data>
+  <data name="BarForm_Pills_Desc" xml:space="preserve"><value>Nur dort, wo Symbole sind, schwebend und mit runden Enden.</value></data>
   <data name="BarMark_Area" xml:space="preserve"><value>Hintergrund</value></data>
   <data name="BarMark_Dot" xml:space="preserve"><value>Punkt</value></data>
   <data name="BarMark_Frame" xml:space="preserve"><value>Rahmen</value></data>
@@ -305,8 +311,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarExplorerGap" xml:space="preserve"><value>Die versteckte Windows-Taskleiste hält mehr Platz frei, als die Shimsho-Leiste braucht – maximierte Fenster enden {0} px vor der Leiste. Windows gibt den Platz nur frei, wenn „Taskleiste automatisch ausblenden“ eingeschaltet ist; danach richtet er sich genau nach der Shimsho-Leiste.</value></data>
   <data name="Set_BarExplorerSpace" xml:space="preserve"><value>Die versteckte Windows-Taskleiste (Seite: {0}) hält ihren Platz weiter frei, maximierte Fenster lassen dort einen Streifen. Schalte in den Windows-Einstellungen „Taskleiste automatisch ausblenden“ ein oder setze die Shimsho-Leiste auf dieselbe Seite.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows-Taskleisteneinstellungen</value></data>
-  <data name="Set_BarFloating" xml:space="preserve"><value>Schwebende Leiste</value></data>
-  <data name="Set_BarFloating_Desc" xml:space="preserve"><value>Lässt rundum einen Abstand. Ist ein Fenster maximiert oder reicht es bis an die Leiste, legt sie sich wieder an den Rand. Klicks in der Lücke treffen trotzdem die Symbole.</value></data>
+  <data name="Set_BarForm" xml:space="preserve"><value>Form</value></data>
+  <data name="Set_BarForm_Desc" xml:space="preserve"><value>Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste und Pillen zur normalen Leiste am Rand. Klicks in der Lücke treffen trotzdem die Symbole.</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Fenster derselben App zusammenfassen</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Angeheftete Apps und Gruppen</value></data>
   <data name="Set_BarGroups_Desc" xml:space="preserve"><value>Tipp: Apps in der Leiste aufeinanderziehen oder Rechtsklick auf eine App → „Zu Gruppe hinzufügen“.</value></data>

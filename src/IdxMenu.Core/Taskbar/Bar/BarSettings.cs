@@ -145,6 +145,9 @@ public sealed class BarSettings
     /// <summary>A gap around the bar until a window is maximized or reaches it (see <see cref="BarFloating"/>).</summary>
     public bool Floating { get; set; }
 
+    /// <summary>The floating bar consists of pills behind its parts (see <see cref="BarPills"/>).</summary>
+    public bool Pills { get; set; }
+
     public bool AutoHide { get; set; }
 
     /// <summary>Keep maximized windows clear of the bar.</summary>

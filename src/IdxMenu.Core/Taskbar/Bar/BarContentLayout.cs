@@ -10,19 +10,25 @@ public readonly record struct BarContentPlacement(double AppsOffset, double Apps
 public static class BarContentLayout
 {
     /// <summary>Space left for the apps between start and tray.</summary>
-    public static double AppsSpace(double total, double start, double tray) => Math.Max(0, total - start - tray);
+    /// <param name="gap">The least distance between the parts, where there is something next to the apps.</param>
+    public static double AppsSpace(double total, double start, double tray, double gap = 0) =>
+        Math.Max(0, total - WithGap(start, gap) - WithGap(tray, gap));
+
+    private static double WithGap(double length, double gap) => length > 0 ? length + gap : 0;
 
     /// <summary>
     /// Centered apps stay in the middle of the whole bar as long as that fits, and move aside when the start button
     /// or the tray would be in the way.
     /// </summary>
-    public static BarContentPlacement Compute(double total, double start, double apps, double tray, BarAlignment alignment)
+    public static BarContentPlacement Compute(double total, double start, double apps, double tray, BarAlignment alignment, double gap = 0)
     {
-        var length = Math.Min(apps, AppsSpace(total, start, tray));
+        var length = Math.Min(apps, AppsSpace(total, start, tray, gap));
         var trayOffset = Math.Max(start, total - tray);
+        var first = WithGap(start, gap);
+        var last = Math.Max(first, total - WithGap(tray, gap));
         var offset = alignment == BarAlignment.Start
-            ? start
-            : Math.Clamp((total - length) / 2, start, Math.Max(start, trayOffset - length));
+            ? first
+            : Math.Clamp((total - length) / 2, first, Math.Max(first, last - length));
         return new BarContentPlacement(offset, length, trayOffset);
     }
 }

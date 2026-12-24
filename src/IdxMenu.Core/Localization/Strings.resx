@@ -39,6 +39,12 @@
   <data name="BarFill_Solid_Desc" xml:space="preserve"><value>Opaque, in the chosen color.</value></data>
   <data name="BarFill_Transparent" xml:space="preserve"><value>Transparent</value></data>
   <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>The desktop shows through, optionally lightly tinted.</value></data>
+  <data name="BarForm_Attached" xml:space="preserve"><value>At the edge</value></data>
+  <data name="BarForm_Attached_Desc" xml:space="preserve"><value>One bar along the whole screen edge.</value></data>
+  <data name="BarForm_Floating" xml:space="preserve"><value>Floating</value></data>
+  <data name="BarForm_Floating_Desc" xml:space="preserve"><value>In one piece, with a gap all around.</value></data>
+  <data name="BarForm_Pills" xml:space="preserve"><value>Pills</value></data>
+  <data name="BarForm_Pills_Desc" xml:space="preserve"><value>Only where there are symbols, floating and with round ends.</value></data>
   <data name="BarMark_Area" xml:space="preserve"><value>Background</value></data>
   <data name="BarMark_Dot" xml:space="preserve"><value>Dot</value></data>
   <data name="BarMark_Frame" xml:space="preserve"><value>Frame</value></data>
@@ -305,8 +311,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarExplorerGap" xml:space="preserve"><value>The hidden Windows taskbar keeps more space than the Shimsho bar needs, so maximized windows stop {0} px before the bar. Windows only frees it when “Automatically hide the taskbar” is on – then the space follows the Shimsho bar exactly.</value></data>
   <data name="Set_BarExplorerSpace" xml:space="preserve"><value>The hidden Windows taskbar (edge: {0}) still keeps its space, so maximized windows leave a strip there. Turn on “Automatically hide the taskbar” in the Windows settings, or put the Shimsho bar on the same edge.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows taskbar settings</value></data>
-  <data name="Set_BarFloating" xml:space="preserve"><value>Floating bar</value></data>
-  <data name="Set_BarFloating_Desc" xml:space="preserve"><value>Leaves a gap around the bar. When a window is maximized or reaches the bar, it goes back to the screen edge. Clicks in the gap still hit the symbols.</value></data>
+  <data name="Set_BarForm" xml:space="preserve"><value>Shape</value></data>
+  <data name="Set_BarForm_Desc" xml:space="preserve"><value>When a window is maximized or reaches the bar, floating bar and pills become a normal bar at the screen edge. Clicks in the gap still hit the symbols.</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Combine windows of the same app</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Pinned apps and groups</value></data>
   <data name="Set_BarGroups_Desc" xml:space="preserve"><value>Tip: drag apps onto each other in the bar, or right-click an app → “Add to group”.</value></data>
