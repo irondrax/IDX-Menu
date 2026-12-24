@@ -67,23 +67,33 @@ public static class MenuGlass
     {
         if (panel.TemplatedParent is ContextMenu menu)
         {
-            menu.Closed -= OnClosed;
-            menu.Closed += OnClosed;
+            menu.Closed -= OnToggled;
+            menu.Closed += OnToggled;
+            menu.Opened -= OnToggled;
+            menu.Opened += OnToggled;
         }
         else if (panel.Parent is Popup popup)
         {
-            popup.Closed -= OnPopupClosed;
-            popup.Closed += OnPopupClosed;
+            popup.Closed -= OnPopupToggled;
+            popup.Closed += OnPopupToggled;
+            popup.Opened -= OnPopupToggled;
+            popup.Opened += OnPopupToggled;
         }
 
-        static void OnPopupClosed(object? sender, EventArgs e)
+        static void OnPopupToggled(object? sender, EventArgs e)
         {
-            if (sender is Popup { Child: Border child }) Hide(child);
+            if (sender is Popup { Child: Border child }) Refresh(child);
         }
-        static void OnClosed(object sender, RoutedEventArgs e)
+        static void OnToggled(object sender, RoutedEventArgs e)
         {
             if (ReferenceEquals(sender, e.OriginalSource) && VisualTreeHelper.GetChildrenCount((ContextMenu)sender) > 0
-                && VisualTreeHelper.GetChild((ContextMenu)sender, 0) is Border child) Hide(child);
+                && VisualTreeHelper.GetChild((ContextMenu)sender, 0) is Border child) Refresh(child);
+        }
+        // Opened again before the last closing was through: the border is not loaded anew then.
+        static void Refresh(Border child)
+        {
+            if (IsOpen(child)) Show(child);
+            else Hide(child);
         }
     }
 

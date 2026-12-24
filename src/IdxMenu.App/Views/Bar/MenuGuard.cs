@@ -22,11 +22,21 @@ internal static class MenuGuard
     private static ContextMenu? s_menu;
     private static IntPtr? s_foreground;
 
+    /// <summary>A menu is open, or was just now: a right click closes the old one first and then opens the next.</summary>
+    private static bool IsMenuNear => s_menu is not null || Environment.TickCount64 - s_closedAt < 400;
+
+    private static long s_closedAt = -1000;
+
     /// <summary>For all context menus of the bar, also those of its buttons.</summary>
     public static void Register()
     {
         EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.OpenedEvent, new RoutedEventHandler(OnOpened));
         EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.ClosedEvent, new RoutedEventHandler(OnClosed));
+        // The name of a symbol would lie on the menu. The event does not bubble, so it is caught at the symbols.
+        EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipService.ToolTipOpeningEvent, new ToolTipEventHandler((sender, e) =>
+        {
+            if (IsMenuNear && Window.GetWindow((DependencyObject)sender) is IslandWindow) e.Handled = true;
+        }));
     }
 
     /// <summary>
@@ -79,6 +89,7 @@ internal static class MenuGuard
         if (!ReferenceEquals(sender, s_menu)) return;
         s_watch?.Stop();
         s_menu = null;
+        s_closedAt = Environment.TickCount64;
     }
 
     private static void Check()
