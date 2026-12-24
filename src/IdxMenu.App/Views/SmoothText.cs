@@ -43,6 +43,17 @@ public sealed class SmoothText : FrameworkElement
         typeof(SmoothText), new FrameworkPropertyMetadata(Brushes.Black,
             FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>
+    /// Makes letters stronger by this much (DIP), for everything inside the element it is set on: small smooth
+    /// letters look thin and pale. Symbols stay as they are.
+    /// </summary>
+    public static readonly DependencyProperty StrengthProperty = DependencyProperty.RegisterAttached(
+        "Strength", typeof(double), typeof(SmoothText),
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
+
+    public static double GetStrength(DependencyObject d) => (double)d.GetValue(StrengthProperty);
+    public static void SetStrength(DependencyObject d, double value) => d.SetValue(StrengthProperty, value);
+
     // Outlines are slow to get, but the same few letters come again and again. Only used on the UI thread.
     // The wanted font belongs to the key: all weights of a variable font are in one file, and count as the same GlyphTypeface.
     private static readonly Dictionary<(Typeface Wanted, GlyphTypeface Font, ushort Glyph, double Size), Geometry> Outlines = [];
@@ -93,12 +104,18 @@ public sealed class SmoothText : FrameworkElement
     protected override void OnRender(DrawingContext drawing)
     {
         var brush = Foreground;
+        Pen? pen = null;
+        if (GetStrength(this) is > 0 and var strength && FontFamily.Source?.Contains("Icons", StringComparison.Ordinal) != true)
+        {
+            pen = new Pen(brush, strength) { LineJoin = PenLineJoin.Round };
+            if (pen.CanFreeze) pen.Freeze();
+        }
         foreach (var (shape, place) in _letters)
         {
             var move = new TranslateTransform(place.X, place.Y);
             move.Freeze();
             drawing.PushTransform(move);
-            drawing.DrawGeometry(brush, null, shape);
+            drawing.DrawGeometry(brush, pen, shape);
             drawing.Pop();
         }
     }

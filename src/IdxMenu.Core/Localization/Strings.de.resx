@@ -307,11 +307,11 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_Classic7" xml:space="preserve"><value>Klassisch 7</value></data>
   <data name="Preset_Classic7_Desc" xml:space="preserve"><value>Zwei Spalten und Glas wie Windows 7.</value></data>
   <data name="Preset_Dock" xml:space="preserve"><value>Dock</value></data>
-  <data name="Preset_Dock_Desc" xml:space="preserve"><value>Dock und obere Leiste, ähnlich wie GNOME und macOS.</value></data>
+  <data name="Preset_Dock_Desc" xml:space="preserve"><value>Dock und obere Leiste, ähnlich wie GNOME.</value></data>
   <data name="Preset_Floating" xml:space="preserve"><value>Schwebend</value></data>
   <data name="Preset_Floating_Desc" xml:space="preserve"><value>Glas-Menü und eine schwebende Leiste.</value></data>
   <data name="Preset_KdePlasma" xml:space="preserve"><value>KDE Plasma</value></data>
-  <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menü mit Kategorienleiste und eine durchgehende Leiste.</value></data>
+  <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menü mit Kategorien, Leiste mit Fenstertiteln.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Ruhig und deckend, ohne Effekte.</value></data>
   <data name="Preset_OwnDefault" xml:space="preserve"><value>Meine Vorlage</value></data>
@@ -323,7 +323,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_OwnSave" xml:space="preserve"><value>Aktuelle Einstellungen speichern…</value></data>
   <data name="Preset_OwnSaved" xml:space="preserve"><value>Vom {0}</value></data>
   <data name="Preset_Pills" xml:space="preserve"><value>Pillen</value></data>
-  <data name="Preset_Pills_Desc" xml:space="preserve"><value>Kacheln und eine schwebende Leiste aus Glaspillen.</value></data>
+  <data name="Preset_Pills_Desc" xml:space="preserve"><value>Kacheln und schwebende Pillen aus Glas.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
   <data name="Preset_Windows11_Desc" xml:space="preserve"><value>Das neue Start in Milchglas, Symbole der Leiste mittig.</value></data>
   <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Systemsteuerung</value></data>

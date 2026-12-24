@@ -76,8 +76,8 @@
                     <!-- A line while the app runs, and a dot after it when it has several windows. Look and length are settings (BarMark). -->
                     <StackPanel x:Name="Line" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                 Visibility="{Binding Mark.HasLine, Converter={StaticResource BoolToVisibility}}">
-                        <Border x:Name="Indicator" Style="{StaticResource BarIndicator}" Width="{Binding Mark.Length}" Height="{Binding Mark.Thickness}" />
-                        <Border x:Name="Second" Style="{StaticResource BarIndicator}" Width="{Binding Mark.Thickness}" Height="{Binding Mark.Thickness}" Margin="2,0,0,0"
+                        <Border x:Name="Indicator" Style="{StaticResource BarIndicator}" Width="{Binding Mark.Length}" Height="{Binding Mark.Thickness}" CornerRadius="{Binding Mark.Radius}" />
+                        <Border x:Name="Second" Style="{StaticResource BarIndicator}" Width="{Binding Mark.Thickness}" Height="{Binding Mark.Thickness}" CornerRadius="{Binding Mark.Radius}" Margin="2,0,0,0"
                                 Background="{Binding Background, ElementName=Indicator}"
                                 Visibility="{Binding Mark.HasSecond, Converter={StaticResource BoolToVisibility}}" />
                     </StackPanel>

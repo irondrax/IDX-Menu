@@ -60,7 +60,7 @@ public sealed partial class XamlLoadTests
         // Line and dot: length along the bar, none for an app that does not run.
         double Length(EdgeButton b) => Descendants<StackPanel>(b).Single(p => p.Name == "Line") is { Visibility: Visibility.Visible } line
             ? vertical ? line.ActualHeight : line.ActualWidth : 0;
-        Assert.Equal([0, 6, 21, 6], buttons.Select(Length));
+        Assert.Equal([0, 12, 21, 12], buttons.Select(Length));
     });
 
     [Fact]

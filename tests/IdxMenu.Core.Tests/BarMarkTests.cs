@@ -24,6 +24,15 @@ public class BarMarkTests
         Assert.Equal(default, BarMark.For(BarMarkStyle.None, 3));
     }
 
+    /// <summary>Dot, short and long line are each at least twice as long as the one before; the dot is round.</summary>
+    [Fact]
+    public void LinesAreToldApartAtAGlance()
+    {
+        var (dot, line, wide) = (BarMark.For(BarMarkStyle.Dot, 1), BarMark.For(BarMarkStyle.ShortLine, 1), BarMark.For(BarMarkStyle.LongLine, 1));
+        Assert.Equal(dot.Length, 2 * dot.Radius);
+        Assert.True(line.Length >= 2 * dot.Length && wide.Length >= 2 * line.Length);
+    }
+
     [Theory]
     [InlineData(BarMarkStyle.ShortLine, 1, false)]
     [InlineData(BarMarkStyle.ShortLine, 2, true)]

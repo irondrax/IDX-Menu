@@ -7,20 +7,20 @@
 
     <!-- ============================================================ text -->
     <Style x:Key="PageTitle" TargetType="ui:SmoothText">
-        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontSize" Value="30" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Margin" Value="0,0,0,4" />
     </Style>
     <Style x:Key="PageIntro" TargetType="ui:SmoothText">
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Margin" Value="0,0,0,18" />
     </Style>
     <Style x:Key="GroupTitle" TargetType="ui:SmoothText">
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Margin" Value="2,20,0,8" />
+        <Setter Property="Margin" Value="2,24,0,10" />
     </Style>
     <Style x:Key="Label" TargetType="ui:SmoothText">
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -30,7 +30,7 @@
     <Style x:Key="Hint" TargetType="ui:SmoothText">
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="14" />
     </Style>
     <Style x:Key="ValueText" TargetType="ui:SmoothText">
         <Setter Property="MinWidth" Value="52" />
@@ -101,9 +101,9 @@
                                 <ui:SmoothText x:Name="GlyphBlock" Text="{TemplateBinding Glyph}" FontFamily="{StaticResource IconFont}"
                                            FontSize="20" VerticalAlignment="Center" Margin="0,0,16,0" Width="22" TextAlignment="Center" />
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                    <ui:SmoothText Text="{TemplateBinding Header}" TextWrapping="Wrap" />
-                                    <ui:SmoothText x:Name="DescBlock" Text="{TemplateBinding Description}" TextWrapping="Wrap" FontSize="12"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                                    <ui:SmoothText Text="{TemplateBinding Header}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                    <ui:SmoothText x:Name="DescBlock" Text="{TemplateBinding Description}" TextWrapping="Wrap" FontSize="14"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" />
                                 </StackPanel>
                             </DockPanel>
                             <ContentPresenter x:Name="FooterHost" Content="{TemplateBinding Footer}" Margin="0,12,0,0" />
@@ -128,7 +128,7 @@
                             <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.5" />
+                            <Setter Property="Opacity" Value="0.6" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -237,7 +237,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="5" Height="36">
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="5" Height="38">
                         <Grid>
                             <Border x:Name="Mark" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
                                     Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />

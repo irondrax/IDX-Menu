@@ -29,7 +29,7 @@
                 <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding KitBars}" SelectedItem="{Binding KitBar}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Width="132">
+                            <StackPanel Width="136">
                                 <s:BarPreview Bar="{Binding Mode=OneTime}" Height="76" Margin="0,0,0,8" />
                                 <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=KitBar}" FontWeight="SemiBold" />
                             </StackPanel>
@@ -43,7 +43,7 @@
                 <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding Styles}" SelectedItem="{Binding Style}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Width="98">
+                            <StackPanel Width="102">
                                 <s:StylePreview Menu="{Binding Mode=OneTime}" Height="92" Margin="0,0,0,8" />
                                 <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=Style}" FontWeight="SemiBold" TextWrapping="Wrap" />
                             </StackPanel>

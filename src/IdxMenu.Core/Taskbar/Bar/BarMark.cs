@@ -22,13 +22,18 @@ public readonly record struct BarMark(double Length, double Thickness, bool HasS
 {
     public bool HasLine => Length > 0;
 
+    /// <summary>Round ends; a dot is a circle.</summary>
+    public double Radius => Thickness / 2;
+
     public static BarMark For(BarMarkStyle style, int windows)
     {
         var (length, thickness) = style switch
         {
-            BarMarkStyle.Dot => (4.0, 4.0),
-            BarMarkStyle.ShortLine => (6.0, 3.0),
-            BarMarkStyle.LongLine or BarMarkStyle.LineAndArea => (16.0, 3.0),
+            // Told apart at a glance: a round dot, a line twice as wide as it, one as wide as the icon.
+            BarMarkStyle.Dot => (5.0, 5.0),
+            BarMarkStyle.ShortLine => (12.0, 3.0),
+            BarMarkStyle.LongLine => (26.0, 3.0),
+            BarMarkStyle.LineAndArea => (16.0, 3.0),
             _ => (0.0, 0.0),
         };
         return new BarMark(length, thickness, length > 0 && windows > 1,

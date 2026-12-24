@@ -16,7 +16,7 @@
 
         <!-- A preset: drawn preview (menu + bar) and name. Vector only, so it stays sharp on every screen. -->
         <DataTemplate x:Key="PresetCard" DataType="{x:Type vm:PresetItem}">
-            <Button Command="{Binding ApplyCommand}" Width="196" Margin="0,0,10,10" Padding="0" Cursor="Hand"
+            <Button Command="{Binding ApplyCommand}" Width="222" Margin="0,0,10,10" Padding="0" Cursor="Hand"
                     HorizontalContentAlignment="Stretch" ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
@@ -129,7 +129,7 @@
                         </Grid>
                     </Border>
                     <ui:SmoothText Text="{Binding Name}" FontWeight="SemiBold" Margin="2,8,2,0" TextTrimming="CharacterEllipsis" />
-                    <Grid Margin="2" Height="32">
+                    <Grid Margin="2,3,2,2" Height="40">
                         <ui:SmoothText x:Name="About" Text="{Binding Description}" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis" />
                         <DockPanel x:Name="OwnRow" Visibility="Collapsed">
                             <Button DockPanel.Dock="Right" Padding="6,4" Margin="2,0,0,0" MinWidth="0" Command="{Binding DeleteCommand}" ToolTip="{loc:Tr Btn_Remove}"

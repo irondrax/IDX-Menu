@@ -25,14 +25,15 @@ public sealed class MarkPreview : FrameworkElement
     {
         if (Mark is BarMarkStyle.Area or BarMarkStyle.LineAndArea) dc.DrawRoundedRectangle(Area, null, new Rect(0, 0, 24, 24), 5, 5);
         if (Mark == BarMarkStyle.Frame) dc.DrawRoundedRectangle(null, Frame, new Rect(1, 1, 22, 22), 5, 5);
-        dc.DrawRoundedRectangle(App, null, new Rect(6, 5, 12, 12), 3, 3);
+        dc.DrawRoundedRectangle(App, null, new Rect(6, 4, 12, 12), 3, 3);
         var length = Mark switch
         {
-            BarMarkStyle.Dot => 3,
-            BarMarkStyle.ShortLine or BarMarkStyle.LineAndArea => 8,
-            BarMarkStyle.LongLine => 18,
+            BarMarkStyle.Dot => 5,
+            BarMarkStyle.ShortLine or BarMarkStyle.LineAndArea => 10,
+            BarMarkStyle.LongLine => 24,
             _ => 0,
         };
-        if (length > 0) dc.DrawRoundedRectangle(Line, null, new Rect(12 - length / 2.0, 20, length, 3), 1.5, 1.5);
+        var thickness = Mark == BarMarkStyle.Dot ? 5 : 3;
+        if (length > 0) dc.DrawRoundedRectangle(Line, null, new Rect(12 - length / 2.0, 24 - thickness, length, thickness), thickness / 2.0, thickness / 2.0);
     }
 }

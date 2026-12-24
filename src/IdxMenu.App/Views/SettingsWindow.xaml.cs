@@ -27,6 +27,7 @@ public partial class SettingsWindow : Window
         EnsureStyles();
         UseFluent(SystemTheme.IsAppsDark);
         InitializeComponent();
+        Height = Math.Max(MinHeight, Math.Min(Height, SystemParameters.WorkArea.Height - 40));
         DataContext = vm;
         vm.RefreshMemoryCommand.Execute(null);
         ShowPage();
@@ -88,6 +89,7 @@ public partial class SettingsWindow : Window
 
     private void OnThemeChanged(object? sender, EventArgs e) => ApplyMaterial();
 
+    private const string SecondaryText = "TextFillColorSecondaryBrush";
     private bool? _appliedDark;
     private ResourceDictionary? _fluent;
     private bool? _fluentDark;
@@ -110,6 +112,14 @@ public partial class SettingsWindow : Window
         if (index >= 0) merged[index] = theme;
         else merged.Insert(0, theme);
         _fluent = theme;
+        // The second color of the theme is too pale for the many explanations here.
+        if (highContrast) Resources.Remove(SecondaryText);
+        else
+        {
+            var secondary = new SolidColorBrush(dark ? Color.FromRgb(0xDC, 0xDC, 0xDC) : Color.FromRgb(0x40, 0x40, 0x40));
+            secondary.Freeze();
+            Resources[SecondaryText] = secondary;
+        }
         _fluentDark = dark;
         _fluentHighContrast = highContrast;
         if (ReadLocalValue(StyleProperty) == DependencyProperty.UnsetValue)
