@@ -24,7 +24,7 @@ public partial class Windows11StyleView : UserControl, IMenuView
         var width = Math.Max(600, s.Layout.PinnedColumns * cellWidth + 54);
         // Search, the pins, a peek at the next section; the rest scrolls.
         var height = 24 + 40 + 16 + 34 + s.Layout.PinnedRows * cellHeight + 8 + 61;
-        height += s.General.ShowRecentFiles && s.Layout.ShowRecommended
+        height += s.General.ShowRecentFiles && s.Layout.RecentCount > 0
             ? 52 + Math.Ceiling(Math.Min(s.Layout.RecentCount, 6) / 2.0) * 50 * s.Appearance.FontScale
             : 0;
         height += 52 + cellHeight + 40;

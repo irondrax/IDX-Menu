@@ -30,9 +30,6 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </s:SettingCard>
-        <s:SettingCard Key="Set_ShowRecommended" DescriptionKey="Set_ShowRecommended_Desc" Glyph="&#xE734;">
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecommended}" />
-        </s:SettingCard>
         <s:SettingCard Key="Set_ShowRecent" DescriptionKey="Set_ShowRecent_Desc" Glyph="&#xE81C;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowRecentFiles}" />
         </s:SettingCard>

@@ -90,7 +90,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public int TileColumns => TileGrid.Columns(Pins.Count, Settings.Layout.PinnedColumns);
     public bool HasRecent => RecentTop.Count > 0;
     public bool ShowRecent => Settings.General.ShowRecentFiles;
-    public bool ShowRecommended => Settings.General.ShowRecentFiles && Settings.Layout is { ShowRecommended: true, RecentCount: > 0 };
+    public bool ShowRecommended => Settings.General.ShowRecentFiles && Settings.Layout.RecentCount > 0;
     public bool CanExpandPins => Pins.Count > PinsPerPage;
     public bool ShowMostUsed => Settings.General.ShowMostUsed && MostUsed.Count > 0;
     public bool IsLoading => AllApps.Count == 0;

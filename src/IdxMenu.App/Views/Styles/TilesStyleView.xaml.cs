@@ -28,7 +28,7 @@ public partial class TilesStyleView : UserControl, IMenuView
         var height = 16 + TileGrid.Rows(pins, columns) * tileHeight + 48 + 46 + 16;
         if (vm is { ShowMostUsed: true })
             height += HeaderHeight(s) + Math.Ceiling(vm.MostUsed.Count / (double)columns) * tileHeight;
-        if (s.General.ShowRecentFiles && s.Layout.ShowRecommended && s.Layout.RecentCount > 0)
+        if (s.General.ShowRecentFiles && s.Layout.RecentCount > 0)
             height += HeaderHeight(s) + Math.Ceiling(s.Layout.RecentCount / 2.0) * (22 + 38 * s.Appearance.FontScale);
         return new Size(Math.Max(480, columns * tileWidth + 32), Math.Max(400, height));
     }

@@ -19,7 +19,6 @@ public static class SettingsIndex
         new(SettingsPage.Overview, "Set_Presets", "vorlage preset theme design look aussehen stil"),
         new(SettingsPage.StartMenu, "Set_MenuStyle", "stil style layout windows 7 11 kde kategorien categories kacheln tiles karten cards"),
         new(SettingsPage.StartMenu, "Set_AllAppsView", "alle apps kategorie raster liste ordner category grid list folders"),
-        new(SettingsPage.StartMenu, "Set_ShowRecommended", "empfohlen recommended dateien files"),
         new(SettingsPage.StartMenu, "Set_ShowRecent", "zuletzt recent empfohlen recommended dateien files"),
         new(SettingsPage.StartMenu, "Set_ShowMostUsed", "häufig meistverwendet most used frequent"),
         new(SettingsPage.StartMenu, "Set_QuickLinks", "orte places ordner folders dokumente downloads"),

@@ -161,8 +161,11 @@ public sealed class LayoutSettings
     /// <summary>How all apps are shown, in every style.</summary>
     public AllAppsView AllAppsView { get; set; } = AllAppsView.Category;
 
-    /// <summary>Show the "Recommended" section (recent files), in every style.</summary>
-    public bool ShowRecommended { get; set; } = true;
+    /// <summary>
+    /// Only read from older settings, where the section needed a switch of its own besides
+    /// <see cref="GeneralSettings.ShowRecentFiles"/>; see <see cref="SettingsStore.Sanitize"/>.
+    /// </summary>
+    public bool? ShowRecommended { get; set; }
 }
 
 /// <summary>Taskbar customisation (TranslucentTB-like): one appearance per desktop state.</summary>

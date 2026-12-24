@@ -277,9 +277,6 @@ public sealed partial class XamlLoadTests
 
         var recommended = Loc.Get("Menu_Recommended");
         Assert.Contains(recommended, without);
-        settings.Layout.ShowRecommended = false;
-        Assert.DoesNotContain(recommended, Shown());
-        settings.Layout.ShowRecommended = true;
         settings.General.ShowRecentFiles = false;
         Assert.DoesNotContain(recommended, Shown());
 

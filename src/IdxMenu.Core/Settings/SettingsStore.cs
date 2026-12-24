@@ -156,6 +156,10 @@ public sealed class SettingsStore
         l.PinnedRows = Math.Clamp(l.PinnedRows, 1, 8);
         l.RecentCount = Math.Clamp(l.RecentCount, 0, 20);
         l.MostUsedCount = Math.Clamp(l.MostUsedCount, 0, 20);
+        // Two switches became one: who had hidden the files on the start page does not get them back.
+        // The categories showed them in the history all the same.
+        if (l.ShowRecommended == false && s.Style != MenuStyle.Kickoff) s.General.ShowRecentFiles = false;
+        l.ShowRecommended = null;
 
         s.Search.MaxResults = Math.Clamp(s.Search.MaxResults, 3, 50);
         if (string.IsNullOrWhiteSpace(s.Search.WebSearchUrl) || !s.Search.WebSearchUrl.Contains("{0}"))

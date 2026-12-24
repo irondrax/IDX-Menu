@@ -440,9 +440,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Accent colored border</value></data>
   <data name="Set_ShowMostUsed" xml:space="preserve"><value>Show most used apps</value></data>
   <data name="Set_ShowRecent" xml:space="preserve"><value>Show recently opened files</value></data>
-  <data name="Set_ShowRecent_Desc" xml:space="preserve"><value>Off: neither “Recommended” nor the history in the Categories style shows files.</value></data>
-  <data name="Set_ShowRecommended" xml:space="preserve"><value>Show the Recommended section</value></data>
-  <data name="Set_ShowRecommended_Desc" xml:space="preserve"><value>Recent files on the start page; in the Categories style as an entry of the sidebar.</value></data>
+  <data name="Set_ShowRecent_Desc" xml:space="preserve"><value>As the “Recommended” section on the start page; in the Categories style in the sidebar and the history.</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="Set_SwitchOnHover" xml:space="preserve"><value>Categories style: switch on hover</value></data>
   <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Customize the taskbar</value></data>

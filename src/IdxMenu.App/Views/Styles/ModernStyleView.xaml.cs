@@ -25,7 +25,7 @@ public partial class ModernStyleView : UserControl, IMenuView
         var height = 24 + 40 + 20 + 34 + s.Layout.PinnedRows * cellHeight + 22 + 12 + 61;
         if (DataContext is StartMenuViewModel { ShowMostUsed: true } vm)
             height += 44 + Math.Ceiling(vm.MostUsed.Count / (double)s.Layout.PinnedColumns) * cellHeight;
-        if (s.General.ShowRecentFiles && s.Layout.ShowRecommended && s.Layout.RecentCount > 0)
+        if (s.General.ShowRecentFiles && s.Layout.RecentCount > 0)
             height += 44 + Math.Ceiling(s.Layout.RecentCount / 2.0) * 50 * s.Appearance.FontScale;
         return new Size(width, height);
     }

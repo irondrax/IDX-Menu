@@ -21,6 +21,23 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.NotEmpty(s.QuickLinks);
     }
 
+    [Theory]
+    [InlineData("Tiles", false, false)] // hidden before, hidden now
+    [InlineData("Tiles", true, true)]
+    [InlineData("Kickoff", false, true)] // the history showed them all the same
+    public void TheTwoSwitchesForRecentFilesBecomeOne(string style, bool recommended, bool expected)
+    {
+        var path = Path.Combine(_dir, "settings.json");
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(path, $$"""{ "style": "{{style}}", "general": { "showRecentFiles": true }, "layout": { "showRecommended": {{(recommended ? "true" : "false")}} } }""");
+        var store = new SettingsStore(path);
+        var s = store.Load();
+        Assert.Equal(expected, s.General.ShowRecentFiles);
+        s.General.ShowRecentFiles = true;
+        store.Save(s);
+        Assert.True(store.Load().General.ShowRecentFiles); // only once
+    }
+
     [Fact]
     public void RoundTrips()
     {

@@ -182,7 +182,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     public int PinnedRows { get => S.Layout.PinnedRows; set => Set(value, s => s.Layout.PinnedRows, (s, v) => s.Layout.PinnedRows = v); }
     public int RecentCount { get => S.Layout.RecentCount; set => Set(value, s => s.Layout.RecentCount, (s, v) => s.Layout.RecentCount = v); }
     public int MostUsedCount { get => S.Layout.MostUsedCount; set => Set(value, s => s.Layout.MostUsedCount, (s, v) => s.Layout.MostUsedCount = v); }
-    public bool ShowRecommended { get => S.Layout.ShowRecommended; set => Set(value, s => s.Layout.ShowRecommended, (s, v) => s.Layout.ShowRecommended = v); }
     public AllAppsView AllAppsView { get => S.Layout.AllAppsView; set => Set(value, s => s.Layout.AllAppsView, (s, v) => s.Layout.AllAppsView = v); }
 
     // ------------------------------------------------------------------ appearance

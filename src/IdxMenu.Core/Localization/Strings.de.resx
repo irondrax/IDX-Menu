@@ -440,9 +440,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Rahmen in Akzentfarbe</value></data>
   <data name="Set_ShowMostUsed" xml:space="preserve"><value>Meistverwendete Apps anzeigen</value></data>
   <data name="Set_ShowRecent" xml:space="preserve"><value>Zuletzt geöffnete Dateien anzeigen</value></data>
-  <data name="Set_ShowRecent_Desc" xml:space="preserve"><value>Aus: Weder „Empfohlen“ noch der Verlauf im Stil „Kategorien“ zeigen Dateien.</value></data>
-  <data name="Set_ShowRecommended" xml:space="preserve"><value>Bereich „Empfohlen“ anzeigen</value></data>
-  <data name="Set_ShowRecommended_Desc" xml:space="preserve"><value>Zuletzt geöffnete Dateien auf der Startseite; im Stil „Kategorien“ als Eintrag in der Seitenleiste.</value></data>
+  <data name="Set_ShowRecent_Desc" xml:space="preserve"><value>Als Bereich „Empfohlen“ auf der Startseite; im Stil „Kategorien“ in der Seitenleiste und im Verlauf.</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Mit Windows starten</value></data>
   <data name="Set_SwitchOnHover" xml:space="preserve"><value>Stil „Kategorien“: beim Darüberfahren wechseln</value></data>
   <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Taskleiste anpassen</value></data>
