@@ -21,6 +21,32 @@ public class DragOrderTests
             }
     }
 
+    /// <summary>In a line the items stand without gaps and in the new order, whatever their lengths.</summary>
+    [Fact]
+    public void ItemsOfALineMakeWayByTheirLengths()
+    {
+        double[] lengths = [40, 40, 130, 40, 60];
+        for (var from = 0; from < 5; from++)
+            for (var held = 0; held < 5; held++)
+            {
+                var shifts = DragOrder.Shifts(lengths, from, held);
+                var at = 0.0;
+                for (var place = 0; place < 5; place++)
+                {
+                    var item = DragOrder.ItemAt(place, from, held);
+                    Assert.Equal(at, lengths.Take(item).Sum() + shifts[item]);
+                    at += lengths[item];
+                }
+            }
+    }
+
+    [Theory]
+    [InlineData(5, 38, true, DropPart.After)]
+    [InlineData(38, 20, true, DropPart.Middle)]
+    [InlineData(38, 20, false, DropPart.After)]
+    public void AColumnOfSymbolsHasItsSidesAboveAndBelow(double x, double y, bool column, DropPart expected) =>
+        Assert.Equal(expected, DragOrder.PartAt(x, y, 42, 42, column));
+
     [Theory]
     [InlineData(3, 1, false, 2)] // up to the near side of a later item
     [InlineData(3, 1, true, 3)]  // past it

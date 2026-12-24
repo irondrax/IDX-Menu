@@ -136,13 +136,17 @@ internal sealed class LiveReorder
             var p = e.GetPosition((IInputElement)VisualTreeHelper.GetParent(Container(i)!));
             if (r.Contains(p))
             {
-                part = DragOrder.PartAt(p.X - r.X, p.Y - r.Y, r.Width, r.Height);
+                part = DragOrder.PartAt(p.X - r.X, p.Y - r.Y, r.Width, r.Height, Column(Container(i)!));
                 return i;
             }
             end = i == _list.Items.Count - 1 && (p.Y > r.Bottom || p.Y >= r.Top && p.X > r.Right) ? r : null;
         }
         return end is null ? -1 : _list.Items.Count - 1; // the empty rest of the last row
     }
+
+    /// <summary>The items stand one above the other (false: side by side, null: in a grid).</summary>
+    public static bool? Column(FrameworkElement item) =>
+        VisualTreeHelper.GetParent(item) is StackPanel panel ? panel.Orientation == Orientation.Vertical : null;
 
     private void PutBeside(int index, bool after)
     {
@@ -154,10 +158,14 @@ internal sealed class LiveReorder
     {
         if (_from < 0 || place == _held || IsStale) return;
         _held = place;
-        var animated = SystemParameters.ClientAreaAnimation && (_host as StartMenuViewModel)?.Settings.Appearance.Animations != false;
+        var animated = SystemParameters.ClientAreaAnimation && _host.AnimatesDrag;
+        var line = Container(_from) is { } first ? Column(first) : null;
+        var shifts = line is null ? null : DragOrder.Shifts([.. Enumerable.Range(0, _list.Items.Count)
+            .Select(i => PlaceRect(i) is { } r ? line.Value ? r.Height : r.Width : 0)], _from, _held);
         for (var i = 0; i < _list.Items.Count; i++)
         {
             if (Container(i) is not { } item || PlaceRect(i) is not { } own || PlaceRect(DragOrder.PlaceOf(i, _from, _held)) is not { } to) continue;
+            if (shifts is not null) to = Rect.Offset(own, line!.Value ? 0 : shifts[i], line.Value ? shifts[i] : 0);
             if (item.RenderTransform is not TranslateTransform { IsFrozen: false } shift)
             {
                 if (own == to) continue;

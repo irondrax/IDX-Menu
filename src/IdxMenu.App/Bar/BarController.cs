@@ -854,6 +854,15 @@ public sealed class BarController : IDisposable
         SaveAndUpdate();
     }
 
+    /// <summary>Puts an item beside another one. Apps that are only running stand after all pins: beside them is the end.</summary>
+    internal void Place(BarButtonViewModel dragged, BarButtonViewModel neighbor, bool after)
+    {
+        var item = PinRunning(dragged);
+        if (neighbor.Pin is { } pin) BarItemsEditor.MoveBeside(Settings.Items, item.Id, pin.Id, after);
+        else BarItemsEditor.Move(Settings.Items, item.Id, null);
+        SaveAndUpdate();
+    }
+
     private void SaveAndUpdate()
     {
         SettingsStore.Sanitize(_services.Settings);
@@ -901,6 +910,8 @@ public sealed class BarController : IDisposable
     {
         if (Settings.Previews && vm.Windows.Count > 0) _preview.ScheduleShow(vm, element);
     }
+
+    internal void HidePreview() => _preview.Hide();
 
     internal void HoverLeave() => _preview.ScheduleHide();
 

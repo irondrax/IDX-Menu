@@ -685,6 +685,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         }
     }
 
+    public bool AnimatesDrag => Settings.Appearance.Animations;
+
     public void Place(object dragged, object neighbor, bool after)
     {
         if (neighbor is not PinItemViewModel next) return;

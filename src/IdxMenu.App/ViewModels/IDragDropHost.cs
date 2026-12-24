@@ -16,4 +16,10 @@ public interface IDragDropHost
 
     /// <summary>Puts the dragged item directly before or after another one (lists with <c>DragReorder.IsLive</c>).</summary>
     void Place(object dragged, object neighbor, bool after) => Drop(dragged, neighbor, false, null);
+
+    /// <summary>The items glide to their places while one is dragged.</summary>
+    bool AnimatesDrag => true;
+
+    /// <summary>An item is dragged from now on.</summary>
+    void DragStarts() { }
 }

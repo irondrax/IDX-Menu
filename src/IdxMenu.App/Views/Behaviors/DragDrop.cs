@@ -106,6 +106,7 @@ public static class DragReorder
         var source = ContainerAt(element, e.OriginalSource as DependencyObject);
         if (!ReferenceEquals(source?.DataContext, item)) source = (element as ItemsControl)?.ItemContainerGenerator.ContainerFromItem(item) as FrameworkElement;
         if (source is not null) source.Opacity = 0.4;
+        GetHost(element)?.DragStarts();
         try
         {
             DragDrop.DoDragDrop(element, new DataObject(Format, item), DragDropEffects.Move);
@@ -233,7 +234,7 @@ public static class DragReorder
             var element = (FrameworkElement)AdornedElement;
             var accent = element.TryFindResource("Accent") as Brush ?? SystemParameters.WindowGlassBrush;
             double w = element.ActualWidth, h = element.ActualHeight;
-            var line = w > h * 3 ? new Rect(6, After ? h - 1.5 : -1.5, w - 12, 3) : new Rect(After ? w - 1.5 : -1.5, 6, 3, h - 12);
+            var line = LiveReorder.Column(element) ?? w > h * 3 ? new Rect(6, After ? h - 1.5 : -1.5, w - 12, 3) : new Rect(After ? w - 1.5 : -1.5, 6, 3, h - 12);
             dc.DrawRoundedRectangle(accent, null, line, 1.5, 1.5);
         }
     }

@@ -10,9 +10,10 @@ public enum DropPart { Before, Middle, After }
 public static class DragOrder
 {
     /// <summary>The middle of an item can take the dragged one in, its sides change the order. A row has them above and below.</summary>
-    public static DropPart PartAt(double x, double y, double width, double height)
+    /// <param name="column">The items stand one above the other (null: told by the shape of the item).</param>
+    public static DropPart PartAt(double x, double y, double width, double height, bool? column = null)
     {
-        var at = width > height * 3 ? y / height : x / width;
+        var at = column ?? width > height * 3 ? y / height : x / width;
         return at < 0.25 ? DropPart.Before : at > 0.75 ? DropPart.After : DropPart.Middle;
     }
 
@@ -26,6 +27,23 @@ public static class DragOrder
         if (item == from) return held;
         var rest = item < from ? item : item - 1;
         return rest < held ? rest : rest + 1;
+    }
+
+    /// <summary>
+    /// How far each item of a single row or column moves along it. The items may have different lengths (a group on the
+    /// bar), so the others move by the length of the dragged one, not by their own.
+    /// </summary>
+    public static double[] Shifts(IReadOnlyList<double> lengths, int from, int held)
+    {
+        var shifts = new double[lengths.Count];
+        for (var i = 0; i < lengths.Count; i++)
+        {
+            if (i == from) continue;
+            var place = PlaceOf(i, from, held);
+            shifts[i] = place < i ? -lengths[from] : place > i ? lengths[from] : 0;
+            shifts[from] -= Math.Sign(shifts[i]) * lengths[i];
+        }
+        return shifts;
     }
 
     /// <summary>The item that is shown at a place: the opposite of <see cref="PlaceOf"/>.</summary>

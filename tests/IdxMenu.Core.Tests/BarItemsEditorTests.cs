@@ -33,6 +33,30 @@ public class BarItemsEditorTests
     }
 
     [Fact]
+    public void MovesBesideANeighbor()
+    {
+        var (items, a, b, c) = Setup();
+        Assert.True(BarItemsEditor.MoveBeside(items, a.Id, b.Id, after: true));
+        Assert.Equal([b, a, c], items);
+        Assert.True(BarItemsEditor.MoveBeside(items, c.Id, b.Id, after: false));
+        Assert.Equal([c, b, a], items);
+        Assert.False(BarItemsEditor.MoveBeside(items, a.Id, a.Id, after: true));
+
+        var group = BarItemsEditor.CreateGroup(items, b.Id, "G", null)!; // c, [b], a
+        Assert.True(BarItemsEditor.MoveBeside(items, a.Id, b.Id, after: false));
+        Assert.Equal([c, group], items);
+        Assert.Equal([a, b], group.Children);
+        Assert.False(BarItemsEditor.MoveBeside(items, group.Id, a.Id, after: true)); // not beside itself
+        Assert.True(BarItemsEditor.MoveBeside(items, b.Id, a.Id, after: false));
+        Assert.Equal([b, a], group.Children);
+
+        BarItemsEditor.PlaceStart(items, BarStartPlacement.WithApps);
+        var start = items[0];
+        Assert.True(BarItemsEditor.MoveBeside(items, start.Id, a.Id, after: true)); // beside the group, never in it
+        Assert.Equal([c, group, start], items);
+    }
+
+    [Fact]
     public void StartNeverGetsIntoAGroup()
     {
         var (items, a, b, c) = Setup();
