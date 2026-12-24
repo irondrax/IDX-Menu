@@ -95,7 +95,7 @@ public static class Presets
             {
                 Look(s, tint: 0.45, corner: 8, border: false);
                 Bar(s, BarFill.Glass, "#1C1C1C", 0.35);
-                s.Taskbar.Bar.PillRoundness = 60;
+                s.Taskbar.Bar.PillRoundness = 90;
                 Marks(s, BarMarkStyle.Dot, BarMarkStyle.Dot);
             },
         },

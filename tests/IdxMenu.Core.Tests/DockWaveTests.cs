@@ -31,6 +31,33 @@ public class DockWaveTests
         Assert.Equal(-36, Wave.Map(0), 9);
     }
 
+    [Theory]
+    [InlineData(1 / 60.0)]
+    [InlineData(1 / 144.0)]
+    public void TheWaveFollowsGentlyAndNeverSwingsBeyond(double step)
+    {
+        var (value, speed, first) = (0.0, 0.0, 0.0);
+        for (var t = 0.0; t < 0.4; t += step)
+        {
+            var before = value;
+            (value, speed) = DockWave.Follow(value, speed, 100, 0.04, step);
+            Assert.InRange(value, before, 100);
+            if (t == 0) first = value;
+        }
+        Assert.InRange(first, 0.1, 25); // no jump at the beginning
+        Assert.InRange(value, 99.9, 100);
+    }
+
+    [Fact]
+    public void HowOftenItIsDrawnDoesNotMatter()
+    {
+        var once = DockWave.Follow(0, 0, 100, 0.04, 0.02);
+        var half = DockWave.Follow(0, 0, 100, 0.04, 0.01);
+        half = DockWave.Follow(half.Value, half.Speed, 100, 0.04, 0.01);
+        Assert.Equal(once.Value, half.Value, 9);
+        Assert.Equal(once.Speed, half.Speed, 6);
+    }
+
     [Fact]
     public void AtRestNothingMoves()
     {

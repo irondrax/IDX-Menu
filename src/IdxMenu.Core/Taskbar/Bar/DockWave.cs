@@ -37,6 +37,20 @@ public readonly record struct DockWave(double Pointer, double Reach, double Grow
         return at + Math.Sign(way) * more;
     }
 
+    /// <summary>
+    /// One step of a value that follows its target: it starts and stops gently and never swings beyond it, also when the
+    /// target changes on the way. Independent of how often it is called.
+    /// </summary>
+    /// <param name="time">How far it is behind a target that moves evenly (seconds).</param>
+    public static (double Value, double Speed) Follow(double value, double speed, double target, double time, double step)
+    {
+        var pull = 2 / time;
+        var way = value - target;
+        var push = (speed + pull * way) * step;
+        var rest = Math.Exp(-pull * step);
+        return (target + (way + push) * rest, (speed - pull * push) * rest);
+    }
+
     /// <summary>The growth that still fits when the dock may get this much longer.</summary>
     public static double GrowthFor(double room, double reach) => reach <= 0 ? 0 : Math.Clamp(room / reach, 0, FullGrowth);
 

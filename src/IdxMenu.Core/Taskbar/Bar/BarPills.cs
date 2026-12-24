@@ -71,6 +71,9 @@ public static class BarPills
     public static double Radius(double thickness, double amount, int roundness) =>
         thickness / 2 * roundness / 100 * Math.Clamp(amount, 0, 1);
 
+    /// <summary>The dock is a rectangle with round corners, also with the roundest ones: not a pill.</summary>
+    public static double DockRadius(double thickness, int roundness) => Radius(thickness, 1, roundness) * 0.65;
+
     /// <summary>The pill of a part; a single symbol gets at least a circle.</summary>
     private static BarSpan Around(BarSpan part, double thickness)
     {

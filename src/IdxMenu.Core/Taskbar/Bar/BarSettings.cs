@@ -183,7 +183,7 @@ public sealed class BarSettings
     public void SetForm(BarForm form) =>
         (Floating, Pills, Dock) = (form is not (BarForm.Attached or BarForm.AttachedPills), form is BarForm.Pills or BarForm.AttachedPills, form == BarForm.Dock);
 
-    /// <summary>How round the ends of the pills and of the dock are, in percent: 0 = square, 100 = half circles.</summary>
+    /// <summary>How round the ends of the pills and of the dock are, in percent: 0 = square, 100 = half circles (the dock stays a rectangle).</summary>
     public int PillRoundness { get; set; } = 100;
 
     public bool AutoHide { get; set; }

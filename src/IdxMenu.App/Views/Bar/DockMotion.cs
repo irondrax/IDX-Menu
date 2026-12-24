@@ -31,7 +31,8 @@ internal sealed class DockMotion : IDisposable
     public static DockPart GetPart(DependencyObject d) => (DockPart)d.GetValue(PartProperty);
     public static void SetPart(DependencyObject d, DockPart value) => d.SetValue(PartProperty, value);
 
-    private const double GrowSeconds = 0.13, ShrinkSeconds = 0.2;
+    /// <summary>How far the dock is behind the pointer and behind its size: enough that no jolt of the hand is seen.</summary>
+    private const double PointerSeconds = 0.035, GrowSeconds = 0.07, ShrinkSeconds = 0.1;
     /// <summary>Between two large symbols the pointer is beside the dock for a moment.</summary>
     private const double LeaveSeconds = 0.06;
 
@@ -41,7 +42,8 @@ internal sealed class DockMotion : IDisposable
     private readonly Func<double> _room;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private bool _running, _pointed;
-    private double _pointer, _amount, _last, _leftAt;
+    private (double Before, double After) _next;
+    private double _pointer, _at, _atSpeed, _amount, _amountSpeed, _last, _leftAt;
 
     /// <param name="room">How much longer the dock may get.</param>
     public DockMotion(Window window, AppsIslandView apps, BarViewModel bar, Func<double> room)
@@ -59,7 +61,10 @@ internal sealed class DockMotion : IDisposable
     /// <summary>How far the symbols may stand out of the dock (DIP).</summary>
     public static double StandOut(double iconSize) => Math.Ceiling(iconSize * (DockWave.FullGrowth + DockWave.JumpHeight));
 
-    /// <summary>How much longer the dock is at its beginning and at its end.</summary>
+    /// <summary>
+    /// How much longer the dock is at its beginning and at its end. One frame behind the symbols: Windows shows the area
+    /// at once, but the window with the symbols only a frame later, so both are seen together.
+    /// </summary>
     public (double Before, double After) Longer { get; private set; }
 
     /// <summary><see cref="Longer"/> changed.</summary>
@@ -100,12 +105,23 @@ internal sealed class DockMotion : IDisposable
         var now = _clock.Elapsed.TotalSeconds;
         var step = Math.Min(0.05, now - _last);
         _last = now;
-        if (_pointed) _amount = Math.Min(1, _amount + step / GrowSeconds);
-        else if (now - _leftAt > LeaveSeconds) _amount = Math.Max(0, _amount - step / ShrinkSeconds);
+        if (_next != Longer)
+        {
+            Longer = _next;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+        // The wave begins where the pointer comes in, it does not run there from its last place.
+        if (_amount == 0) (_at, _atSpeed) = (_pointer, 0);
+        (_at, _atSpeed) = DockWave.Follow(_at, _atSpeed, _pointer, PointerSeconds, step);
+        double target = _pointed || now - _leftAt <= LeaveSeconds ? 1 : 0;
+        if (_pointed || target == 0) (_amount, _amountSpeed) = DockWave.Follow(_amount, _amountSpeed, target, _pointed ? GrowSeconds : ShrinkSeconds, step);
+        _amount = Math.Clamp(_amount, 0, 1);
 
-        var jumping = Place(_amount * _amount * (3 - 2 * _amount));
+        var still = Math.Abs(_amount - target) < 0.002 && Math.Abs(_at - _pointer) < 0.1;
+        if (still) (_at, _atSpeed, _amount, _amountSpeed) = (_pointer, 0, target, 0);
+        var jumping = Place(_amount);
         // With the pointer still, the next move starts it again.
-        if (jumping || (_pointed ? _amount < 1 : _amount > 0)) return;
+        if (jumping || !still || _next != Longer || target != (_pointed ? 1 : 0)) return;
         _running = false;
         CompositionTarget.Rendering -= OnFrame;
     }
@@ -116,15 +132,10 @@ internal sealed class DockMotion : IDisposable
         var settings = _bar.Settings;
         var length = _bar.IsVertical ? _items.ActualHeight : _items.ActualWidth;
         var reach = 2.5 * (_bar.ButtonSize + settings.AppSpacing);
-        var wave = new DockWave(Math.Clamp(_pointer, 0, length), reach, amount * DockWave.GrowthFor(_room(), reach));
+        var wave = new DockWave(Math.Clamp(_at, 0, length), reach, amount * DockWave.GrowthFor(_room(), reach));
         var jumping = PlaceChildren(_items, 0, 0, wave);
 
-        var longer = (-wave.Map(0), wave.Map(length) - length);
-        if (longer != Longer)
-        {
-            Longer = longer;
-            Changed?.Invoke(this, EventArgs.Empty);
-        }
+        _next = (-wave.Map(0), wave.Map(length) - length);
         return jumping;
     }
 

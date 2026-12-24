@@ -384,7 +384,8 @@ internal sealed class BarHost : IDisposable
         var window = PillWindowRect;
         // At rest on whole pixels, so the straight sides are sharp.
         double Pixel(double v, int origin) => (_floatClock is null ? Math.Round(v * scale) : v * scale) - origin;
-        var radius = BarPills.Radius(BarThickness, IsDock ? 1 : _float, _bar.Settings.PillRoundness) * scale;
+        var roundness = _bar.Settings.PillRoundness;
+        var radius = (IsDock ? BarPills.DockRadius(BarThickness, roundness) : BarPills.Radius(BarThickness, _float, roundness)) * scale;
         var areas = IsDock
             ? [BarPills.Dock(edge, MonitorRect, BarThickness, GrownSpan, _float)]
             : BarPills.Compute(edge, MonitorRect, BarThickness, _content.Parts.Select(p => OnMonitor(p, _float)).ToList(), _float, _gap);
@@ -651,7 +652,7 @@ internal sealed class BarHost : IDisposable
         else
         {
             _leftAt ??= DateTime.UtcNow;
-            if ((DateTime.UtcNow - _leftAt.Value).TotalMilliseconds < 800) return;
+            if ((DateTime.UtcNow - _leftAt.Value).TotalMilliseconds < (IsDock ? 250 : 800)) return;
             Hide(true);
         }
         // Only while the pointer comes near, so that nothing runs often without need.

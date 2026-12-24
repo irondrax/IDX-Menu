@@ -28,6 +28,7 @@ public class BarPillsTests
         Assert.Equal(21, BarPills.Radius(42, 1, 100));
         Assert.Equal(10.5, BarPills.Radius(42, 1, 50));
         Assert.Equal(0, BarPills.Radius(42, 1, 0));
+        Assert.InRange(BarPills.DockRadius(42, 100), 10, 15); // never half circles
     }
 
     [Theory]
