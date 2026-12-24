@@ -306,6 +306,8 @@ S = {
 "Set_BarIconSize": ("Icon size", "Symbolgröße"),
 "Set_BarAutoHide": ("Hide automatically", "Automatisch ausblenden"),
 "Set_BarAutoHide_Desc": ("The bar appears when the mouse touches the screen edge.", "Die Leiste erscheint, wenn die Maus den Bildschirmrand berührt."),
+"Set_DockMotion": ("Animate the dock", "Dock animieren"),
+"Set_DockMotion_Desc": ("Symbols grow under the mouse and jump while their app starts, as on macOS.", "Symbole wachsen unter der Maus und hüpfen, während ihre App startet, wie bei macOS."),
 "Set_BarTitleBars": ("Title bar of maximized windows in the top bar", "Titelleiste maximierter Fenster in der oberen Leiste"),
 "Set_BarTitleBars_Desc": ("Title and buttons move to the top bar and disappear in the window. Programs that draw their own title bar keep it. Pulling the top bar down or double-clicking it always works.", "Titel und Knöpfe wandern in die obere Leiste und verschwinden im Fenster. Programme mit eigener Titelleiste behalten sie. Die obere Leiste nach unten ziehen oder doppelt anklicken geht immer."),
 "Bar_WindowMinimize": ("Minimize", "Minimieren"),

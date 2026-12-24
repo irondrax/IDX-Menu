@@ -68,6 +68,27 @@ public sealed partial class BarButtonViewModel : ObservableObject
     public bool HasGroupChoices => GroupChoices.Count > 0;
     public IReadOnlyList<BarColorChoice> ColorChoices => BarColorChoice.All(this);
 
+    // ------------------------------------------------------------------ jumping while the app starts (dock)
+    private System.Diagnostics.Stopwatch? _starting;
+    private double? _startedAfter;
+
+    internal void BeginJump()
+    {
+        _starting = System.Diagnostics.Stopwatch.StartNew();
+        _startedAfter = null;
+    }
+
+    /// <summary>How high the symbol is (0..1); null when the app is not being started.</summary>
+    internal double? Jump()
+    {
+        if (_starting is null) return null;
+        var now = _starting.Elapsed.TotalSeconds;
+        if (IsRunning) _startedAfter ??= now;
+        if (!DockWave.HasLanded(now, _startedAfter)) return DockWave.Jump(now, _startedAfter);
+        _starting = null;
+        return null;
+    }
+
     public void Update(BarEntry entry)
     {
         Entry = entry;

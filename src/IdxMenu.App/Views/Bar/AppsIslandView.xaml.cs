@@ -30,6 +30,18 @@ public partial class AppsIslandView : UserControl
     }
 }
 
+/// <summary>The padding of the border around it as a negative margin: fills that border completely.</summary>
+public sealed class Outward : System.Windows.Data.IValueConverter
+{
+    public static Outward Instance { get; } = new();
+
+    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        value is Thickness t ? new Thickness(-t.Left, -t.Top, -t.Right, -t.Bottom) : new Thickness();
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 /// <summary>Chooses the template of an app button, a group pill or the Start button.</summary>
 public sealed class BarItemTemplateSelector : DataTemplateSelector
 {

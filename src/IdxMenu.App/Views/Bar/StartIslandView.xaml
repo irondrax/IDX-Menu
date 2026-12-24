@@ -5,7 +5,7 @@
              xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar">
     <!-- Start button of the IDX bar. DataContext: BarViewModel. -->
-    <bar:EdgeButton Margin="{DynamicResource Bar.AppMargin}" Click="OnClick" ToolTip="{loc:Tr Bar_Start}"
+    <bar:EdgeButton bar:DockMotion.Part="Cell" Margin="{DynamicResource Bar.AppMargin}" Click="OnClick" ToolTip="{loc:Tr Bar_Start}"
             MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}">
         <bar:EdgeButton.Style>
             <Style TargetType="bar:EdgeButton" BasedOn="{StaticResource BarTextButton}">
@@ -17,7 +17,7 @@
             </Style>
         </bar:EdgeButton.Style>
         <StackPanel Orientation="Horizontal">
-            <bar:StartIconView Kind="{Binding StartIcon}" File="{Binding StartIconFile}" Width="{Binding IconSize}" Height="{Binding IconSize}"
+            <bar:StartIconView bar:DockMotion.Part="Symbol" Kind="{Binding StartIcon}" File="{Binding StartIconFile}" Width="{Binding IconSize}" Height="{Binding IconSize}"
                                Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=bar:EdgeButton}}" />
             <ui:SmoothText Text="{Binding StartLabel}" Style="{StaticResource Text}" FontWeight="SemiBold" Margin="8,0,2,0"
                        Visibility="{Binding HasStartLabel, Converter={StaticResource BoolToVisibility}}" />

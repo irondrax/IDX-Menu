@@ -562,7 +562,7 @@ public sealed class BarController : IDisposable
     internal (string? Source, int Pixels) IconSourceOf(BarEntry entry)
     {
         var scale = _hosts.Count > 0 ? _hosts.Max(h => h.Monitor.Scale) : 1.0;
-        var pixels = IconPixels.LoadSize((int)Math.Round(Settings.IconSize * scale));
+        var pixels = IconPixels.LoadSize((int)Math.Round(Settings.IconSize * scale * (HasDockMotion ? 1 + DockWave.FullGrowth : 1)));
         var appId = entry.Pin?.AppId ?? entry.Windows.FirstOrDefault()?.AppId;
         if (appId is not null && _services.Catalog.Find(appId) is { } app) return (app.LaunchTarget, pixels);
         if (entry.Pin?.Path is { } path) return (path, pixels);
@@ -711,8 +711,14 @@ public sealed class BarController : IDisposable
         }
     }
 
+    /// <summary>Symbols of the dock grow under the pointer and jump while their app starts.</summary>
+    internal bool HasDockMotion => Settings is { Dock: true, DockMotion: true }
+        && _services.Settings.Appearance.Animations && System.Windows.SystemParameters.ClientAreaAnimation;
+
     internal void Launch(BarButtonViewModel vm)
     {
+        if (!vm.IsRunning)
+            foreach (var host in _hosts) host.ViewModel.ShowStarting(vm);
         var pin = vm.Pin;
         var appId = pin?.AppId ?? vm.Windows.FirstOrDefault()?.AppId;
         var path = pin?.Path ?? vm.Windows.FirstOrDefault()?.ExePath;

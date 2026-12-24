@@ -36,6 +36,9 @@ internal sealed class BarHost : IDisposable
     /// <summary>Pill design only: paints the pills instead of <see cref="_panel"/>.</summary>
     private readonly PaneWindow? _panes;
     private readonly BarPanel _content;
+    /// <summary>Dock only: as good as invisible, but takes the mouse on the dock and up to the screen edge.</summary>
+    private readonly Border? _mouseArea;
+    private readonly DockMotion? _motion;
     private double _float; // 0 = at the screen edge, 1 = floating; dock: 0 = beyond the edge, 1 = in its place
     private bool _floating;
     private double _floatFrom;
@@ -83,9 +86,10 @@ internal sealed class BarHost : IDisposable
             },
         };
         if (role == BarRole.TopBar) ((StackPanel)start).Children.Add(new ActiveAppView { DataContext = ViewModel });
+        var apps = new AppsIslandView { DataContext = ViewModel };
         _content = new BarPanel(
             start,
-            role == BarRole.TopBar ? new TopClockView { DataContext = ViewModel } : new AppsIslandView { DataContext = ViewModel },
+            role == BarRole.TopBar ? new TopClockView { DataContext = ViewModel } : apps,
             role switch
             {
                 BarRole.Dock => new Border(),
@@ -93,7 +97,17 @@ internal sealed class BarHost : IDisposable
                 _ => new TrayIslandView { DataContext = ViewModel },
             },
             vertical, role == BarRole.TopBar ? BarAlignment.Center : s.Alignment, s.Pills ? BarPills.PartGap : 0);
-        Add(IslandKind.All, _content);
+        if (role == BarRole.Dock)
+        {
+            _mouseArea = new Border { Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)) };
+            Add(IslandKind.All, new Grid { Children = { _mouseArea, _content } });
+            if (bar.HasDockMotion)
+            {
+                _motion = new DockMotion(_windows[IslandKind.All], apps, ViewModel, RoomForDock);
+                _motion.Changed += (_, _) => ShowPills();
+            }
+        }
+        else Add(IslandKind.All, _content);
         if (role == BarRole.TopBar)
         {
             foreach (var window in _windows.Values)
@@ -169,7 +183,7 @@ internal sealed class BarHost : IDisposable
 
     private void Add(IslandKind kind, FrameworkElement content)
     {
-        var window = new IslandWindow(content, ViewModel);
+        var window = new IslandWindow(content, ViewModel, perPixel: IsDock);
         window.Resources["Bar.EdgeReach"] = EdgeReach(Edge);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
         window.Clicked += (_, button) => _bar.OnClicked(button);
@@ -370,14 +384,50 @@ internal sealed class BarHost : IDisposable
         double Pixel(double v, int origin) => (_floatClock is null ? Math.Round(v * scale) : v * scale) - origin;
         var radius = BarPills.Radius(BarThickness, IsDock ? 1 : _float, _bar.Settings.PillRoundness) * scale;
         var areas = IsDock
-            ? [BarPills.Dock(edge, MonitorRect, BarThickness, AppsSpan(1), _float)]
+            ? [BarPills.Dock(edge, MonitorRect, BarThickness, GrownSpan, _float)]
             : BarPills.Compute(edge, MonitorRect, BarThickness, _content.Parts.Select(p => OnMonitor(p, _float)).ToList(), _float);
         var panes = areas
             .Select(r => new Pane(Pixel(r.X, window.Left), Pixel(r.Y, window.Top), Pixel(r.Right, window.Left), Pixel(r.Bottom, window.Top), radius))
             .ToList();
         var alpha = (uint)Math.Clamp(Math.Round(_tint), 0, 255);
         var glass = _bar.Settings.Fill == BarFill.Glass && alpha < 255;
+        PlaceMouseArea(areas.FirstOrDefault());
         _panes.Show(panes, alpha << 24 | (uint)look.R << 16 | (uint)look.G << 8 | look.B, glass);
+    }
+
+    /// <summary>The apps, together with the length the dock has got under the pointer.</summary>
+    private BarSpan GrownSpan
+    {
+        get
+        {
+            var span = AppsSpan(1);
+            return _motion is { Longer: var (before, after) } ? new BarSpan(span.From - before, span.To + after) : span;
+        }
+    }
+
+    /// <summary>How much longer the dock may get before it touches the ends of the screen edge.</summary>
+    private double RoomForDock()
+    {
+        var apps = AppsSpan(1);
+        var length = ViewModel.IsVertical ? MonitorRect.Height : MonitorRect.Width;
+        return Math.Max(0, 2 * Math.Min(apps.From, length - apps.To) - 2 * (BarFloating.Gap + BarPills.Padding));
+    }
+
+    /// <summary>How far the window of the dock reaches beyond it, for the symbols that stand out.</summary>
+    private double StandOut => _motion is null ? 0 : DockMotion.StandOut(ViewModel.IconSize);
+
+    private void PlaceMouseArea(LayoutRect dock)
+    {
+        if (_mouseArea is null) return;
+        var monitor = MonitorRect;
+        var (left, top) = (dock.X - monitor.X, dock.Y - monitor.Y);
+        var (right, bottom) = (monitor.Width - left - dock.Width, monitor.Height - top - dock.Height);
+        _mouseArea.Margin = Edge switch
+        {
+            BarEdge.Left => new Thickness(0, top, StandOut, bottom),
+            BarEdge.Right => new Thickness(StandOut, top, 0, bottom),
+            _ => new Thickness(left, StandOut, right, 0),
+        };
     }
 
     /// <summary>A part of the content, measured from the beginning of the monitor.</summary>
@@ -421,7 +471,7 @@ internal sealed class BarHost : IDisposable
         {
             along = Padding + BarFloating.Gap;
             outside -= BarThickness * (1 - _float);
-            inside = BarFloating.Gap - outside;
+            inside = BarFloating.Gap - outside + StandOut;
         }
         _content.Margin = Edge switch
         {
@@ -481,6 +531,16 @@ internal sealed class BarHost : IDisposable
         var window = ToPixels(BarFloating.MouseArea(edge, MonitorRect, BarThickness, amount), scale, b);
         var visible = ToPixels(FloatingRect(IsDock ? 1 : _float), scale, b);
         var pills = PillWindowRect;
+        if (IsDock)
+        {
+            var more = (int)Math.Round(StandOut * scale);
+            switch (edge)
+            {
+                case BarEdge.Left: window.Right += more; break;
+                case BarEdge.Right: window.Left -= more; break;
+                default: window.Top -= more; break;
+            }
+        }
         BarBounds = visible;
         PlaceContent(amount);
         foreach (var w in _windows.Values)
@@ -545,7 +605,7 @@ internal sealed class BarHost : IDisposable
     private static LayoutRect Rect(ScreenRect r) => new(r.Left, r.Top, r.Width, r.Height);
 
     /// <summary>Keep it open while the pointer is on it or a menu / popup of the bar is open.</summary>
-    private bool IsBusy => (IsDock ? Contains(DockReach, _pointer) : _windows.Values.Any(w => w.IsMouseOver))
+    private bool IsBusy => (IsDock && Contains(DockReach, _pointer)) || _windows.Values.Any(w => w.IsMouseOver)
         || Mouse.Captured is not null || _bar.IsPreviewOpen || (IsDock && ViewModel.IsStartOpen);
 
     /// <summary>The dock with the gap to the screen edge: its window is as long as the edge.</summary>
@@ -617,6 +677,7 @@ internal sealed class BarHost : IDisposable
         _autoHideTimer?.Stop();
         if (_floatClock is not null) CompositionTarget.Rendering -= OnFloatFrame;
         _floatClock = null;
+        _motion?.Dispose();
         foreach (var w in _windows.Values) w.Close();
         _panel?.Close();
         _panes?.Dispose();

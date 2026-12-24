@@ -118,6 +118,10 @@
             </s:SettingCard>
 
             <ui:SmoothText Text="{loc:Tr Set_Behavior}" Style="{StaticResource GroupTitle}" />
+            <s:SettingCard Key="Set_DockMotion" DescriptionKey="Set_DockMotion_Desc" Glyph="&#xE8A3;"
+                           Visibility="{Binding BarHasDock, Converter={StaticResource BoolToVisibility}}">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarDockMotion}" />
+            </s:SettingCard>
             <s:SettingCard Key="Set_BarTitleBars" DescriptionKey="Set_BarTitleBars_Desc" Glyph="&#xE737;"
                            Visibility="{Binding BarHasDock, Converter={StaticResource BoolToVisibility}}">
                 <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarTitleBars}" />

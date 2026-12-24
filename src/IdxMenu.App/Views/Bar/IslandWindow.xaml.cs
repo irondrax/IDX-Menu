@@ -18,10 +18,21 @@ public partial class IslandWindow : Window
 {
     private IntPtr _hwnd;
 
+    private readonly bool _perPixel;
+
     /// <param name="content">Fills the window.</param>
-    public IslandWindow(FrameworkElement content, object dataContext)
+    /// <param name="perPixel">
+    /// The mouse goes through where nothing is drawn (dock: its symbols stand out of it). Such a window has no material.
+    /// </param>
+    public IslandWindow(FrameworkElement content, object dataContext, bool perPixel = false)
     {
         InitializeComponent();
+        _perPixel = perPixel;
+        if (perPixel)
+        {
+            System.Windows.Shell.WindowChrome.SetWindowChrome(this, null);
+            AllowsTransparency = true;
+        }
         DataContext = dataContext;
         Host.Content = content;
         _hwnd = new WindowInteropHelper(this).EnsureHandle();
@@ -120,8 +131,11 @@ public partial class IslandWindow : Window
     /// <param name="rounded">Rounded corners (floating bar).</param>
     public void ApplyMaterial(TaskbarLook look, bool darkSurface, bool rounded = false)
     {
-        Backdrop.Apply(_hwnd, BackdropKind.Solid, darkSurface, rounded ? BarFloating.Gap : 0, null); // no border, dark frame
-        Backdrop.ApplyLook(_hwnd, BarAppearance.Underlay(look));
+        if (!_perPixel)
+        {
+            Backdrop.Apply(_hwnd, BackdropKind.Solid, darkSurface, rounded ? BarFloating.Gap : 0, null); // no border, dark frame
+            Backdrop.ApplyLook(_hwnd, BarAppearance.Underlay(look));
+        }
         Root.Background = Frozen(Color.FromArgb(look.A, look.R, look.G, look.B));
 
         var fg = darkSurface ? Colors.White : Color.FromRgb(0x1A, 0x1A, 0x1A);

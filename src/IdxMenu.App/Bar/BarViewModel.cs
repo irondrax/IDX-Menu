@@ -29,6 +29,16 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
     public BarEdge Edge => Role == BarRole.TopBar ? BarEdge.Top : Settings.AppsEdge();
     /// <summary>Of the visible bar (DIP).</summary>
     public double Thickness => Math.Max(24, Role == BarRole.TopBar ? Settings.TopBarSize : Settings.Size);
+    /// <summary>An app of the dock is being started: its symbol jumps.</summary>
+    internal event EventHandler? StartingApp;
+
+    internal void ShowStarting(BarButtonViewModel app)
+    {
+        if (StartingApp is null || (!Items.Contains(app) && !Items.Any(i => i.Children.Contains(app)))) return;
+        app.BeginJump();
+        StartingApp.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Name of the program in use, for the slim bar at the top.</summary>
     [ObservableProperty] public partial string? ActiveApp { get; set; }
     /// <summary>The maximized window whose title bar is on the slim bar at the top; zero = none.</summary>

@@ -59,12 +59,12 @@
 
         <!-- One app: icon, optional title, running indicator. -->
         <DataTemplate x:Key="BarApp">
-            <bar:EdgeButton x:Name="Button" Style="{StaticResource BarButton}" Margin="{DynamicResource Bar.AppMargin}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
+            <bar:EdgeButton x:Name="Button" bar:DockMotion.Part="Cell" Style="{StaticResource BarButton}" Margin="{DynamicResource Bar.AppMargin}" Command="{Binding ClickCommand}" ContextMenu="{StaticResource BarAppMenu}"
                     ToolTip="{Binding HoverText}" AutomationProperties.Name="{Binding ToolTip}" MinWidth="{Binding ButtonSize}" Height="{Binding ButtonSize}"
                     MouseEnter="OnButtonEnter" MouseLeave="OnButtonLeave" PreviewMouseUp="OnButtonMouseUp">
                 <Grid Height="{Binding ButtonSize}">
                     <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
-                        <Grid Width="{Binding IconSize}" Height="{Binding IconSize}">
+                        <Grid Width="{Binding IconSize}" Height="{Binding IconSize}" bar:DockMotion.Part="Symbol">
                             <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
                             <ui:SmoothText Text="&#xE737;" Style="{StaticResource Glyph}" FontSize="16"
                                        Visibility="{Binding Icon, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}" />
@@ -126,8 +126,7 @@
 
         <!-- A named group: colored pill with the group name and its apps. -->
         <DataTemplate x:Key="BarGroup">
-            <Border Background="{Binding GroupBackground}" BorderBrush="{Binding GroupBrush}" BorderThickness="1"
-                    CornerRadius="10" ContextMenu="{StaticResource BarGroupMenu}" VerticalAlignment="Center">
+            <Border Background="Transparent" ContextMenu="{StaticResource BarGroupMenu}" VerticalAlignment="Center">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Margin" Value="3,4" />
@@ -142,9 +141,14 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
+                <Grid>
+                <!-- Behind the apps, so it can grow with the dock without them. -->
+                <Border Background="{Binding GroupBackground}" BorderBrush="{Binding GroupBrush}" BorderThickness="1" CornerRadius="10"
+                        Margin="{Binding Padding, RelativeSource={RelativeSource AncestorType=Border}, Converter={x:Static bar:Outward.Instance}}"
+                        bar:DockMotion.Part="Area" />
                 <StackPanel Orientation="{Binding DataContext.Orientation, RelativeSource={RelativeSource AncestorType=UserControl}}">
                     <ui:SmoothText Text="{Binding Title}" Foreground="{Binding GroupBrush}" FontSize="{DynamicResource Font.Small}"
-                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,2,4,2"
+                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,2,4,2" bar:DockMotion.Part="Cell"
                                MaxWidth="120" TextTrimming="CharacterEllipsis" />
                     <ItemsControl ItemsSource="{Binding Children}" ItemTemplate="{StaticResource BarApp}" Focusable="False"
                                   b:DragReorder.Host="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
@@ -155,6 +159,7 @@
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
                 </StackPanel>
+                </Grid>
             </Border>
         </DataTemplate>
 

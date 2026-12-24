@@ -154,6 +154,9 @@ public sealed class BarSettings
     /// </summary>
     public bool Dock { get; set; }
 
+    /// <summary>The symbols of the dock grow under the pointer and jump while their app starts (see <see cref="DockWave"/>).</summary>
+    public bool DockMotion { get; set; } = true;
+
     /// <summary>Height of the slim bar above the dock design (DIP).</summary>
     public int TopBarSize { get; set; } = 30;
 
