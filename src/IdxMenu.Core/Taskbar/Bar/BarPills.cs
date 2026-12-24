@@ -22,7 +22,8 @@ public readonly record struct BarSpan(double From, double To)
 
 /// <summary>
 /// Geometry of the pill design: one pill behind every part of the bar that shows something. <c>amount</c> goes from
-/// 0 (one closed bar at the screen edge) to 1 (pills); in between they grow along the bar until they meet.
+/// 0 (one closed bar at the screen edge) to 1 (pills); in between the pill in the
+/// middle grows to both ends and takes in the others on its way.
 /// </summary>
 public static class BarPills
 {
@@ -50,17 +51,18 @@ public static class BarPills
 
         var total = edge is BarEdge.Bottom or BarEdge.Top ? monitor.Width : monitor.Height;
         var pills = parts.Where(p => p.Length > 0).OrderBy(p => p.From).Select(p => Around(p, thickness)).ToList();
-        var result = new List<LayoutRect>(pills.Count);
-        for (var i = 0; i < pills.Count; i++)
+        if (pills.Count == 0) return [];
+        var middle = pills.MinBy(p => Math.Abs((p.From + p.To - total) / 2));
+        var (from, to) = (middle.From * amount, total + (middle.To - total) * amount);
+        var others = new List<BarSpan>();
+        // From the middle outwards: a pill that is reached becomes part of it at once, so no seam shows between them.
+        foreach (var pill in pills.Where(p => p != middle).OrderBy(p => Math.Abs((p.From + p.To - middle.From - middle.To) / 2)))
         {
-            // Where the neighbors meet when the bar is closed.
-            var first = i == 0 ? 0 : (pills[i - 1].To + pills[i].From) / 2;
-            var last = i == pills.Count - 1 ? total : (pills[i].To + pills[i + 1].From) / 2;
-            var from = first + (pills[i].From - first) * amount;
-            var to = last + (pills[i].To - last) * amount;
-            result.Add(BarLayout.Place(edge, monitor, from, Math.Max(0, to - from), thickness, margin));
+            if (pill.To >= from && pill.From <= to) (from, to) = (Math.Min(from, pill.From), Math.Max(to, pill.To));
+            else others.Add(pill);
         }
-        return result;
+        return others.Append(new BarSpan(from, to)).OrderBy(p => p.From)
+            .Select(p => BarLayout.Place(edge, monitor, p.From, p.Length, thickness, margin)).ToList();
     }
 
     /// <summary>The chosen corners as pills, square ones as a closed bar.</summary>

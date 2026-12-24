@@ -63,26 +63,24 @@ public class BarPillsTests
     }
 
     [Fact]
-    public void OnTheWayTheyGrowTowardsEachOtherWithoutOverlapping()
+    public void OnTheWayTheMiddleOneGrowsAndTakesInTheOthers()
     {
-        var before = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, 1);
-        for (var amount = 0.9; amount > 0.001; amount -= 0.1)
+        var atRest = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, 1);
+        var before = atRest;
+        for (var amount = 0.95; amount > 0.001; amount -= 0.05)
         {
             var now = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, amount);
-            Assert.Equal(3, now.Count);
-            for (var i = 0; i < 3; i++)
-            {
-                Assert.True(now[i].Y <= before[i].Y && now[i].Bottom >= before[i].Bottom);
-                Assert.True(now[i].X > before[i].X); // towards the screen edge
-                if (i > 0) Assert.True(now[i].Y >= now[i - 1].Bottom);
-            }
+            Assert.True(now.Count <= before.Count);
+            for (var i = 1; i < now.Count; i++) Assert.True(now[i].Y > now[i - 1].Bottom);
+            Assert.All(now, p => Assert.True(p.X > before[0].X)); // towards the screen edge
+            // The outer ones wait at their place until they are reached.
+            var middle = now.Single(p => p.Y <= 392 && p.Bottom >= 708);
+            Assert.All(now.Where(p => p != middle), p => Assert.Contains(atRest, r => r.Y == p.Y && r.Height == p.Height));
             before = now;
         }
-        var last = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, 1e-9);
-        Assert.Equal(0, last[0].Y, 3);
-        Assert.Equal(last[0].Bottom, last[1].Y, 3);
-        Assert.Equal(last[1].Bottom, last[2].Y, 3);
-        Assert.Equal(1080, last[2].Bottom, 3);
+        var last = Assert.Single(before);
+        Assert.InRange(last.Y, 0, 25);
+        Assert.InRange(last.Bottom, 1055, 1080);
     }
 
     [Theory]
