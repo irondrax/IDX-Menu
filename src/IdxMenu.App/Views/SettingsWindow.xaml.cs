@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -112,6 +113,7 @@ public partial class SettingsWindow : Window
         if (index >= 0) merged[index] = theme;
         else merged.Insert(0, theme);
         _fluent = theme;
+        Resources[typeof(ComboBox)] = FieldStyle(theme);
         // The second color of the theme is too pale for the many explanations here.
         if (highContrast) Resources.Remove(SecondaryText);
         else
@@ -126,6 +128,10 @@ public partial class SettingsWindow : Window
             SetResourceReference(StyleProperty, typeof(Window));
         _appliedDark = null; // the window style may have reset the background
     }
+
+    /// <summary>The combo boxes of the theme, with their list at the field (<see cref="FieldMenu"/>).</summary>
+    public static Style FieldStyle(ResourceDictionary theme) =>
+        new(typeof(ComboBox), (Style)theme[typeof(ComboBox)]) { Setters = { new Setter(FieldMenu.AtFieldProperty, true) } };
 
     /// <summary>
     /// The theme inside another dictionary: WPF recognizes a Fluent file directly in the window's resources and

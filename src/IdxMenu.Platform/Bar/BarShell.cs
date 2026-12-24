@@ -31,10 +31,15 @@ public sealed class BarShell : IDisposable
     private readonly HashSet<ApplicationWindow> _observed = new();
     private readonly Dictionary<long, ApplicationWindow> _byHandle = new();
     private readonly DispatcherTimer _debounce;
+    private readonly Dispatcher _dispatcher;
+    private bool _changedNow;
     private readonly SecondaryTaskbarHider _secondaryTaskbars = new();
     private bool _disposed;
 
-    /// <summary>Raised (debounced, UI thread) when windows open, close, change title, state or monitor.</summary>
+    /// <summary>
+    /// Raised (UI thread) when windows open, close, change title, state or monitor. What the marks show comes at once;
+    /// titles and icons, which some apps change all the time, are collected for a moment.
+    /// </summary>
     public event EventHandler? WindowsChanged;
 
     /// <summary>
@@ -46,6 +51,7 @@ public sealed class BarShell : IDisposable
 
     public BarShell(Dispatcher dispatcher, IEnumerable<string>? pinnedTrayIcons, bool largeIcons)
     {
+        _dispatcher = dispatcher;
         // Set first: even a constructor that fails later may have registered the property already.
         CreatedInThisProcess = true;
         EnvironmentHelper.IsAppRunningAsShell = false;
@@ -126,7 +132,7 @@ public sealed class BarShell : IDisposable
     private void OnWindowsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         SyncObserved();
-        Changed();
+        ChangedNow();
     }
 
     private void SyncObserved()
@@ -150,17 +156,32 @@ public sealed class BarShell : IDisposable
     {
         switch (e.PropertyName)
         {
-            case nameof(ApplicationWindow.Title):
             case nameof(ApplicationWindow.State):
             case nameof(ApplicationWindow.IsMinimized):
             case nameof(ApplicationWindow.HMonitor):
             case nameof(ApplicationWindow.ShowInTaskbar):
+                ChangedNow();
+                break;
+            case nameof(ApplicationWindow.Title):
             case nameof(ApplicationWindow.Icon):
             case nameof(ApplicationWindow.AppUserModelID):
             case null:
                 Changed();
                 break;
         }
+    }
+
+    /// <summary>One update for all that changes together: a switch of windows changes the old and the new one.</summary>
+    private void ChangedNow()
+    {
+        if (_changedNow) return;
+        _changedNow = true;
+        _dispatcher.BeginInvoke(DispatcherPriority.Normal, () =>
+        {
+            _changedNow = false;
+            _debounce.Stop(); // this update covers it
+            if (!_disposed) WindowsChanged?.Invoke(this, EventArgs.Empty);
+        });
     }
 
     private void Changed()

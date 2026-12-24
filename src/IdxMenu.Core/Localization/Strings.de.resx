@@ -49,10 +49,10 @@
   <data name="BarForm_Floating_Desc" xml:space="preserve"><value>In einem Stück, mit Abstand rundum.</value></data>
   <data name="BarForm_Pills" xml:space="preserve"><value>Pillen</value></data>
   <data name="BarForm_Pills_Desc" xml:space="preserve"><value>Nur dort, wo Symbole sind, mit Abstand zum Bildschirmrand.</value></data>
-  <data name="BarMark_Area" xml:space="preserve"><value>Hintergrund</value></data>
+  <data name="BarMark_Area" xml:space="preserve"><value>Fläche</value></data>
   <data name="BarMark_Dot" xml:space="preserve"><value>Punkt</value></data>
   <data name="BarMark_Frame" xml:space="preserve"><value>Rahmen</value></data>
-  <data name="BarMark_LineAndArea" xml:space="preserve"><value>Strich und Hintergrund</value></data>
+  <data name="BarMark_LineAndArea" xml:space="preserve"><value>Strich und Fläche</value></data>
   <data name="BarMark_LongLine" xml:space="preserve"><value>Langer Strich</value></data>
   <data name="BarMark_None" xml:space="preserve"><value>Keine</value></data>
   <data name="BarMark_ShortLine" xml:space="preserve"><value>Kurzer Strich</value></data>
