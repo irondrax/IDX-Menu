@@ -46,6 +46,7 @@ public sealed partial class XamlLoadTests
         public bool IsFolder => true;
         public string Glyph => string.Empty;
         public ImageSource? LargeIcon => null;
+        public IReadOnlyList<DemoApp> Children => Preview;
     }
 
     private sealed class DemoMenu
@@ -268,6 +269,34 @@ public sealed partial class XamlLoadTests
         using var file = File.Create(Path.Combine(Environment.GetEnvironmentVariable("IDX_DOCS")!, name + ".png"));
         encoder.Save(file);
     }
+
+    /// <summary>
+    /// An opened folder is made of the glass of the menu: what lies below it fades out and comes back after.
+    /// </summary>
+    [Fact]
+    public void OpenedFolderIsAPaneOfTheMenu() => RunSta(() =>
+    {
+        EnsureApplication();
+        var folder = new DemoFolder("Browser", [Demo(0), Demo(1), Demo(8), Demo(5)]);
+        object[] pins = [.. Enumerable.Range(0, DemoApps.Length).Select(i => (object)Demo(i)), folder];
+        var view = new TilesStyleView { DataContext = new DemoMenu { Pins = pins, OpenFolder = folder } };
+        var window = DemoWindow(view);
+        window.Background = new SolidColorBrush(Color.FromArgb(0x90, 0x20, 0x20, 0x20));
+        (window.Width, window.Height) = (560, 384);
+        if (Environment.GetEnvironmentVariable("IDX_DOCS") is not null) SavePicture("ordner", 640, 464, (window, 40, 40));
+        else
+        {
+            window.Measure(new Size(560, 384));
+            window.Arrange(new Rect(0, 0, 560, 384));
+            window.UpdateLayout();
+        }
+
+        var page = (Grid)((ScrollViewer)view.FindName("Page")).Parent;
+        var overlay = ((Grid)page.Parent).Children.OfType<FolderOverlay>().Single();
+        Assert.True(page.HasAnimatedProperties);
+        overlay.Opened = null;
+        Assert.False(page.HasAnimatedProperties);
+    });
 
     [Fact]
     public void PicturesOfTheReadme() => RunSta(() =>

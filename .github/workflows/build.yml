@@ -42,7 +42,18 @@ jobs:
 
       - name: Test views (load every XAML page once)
         timeout-minutes: 10
+        env:
+          IDX_DOCS: ${{ runner.temp }}
         run: dotnet test tests/IdxMenu.App.Tests -c Release --no-build
+
+      # The views as drawn by the tests (invented data), to look at a change without a Windows PC.
+      - name: Upload pictures of the views
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bilder
+          path: ${{ runner.temp }}/*.png
+          if-no-files-found: warn
 
       - name: Publish
         run: >
