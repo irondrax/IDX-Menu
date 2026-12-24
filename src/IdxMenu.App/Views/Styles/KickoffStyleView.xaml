@@ -18,13 +18,13 @@
         <Border Background="{DynamicResource Card.Background}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="14,12">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="180" />
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
                 <Button Style="{StaticResource ItemButton}" Command="{Binding OpenUserAccountCommand}" HorizontalAlignment="Left" Padding="6,4">
                     <StackPanel Orientation="Horizontal">
                         <s:UserBadge Size="34" Margin="0,0,10,0" />
-                        <ui:SmoothText Text="{Binding UserName}" Style="{StaticResource SectionHeader}" MaxWidth="150" />
+                        <ui:SmoothText Text="{Binding UserName}" Style="{StaticResource SectionHeader}" MaxWidth="112" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
                 <TextBox x:Name="Search" Grid.Column="1" Style="{StaticResource SearchBox}" Tag="{loc:Tr Search_Placeholder}"
@@ -35,7 +35,7 @@
         <!-- Body -->
         <Grid Grid.Row="1" Margin="10,10,10,6">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="180" />
                 <ColumnDefinition />
             </Grid.ColumnDefinitions>
 
@@ -51,9 +51,9 @@
                                   Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
                     <ScrollViewer Style="{StaticResource MenuScroll}" Padding="0,0,8,0"
                                   Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
-                        <s:AllAppsList GridColumns="4" />
+                        <s:AllAppsList GridColumns="3" TileColumns="3" />
                     </ScrollViewer>
-                    <s:CategoryOverlay Columns="4" />
+                    <s:CategoryOverlay Columns="3" />
                     <s:FolderOverlay />
                 </Grid>
             </Border>
