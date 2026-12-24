@@ -39,6 +39,9 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
         StartingApp.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>What the bar looks like at the moment, for its small popups.</summary>
+    internal Core.Taskbar.TaskbarLook? Look { get; set; }
+
     /// <summary>Name of the program in use, for the slim bar at the top.</summary>
     [ObservableProperty] public partial string? ActiveApp { get; set; }
     /// <summary>The maximized window whose title bar is on the slim bar at the top; zero = none.</summary>

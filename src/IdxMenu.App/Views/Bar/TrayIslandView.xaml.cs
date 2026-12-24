@@ -24,14 +24,24 @@ public partial class TrayIslandView : UserControl
     private static object? s_dragged;
 
     private readonly DispatcherTimer _overflowWatch;
+    private readonly PopupGlass _overflowGlass;
     private (object Icon, Point At)? _pressed;
 
     public TrayIslandView()
     {
         InitializeComponent();
         _overflowWatch = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(40) };
-        _overflowWatch.Tick += (_, _) => CloseOverflowOnClickElsewhere();
-        Unloaded += (_, _) => _overflowWatch.Stop();
+        _overflowGlass = new PopupGlass(OverflowPanel);
+        _overflowWatch.Tick += (_, _) =>
+        {
+            CloseOverflowOnClickElsewhere();
+            if (Overflow.IsChecked == true) ShowOverflowGlass(); // an icon came or went
+        };
+        Unloaded += (_, _) =>
+        {
+            _overflowWatch.Stop();
+            _overflowGlass.Dispose();
+        };
     }
 
     /// <summary>The slim bar at the top has its clock in the middle.</summary>
@@ -175,8 +185,14 @@ public partial class TrayIslandView : UserControl
         ];
     }
 
+    private void ShowOverflowGlass()
+    {
+        if (DataContext is BarViewModel bar) _overflowGlass.Update(bar);
+    }
+
     private void OnOverflowOpened(object sender, EventArgs e)
     {
+        ShowOverflowGlass();
         if (s_dragged is null) WatchOverflow();
     }
 
@@ -189,6 +205,7 @@ public partial class TrayIslandView : UserControl
     private void OnOverflowClosed(object sender, EventArgs e)
     {
         _overflowWatch.Stop();
+        _overflowGlass.Hide();
         Overflow.IsChecked = false;
     }
 

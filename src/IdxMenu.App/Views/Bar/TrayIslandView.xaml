@@ -62,7 +62,7 @@
         </DataTemplate>
         <!-- In the popup there is room: large cells that light up under the pointer. -->
         <DataTemplate x:Key="HiddenTrayIcon">
-            <Border Width="40" Height="40" CornerRadius="6" ToolTip="{Binding Title}"
+            <Border Width="40" Height="40" CornerRadius="{DynamicResource Item.CornerRadius}" ToolTip="{Binding Title}"
                     MouseEnter="OnIconEnter" MouseLeave="OnIconLeave" MouseMove="OnIconMove"
                     MouseDown="OnIconDown" MouseUp="OnIconUp">
                 <Border.Style>
@@ -91,14 +91,11 @@
         </bar:EdgeToggleButton>
         <!-- It never gets the focus and the bar neither, so OnOverflowOpened watches for clicks elsewhere. -->
         <Popup x:Name="OverflowPopup" IsOpen="{Binding IsChecked, ElementName=Overflow}" PlacementTarget="{Binding ElementName=Overflow}"
-               Placement="Custom" CustomPopupPlacementCallback="PlaceOverflow" StaysOpen="True" AllowsTransparency="True" PopupAnimation="Fade"
+               Placement="Custom" CustomPopupPlacementCallback="PlaceOverflow" StaysOpen="True" AllowsTransparency="True"
                Opened="OnOverflowOpened" Closed="OnOverflowClosed">
             <Grid AllowDrop="True" DragEnter="OnDragOverHidden" DragOver="OnDragOverHidden" Drop="OnDropOnHidden">
-            <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
-                    CornerRadius="8" Padding="8" Margin="8">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.3" />
-                </Border.Effect>
+            <!-- Its material lies below it (PopupGlass). -->
+            <Border x:Name="OverflowPanel" Padding="4" Margin="8">
                 <ItemsControl ItemsSource="{Binding Tray.HiddenIcons}" ItemTemplate="{StaticResource HiddenTrayIcon}" MaxWidth="161" MinWidth="40" MinHeight="40">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

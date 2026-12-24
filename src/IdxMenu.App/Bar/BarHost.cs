@@ -229,7 +229,7 @@ internal sealed class BarHost : IDisposable
         }
         if (_look is null) _tint = look.A;
         _rounded = rounded;
-        _look = look;
+        _look = ViewModel.Look = look;
         _darkText = !dark;
         _panel?.ApplyMaterial(look, dark, rounded);
         var content = _panel is null && _panes is null ? look : Invisible;
