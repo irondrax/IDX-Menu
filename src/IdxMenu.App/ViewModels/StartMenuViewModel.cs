@@ -141,6 +141,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
 
     partial void OnSearchTextChanged(string value)
     {
+        if (IsSearching) (OpenFolder, OpenCategory) = (null, null); // the hits are shown in their place
         OnPropertyChanged(nameof(IsSearching));
         RunSearch();
     }

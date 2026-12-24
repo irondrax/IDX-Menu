@@ -8,7 +8,8 @@ using IdxMenu.App.ViewModels;
 
 namespace IdxMenu.App.Views.Styles;
 
-/// <summary>An opened folder or category: it grows out of the tile that was clicked and shrinks back into it.</summary>
+/// <summary>An opened folder or category: it grows out of the tile that was clicked and shrinks back into it.
+/// The card is made of the same glass as the tiles, so what lies below it fades out meanwhile.</summary>
 public abstract class ZoomOverlay : UserControl
 {
     private static readonly TimeSpan OpenTime = TimeSpan.FromMilliseconds(220);
@@ -59,6 +60,7 @@ public abstract class ZoomOverlay : UserControl
 
         Stop();
         _cover.Visibility = Visibility.Visible;
+        FadeBelow(0, OpenTime / 2);
         if (!Animated) return;
         // Its size is only known after the layout; until then it must not flash up in full size.
         _card.Opacity = 0;
@@ -91,12 +93,14 @@ public abstract class ZoomOverlay : UserControl
         fade.Completed += (_, _) => { if (run == _run) Close(); };
         Animate(scale, to, CloseTime, EasingMode.EaseIn);
         _card.BeginAnimation(OpacityProperty, fade);
+        FadeBelow(1, CloseTime);
     }
 
     private void Close()
     {
         _cover!.Visibility = Visibility.Collapsed;
         Stop();
+        foreach (var element in Below()) element.BeginAnimation(OpacityProperty, null);
         Item = null;
     }
 
@@ -109,6 +113,18 @@ public abstract class ZoomOverlay : UserControl
         _scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         _card!.BeginAnimation(OpacityProperty, null);
         _card.Opacity = 1;
+    }
+
+    /// <summary>What shares the place in the menu with this overlay.</summary>
+    private IEnumerable<UIElement> Below() => VisualTreeHelper.GetParent(this) is Panel panel
+        ? panel.Children.OfType<UIElement>().TakeWhile(c => c != this)
+            .Where(c => c is not ZoomOverlay && Grid.GetRow(c) == Grid.GetRow(this) && Grid.GetColumn(c) == Grid.GetColumn(this))
+        : [];
+
+    private void FadeBelow(double to, TimeSpan time)
+    {
+        foreach (var element in Below())
+            element.BeginAnimation(OpacityProperty, new DoubleAnimation(to, Animated ? time : TimeSpan.Zero));
     }
 
     private void Animate(double from, double to, TimeSpan time, EasingMode mode)

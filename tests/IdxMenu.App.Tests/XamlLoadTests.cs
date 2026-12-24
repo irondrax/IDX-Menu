@@ -713,6 +713,9 @@ public sealed partial class XamlLoadTests
         Assert.Equal("[app3 app1] app2 app0", Pins());
         menu.Place(menu.Pins[0], menu.Pins[2], after: true); // a whole folder
         Assert.Equal("app2 app0 [app3 app1]", Pins());
+        menu.OpenFolder = menu.Pins[2];
+        menu.SearchText = "a"; // the hits take the place of an open folder
+        Assert.Null(menu.OpenFolder);
     });
 
     [Fact]
