@@ -48,6 +48,8 @@ internal sealed class BarHost : IDisposable
     private bool _hidden;
     private bool _fullScreen;
     private DateTime? _leftAt;
+    private readonly List<LayoutRect> _otherMonitors = [];
+    private (int X, int Y) _pointer;
     private bool _disposed;
 
     /// <param name="reservation">
@@ -106,7 +108,9 @@ internal sealed class BarHost : IDisposable
         if (s.AutoHide)
         {
             _hidden = true;
-            _autoHideTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
+            _otherMonitors.AddRange(BarMonitors.All().Where(m => m.Handle != monitor.Handle).Select(m => Rect(m.Bounds)));
+            _pointer = WindowActivator.CursorPosition();
+            _autoHideTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = LookTime };
             _autoHideTimer.Tick += (_, _) => CheckAutoHide();
         }
 
@@ -344,9 +348,11 @@ internal sealed class BarHost : IDisposable
         if (_disposed) return;
         var s = _bar.Settings;
         PlaceWindows();
-        if (_panel is not null) WindowActivator.SetVisible(_panel.Handle, !_fullScreen);
-        if (_panes is not null) WindowActivator.SetVisible(_panes.Handle, !_fullScreen);
-        foreach (var window in _windows.Values) WindowActivator.SetVisible(window.Handle, !_fullScreen);
+        // Not moved beyond the edge to hide it: another monitor may be there.
+        var shown = !_fullScreen && !_hidden;
+        if (_panel is not null) WindowActivator.SetVisible(_panel.Handle, shown);
+        if (_panes is not null) WindowActivator.SetVisible(_panes.Handle, shown);
+        foreach (var window in _windows.Values) WindowActivator.SetVisible(window.Handle, shown);
 
         var reserve = BarLayout.Compute(s, MonitorRect, 0, 0, 0).Reserve; // full bar: content sizes do not matter
         _reservation?.Reserve(s.Edge, (int)Math.Round(reserve * Monitor.Scale));
@@ -363,13 +369,6 @@ internal sealed class BarHost : IDisposable
         var visible = ToPixels(FloatingRect(_float), scale, b);
         var pills = PillWindowRect;
         BarBounds = visible;
-        if (_hidden)
-        {
-            var distance = (int)Math.Ceiling((BarThickness + BarFloating.Gap) * scale) + 2;
-            window = Offscreen(window, edge, distance);
-            visible = Offscreen(visible, edge, distance);
-            pills = Offscreen(pills, edge, distance);
-        }
         PlaceContent(amount);
         foreach (var w in _windows.Values)
         {
@@ -425,42 +424,31 @@ internal sealed class BarHost : IDisposable
         return new ScreenRect { Left = left, Top = top, Right = Math.Min(monitor.Right, X(r.Right)), Bottom = Math.Min(monitor.Bottom, X(r.Bottom)) };
     }
 
-    private static ScreenRect Offscreen(ScreenRect r, BarEdge edge, int distance)
-    {
-        switch (edge)
-        {
-            case BarEdge.Top: r.Top -= distance; r.Bottom -= distance; break;
-            case BarEdge.Left: r.Left -= distance; r.Right -= distance; break;
-            case BarEdge.Right: r.Left += distance; r.Right += distance; break;
-            default: r.Top += distance; r.Bottom += distance; break;
-        }
-        return r;
-    }
-
     // ------------------------------------------------------------------ auto-hide
+    private static readonly TimeSpan LookTime = TimeSpan.FromMilliseconds(150);
+    /// <summary>The pointer does not stop at a border to another monitor: look more often there.</summary>
+    private static readonly TimeSpan BorderLookTime = TimeSpan.FromMilliseconds(30);
+
+    private static LayoutRect Rect(ScreenRect r) => new(r.Left, r.Top, r.Width, r.Height);
+
     private void CheckAutoHide()
     {
-        var (x, y) = WindowActivator.CursorPosition();
-        var b = Monitor.Bounds;
-        var onMonitor = x >= b.Left && x < b.Right && y >= b.Top && y < b.Bottom;
-        var atEdge = onMonitor && _bar.Settings.Edge switch
-        {
-            BarEdge.Top => y <= b.Top + 1,
-            BarEdge.Left => x <= b.Left + 1,
-            BarEdge.Right => x >= b.Right - 2,
-            _ => y >= b.Bottom - 2,
-        };
+        var before = _pointer;
+        _pointer = WindowActivator.CursorPosition();
+        var (edge, monitor) = (_bar.Settings.Edge, Rect(Monitor.Bounds));
         // Keep it open while the pointer is on it or a menu / popup of the bar is open.
         var busy = _windows.Values.Any(w => w.IsMouseOver) || Mouse.Captured is not null || _bar.IsPreviewOpen;
 
         if (_hidden)
         {
-            if (!atEdge) return;
-            _hidden = false;
-            _leftAt = null;
-            Relayout();
+            if (BarAutoHide.ShouldShow(edge, monitor, _otherMonitors, Monitor.Scale, before, _pointer))
+            {
+                _hidden = false;
+                _leftAt = null;
+                Relayout();
+            }
         }
-        else if (atEdge || busy)
+        else if (busy || BarAutoHide.IsAtEdge(edge, monitor, _pointer))
         {
             _leftAt = null;
         }
@@ -471,6 +459,10 @@ internal sealed class BarHost : IDisposable
             _hidden = true;
             Relayout();
         }
+        // Only while the pointer comes near, so that nothing runs often without need.
+        var near = _hidden && BarAutoHide.IsNearBorder(edge, monitor, _otherMonitors, Monitor.Scale, _pointer);
+        var interval = near ? BorderLookTime : LookTime;
+        if (_autoHideTimer is { } timer && timer.Interval != interval) timer.Interval = interval;
     }
 
     private void OnGapChanged(object? sender, EventArgs e) => _bar.OnSpaceGapChanged();
