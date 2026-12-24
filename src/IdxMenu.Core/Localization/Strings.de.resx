@@ -240,7 +240,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_Pills" xml:space="preserve"><value>Pillen</value></data>
   <data name="Preset_Pills_Desc" xml:space="preserve"><value>Kacheln und eine schwebende Leiste aus Glaspillen.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
-  <data name="Preset_Windows11_Desc" xml:space="preserve"><value>Das neue Start mit Acryl und der Windows-Taskleiste.</value></data>
+  <data name="Preset_Windows11_Desc" xml:space="preserve"><value>Das neue Start mit Acryl, die Symbole der Leiste mittig.</value></data>
   <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Systemsteuerung</value></data>
   <data name="QuickLink_DevicesAndPrinters" xml:space="preserve"><value>Geräte und Drucker</value></data>
   <data name="QuickLink_Documents" xml:space="preserve"><value>Dokumente</value></data>

@@ -76,6 +76,44 @@ public class PresetsTests
     }
 
     [Fact]
+    public void NothingOfTheLookBeforeIsLeft()
+    {
+        static string After(Preset preset, Action<AppSettings> before)
+        {
+            var s = new AppSettings();
+            s.Taskbar.Mode = TaskbarMode.IdxBar;
+            before(s);
+            preset.Apply(s);
+            s.Taskbar.Bar.Items.Clear(); // the Start button has another id each time
+            return System.Text.Json.JsonSerializer.Serialize(s, JsonStore.Options);
+        }
+        foreach (var preset in Presets.All)
+        {
+            var expected = After(preset, _ => { });
+            foreach (var other in Presets.All) Assert.Equal(expected, After(preset, other.Apply));
+            Assert.Equal(expected, After(preset, s =>
+            {
+                s.Appearance.MatchBar = true;
+                s.Appearance.TintColor = "#FF0000";
+                s.Taskbar.Bar.ActiveMark = s.Taskbar.Bar.ClosedMark = BarMarkStyle.Frame;
+                s.Taskbar.Bar.OpaqueWhenMaximized = false;
+            }));
+        }
+    }
+
+    [Fact]
+    public void MinimalIsSolidAndClassicIsGlass()
+    {
+        var s = new AppSettings();
+        s.Taskbar.Mode = TaskbarMode.IdxBar;
+        Presets.Find("GlassDock")!.Apply(s);
+        Presets.Find("Minimal")!.Apply(s);
+        Assert.Equal((BarFill.Solid, 1.0), (s.Taskbar.Bar.Fill, s.Taskbar.Bar.Opacity));
+        Presets.Find("Classic7")!.Apply(s);
+        Assert.Equal(BarFill.Glass, s.Taskbar.Bar.Fill);
+    }
+
+    [Fact]
     public void EveryPresetProducesValidSettings()
     {
         foreach (var p in Presets.All)

@@ -240,7 +240,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_Pills" xml:space="preserve"><value>Pills</value></data>
   <data name="Preset_Pills_Desc" xml:space="preserve"><value>Tiles and a floating bar of glass pills.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
-  <data name="Preset_Windows11_Desc" xml:space="preserve"><value>The new Start with acrylic and the Windows taskbar.</value></data>
+  <data name="Preset_Windows11_Desc" xml:space="preserve"><value>The new Start with acrylic and a bar with centered icons.</value></data>
   <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Control Panel</value></data>
   <data name="QuickLink_DevicesAndPrinters" xml:space="preserve"><value>Devices and printers</value></data>
   <data name="QuickLink_Documents" xml:space="preserve"><value>Documents</value></data>

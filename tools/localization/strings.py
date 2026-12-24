@@ -260,7 +260,7 @@ S = {
 "Set_Pixels": ("{0} px", "{0} px"),
 "Set_NoSearchResults": ("No matching setting.", "Keine passende Einstellung."),
 "Preset_Windows11": ("Windows 11", "Windows 11"),
-"Preset_Windows11_Desc": ("The new Start with acrylic and the Windows taskbar.", "Das neue Start mit Acryl und der Windows-Taskleiste."),
+"Preset_Windows11_Desc": ("The new Start with acrylic and a bar with centered icons.", "Das neue Start mit Acryl, die Symbole der Leiste mittig."),
 "Preset_GlassDock": ("Glass", "Glas"),
 "Preset_GlassDock_Desc": ("Clear glass for the menu and the bar.", "Klares Glas für Menü und Leiste."),
 "Preset_Dock": ("Dock", "Dock"),

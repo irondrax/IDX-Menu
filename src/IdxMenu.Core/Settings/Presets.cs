@@ -4,8 +4,9 @@ using IdxMenu.Core.Taskbar.Bar;
 namespace IdxMenu.Core.Settings;
 
 /// <summary>
-/// A ready-made look ("Vorlage"): menu style, material, colors and – for some – the IDX bar. Applying a preset
-/// never touches pins, groups, hidden apps or behavior settings (except how the classic menu lists all programs).
+/// A ready-made look ("Vorlage"): menu style, material, colors and the look of the bar. It sets all of them, so nothing
+/// of the look before shines through. What is personal stays: pins, groups, sizes, the edge of the bar, its symbols and
+/// buttons, and whether the bar of Windows is used at all (unless the preset needs the own one).
 /// </summary>
 public sealed class Preset
 {
@@ -23,20 +24,33 @@ public sealed class Preset
 
     public void Apply(AppSettings settings)
     {
+        Presets.Reset(settings);
         settings.Style = Style;
         settings.Appearance.Backdrop = Backdrop;
-        settings.Appearance.MatchBar = false; // the preset brings its own menu look
         Configure(settings);
         settings.Taskbar.Bar.SetForm(Form);
         if (UsesIdxBar) settings.Taskbar.Mode = TaskbarMode.IdxBar;
         SettingsStore.Sanitize(settings);
     }
 
-    /// <summary>True when the settings currently look like this preset (style and material).</summary>
+    /// <summary>True when the settings currently look like this preset (style, material and the bar's shape and fill).</summary>
     public bool IsActive(AppSettings settings) =>
         settings.Style == Style && settings.Appearance.Backdrop == Backdrop && !MenuAppearance.FollowsBar(settings)
         && (!UsesIdxBar || settings.Taskbar.Mode == TaskbarMode.IdxBar)
-        && (settings.Taskbar.Mode != TaskbarMode.IdxBar || settings.Taskbar.Bar.Form() == Form);
+        && (settings.Taskbar.Mode != TaskbarMode.IdxBar
+            || settings.Taskbar.Bar.Form() == Form && settings.Taskbar.Bar.Fill == Fill);
+
+    private BarFill? _fill;
+    private BarFill Fill
+    {
+        get
+        {
+            if (_fill is { } known) return known;
+            var sample = new AppSettings();
+            Configure(sample);
+            return (_fill = sample.Taskbar.Bar.Fill).Value;
+        }
+    }
 }
 
 public static class Presets
@@ -68,6 +82,8 @@ public static class Presets
             {
                 Look(s, tint: 0.25, corner: 8, border: false);
                 Bar(s, BarFill.Glass, "#1C1C1C", 0.25);
+                Marks(s, BarMarkStyle.LineAndArea, BarMarkStyle.Dot);
+                s.Layout.AllAppsView = AllAppsView.Grid;
             },
         },
         new()
@@ -78,6 +94,7 @@ public static class Presets
                 Look(s, tint: 0.30, corner: 8, border: false);
                 Bar(s, BarFill.Glass, "#1C1C1C", 0.25);
                 s.Taskbar.Bar.PillRoundness = 100;
+                Marks(s, BarMarkStyle.Area, BarMarkStyle.Dot);
             },
         },
         new()
@@ -88,6 +105,7 @@ public static class Presets
                 Look(s, tint: 0.45, corner: 8, border: false);
                 Bar(s, BarFill.Glass, "#1C1C1C", 0.35);
                 s.Taskbar.Bar.PillRoundness = 60;
+                Marks(s, BarMarkStyle.Dot, BarMarkStyle.Dot);
             },
         },
         new()
@@ -97,6 +115,8 @@ public static class Presets
             {
                 Look(s, tint: 0.45, corner: 8, border: false);
                 Bar(s, BarFill.Solid, "#1C1C1C", 1);
+                Marks(s, BarMarkStyle.LineAndArea, BarMarkStyle.ShortLine);
+                s.Layout.AllAppsView = AllAppsView.Grid;
             },
         },
         new()
@@ -105,7 +125,10 @@ public static class Presets
             Configure = s =>
             {
                 Look(s, tint: 0.30, corner: 4, border: true);
+                Bar(s, BarFill.Glass, "#202020", 0.35);
+                s.Taskbar.Bar.Alignment = BarAlignment.Start;
                 s.Layout.AllAppsView = AllAppsView.Folders;
+                Marks(s, BarMarkStyle.Frame, BarMarkStyle.Frame);
             },
         },
         new()
@@ -117,16 +140,44 @@ public static class Presets
                 Bar(s, BarFill.Glass, "#2A2E32", 0.85);
                 s.Taskbar.Bar.Alignment = BarAlignment.Start;
                 s.Taskbar.Bar.ShowTitles = true;
+                Marks(s, BarMarkStyle.LineAndArea, BarMarkStyle.LongLine);
+                s.Layout.AllAppsView = AllAppsView.List;
             },
         },
         new()
         {
             Id = "Minimal", Style = MenuStyle.Modern, Backdrop = BackdropKind.Solid,
-            Configure = s => Look(s, tint: 1, corner: 6, border: false),
+            Configure = s =>
+            {
+                Look(s, tint: 1, corner: 6, border: false);
+                Bar(s, BarFill.Solid, "#202020", 1);
+                Marks(s, BarMarkStyle.ShortLine, BarMarkStyle.Dot);
+                s.Layout.AllAppsView = AllAppsView.List;
+            },
         },
     ];
 
     public static Preset? Find(string id) => All.FirstOrDefault(p => p.Id == id);
+
+    /// <summary>Everything a preset may set, as in a new installation.</summary>
+    internal static void Reset(AppSettings s)
+    {
+        var fresh = new AppSettings();
+        var (look, bar, freshBar) = (s.Appearance, s.Taskbar.Bar, fresh.Taskbar.Bar);
+        look.MatchBar = false; // the preset brings its own menu look
+        look.TintColor = null;
+        s.Layout.AllAppsView = fresh.Layout.AllAppsView;
+        bar.PillRoundness = freshBar.PillRoundness;
+        bar.OpaqueWhenMaximized = freshBar.OpaqueWhenMaximized;
+        Marks(s, freshBar.ActiveMark, freshBar.OpenMark);
+    }
+
+    private static void Marks(AppSettings s, BarMarkStyle active, BarMarkStyle open)
+    {
+        s.Taskbar.Bar.ActiveMark = active;
+        s.Taskbar.Bar.OpenMark = open;
+        s.Taskbar.Bar.ClosedMark = BarMarkStyle.None;
+    }
 
     private static void Look(AppSettings s, double tint, double corner, bool border)
     {
