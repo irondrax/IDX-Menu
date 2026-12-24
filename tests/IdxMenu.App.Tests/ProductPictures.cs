@@ -291,8 +291,8 @@ public sealed partial class XamlLoadTests
             window.UpdateLayout();
         }
 
-        var overlay = ArrowKeys.First<FolderOverlay>(view, _ => true)!;
-        var page = (UIElement)((ScrollViewer)view.FindName("Page")).Parent;
+        var page = (Grid)((ScrollViewer)view.FindName("Page")).Parent;
+        var overlay = ((Grid)page.Parent).Children.OfType<FolderOverlay>().Single();
         Assert.IsType<BlurEffect>(page.Effect);
         Assert.InRange(((SolidColorBrush)overlay.FindResource("Overlay.Card")).Color.A, 1, 254);
         overlay.Opened = null;
