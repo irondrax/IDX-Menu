@@ -60,6 +60,8 @@ public static class WindowActivator
     public static void PlaceBelow(IntPtr hwnd, IntPtr above, int x, int y, int width, int height) =>
         NativeMethods.SetWindowPos(hwnd, above, x, y, width, height, NativeMethods.SWP_NOACTIVATE);
 
+    public static bool IsDirectlyBelow(IntPtr hwnd, IntPtr above) => NativeMethods.GetWindow(above, 2 /* the next one */) == hwnd;
+
     /// <summary>Moves a window (physical pixels) above normal windows, keeping its size.</summary>
     public static void MoveTopmost(IntPtr hwnd, int x, int y) =>
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0, NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_NOSIZE);

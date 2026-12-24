@@ -3,6 +3,7 @@
                     xmlns:ui="clr-namespace:IdxMenu.App.Views"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
                     xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
+                    xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
                     xmlns:loc="clr-namespace:IdxMenu.App.Localization"
                     xmlns:conv="clr-namespace:IdxMenu.App.Converters">
     <!-- Shared styles of the start menu. Colors are DynamicResources provided by ThemeManager. -->
@@ -374,7 +375,7 @@
         </Setter>
     </Style>
 
-    <!-- Context menus (popups) in the menu style. -->
+    <!-- Context menus (popups) in the look of the window they belong to, see MenuGlass. -->
     <Style TargetType="ContextMenu">
         <Setter Property="Background" Value="{DynamicResource Overlay.Background}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Card.Border}" />
@@ -387,10 +388,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
-                            CornerRadius="8" Padding="4" MinWidth="200" Margin="0,0,8,8">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.3" />
-                        </Border.Effect>
+                            CornerRadius="8" Padding="4" MinWidth="200" bar:MenuGlass.IsPanel="True">
                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                     </Border>
                 </ControlTemplate>
@@ -432,14 +430,11 @@
                             </ContentPresenter>
                             <ui:SmoothText x:Name="Arrow" Grid.Column="2" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="10"
                                        VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed" />
-                            <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="4" VerticalOffset="-8"
+                            <Popup x:Name="PART_Popup" Placement="Custom" CustomPopupPlacementCallback="{x:Static bar:MenuGlass.BesideMenu}"
                                    IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                    AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
                                 <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}"
-                                        BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="180" Margin="0,0,8,8">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.3" />
-                                    </Border.Effect>
+                                        BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="180" bar:MenuGlass.IsPanel="True">
                                     <ScrollViewer Style="{StaticResource MenuScroll}" MaxHeight="420">
                                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                                     </ScrollViewer>

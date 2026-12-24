@@ -9,47 +9,51 @@ using IdxMenu.Platform.Visuals;
 namespace IdxMenu.App.Views.Bar;
 
 /// <summary>
-/// Gives a small popup of the bar the material and corners of the bar: a popup cannot show frosted glass itself, so a
+/// Gives a small popup a material and corners: a popup cannot show frosted glass itself, so a
 /// <see cref="PaneWindow"/> lies below it, like below the pills.
 /// </summary>
-/// <param name="panel">The visible part of the popup.</param>
-internal sealed class PopupGlass(Border panel) : IDisposable
+internal sealed class PopupGlass : IDisposable
 {
     /// <summary>As good as invisible, but the mouse does not go through.</summary>
     private static readonly SolidColorBrush MouseOnly = new(Color.FromArgb(1, 0, 0, 0));
 
     private PaneWindow? _pane;
     private bool _tried;
-    private (Point, Size, Core.Taskbar.TaskbarLook, int)? _shown;
+    private (IntPtr, Point, Size, Color, double)? _shown;
 
     /// <summary>Shows it below the open popup, or brings it in line with a new size or look.</summary>
-    public void Update(BarViewModel bar)
+    /// <param name="panel">The visible part of the popup.</param>
+    /// <param name="color">The color on the glass; an opaque one hides it.</param>
+    public void Update(Border panel, Color color, double radius)
     {
-        if (bar.Look is not { } look || PresentationSource.FromVisual(panel) is not HwndSource source) return;
-        var settings = bar.Settings;
+        if (PresentationSource.FromVisual(panel) is not HwndSource source) return;
         var scale = VisualTreeHelper.GetDpi(panel).DpiScaleX;
         var at = panel.PointToScreen(new Point());
         var size = new Size(Math.Round(panel.ActualWidth * scale), Math.Round(panel.ActualHeight * scale));
-        if (size.Width < 1 || size.Height < 1 || _shown == (at, size, look, settings.PillRoundness)) return;
+        if (size.Width < 1 || size.Height < 1 || _shown == (source.Handle, at, size, color, radius)) return;
 
-        var radius = settings.Form() is BarForm.Pills or BarForm.Dock
-            ? BarPills.Radius(bar.Thickness, 1, settings.PillRoundness)
-            : BarFloating.Gap;
         panel.CornerRadius = new CornerRadius(radius);
         if (!_tried) (_pane, _tried) = (PaneWindow.Create(), true);
         if (_pane is null)
         {
-            panel.Background = new SolidColorBrush(Color.FromRgb(look.R, look.G, look.B));
+            panel.Background = new SolidColorBrush(Color.FromRgb(color.R, color.G, color.B));
             return;
         }
         panel.Background = MouseOnly;
         // Glass for a transparent bar too: the symbols lie on windows here, not on the desktop.
         _pane.Show([new Pane(0, 0, size.Width, size.Height, radius * scale)],
-            (uint)look.A << 24 | (uint)look.R << 16 | (uint)look.G << 8 | look.B, glass: look.A < 255);
+            (uint)color.A << 24 | (uint)color.R << 16 | (uint)color.G << 8 | color.B, glass: color.A < 255);
         if (_shown is null) WindowActivator.SetVisible(_pane.Handle, true);
         // After showing it: that puts a window on top.
         WindowActivator.PlaceBelow(_pane.Handle, source.Handle, (int)Math.Round(at.X), (int)Math.Round(at.Y), (int)size.Width, (int)size.Height);
-        _shown = (at, size, look, settings.PillRoundness);
+        _shown = (source.Handle, at, size, color, radius);
+    }
+
+    /// <summary>Puts it back directly below its popup when another window came in between.</summary>
+    public void KeepBelowPopup()
+    {
+        if (_pane is null || _shown is not (var popup, var at, var size, _, _) || WindowActivator.IsDirectlyBelow(_pane.Handle, popup)) return;
+        WindowActivator.PlaceBelow(_pane.Handle, popup, (int)Math.Round(at.X), (int)Math.Round(at.Y), (int)size.Width, (int)size.Height);
     }
 
     public void Hide()

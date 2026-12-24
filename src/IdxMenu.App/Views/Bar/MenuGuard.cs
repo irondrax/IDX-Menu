@@ -1,16 +1,23 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using System.Windows.Threading;
+using IdxMenu.App.Bar;
+using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Views.Bar;
 
 /// <summary>
-/// Closes a context menu of the bar on a click elsewhere. The bar never gets the focus, so nobody tells the menu about
+/// Puts a context menu of the bar beside the bar, and closes it on a click elsewhere. The bar never gets the focus, so nobody tells the menu about
 /// clicks in the windows of other programs. Runs only while a menu is open.
 /// </summary>
 internal static class MenuGuard
 {
+    /// <summary>As between the bar and the small window with the tray icons.</summary>
+    private const double Gap = 8;
+
     private static DispatcherTimer? s_watch;
     private static ContextMenu? s_menu;
     private static IntPtr? s_foreground;
@@ -20,6 +27,38 @@ internal static class MenuGuard
     {
         EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.OpenedEvent, new RoutedEventHandler(OnOpened));
         EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.ClosedEvent, new RoutedEventHandler(OnClosed));
+    }
+
+    /// <summary>
+    /// Beside the visible bar, never on it: at the middle of a symbol, otherwise at the pointer. Sizes and places are
+    /// in pixels, the result counts from the corner of the target.
+    /// </summary>
+    public static void Place(IslandWindow window, object? source)
+    {
+        var target = source as DependencyObject;
+        while (target is not null and not FrameworkElement { ContextMenu: not null })
+            target = target is Visual ? VisualTreeHelper.GetParent(target) : LogicalTreeHelper.GetParent(target);
+        if (target is not FrameworkElement { ContextMenu: { } menu } element || window.DataContext is not BarViewModel bar) return;
+        var pointer = WindowActivator.CursorPosition();
+        ContextMenuService.SetPlacement(element, PlacementMode.Custom); // what the menu itself says is ignored
+        menu.CustomPopupPlacementCallback = (popup, size, _) =>
+        {
+            if (PresentationSource.FromVisual(element) is null) return [];
+            var origin = element.PointToScreen(new Point());
+            var onSymbol = element is not Window;
+            var (b, all) = (bar.Bounds, bar.Monitor.Bounds);
+            var gap = Math.Round((Gap + (bar.Role == BarRole.Dock ? bar.Bar.DockGrowth : 0)) * VisualTreeHelper.GetDpi(element).DpiScaleX);
+            var x = Math.Clamp((onSymbol ? origin.X + size.Width / 2 : pointer.X) - popup.Width / 2, all.Left, Math.Max(all.Left, all.Right - popup.Width));
+            var y = Math.Clamp((onSymbol ? origin.Y + size.Height / 2 : pointer.Y) - popup.Height / 2, all.Top, Math.Max(all.Top, all.Bottom - popup.Height));
+            switch (bar.Edge)
+            {
+                case BarEdge.Left: x = b.Right + gap; break;
+                case BarEdge.Right: x = b.Left - gap - popup.Width; break;
+                case BarEdge.Top: y = b.Bottom + gap; break;
+                default: y = b.Top - gap - popup.Height; break;
+            }
+            return [new CustomPopupPlacement(new Point(x - origin.X, y - origin.Y), PopupPrimaryAxis.None)];
+        };
     }
 
     private static void OnOpened(object sender, RoutedEventArgs e)

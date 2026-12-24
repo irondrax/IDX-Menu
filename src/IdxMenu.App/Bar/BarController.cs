@@ -715,6 +715,11 @@ public sealed class BarController : IDisposable
     internal bool HasDockMotion => Settings is { Dock: true, DockMotion: true }
         && _services.Settings.Appearance.Animations && System.Windows.SystemParameters.ClientAreaAnimation;
 
+    /// <summary>How far a symbol under the pointer stands out of the dock.</summary>
+    internal double DockGrowth => HasDockMotion
+        ? Math.Max(0, Settings.IconSize * (1 + DockWave.FullGrowth) + 4 - Settings.Size / 2.0 - Settings.IconSize / 2.0)
+        : 0;
+
     internal void Launch(BarButtonViewModel vm)
     {
         if (!vm.IsRunning)

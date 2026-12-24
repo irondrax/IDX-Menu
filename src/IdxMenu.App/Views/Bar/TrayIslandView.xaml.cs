@@ -31,7 +31,7 @@ public partial class TrayIslandView : UserControl
     {
         InitializeComponent();
         _overflowWatch = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(40) };
-        _overflowGlass = new PopupGlass(OverflowPanel);
+        _overflowGlass = new PopupGlass();
         _overflowWatch.Tick += (_, _) =>
         {
             CloseOverflowOnClickElsewhere();
@@ -187,7 +187,7 @@ public partial class TrayIslandView : UserControl
 
     private void ShowOverflowGlass()
     {
-        if (DataContext is BarViewModel bar) _overflowGlass.Update(bar);
+        if (DataContext is BarViewModel { Look: not null } bar) _overflowGlass.Update(OverflowPanel, bar.PopupColor, bar.PopupRadius);
     }
 
     private void OnOverflowOpened(object sender, EventArgs e)

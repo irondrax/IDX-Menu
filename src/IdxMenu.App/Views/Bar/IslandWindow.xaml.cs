@@ -101,6 +101,12 @@ public partial class IslandWindow : Window
         return false;
     }
 
+    protected override void OnContextMenuOpening(ContextMenuEventArgs e)
+    {
+        base.OnContextMenuOpening(e);
+        if (!e.Handled) MenuGuard.Place(this, e.OriginalSource);
+    }
+
     protected override void OnPreviewMouseUp(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseUp(e);

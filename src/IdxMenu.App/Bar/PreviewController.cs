@@ -112,8 +112,7 @@ internal sealed class PreviewController : IDisposable
         var bh = element.ActualHeight * scale;
         var ww = window.ActualWidth * scale;
         var wh = window.ActualHeight * scale;
-        // Beside the symbol that has grown out of the dock.
-        var gap = (10 + (_bar.HasDockMotion ? Math.Max(0, _bar.Settings.IconSize * (1 + DockWave.FullGrowth) + 4 - _bar.Settings.Size / 2.0 - _bar.Settings.IconSize / 2.0) : 0)) * scale;
+        var gap = (10 + _bar.DockGrowth) * scale;
         var (work, _, _) = WindowActivator.MonitorAt((int)(topLeft.X + bw / 2), (int)(topLeft.Y + bh / 2));
 
         double x, y;

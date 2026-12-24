@@ -41,6 +41,13 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
 
     /// <summary>What the bar looks like at the moment, for its small popups.</summary>
     internal Core.Taskbar.TaskbarLook? Look { get; set; }
+    internal System.Windows.Media.Color PopupColor => Look is { } l ? System.Windows.Media.Color.FromArgb(l.A, l.R, l.G, l.B) : default;
+    internal double PopupRadius => Settings.Form() is BarForm.Pills or BarForm.Dock
+        ? BarPills.Radius(Thickness, 1, Settings.PillRoundness)
+        : BarFloating.Gap;
+
+    /// <summary>The visible bar on the screen, in pixels.</summary>
+    internal Platform.Interop.ScreenRect Bounds { get; set; }
 
     /// <summary>Name of the program in use, for the slim bar at the top.</summary>
     [ObservableProperty] public partial string? ActiveApp { get; set; }

@@ -541,7 +541,7 @@ internal sealed class BarHost : IDisposable
                 default: window.Top -= more; break;
             }
         }
-        BarBounds = visible;
+        BarBounds = ViewModel.Bounds = visible;
         PlaceContent(amount);
         foreach (var w in _windows.Values)
         {
