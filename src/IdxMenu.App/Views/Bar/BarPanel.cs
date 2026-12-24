@@ -9,7 +9,7 @@ namespace IdxMenu.App.Views.Bar;
 /// The content of the IDX bar: start button, apps and tray along the bar, centered across it, never overlapping
 /// (see <see cref="BarContentLayout"/>). Apps that do not fit between the other two are scaled down.
 /// </summary>
-internal sealed class BarPanel : Panel
+public sealed class BarPanel : Panel
 {
     private readonly UIElement _start;
     private readonly Viewbox _apps;
@@ -64,7 +64,10 @@ internal sealed class BarPanel : Panel
 
     private void Place(UIElement child, double offset, double length, Size size)
     {
-        var across = Across(child.DesiredSize);
+        // An odd rest cannot be halved in whole pixels and would push everything off the center: one pixel wider then.
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var rest = Math.Max(0, Math.Round((Across(size) - Across(child.DesiredSize)) * scale));
+        var across = Across(size) - (rest - rest % 2) / scale;
         var side = (Across(size) - across) / 2;
         child.Arrange(new Rect(_vertical ? new Point(side, offset) : new Point(offset, side), Make(length, across)));
     }

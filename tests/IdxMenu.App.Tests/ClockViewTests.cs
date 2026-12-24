@@ -1,0 +1,63 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using IdxMenu.App.Views;
+using IdxMenu.App.Views.Bar;
+
+namespace IdxMenu.App.Tests;
+
+public sealed partial class XamlLoadTests
+{
+    [Theory]
+    [InlineData(true, 42, "07:26", "24.12.", true)]
+    [InlineData(true, 48, "20:48", "28.08.", true)]
+    [InlineData(true, 42, "10:28 PM", "12/24", false)]
+    [InlineData(true, 30, "07:26", "24.12.", false)]
+    [InlineData(false, 48, "07:26", "24.12.2026", true)]
+    [InlineData(false, 32, "07:26", "24.12.2026", false)]
+    public void ClockIsLargeAndFitsOnTheBar(bool vertical, int bar, string time, string date, bool fullSize) => RunSta(() =>
+    {
+        EnsureApplication();
+        var view = new TrayIslandView
+        {
+            DataContext = new
+            {
+                Tray = new { Time = time, Date = date, ShortDate = date, LongDate = date, ShowClock = true, ShowDate = true },
+                Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal, IsVertical = vertical, ButtonSize = bar - 8.0,
+            },
+        };
+        view.Measure(vertical ? new Size(bar, 600) : new Size(600, bar));
+        view.Arrange(new Rect(view.DesiredSize));
+        view.UpdateLayout();
+
+        var clock = (EdgeButton)view.FindName("Clock");
+        var texts = Descendants<SmoothText>(clock).ToList();
+        Assert.Equal([time, date], texts.Select(t => t.Text));
+        foreach (var text in texts)
+        {
+            var place = text.TransformToAncestor(clock).TransformBounds(new Rect(text.RenderSize));
+            Assert.True(new Rect(-0.1, -0.1, clock.ActualWidth + 0.2, clock.ActualHeight + 0.2).Contains(place), $"{place} in {clock.RenderSize}");
+            if (vertical) Assert.Equal(clock.ActualWidth / 2, place.X + place.Width / 2, 0.6);
+            if (fullSize) Assert.Equal(text.ActualHeight, place.Height, 0.01);
+        }
+        Assert.All(texts, t => Assert.True(t.FontSize > 13 && t.FontWeight == FontWeights.SemiBold));
+        Shot($"uhr-{vertical}-{bar}-{time.Length}", clock);
+    });
+
+    [Theory]
+    [InlineData(28)]
+    [InlineData(33)]
+    [InlineData(37)]
+    [InlineData(42)]
+    public void SymbolsStayInTheMiddleWhateverTheWidthOfTheClock(double clock) => RunSta(() =>
+    {
+        EnsureApplication();
+        var symbol = new Border { Width = 28, Height = 20 };
+        var tray = new StackPanel { Children = { symbol, new Border { Width = clock, Height = 30 } } };
+        var panel = new BarPanel(new Border(), new Border(), tray, vertical: true, Core.Taskbar.Bar.BarAlignment.Center) { UseLayoutRounding = true };
+        panel.Measure(new Size(42, 600));
+        panel.Arrange(new Rect(0, 0, 42, 600));
+        panel.UpdateLayout();
+        Assert.Equal(21, symbol.TransformToAncestor(panel).Transform(new Point(14, 0)).X, 0.01);
+    });
+}

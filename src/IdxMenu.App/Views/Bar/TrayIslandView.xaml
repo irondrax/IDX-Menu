@@ -145,11 +145,14 @@
         <bar:EdgeButton x:Name="Clock" Style="{StaticResource ClockButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
                 ToolTip="{Binding Tray.LongDate}"
                 Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
-            <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits. -->
-            <StackPanel VerticalAlignment="Center">
+            <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits.
+                 Large and strong enough to read at a glance; only what does not fit on a narrow bar gets smaller. -->
+            <Viewbox StretchDirection="DownOnly" VerticalAlignment="Center">
+            <StackPanel>
                 <StackPanel.Resources>
                     <Style x:Key="ClockText" TargetType="ui:SmoothText" BasedOn="{StaticResource Text}">
-                        <Setter Property="FontSize" Value="{DynamicResource Font.Small}" />
+                        <Setter Property="FontSize" Value="{DynamicResource Font.Base}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
                         <Setter Property="HorizontalAlignment" Value="Right" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsVertical}" Value="True">
@@ -172,6 +175,7 @@
                     </ui:SmoothText.Style>
                 </ui:SmoothText>
             </StackPanel>
+            </Viewbox>
         </bar:EdgeButton>
     </StackPanel>
 </UserControl>
