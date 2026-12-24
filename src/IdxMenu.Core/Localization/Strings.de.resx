@@ -318,7 +318,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarExplorerSpace" xml:space="preserve"><value>Die versteckte Windows-Taskleiste (Seite: {0}) hält ihren Platz weiter frei, maximierte Fenster lassen dort einen Streifen. Schalte in den Windows-Einstellungen „Taskleiste automatisch ausblenden“ ein oder setze die Shimsho-Leiste auf dieselbe Seite.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows-Taskleisteneinstellungen</value></data>
   <data name="Set_BarForm" xml:space="preserve"><value>Form</value></data>
-  <data name="Set_BarForm_Desc" xml:space="preserve"><value>Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste, Pillen und Dock zur normalen Leiste am Rand. Klicks in der Lücke treffen trotzdem die Symbole.</value></data>
+  <data name="Set_BarForm_Desc" xml:space="preserve"><value>Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste und Pillen zur normalen Leiste am Rand. Das Dock blendet sich stattdessen aus und kommt zurück, wenn die Maus den Rand berührt. Klicks in der Lücke treffen trotzdem die Symbole.</value></data>
   <data name="Set_BarTopSize" xml:space="preserve"><value>Höhe der oberen Leiste</value></data>
   <data name="Set_BarPillRoundness" xml:space="preserve"><value>Eckenrundung</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Fenster derselben App zusammenfassen</value></data>

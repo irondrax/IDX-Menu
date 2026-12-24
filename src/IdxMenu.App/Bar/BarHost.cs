@@ -23,6 +23,7 @@ internal sealed class BarHost : IDisposable
     private static readonly TimeSpan FloatTime = TimeSpan.FromMilliseconds(180);
     /// <summary>The pills have a longer way to go than a bar in one piece.</summary>
     private static readonly TimeSpan PillTime = TimeSpan.FromMilliseconds(400);
+    private static readonly TimeSpan DockTime = TimeSpan.FromMilliseconds(260);
 
     private readonly BarController _bar;
     private readonly Dictionary<IslandKind, IslandWindow> _windows = new();
@@ -34,7 +35,7 @@ internal sealed class BarHost : IDisposable
     /// <summary>Pill design only: paints the pills instead of <see cref="_panel"/>.</summary>
     private readonly PaneWindow? _panes;
     private readonly BarPanel _content;
-    private double _float; // 0 = at the screen edge, 1 = floating
+    private double _float; // 0 = at the screen edge, 1 = floating; dock: 0 = beyond the edge, 1 = in its place
     private bool _floating;
     private double _floatFrom;
     private Stopwatch? _floatClock;
@@ -46,6 +47,7 @@ internal sealed class BarHost : IDisposable
     private bool? _darkText;
     private bool _rounded;
     private bool _hidden;
+    private bool _covered; // dock: a window is maximized or touches it
     private bool _fullScreen;
     private DateTime? _leftAt;
     private readonly List<LayoutRect> _otherMonitors = [];
@@ -91,8 +93,9 @@ internal sealed class BarHost : IDisposable
             if (s.Pills || s.Dock) _panes = PaneWindow.Create();
             if (_panes is null) _panel = new IslandWindow(new Border(), ViewModel);
             else _content.PartsChanged += (_, _) => ShowPills();
-            _floating = !bar.HasWindowAtBar(monitor, ToPixels(FloatingRect(1), monitor.Scale, monitor.Bounds));
-            _float = _floating ? 1 : 0;
+            _floating = IsDock || !bar.HasWindowAtBar(monitor, ToPixels(FloatingRect(1), monitor.Scale, monitor.Bounds));
+            _covered = IsDock && bar.HasMaximizedWindow(monitor);
+            _float = _floating && !_covered ? 1 : 0;
         }
         PlaceContent(_float);
 
@@ -111,9 +114,10 @@ internal sealed class BarHost : IDisposable
             Relayout();
         };
 
-        if (HidesItself)
+        if (IsDock || HidesItself)
         {
-            _hidden = true;
+            _hidden = HidesItself || _covered;
+            if (_hidden && IsDock) _float = 0;
             _otherMonitors.AddRange(BarMonitors.All().Where(m => m.Handle != monitor.Handle).Select(m => Rect(m.Bounds)));
             _pointer = WindowActivator.CursorPosition();
             _autoHideTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = LookTime };
@@ -131,6 +135,8 @@ internal sealed class BarHost : IDisposable
     public bool HasTray => Role != BarRole.Dock;
     /// <summary>The slim bar at the top always stays: there is the clock.</summary>
     private bool HidesItself => _bar.Settings.AutoHide && Role != BarRole.TopBar;
+    /// <summary>The dock never becomes a bar: it goes away while a window needs its place.</summary>
+    private bool IsDock => Role == BarRole.Dock;
     /// <summary>Screen rectangle of the whole bar (all islands).</summary>
     public ScreenRect BarBounds { get; private set; }
 
@@ -151,7 +157,8 @@ internal sealed class BarHost : IDisposable
         foreach (var w in _windows.Values) w.Show();
         ApplyAppearance(force: true); // showing a window can reset the effect set before
         Relayout();
-        _autoHideTimer?.Start();
+        if (IsDock) UpdateCovered(); // only now its size is known
+        if (HidesItself || _covered) _autoHideTimer?.Start();
     }
 
     public void RequestLayout()
@@ -235,9 +242,57 @@ internal sealed class BarHost : IDisposable
     private void UpdateFloating()
     {
         if ((_panel is null && _panes is null) || _disposed) return;
+        if (IsDock)
+        {
+            UpdateCovered();
+            return;
+        }
         var floating = !_bar.HasWindowAtBar(Monitor, ToPixels(FloatingRect(1), Monitor.Scale, Monitor.Bounds));
         if (floating == _floating) return;
         _floating = floating;
+        MoveFloating();
+    }
+
+    private void UpdateCovered()
+    {
+        var covered = _bar.HasWindowAtBar(Monitor, DockBounds);
+        if (covered == _covered) return;
+        _covered = covered;
+        if (HidesItself) return; // hides and comes back by itself anyway
+        _leftAt = null;
+        if (!covered)
+        {
+            _autoHideTimer?.Stop();
+            Hide(false);
+            return;
+        }
+        _pointer = WindowActivator.CursorPosition();
+        if (!IsBusy) Hide(true);
+        _autoHideTimer?.Start();
+    }
+
+    /// <summary>The dock itself (physical pixels) at its place.</summary>
+    private ScreenRect DockBounds =>
+        ToPixels(BarPills.Dock(Edge, MonitorRect, BarThickness, AppsSpan(1), 1), Monitor.Scale, Monitor.Bounds);
+
+    private void Hide(bool hidden)
+    {
+        if (_hidden == hidden) return;
+        _hidden = hidden;
+        if (!IsDock)
+        {
+            Relayout();
+            return;
+        }
+        MoveFloating();
+        if (_floatClock is not null) Relayout(); // shows the windows for the way
+    }
+
+    /// <summary>Where <see cref="_float"/> goes to.</summary>
+    private double FloatTarget => IsDock ? _hidden ? 0 : 1 : _floating ? 1 : 0;
+
+    private void MoveFloating()
+    {
         _floatFrom = _float;
         _tintFrom = _tint;
         if (!SystemParameters.ClientAreaAnimation || !_bar.Services.Settings.Appearance.Animations)
@@ -251,7 +306,7 @@ internal sealed class BarHost : IDisposable
 
     private void OnFloatFrame(object? sender, EventArgs e)
     {
-        var t = _floatClock is null ? 1 : _floatClock.Elapsed / (_panes is null ? FloatTime : PillTime);
+        var t = _floatClock is null ? 1 : _floatClock.Elapsed / (IsDock ? DockTime : _panes is null ? FloatTime : PillTime);
         if (t >= 1)
         {
             EndFloating();
@@ -260,7 +315,7 @@ internal sealed class BarHost : IDisposable
         // The pills change their shape on the way: they start and end gently.
         var eased = _panes is not null && t < 0.5 ? 4 * t * t * t
             : (_panes is null ? 1 : 4) * -Math.Pow(1 - t, 3) + 1;
-        _float = _floatFrom + ((_floating ? 1 : 0) - _floatFrom) * eased;
+        _float = _floatFrom + (FloatTarget - _floatFrom) * eased;
         _tint = _tintFrom + ((_look?.A ?? 0) - _tintFrom) * eased;
         PlaceWindows();
     }
@@ -269,7 +324,7 @@ internal sealed class BarHost : IDisposable
     {
         if (_floatClock is not null) CompositionTarget.Rendering -= OnFloatFrame;
         _floatClock = null;
-        _float = _floating ? 1 : 0;
+        _float = FloatTarget;
         _tint = _look?.A ?? 0;
         Relayout();
     }
@@ -283,19 +338,29 @@ internal sealed class BarHost : IDisposable
         if (_panes is null || _disposed || _look is not { } look) return;
         var edge = Edge;
         var scale = Monitor.Scale;
-        var begin = Padding + BarFloating.Gap * _float;
-        var parts = _content.Parts.Select(p => new BarSpan(begin + p.From, begin + p.To)).ToList();
         var window = PillWindowRect;
         // At rest on whole pixels, so the straight sides are sharp.
         double Pixel(double v, int origin) => (_floatClock is null ? Math.Round(v * scale) : v * scale) - origin;
-        var radius = BarPills.Radius(BarThickness, _float, _bar.Settings.PillRoundness) * scale;
-        var panes = BarPills.Compute(edge, MonitorRect, BarThickness, parts, _float)
+        var radius = BarPills.Radius(BarThickness, IsDock ? 1 : _float, _bar.Settings.PillRoundness) * scale;
+        var areas = IsDock
+            ? [BarPills.Dock(edge, MonitorRect, BarThickness, AppsSpan(1), _float)]
+            : BarPills.Compute(edge, MonitorRect, BarThickness, _content.Parts.Select(p => OnMonitor(p, _float)).ToList(), _float);
+        var panes = areas
             .Select(r => new Pane(Pixel(r.X, window.Left), Pixel(r.Y, window.Top), Pixel(r.Right, window.Left), Pixel(r.Bottom, window.Top), radius))
             .ToList();
         var alpha = (uint)Math.Clamp(Math.Round(_tint), 0, 255);
         var glass = _bar.Settings.Fill == BarFill.Glass && alpha < 255;
         _panes.Show(panes, alpha << 24 | (uint)look.R << 16 | (uint)look.G << 8 | look.B, glass);
     }
+
+    /// <summary>A part of the content, measured from the beginning of the monitor.</summary>
+    private BarSpan OnMonitor(BarSpan part, double floating)
+    {
+        var begin = Padding + BarFloating.Gap * floating;
+        return new BarSpan(begin + part.From, begin + part.To);
+    }
+
+    private BarSpan AppsSpan(double floating) => OnMonitor(_content.Parts[1], floating);
 
     /// <summary>The window of the pills: the bar with the gap, whether it floats or not.</summary>
     private ScreenRect PillWindowRect =>
@@ -325,6 +390,12 @@ internal sealed class BarHost : IDisposable
         var outside = BarFloating.Gap * _float;
         var inside = BarFloating.Gap * (window - _float);
         var along = Padding + outside;
+        if (IsDock)
+        {
+            along = Padding + BarFloating.Gap;
+            outside -= BarThickness * (1 - _float);
+            inside = BarFloating.Gap - outside;
+        }
         _content.Margin = Edge switch
         {
             BarEdge.Top => new Thickness(along, outside, along, inside),
@@ -362,7 +433,7 @@ internal sealed class BarHost : IDisposable
         var s = _bar.Settings;
         PlaceWindows();
         // Not moved beyond the edge to hide it: another monitor may be there.
-        var shown = !_fullScreen && !_hidden;
+        var shown = !_fullScreen && (!_hidden || _floatClock is not null);
         if (_panel is not null) WindowActivator.SetVisible(_panel.Handle, shown);
         if (_panes is not null) WindowActivator.SetVisible(_panes.Handle, shown);
         foreach (var window in _windows.Values) WindowActivator.SetVisible(window.Handle, shown);
@@ -370,7 +441,7 @@ internal sealed class BarHost : IDisposable
         int Pixels(double size) => s.ReserveSpace ? (int)Math.Round(size * Monitor.Scale) : 0;
         _reservation?.Reserve(default(EdgeInsets)
             .With(BarEdge.Top, Role == BarRole.Dock ? Pixels(s.TopBarSize) : 0)
-            .With(Edge, HidesItself ? 0 : Pixels(BarThickness)));
+            .With(Edge, HidesItself || IsDock ? 0 : Pixels(BarThickness)));
         if (Monitor.IsPrimary && HasTray) _bar.Shell?.SetBarPosition(Edge, BarBounds);
     }
 
@@ -379,9 +450,9 @@ internal sealed class BarHost : IDisposable
         var edge = Edge;
         var (scale, b) = (Monitor.Scale, Monitor.Bounds);
         // While it moves, the window keeps the larger size; the transparent rest does no harm for that moment.
-        var amount = _floatClock is null ? _float : 1;
+        var amount = _floatClock is null && !IsDock ? _float : 1;
         var window = ToPixels(BarFloating.MouseArea(edge, MonitorRect, BarThickness, amount), scale, b);
-        var visible = ToPixels(FloatingRect(_float), scale, b);
+        var visible = ToPixels(FloatingRect(IsDock ? 1 : _float), scale, b);
         var pills = PillWindowRect;
         BarBounds = visible;
         PlaceContent(amount);
@@ -446,24 +517,45 @@ internal sealed class BarHost : IDisposable
 
     private static LayoutRect Rect(ScreenRect r) => new(r.Left, r.Top, r.Width, r.Height);
 
+    /// <summary>Keep it open while the pointer is on it or a menu / popup of the bar is open.</summary>
+    private bool IsBusy => (IsDock ? Contains(DockReach, _pointer) : _windows.Values.Any(w => w.IsMouseOver))
+        || Mouse.Captured is not null || _bar.IsPreviewOpen || (IsDock && ViewModel.IsStartOpen);
+
+    /// <summary>The dock with the gap to the screen edge: its window is as long as the edge.</summary>
+    private ScreenRect DockReach
+    {
+        get
+        {
+            var (r, m) = (DockBounds, Monitor.Bounds);
+            switch (Edge)
+            {
+                case BarEdge.Left: r.Left = m.Left; break;
+                case BarEdge.Right: r.Right = m.Right; break;
+                default: r.Bottom = m.Bottom; break;
+            }
+            return r;
+        }
+    }
+
+    private static bool Contains(ScreenRect r, (int X, int Y) p) => p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
+
     private void CheckAutoHide()
     {
         var before = _pointer;
         _pointer = WindowActivator.CursorPosition();
         var (edge, monitor) = (Edge, Rect(Monitor.Bounds));
-        // Keep it open while the pointer is on it or a menu / popup of the bar is open.
-        var busy = _windows.Values.Any(w => w.IsMouseOver) || Mouse.Captured is not null || _bar.IsPreviewOpen;
 
         if (_hidden)
         {
-            if (BarAutoHide.ShouldShow(edge, monitor, _otherMonitors, Monitor.Scale, before, _pointer))
+            // The dock only where it is: at the rest of the edge there are scroll bars.
+            if ((!IsDock || BarAutoHide.IsAlong(edge, Rect(DockBounds), _pointer))
+                && BarAutoHide.ShouldShow(edge, monitor, _otherMonitors, Monitor.Scale, before, _pointer))
             {
-                _hidden = false;
                 _leftAt = null;
-                Relayout();
+                Hide(false);
             }
         }
-        else if (busy || BarAutoHide.IsAtEdge(edge, monitor, _pointer))
+        else if (IsBusy || (BarAutoHide.IsAtEdge(edge, monitor, _pointer) && (!IsDock || BarAutoHide.IsAlong(edge, Rect(DockBounds), _pointer))))
         {
             _leftAt = null;
         }
@@ -471,8 +563,7 @@ internal sealed class BarHost : IDisposable
         {
             _leftAt ??= DateTime.UtcNow;
             if ((DateTime.UtcNow - _leftAt.Value).TotalMilliseconds < 800) return;
-            _hidden = true;
-            Relayout();
+            Hide(true);
         }
         // Only while the pointer comes near, so that nothing runs often without need.
         var near = _hidden && BarAutoHide.IsNearBorder(edge, monitor, _otherMonitors, Monitor.Scale, _pointer);

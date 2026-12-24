@@ -55,6 +55,9 @@ public static class BarAutoHide
         _ => monitor.Bottom - 1 - p.Y,
     };
 
+    /// <summary>The pointer is beside this part of the edge, however far from it.</summary>
+    public static bool IsAlong(BarEdge edge, LayoutRect part, (int X, int Y) pointer) => IsBeside(edge, part, pointer);
+
     private static bool IsBeside(BarEdge edge, LayoutRect monitor, (int X, int Y) p) =>
         edge is BarEdge.Top or BarEdge.Bottom
             ? p.X >= monitor.X && p.X < monitor.Right

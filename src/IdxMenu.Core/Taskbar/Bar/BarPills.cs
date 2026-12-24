@@ -32,7 +32,18 @@ public static class BarPills
     /// <summary>The least distance between the contents of two pills.</summary>
     public const double PartGap = 2 * Padding + BarFloating.Gap;
 
-    public static IReadOnlyList<LayoutRect> Compute(BarEdge edge, LayoutRect monitor, double thickness, IReadOnlyList<BarSpan> parts, double amount)
+    public static IReadOnlyList<LayoutRect> Compute(BarEdge edge, LayoutRect monitor, double thickness, IReadOnlyList<BarSpan> parts, double amount) =>
+        Compute(edge, monitor, thickness, parts, amount, BarFloating.Gap * amount);
+
+    /// <summary>A dock keeps its size and only moves across the edge.</summary>
+    /// <param name="shown">1 = in its place, 0 = beyond the screen edge.</param>
+    public static LayoutRect Dock(BarEdge edge, LayoutRect monitor, double thickness, BarSpan apps, double shown)
+    {
+        var margin = BarFloating.Gap * shown - thickness * (1 - shown);
+        return Compute(edge, monitor, thickness, [apps], 1, margin).FirstOrDefault();
+    }
+
+    private static IReadOnlyList<LayoutRect> Compute(BarEdge edge, LayoutRect monitor, double thickness, IReadOnlyList<BarSpan> parts, double amount, double margin)
     {
         // One piece, not three that touch: no seams can show.
         if (amount <= 0) return [BarFloating.Panel(edge, monitor, thickness, 0)];
@@ -47,7 +58,7 @@ public static class BarPills
             var last = i == pills.Count - 1 ? total : (pills[i].To + pills[i + 1].From) / 2;
             var from = first + (pills[i].From - first) * amount;
             var to = last + (pills[i].To - last) * amount;
-            result.Add(BarLayout.Place(edge, monitor, from, Math.Max(0, to - from), thickness, BarFloating.Gap * amount));
+            result.Add(BarLayout.Place(edge, monitor, from, Math.Max(0, to - from), thickness, margin));
         }
         return result;
     }

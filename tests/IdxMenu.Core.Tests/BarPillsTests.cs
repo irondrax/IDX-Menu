@@ -30,6 +30,23 @@ public class BarPillsTests
         Assert.Equal(0, BarPills.Radius(42, 1, 0));
     }
 
+    [Theory]
+    [InlineData(BarEdge.Bottom)]
+    [InlineData(BarEdge.Left)]
+    [InlineData(BarEdge.Right)]
+    public void TheDockKeepsItsSizeAndLeavesAcrossTheEdge(BarEdge edge)
+    {
+        var place = BarPills.Dock(edge, Monitor, 42, Parts[1], 1);
+        Assert.Equal(BarPills.Compute(edge, Monitor, 42, [Parts[1]], 1)[0], place);
+        foreach (var shown in new[] { 0.7, 0.3, 0 })
+        {
+            var dock = BarPills.Dock(edge, Monitor, 42, Parts[1], shown);
+            Assert.Equal((place.Width, place.Height), (dock.Width, dock.Height));
+        }
+        var gone = BarPills.Dock(edge, Monitor, 42, Parts[1], 0);
+        Assert.True(gone.X >= Monitor.Right || gone.Right <= Monitor.X || gone.Y >= Monitor.Bottom);
+    }
+
     [Fact]
     public void PartsWithoutContentGetNoPill()
     {

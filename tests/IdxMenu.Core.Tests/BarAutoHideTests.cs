@@ -17,6 +17,14 @@ public class BarAutoHideTests
     public void AtTheOuterEdgeThePointerHasToTouchIt(int x, bool shows) =>
         Assert.Equal(shows, Shows(BarEdge.Right, Main, (1800, 500), (x, 500)));
 
+    [Fact]
+    public void TheDockComesBackOnlyBesideItself()
+    {
+        var dock = new LayoutRect(1870, 370, 42, 400);
+        Assert.True(BarAutoHide.IsAlong(BarEdge.Right, dock, (1919, 500)));
+        Assert.False(BarAutoHide.IsAlong(BarEdge.Right, dock, (1919, 100)));
+    }
+
     [Theory]
     [InlineData(-1, true)]
     [InlineData(-10, true)]

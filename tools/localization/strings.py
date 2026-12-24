@@ -446,7 +446,7 @@ S = {
 "Bar_Network_Wired": ("Cable (Ethernet)", "Kabel (Ethernet)"),
 "Bar_Network_Wireless": ("Wi-Fi", "WLAN"),
 "Set_BarForm": ("Shape", "Form"),
-"Set_BarForm_Desc": ("When a window is maximized or reaches the bar, floating bar, pills and dock become a normal bar at the screen edge. Clicks in the gap still hit the symbols.", "Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste, Pillen und Dock zur normalen Leiste am Rand. Klicks in der Lücke treffen trotzdem die Symbole."),
+"Set_BarForm_Desc": ("When a window is maximized or reaches the bar, floating bar and pills become a normal bar at the screen edge. The dock hides instead and comes back when the mouse touches the edge. Clicks in the gap still hit the symbols.", "Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste und Pillen zur normalen Leiste am Rand. Das Dock blendet sich stattdessen aus und kommt zurück, wenn die Maus den Rand berührt. Klicks in der Lücke treffen trotzdem die Symbole."),
 "Set_BarTopSize": ("Height of the top bar", "Höhe der oberen Leiste"),
 "Set_BarPillRoundness": ("Roundness of the corners", "Eckenrundung"),
 "Backdrop_Transparent": ("Transparent", "Transparent"),
