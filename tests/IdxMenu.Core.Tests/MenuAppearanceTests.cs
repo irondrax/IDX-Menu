@@ -34,14 +34,18 @@ public class MenuAppearanceTests
     }
 
     [Fact]
-    public void ApplyingAPresetShowsItsOwnLook()
+    public void TheMenuOfEveryPresetLooksLikeItsBar()
     {
-        var s = WithBar(BarFill.Glass);
-        var preset = Presets.Find("Islands")!;
-        Assert.False(preset.IsActive(s));
-        preset.Apply(s);
-        Assert.False(s.Appearance.MatchBar);
-        Assert.True(preset.IsActive(s));
+        foreach (var preset in Presets.All)
+        {
+            var s = WithBar(BarFill.Glass);
+            s.Appearance.MatchBar = false;
+            Assert.False(preset.IsActive(s));
+            preset.Apply(s);
+            Assert.True(preset.IsActive(s));
+            var (look, bar) = (MenuAppearance.LookFor(s), s.Taskbar.Bar);
+            Assert.Equal((bar.Fill == BarFill.Solid ? BackdropKind.Solid : BackdropKind.Blur, bar.Color, bar.Opacity), (look.Backdrop, look.TintColor, look.TintAlpha));
+        }
     }
 
     [Fact]

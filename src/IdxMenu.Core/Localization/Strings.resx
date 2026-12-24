@@ -222,7 +222,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_GlassDock" xml:space="preserve"><value>Glass</value></data>
   <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Clear glass for the menu and the bar.</value></data>
   <data name="Preset_Islands" xml:space="preserve"><value>Dark bar</value></data>
-  <data name="Preset_Islands_Desc" xml:space="preserve"><value>Acrylic menu and a solid dark bar.</value></data>
+  <data name="Preset_Islands_Desc" xml:space="preserve"><value>Menu and bar dark and opaque.</value></data>
   <data name="Preset_KdePlasma" xml:space="preserve"><value>KDE Plasma</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menu with a category sidebar and a full-width bar.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
@@ -240,7 +240,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_Pills" xml:space="preserve"><value>Pills</value></data>
   <data name="Preset_Pills_Desc" xml:space="preserve"><value>Tiles and a floating bar of glass pills.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
-  <data name="Preset_Windows11_Desc" xml:space="preserve"><value>The new Start with acrylic and a bar with centered icons.</value></data>
+  <data name="Preset_Windows11_Desc" xml:space="preserve"><value>The new Start in frosted glass and a bar with centered icons.</value></data>
   <data name="QuickLink_ControlPanel" xml:space="preserve"><value>Control Panel</value></data>
   <data name="QuickLink_DevicesAndPrinters" xml:space="preserve"><value>Devices and printers</value></data>
   <data name="QuickLink_Documents" xml:space="preserve"><value>Documents</value></data>

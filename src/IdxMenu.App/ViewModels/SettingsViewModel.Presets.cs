@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IdxMenu.App.Views.Bar;
@@ -161,14 +162,19 @@ public sealed partial class PresetItem : ObservableObject
         _ => 0,
     });
 
-    /// <summary>Menu fill of the preview: glass is clear, solid is opaque.</summary>
-    public double MenuOpacity => _look.Backdrop switch
+    /// <summary>Fill of the bar and, where the menu follows it, of the menu.</summary>
+    public Brush BarBrush => Fill(_sample.Taskbar.Bar.Color, _sample.Taskbar.Bar.Fill == BarFill.Solid ? 1 : _sample.Taskbar.Bar.Opacity);
+    public Brush MenuBrush => _sample.Appearance.MatchBar ? BarBrush : Fill(_look.TintColor ?? "#1E1E1E", _look.TintAlpha);
+
+    /// <summary>A little stronger than in reality: the bright picture is not blurred here, and the white signs must show.</summary>
+    private static SolidColorBrush Fill(string color, double opacity)
     {
-        BackdropKind.Glass => 0.35,
-        BackdropKind.Solid => 1,
-        BackdropKind.Blur => 0.6,
-        _ => 0.25 + _sample.Appearance.TintOpacity * 0.6,
-    };
+        var c = (Color)ColorConverter.ConvertFromString(color);
+        var brush = new SolidColorBrush(Color.FromArgb((byte)(255 * (0.2 + 0.8 * opacity)), c.R, c.G, c.B));
+        brush.Freeze();
+        return brush;
+    }
+
     public bool IsGlass => _look.Backdrop == BackdropKind.Glass;
     public bool TwoColumns => _sample.Style is MenuStyle.Windows7 or MenuStyle.Kickoff;
 

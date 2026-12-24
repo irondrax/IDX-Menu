@@ -35,7 +35,7 @@ public sealed class Preset
 
     /// <summary>True when the settings currently look like this preset (style, material and the bar's shape and fill).</summary>
     public bool IsActive(AppSettings settings) =>
-        settings.Style == Style && settings.Appearance.Backdrop == Backdrop && !MenuAppearance.FollowsBar(settings)
+        settings.Style == Style && settings.Appearance.Backdrop == Backdrop && settings.Appearance.MatchBar
         && (!UsesIdxBar || settings.Taskbar.Mode == TaskbarMode.IdxBar)
         && (settings.Taskbar.Mode != TaskbarMode.IdxBar
             || settings.Taskbar.Bar.Form() == Form && settings.Taskbar.Bar.Fill == Fill);
@@ -164,7 +164,7 @@ public static class Presets
     {
         var fresh = new AppSettings();
         var (look, bar, freshBar) = (s.Appearance, s.Taskbar.Bar, fresh.Taskbar.Bar);
-        look.MatchBar = false; // the preset brings its own menu look
+        look.MatchBar = true; // menu and bar are of one piece; with the bar of Windows the menu has the look below
         look.TintColor = null;
         s.Layout.AllAppsView = fresh.Layout.AllAppsView;
         bar.PillRoundness = freshBar.PillRoundness;

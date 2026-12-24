@@ -46,7 +46,7 @@
                             <Border x:Name="Menu" Width="74" Height="62" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,22"
                                     CornerRadius="{Binding MenuCorner}" BorderThickness="1" BorderBrush="#33FFFFFF">
                                 <Grid>
-                                    <Border CornerRadius="{Binding MenuCorner}" Background="#1E1E1E" Opacity="{Binding MenuOpacity}" />
+                                    <Border CornerRadius="{Binding MenuCorner}" Background="{Binding MenuBrush}" />
                                     <Border x:Name="Sheen" CornerRadius="{Binding MenuCorner}" Visibility="Collapsed">
                                         <Border.Background>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -76,19 +76,19 @@
                             </Border>
 
                             <!-- bars -->
-                            <Border x:Name="WindowsBar" Height="12" VerticalAlignment="Bottom" Background="#C8202020">
+                            <Border x:Name="WindowsBar" Height="12" VerticalAlignment="Bottom" Background="{Binding BarBrush}">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <Ellipse Width="5" Height="5" Margin="2,0" Fill="{StaticResource PreviewIcon}" /><Ellipse Width="5" Height="5" Margin="2,0" Fill="{StaticResource PreviewIcon}" />
                                     <Ellipse Width="5" Height="5" Margin="2,0" Fill="{StaticResource PreviewIcon}" /><Ellipse Width="5" Height="5" Margin="2,0" Fill="{StaticResource PreviewIcon}" />
                                 </StackPanel>
                             </Border>
-                            <Border x:Name="FullBar" CornerRadius="{Binding BarCorner}" Height="12" VerticalAlignment="Bottom" Background="#E61E1E1E" Visibility="Collapsed">
+                            <Border x:Name="FullBar" CornerRadius="{Binding BarCorner}" Height="12" VerticalAlignment="Bottom" Background="{Binding BarBrush}" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="4,0">
                                     <Ellipse Width="5" Height="5" Margin="2,0" Fill="#4CC2FF" /><Border Width="14" Height="4" Margin="3,0" Background="{StaticResource PreviewIcon}" />
                                     <Border Width="14" Height="4" Margin="3,0" Background="{StaticResource PreviewIcon}" />
                                 </StackPanel>
                             </Border>
-                            <Border x:Name="TopStrip" Height="9" VerticalAlignment="Top" Background="#C8202020" Visibility="Collapsed">
+                            <Border x:Name="TopStrip" Height="9" VerticalAlignment="Top" Background="{Binding BarBrush}" Visibility="Collapsed">
                                 <Grid>
                                     <Border Width="16" Height="3" Margin="5,0" HorizontalAlignment="Left" Background="{StaticResource PreviewIcon}" />
                                     <Border Width="20" Height="3" HorizontalAlignment="Center" Background="{StaticResource PreviewIcon}" />
@@ -98,18 +98,18 @@
                                 </Grid>
                             </Border>
                             <Border x:Name="DockBar" Width="74" Height="12" VerticalAlignment="Bottom" Margin="0,0,0,4"
-                                    CornerRadius="{Binding BarCorner}" Background="#88FFFFFF" BorderBrush="#AAFFFFFF" BorderThickness="0.5" Visibility="Collapsed">
+                                    CornerRadius="{Binding BarCorner}" Background="{Binding BarBrush}" BorderBrush="#66FFFFFF" BorderThickness="0.5" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <Ellipse Width="5" Height="5" Margin="2,0" Fill="#4CC2FF" /><Ellipse Width="5" Height="5" Margin="2,0" Fill="#FF9500" />
                                     <Ellipse Width="5" Height="5" Margin="2,0" Fill="#34C759" /><Ellipse Width="5" Height="5" Margin="2,0" Fill="#AF52DE" />
                                 </StackPanel>
                             </Border>
                             <Grid x:Name="SideBar" Width="12" HorizontalAlignment="Right" Visibility="Collapsed">
-                                <Border x:Name="SideWhole" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
+                                <Border x:Name="SideWhole" CornerRadius="{Binding BarCorner}" Background="{Binding BarBrush}" />
                                 <Grid x:Name="SidePills" Visibility="Collapsed">
-                                    <Border Height="12" VerticalAlignment="Top" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
-                                    <Border Height="42" VerticalAlignment="Center" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
-                                    <Border Height="20" VerticalAlignment="Bottom" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
+                                    <Border Height="12" VerticalAlignment="Top" CornerRadius="{Binding BarCorner}" Background="{Binding BarBrush}" />
+                                    <Border Height="42" VerticalAlignment="Center" CornerRadius="{Binding BarCorner}" Background="{Binding BarBrush}" />
+                                    <Border Height="20" VerticalAlignment="Bottom" CornerRadius="{Binding BarCorner}" Background="{Binding BarBrush}" />
                                 </Grid>
                                 <StackPanel VerticalAlignment="Center">
                                     <Ellipse Width="5" Height="5" Margin="0,2" Fill="#4CC2FF" /><Ellipse Width="5" Height="5" Margin="0,2" Fill="{StaticResource PreviewIcon}" />
@@ -117,14 +117,14 @@
                                 </StackPanel>
                             </Grid>
                             <Grid x:Name="IslandBar" Height="12" VerticalAlignment="Bottom" Margin="6,0,6,4" Visibility="Collapsed">
-                                <Border Width="12" HorizontalAlignment="Left" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
-                                <Border Width="60" CornerRadius="{Binding BarCorner}" Background="#C8202020">
+                                <Border Width="12" HorizontalAlignment="Left" CornerRadius="{Binding BarCorner}" Background="{Binding BarBrush}" />
+                                <Border Width="60" CornerRadius="{Binding BarCorner}" Background="{Binding BarBrush}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <Border Width="22" Height="7" CornerRadius="2" Margin="2,0" Background="#663478F6" />
                                         <Ellipse Width="5" Height="5" Margin="2,0" Fill="{StaticResource PreviewIcon}" /><Ellipse Width="5" Height="5" Margin="2,0" Fill="{StaticResource PreviewIcon}" />
                                     </StackPanel>
                                 </Border>
-                                <Border Width="26" HorizontalAlignment="Right" CornerRadius="{Binding BarCorner}" Background="#C8202020" />
+                                <Border Width="26" HorizontalAlignment="Right" CornerRadius="{Binding BarCorner}" Background="{Binding BarBrush}" />
                             </Grid>
                         </Grid>
                     </Border>
