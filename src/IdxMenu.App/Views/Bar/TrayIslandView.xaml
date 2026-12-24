@@ -119,19 +119,19 @@
 
         <!-- Network, volume, battery → quick settings -->
         <bar:EdgeButton x:Name="StatusSymbols" Style="{StaticResource StatusButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenQuickSettingsCommand}"
-                ToolTip="{loc:Tr Bar_QuickSettings}"
+                ToolTip="{loc:Tr Bar_QuickSettings}" ContextMenuOpening="OnStatusMenuOpening"
                 Visibility="{Binding Tray.ShowSystemIcons, Converter={StaticResource BoolToVisibility}}">
-            <StackPanel Orientation="{Binding Orientation}">
-                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.NetworkText}">
+            <StackPanel x:Name="StatusCells" Orientation="{Binding Orientation}">
+                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.NetworkText}" bar:SystemMenu.For="Network">
                     <ui:SmoothText Text="{Binding Tray.NetworkGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
-                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.VolumeText}">
+                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.VolumeText}" bar:SystemMenu.For="Volume">
                     <!-- At low volume the glyph has fewer waves and looks shifted to the left: show all of them faintly behind. -->
                     <ui:SmoothText Text="&#xE995;" Style="{StaticResource BarGlyph}" Opacity="0.35"
                                Visibility="{Binding Tray.IsVolumePartial, Converter={StaticResource BoolToVisibility}}" />
                     <ui:SmoothText Text="{Binding Tray.VolumeGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
-                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.BatteryText}"
+                <Grid Style="{StaticResource TrayCell}" Background="Transparent" ToolTip="{Binding Tray.BatteryText}" bar:SystemMenu.For="Battery"
                       Visibility="{Binding Tray.HasBattery, Converter={StaticResource BoolToVisibility}}">
                     <ui:SmoothText Text="{Binding Tray.BatteryGlyph}" Style="{StaticResource BarGlyph}" />
                 </Grid>
@@ -140,7 +140,7 @@
 
         <!-- Clock → notifications and calendar -->
         <bar:EdgeButton x:Name="Clock" Style="{StaticResource ClockButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
-                ToolTip="{Binding Tray.LongDate}"
+                ToolTip="{Binding Tray.LongDate}" bar:SystemMenu.For="Clock"
                 Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
             <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits.
                  Large and strong enough to read at a glance; only what does not fit on a narrow bar gets smaller. -->

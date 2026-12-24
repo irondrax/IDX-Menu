@@ -20,7 +20,7 @@
     </UserControl.Resources>
     <!-- The name is that of the clock in the notification area: its click opens and closes the calendar itself. -->
     <bar:EdgeButton x:Name="Clock" Style="{StaticResource ClockButton}" Height="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
-                    ToolTip="{Binding Tray.LongDate}" Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
+                    ToolTip="{Binding Tray.LongDate}" bar:SystemMenu.For="Clock" Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
         <StackPanel Orientation="Horizontal">
             <ui:SmoothText Text="{Binding Tray.DayText}" Style="{StaticResource ClockText}" Margin="0,0,10,0"
                            Visibility="{Binding Tray.ShowDate, Converter={StaticResource BoolToVisibility}}" />

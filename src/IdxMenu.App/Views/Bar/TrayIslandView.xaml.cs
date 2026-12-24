@@ -185,6 +185,19 @@ public partial class TrayIslandView : UserControl
         ];
     }
 
+    /// <summary>Beside a symbol, but still on the button: the menu of the nearest one.</summary>
+    private void OnStatusMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        for (var d = e.OriginalSource as DependencyObject; d is Visual && d != sender; d = VisualTreeHelper.GetParent(d))
+            if (SystemMenu.GetFor(d) != SystemSymbol.None) return; // on a symbol, it opens by itself
+        if (Window.GetWindow(this) is not IslandWindow window) return;
+        var nearest = StatusCells.Children.OfType<FrameworkElement>().Where(c => c.IsVisible)
+            .MinBy(c => (Mouse.GetPosition(c) - new Point(c.ActualWidth / 2, c.ActualHeight / 2)).LengthSquared);
+        if (nearest is null) return;
+        e.Handled = true;
+        MenuGuard.Open(window, nearest);
+    }
+
     private void ShowOverflowGlass()
     {
         if (DataContext is BarViewModel { Look: not null } bar) _overflowGlass.Update(OverflowPanel, bar.PopupColor, bar.PopupRadius);

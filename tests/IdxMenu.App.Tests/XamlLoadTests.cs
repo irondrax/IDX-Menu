@@ -61,6 +61,21 @@ public sealed partial class XamlLoadTests
         picker.Measure(new Size(600, 400));
     });
 
+    /// <summary>The symbols of the system have the menu of Windows, with real captions.</summary>
+    [Fact]
+    public void SystemSymbolsHaveTheirMenus() => RunSta(() =>
+    {
+        EnsureApplication();
+        foreach (var symbol in Enum.GetValues<SystemSymbol>().Where(s => s != SystemSymbol.None))
+        {
+            var cell = new Border();
+            SystemMenu.SetFor(cell, symbol);
+            var items = cell.ContextMenu!.Items.OfType<MenuItem>().ToList();
+            Assert.NotEmpty(items);
+            Assert.All(items, i => Assert.DoesNotContain("SysMenu_", (string)i.Header));
+        }
+    });
+
     /// <summary>Every setting can be found with the search, on the page it is really on.</summary>
     [Fact]
     public void EverySettingIsInTheSearchIndex() => RunSta(() =>

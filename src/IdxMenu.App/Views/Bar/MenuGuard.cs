@@ -71,6 +71,15 @@ internal static class MenuGuard
         };
     }
 
+    /// <summary>Opens the menu of a symbol that was not hit itself.</summary>
+    public static void Open(IslandWindow window, FrameworkElement symbol)
+    {
+        if (symbol.ContextMenu is not { } menu) return;
+        Place(window, symbol);
+        (menu.PlacementTarget, menu.Placement) = (symbol, PlacementMode.Custom);
+        menu.IsOpen = true;
+    }
+
     private static void OnOpened(object sender, RoutedEventArgs e)
     {
         if (sender is not ContextMenu { PlacementTarget: { } target } menu || Window.GetWindow(target) is not IslandWindow) return;
