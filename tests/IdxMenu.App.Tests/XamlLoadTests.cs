@@ -738,7 +738,7 @@ public sealed partial class XamlLoadTests
     {
         EnsureApplication();
         var settings = new AppSettings();
-        var items = settings.Taskbar.Bar.Items = [.. new[] { "a", "b", "c" }.Select(id => Core.Taskbar.Bar.BarItem.ForApp(id, null, id))];
+        settings.Taskbar.Bar.Items = [.. new[] { "a", "b", "c" }.Select(id => Core.Taskbar.Bar.BarItem.ForApp(id, null, id))];
         using var worker = new StaWorker("test");
         using var bar = new IdxMenu.App.Bar.BarController(new AppServices
         {
@@ -747,8 +747,8 @@ public sealed partial class XamlLoadTests
             Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
         }, null!, Dispatcher.CurrentDispatcher);
         var view = new IdxMenu.App.Bar.BarViewModel(bar, new Platform.Bar.BarMonitor(default, default, default, 1, true), Core.Taskbar.Bar.BarRole.Whole);
-        void Refresh() => view.Update(Core.Taskbar.Bar.BarModel.Build(items, [new Core.Taskbar.Bar.RunningWindow(1, "x", "x", null, 0)], groupWindows: true));
-        string Order() => string.Join(" ", items.Select(i => i.AppId));
+        void Refresh() => view.Update(Core.Taskbar.Bar.BarModel.Build(settings.Taskbar.Bar.Items, [new Core.Taskbar.Bar.RunningWindow(1, "x", "x", null, 0)], groupWindows: true));
+        string Order() => string.Join(" ", settings.Taskbar.Bar.Items.Select(i => i.AppId)); // saving makes a new list
 
         Refresh();
         view.Place(view.Items[0], view.Items[1], after: true); // to the next place
