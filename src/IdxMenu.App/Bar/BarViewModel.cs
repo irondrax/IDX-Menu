@@ -99,6 +99,14 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
         dragged is BarButtonViewModel { IsApp: true } d && !ReferenceEquals(d, target)
         && target is BarButtonViewModel t && (t.IsGroup ? !ReferenceEquals(d.Group, t) : t.IsApp && !t.InGroup);
 
+    /// <summary>Only apps go into groups.</summary>
+    public bool CanEnter(object dragged, object owner) => dragged is BarButtonViewModel { IsApp: true };
+
+    public void Place(object dragged, object neighbor, bool after)
+    {
+        if (dragged is BarButtonViewModel d && neighbor is BarButtonViewModel n) Bar.Place(d, n, after);
+    }
+
     public void Drop(object dragged, object? target, bool intoTarget, string? zone)
     {
         if (dragged is BarButtonViewModel d) Bar.Drop(d, target as BarButtonViewModel, intoTarget);

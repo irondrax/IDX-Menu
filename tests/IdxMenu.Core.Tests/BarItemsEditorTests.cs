@@ -33,6 +33,39 @@ public class BarItemsEditorTests
     }
 
     [Fact]
+    public void ItemsArePutBesideEachOther()
+    {
+        var (items, a, b, c) = Setup();
+        Assert.True(BarItemsEditor.MoveBeside(items, a.Id, b.Id, after: true)); // to the next place
+        Assert.Equal([b, a, c], items);
+        Assert.True(BarItemsEditor.MoveBeside(items, b.Id, c.Id, after: true)); // to the end
+        Assert.Equal([a, c, b], items);
+        Assert.True(BarItemsEditor.MoveBeside(items, b.Id, a.Id, after: false)); // to the beginning
+        Assert.Equal([b, a, c], items);
+        Assert.False(BarItemsEditor.MoveBeside(items, a.Id, a.Id, after: true));
+    }
+
+    [Fact]
+    public void ItemsArePutBesideAppsInGroups()
+    {
+        var (items, a, b, c) = Setup();
+        var group = BarItemsEditor.CreateGroup(items, b.Id, "G", null)!;
+        Assert.True(BarItemsEditor.MoveBeside(items, a.Id, b.Id, after: true)); // into the group
+        Assert.Equal([group, c], items);
+        Assert.Equal([b, a], group.Children!);
+        Assert.True(BarItemsEditor.MoveBeside(items, a.Id, b.Id, after: false)); // inside it
+        Assert.Equal([a, b], group.Children!);
+
+        var other = BarItemsEditor.CreateGroup(items, c.Id, "H", null)!;
+        Assert.True(BarItemsEditor.MoveBeside(items, other.Id, a.Id, after: false)); // a group stays outside
+        Assert.Equal([other, group], items);
+        Assert.False(BarItemsEditor.MoveBeside(items, group.Id, a.Id, after: true)); // beside its own app
+
+        Assert.True(BarItemsEditor.MoveBeside(items, c.Id, other.Id, after: true)); // its last app: the group is gone
+        Assert.Equal([c, group], items);
+    }
+
+    [Fact]
     public void StartNeverGetsIntoAGroup()
     {
         var (items, a, b, c) = Setup();

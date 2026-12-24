@@ -136,13 +136,17 @@ internal sealed class LiveReorder
             var p = e.GetPosition((IInputElement)VisualTreeHelper.GetParent(Container(i)!));
             if (r.Contains(p))
             {
-                part = DragOrder.PartAt(p.X - r.X, p.Y - r.Y, r.Width, r.Height);
+                part = DragOrder.PartAt(p.X - r.X, p.Y - r.Y, r.Width, r.Height, IsStacked(Container(i)!));
                 return i;
             }
             end = i == _list.Items.Count - 1 && (p.Y > r.Bottom || p.Y >= r.Top && p.X > r.Right) ? r : null;
         }
         return end is null ? -1 : _list.Items.Count - 1; // the empty rest of the last row
     }
+
+    /// <summary>The items stand below each other, like those of a bar at the left or right.</summary>
+    public static bool IsStacked(FrameworkElement container) =>
+        VisualTreeHelper.GetParent(container) is StackPanel { Orientation: Orientation.Vertical };
 
     private void PutBeside(int index, bool after)
     {

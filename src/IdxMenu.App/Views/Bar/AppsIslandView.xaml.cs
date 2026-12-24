@@ -10,6 +10,7 @@ public partial class AppsIslandView : UserControl
     public AppsIslandView()
     {
         InitializeComponent();
+        PreviewDragEnter += (_, _) => Controller?.HidePreview(); // it would stay open above the dragged app
     }
 
     private BarController? Controller => (DataContext as BarViewModel)?.Bar;

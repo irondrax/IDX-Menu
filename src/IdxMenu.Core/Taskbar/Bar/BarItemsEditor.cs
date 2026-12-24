@@ -137,6 +137,24 @@ public static class BarItemsEditor
     }
 
     /// <summary>
+    /// Puts an item directly before or after another one, in the group of that one if it is in a group. Groups and the
+    /// Start button stay at the top level: they go beside the whole group.
+    /// </summary>
+    public static bool MoveBeside(List<BarItem> items, string id, string neighborId, bool after)
+    {
+        if (Find(items, id, out _) is not { } item || Find(items, neighborId, out var group) is not { } neighbor) return false;
+        if (group is not null && item.Kind != BarItemKind.App) (neighbor, group) = (group, null);
+        if (item == neighbor) return false;
+
+        // The last app of a group may go beside that group: it is only removed once the app has its place.
+        Detach(items, item, keepEmptyGroup: group ?? neighbor);
+        var list = group?.Children ?? items;
+        list.Insert(list.IndexOf(neighbor) + (after ? 1 : 0), item);
+        if (neighbor is { Kind: BarItemKind.Group, Children.Count: 0 }) items.Remove(neighbor);
+        return true;
+    }
+
+    /// <summary>
     /// Moves an item to the place of the target: before it, or after it when it comes from before – so it can be
     /// moved in both directions by dropping it on a neighbor.
     /// </summary>

@@ -10,9 +10,10 @@ public enum DropPart { Before, Middle, After }
 public static class DragOrder
 {
     /// <summary>The middle of an item can take the dragged one in, its sides change the order. A row has them above and below.</summary>
-    public static DropPart PartAt(double x, double y, double width, double height)
+    /// <param name="stacked">The items stand below each other: their sides are above and below, whatever their shape.</param>
+    public static DropPart PartAt(double x, double y, double width, double height, bool stacked = false)
     {
-        var at = width > height * 3 ? y / height : x / width;
+        var at = stacked || width > height * 3 ? y / height : x / width;
         return at < 0.25 ? DropPart.Before : at > 0.75 ? DropPart.After : DropPart.Middle;
     }
 

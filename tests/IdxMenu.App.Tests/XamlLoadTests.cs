@@ -732,6 +732,38 @@ public sealed partial class XamlLoadTests
         Assert.Equal("app2 app0 app1 [app3]", Pins());
     });
 
+    /// <summary>Apps on the bar go where they are dropped, in both directions; a running one is pinned with that.</summary>
+    [Fact]
+    public void AppsOnTheBarArePutBesideEachOther() => RunSta(() =>
+    {
+        EnsureApplication();
+        var settings = new AppSettings();
+        var items = settings.Taskbar.Bar.Items = [.. new[] { "a", "b", "c" }.Select(id => Core.Taskbar.Bar.BarItem.ForApp(id, null, id))];
+        using var worker = new StaWorker("test");
+        using var bar = new IdxMenu.App.Bar.BarController(new AppServices
+        {
+            Calendar = NoCalendar(),
+            Settings = settings, Catalog = new AppCatalog(new NoApps(), null, () => settings), Usage = new UsageStore(null), Icons = new IconCache(), Search = new SearchService([]),
+            Recent = new RecentFiles(worker), Theme = new ThemeManager(), SaveSettings = () => { }, OpenSettings = () => { }, ShowError = _ => { },
+        }, null!, Dispatcher.CurrentDispatcher);
+        var view = new IdxMenu.App.Bar.BarViewModel(bar, new Platform.Bar.BarMonitor(default, default, default, 1, true), Core.Taskbar.Bar.BarRole.Whole);
+        void Refresh() => view.Update(Core.Taskbar.Bar.BarModel.Build(items, [new Core.Taskbar.Bar.RunningWindow(1, "x", "x", null, 0)], groupWindows: true));
+        string Order() => string.Join(" ", items.Select(i => i.AppId));
+
+        Refresh();
+        view.Place(view.Items[0], view.Items[1], after: true); // to the next place
+        Assert.Equal("b a c", Order());
+        Refresh();
+        view.Place(view.Items[2], view.Items[0], after: false); // back to the beginning
+        Assert.Equal("c b a", Order());
+        Refresh();
+        view.Place(view.Items[0], view.Items[3], after: false); // before a running app: the end of the pins
+        Assert.Equal("b a c", Order());
+        Refresh();
+        view.Place(view.Items[3], view.Items[0], after: false); // the running app itself
+        Assert.Equal("x b a c", Order());
+    });
+
     [Fact]
     public void ShortcutsArePutOnTheDesktop() => RunSta(() =>
     {

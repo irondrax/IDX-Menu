@@ -151,7 +151,7 @@
                                FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,2,4,2" bar:DockMotion.Part="Cell"
                                MaxWidth="120" TextTrimming="CharacterEllipsis" />
                     <ItemsControl ItemsSource="{Binding Children}" ItemTemplate="{StaticResource BarApp}" Focusable="False"
-                                  b:DragReorder.Host="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                  b:DragReorder.Host="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" b:DragReorder.IsLive="True">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="{Binding DataContext.Orientation, RelativeSource={RelativeSource AncestorType=UserControl}}" />
@@ -173,7 +173,7 @@
     </UserControl.Resources>
 
     <ItemsControl x:Name="Items" ItemsSource="{Binding Items}" ItemTemplateSelector="{StaticResource BarItemSelector}"
-                  b:DragReorder.Host="{Binding}" Focusable="False" Background="Transparent">
+                  b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True" Focusable="False" Background="Transparent">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
                 <StackPanel Orientation="{Binding DataContext.Orientation, RelativeSource={RelativeSource AncestorType=UserControl}}" />

@@ -78,7 +78,18 @@ public static class DragReorder
         var item = ItemAt(element, e.OriginalSource as DependencyObject);
         element.SetValue(StartItemProperty, item);
         element.SetValue(StartPointProperty, item is null ? null : e.GetPosition(element));
+        if (item is null) return;
+        // An item of an inner list (an app in a group) is dragged itself; the list around it was asked first.
+        for (var up = VisualTreeHelper.GetParent(element); up is not null; up = VisualTreeHelper.GetParent(up))
+        {
+            up.ClearValue(StartPointProperty);
+            up.ClearValue(StartItemProperty);
+        }
     }
+
+    /// <summary>The list around this one takes the drag, e.g. a whole group that is moved over an app in a group.</summary>
+    private static bool IsForOuterList(FrameworkElement element, IDragDropHost? host, object? dragged) =>
+        host is not null && dragged is not null && OwnContext(element, host) is { } owner && !host.CanEnter(dragged, owner);
 
     private static void OnMouseUp(object sender, MouseButtonEventArgs e)
     {
@@ -125,6 +136,7 @@ public static class DragReorder
         var element = (FrameworkElement)sender;
         var host = GetHost(element);
         var dragged = e.Data.GetData(Format);
+        if (IsForOuterList(element, host, dragged)) return;
         if (GetIsLive(element) && element is ItemsControl list && host is not null && dragged is not null)
         {
             if (!ReferenceEquals(_live?.List, list))
@@ -166,7 +178,7 @@ public static class DragReorder
         var element = (FrameworkElement)sender;
         var host = GetHost(element);
         var dragged = e.Data.GetData(Format);
-        if (host is null || dragged is null || !GetIsTarget(element)) return;
+        if (host is null || dragged is null || !GetIsTarget(element) || IsForOuterList(element, host, dragged)) return;
         if (ReferenceEquals(_live?.List, element))
         {
             e.Handled = true;
@@ -233,7 +245,7 @@ public static class DragReorder
             var element = (FrameworkElement)AdornedElement;
             var accent = element.TryFindResource("Accent") as Brush ?? SystemParameters.WindowGlassBrush;
             double w = element.ActualWidth, h = element.ActualHeight;
-            var line = w > h * 3 ? new Rect(6, After ? h - 1.5 : -1.5, w - 12, 3) : new Rect(After ? w - 1.5 : -1.5, 6, 3, h - 12);
+            var line = w > h * 3 || LiveReorder.IsStacked(element) ? new Rect(6, After ? h - 1.5 : -1.5, w - 12, 3) : new Rect(After ? w - 1.5 : -1.5, 6, 3, h - 12);
             dc.DrawRoundedRectangle(accent, null, line, 1.5, 1.5);
         }
     }

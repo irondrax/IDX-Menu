@@ -32,6 +32,13 @@ public class DragOrderTests
         Assert.Equal(expected, DragOrder.Beside(place, held, after));
 
     [Theory]
+    [InlineData(5, 24, DropPart.Middle)]
+    [InlineData(45, 5, DropPart.Before)]
+    [InlineData(5, 45, DropPart.After)]
+    public void SymbolsBelowEachOtherHaveTheirSidesAboveAndBelow(double x, double y, DropPart expected) =>
+        Assert.Equal(expected, DragOrder.PartAt(x, y, 50, 48, stacked: true));
+
+    [Theory]
     [InlineData(10, 40, 108, 73, DropPart.Before)]
     [InlineData(54, 5, 108, 73, DropPart.Middle)]
     [InlineData(100, 40, 108, 73, DropPart.After)]

@@ -854,6 +854,15 @@ public sealed class BarController : IDisposable
         SaveAndUpdate();
     }
 
+    /// <summary>Drag and drop: the item gets its place beside another one. A running app is pinned with that.</summary>
+    internal void Place(BarButtonViewModel dragged, BarButtonViewModel neighbor, bool after)
+    {
+        var item = PinRunning(dragged);
+        if (neighbor.Pin is { } pin) BarItemsEditor.MoveBeside(Settings.Items, item.Id, pin.Id, after);
+        else BarItemsEditor.Move(Settings.Items, item.Id, null); // running apps stand after all pins
+        SaveAndUpdate();
+    }
+
     private void SaveAndUpdate()
     {
         SettingsStore.Sanitize(_services.Settings);
@@ -903,6 +912,8 @@ public sealed class BarController : IDisposable
     }
 
     internal void HoverLeave() => _preview.ScheduleHide();
+
+    internal void HidePreview() => _preview.Hide();
 
     public void OpenSettings() => App.Current.ShowSettings(Core.Settings.SettingsPage.Taskbar);
 
