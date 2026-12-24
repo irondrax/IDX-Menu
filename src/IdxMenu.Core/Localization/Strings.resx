@@ -219,10 +219,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_Classic7_Desc" xml:space="preserve"><value>Two columns and glass like Windows 7.</value></data>
   <data name="Preset_Floating" xml:space="preserve"><value>Floating</value></data>
   <data name="Preset_Floating_Desc" xml:space="preserve"><value>Glass menu and a floating bar.</value></data>
-  <data name="Preset_GlassDock" xml:space="preserve"><value>Glass</value></data>
-  <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Clear glass for the menu and the bar.</value></data>
-  <data name="Preset_Islands" xml:space="preserve"><value>Dark bar</value></data>
-  <data name="Preset_Islands_Desc" xml:space="preserve"><value>Menu and bar dark and opaque.</value></data>
   <data name="Preset_KdePlasma" xml:space="preserve"><value>KDE Plasma</value></data>
   <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menu with a category sidebar and a full-width bar.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>

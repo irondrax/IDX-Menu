@@ -68,15 +68,6 @@ public static class Presets
         },
         new()
         {
-            Id = "GlassDock", Style = MenuStyle.Windows11Current, Backdrop = BackdropKind.Glass, UsesIdxBar = true,
-            Configure = s =>
-            {
-                Look(s, tint: 0.18, corner: 8, border: false);
-                Bar(s, BarFill.Glass, "#202020", 0.25);
-            },
-        },
-        new()
-        {
             Id = "Floating", Style = MenuStyle.Modern, Backdrop = BackdropKind.Glass, UsesIdxBar = true, Form = BarForm.Floating,
             Configure = s =>
             {
@@ -106,17 +97,6 @@ public static class Presets
                 Bar(s, BarFill.Glass, "#1C1C1C", 0.35);
                 s.Taskbar.Bar.PillRoundness = 60;
                 Marks(s, BarMarkStyle.Dot, BarMarkStyle.Dot);
-            },
-        },
-        new()
-        {
-            Id = "Islands", Style = MenuStyle.Modern, Backdrop = BackdropKind.Acrylic, UsesIdxBar = true,
-            Configure = s =>
-            {
-                Look(s, tint: 0.45, corner: 8, border: false);
-                Bar(s, BarFill.Solid, "#1C1C1C", 1);
-                Marks(s, BarMarkStyle.LineAndArea, BarMarkStyle.ShortLine);
-                s.Layout.AllAppsView = AllAppsView.Grid;
             },
         },
         new()

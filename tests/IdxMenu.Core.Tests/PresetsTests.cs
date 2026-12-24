@@ -23,7 +23,7 @@ public class PresetsTests
     {
         var settings = new AppSettings();
         settings.Pins.Add(PinEntry.ForApp("notepad"));
-        var preset = Presets.Find("GlassDock")!;
+        var preset = Presets.Find("Floating")!;
 
         preset.Apply(settings);
 
@@ -58,7 +58,7 @@ public class PresetsTests
         var settings = new AppSettings();
         Presets.Find(id)!.Apply(settings);
         Assert.Equal(form, settings.Taskbar.Bar.Form());
-        Presets.Find("GlassDock")!.Apply(settings);
+        Presets.Find("Windows11")!.Apply(settings);
         Assert.Equal(BarForm.Attached, settings.Taskbar.Bar.Form());
     }
 
@@ -106,7 +106,7 @@ public class PresetsTests
     {
         var s = new AppSettings();
         s.Taskbar.Mode = TaskbarMode.IdxBar;
-        Presets.Find("GlassDock")!.Apply(s);
+        Presets.Find("Windows11")!.Apply(s);
         Presets.Find("Minimal")!.Apply(s);
         Assert.Equal((BarFill.Solid, 1.0), (s.Taskbar.Bar.Fill, s.Taskbar.Bar.Opacity));
         Presets.Find("Classic7")!.Apply(s);
