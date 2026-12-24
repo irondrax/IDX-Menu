@@ -58,7 +58,7 @@ public sealed partial class SettingsViewModel
     public ReminderChoice Reminder
     {
         get => new(B.ReminderMinutes);
-        set { if (value is not null) Set(value.Minutes, s => s.Taskbar.Bar.ReminderMinutes, (s, v) => s.Taskbar.Bar.ReminderMinutes = v, rebuild: false); }
+        set { if (value is not null) Set(value.Minutes, s => s.Taskbar.Bar.ReminderMinutes, (s, v) => s.Taskbar.Bar.ReminderMinutes = v, rebuild: false, soon: true); }
     }
 
     /// <summary>The same objects as long as the calendars are the same: a color choice stays open while it is used.</summary>
@@ -80,7 +80,7 @@ public sealed partial class SettingsViewModel
         get => B.CalendarMark;
         set
         {
-            Set(value, s => s.Taskbar.Bar.CalendarMark, (s, v) => s.Taskbar.Bar.CalendarMark = v, rebuild: false);
+            Set(value, s => s.Taskbar.Bar.CalendarMark, (s, v) => s.Taskbar.Bar.CalendarMark = v, rebuild: false, soon: true);
             OnPropertyChanged(nameof(CalendarMarkHasSize));
         }
     }

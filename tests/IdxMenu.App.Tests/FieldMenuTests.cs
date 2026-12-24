@@ -31,4 +31,34 @@ public sealed partial class XamlLoadTests
         Assert.Equal(1, box.SelectedIndex);
         Assert.Equal(1, scrolled);
     });
+
+    [Fact]
+    public void AFieldCanBeClickedEverywhere() => RunSta(() =>
+    {
+        EnsureApplication();
+        var theme = SettingsWindow.LoadFluent("Fluent.Dark.xaml");
+        var box = new ComboBox { ItemsSource = new[] { "a" }, SelectedIndex = 0, Width = 210, Style = SettingsWindow.FieldStyle(theme) };
+        var page = new Border { Child = box };
+        page.Resources.MergedDictionaries.Add(theme);
+        page.Measure(new Size(210, 100));
+        page.Arrange(new Rect(0, 0, 210, page.DesiredSize.Height));
+        var field = Descendants<System.Windows.Controls.Primitives.ToggleButton>(box).Single();
+        Assert.Equal(new Size(210, box.ActualHeight), new Size(field.ActualWidth, field.ActualHeight));
+        Assert.True(box.ActualHeight > 25);
+    });
+
+    /// <summary>A row feels the pointer beside its text and in the gap to the next one, too.</summary>
+    [Fact]
+    public void RowsOfAListCanBeClickedEverywhere() => RunSta(() =>
+    {
+        EnsureApplication();
+        var theme = SettingsWindow.LoadFluent("Fluent.Dark.xaml");
+        var row = new ComboBoxItem { Content = "a", Style = (Style)SettingsWindow.FieldStyle(theme).Setters.OfType<Setter>().Single(s => s.Property == ItemsControl.ItemContainerStyleProperty).Value };
+        row.Resources.MergedDictionaries.Add(theme);
+        row.Measure(new Size(210, 100));
+        row.Arrange(new Rect(0, 0, 210, row.DesiredSize.Height));
+        foreach (var x in new[] { 1.0, 30, 120, 208 })
+            foreach (var y in new[] { 0.5, row.ActualHeight / 2, row.ActualHeight - 0.5 })
+                Assert.True(System.Windows.Media.VisualTreeHelper.HitTest(row, new Point(x, y)) is not null, $"{x},{y}");
+    });
 }

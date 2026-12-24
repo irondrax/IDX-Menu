@@ -147,12 +147,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     // ------------------------------------------------------------------ general
-    public string Language { get => S.Language; set => Set(value, s => s.Language, (s, v) => s.Language = v); }
+    public string Language { get => S.Language; set => Set(value, s => s.Language, (s, v) => s.Language = v, soon: true); }
     public bool StartWithWindows { get => S.General.StartWithWindows; set => Set(value, s => s.General.StartWithWindows, (s, v) => s.General.StartWithWindows = v, rebuild: false); }
     public bool ReplaceWinKey { get => S.General.ReplaceWinKey; set => Set(value, s => s.General.ReplaceWinKey, (s, v) => s.General.ReplaceWinKey = v, rebuild: false); }
     public bool ReplaceStartButton { get => S.General.ReplaceStartButton; set => Set(value, s => s.General.ReplaceStartButton, (s, v) => s.General.ReplaceStartButton = v, rebuild: false); }
     public bool ReplaceCtrlEsc { get => S.General.ReplaceCtrlEsc; set => Set(value, s => s.General.ReplaceCtrlEsc, (s, v) => s.General.ReplaceCtrlEsc = v, rebuild: false); }
-    public OriginalMenuModifier OriginalModifier { get => S.General.OriginalMenuModifier; set => Set(value, s => s.General.OriginalMenuModifier, (s, v) => s.General.OriginalMenuModifier = v, rebuild: false); }
+    public OriginalMenuModifier OriginalModifier { get => S.General.OriginalMenuModifier; set => Set(value, s => s.General.OriginalMenuModifier, (s, v) => s.General.OriginalMenuModifier = v, rebuild: false, soon: true); }
     public bool CloseOnFocusLoss { get => S.General.CloseOnFocusLoss; set => Set(value, s => s.General.CloseOnFocusLoss, (s, v) => s.General.CloseOnFocusLoss = v, rebuild: false); }
     public bool HideUninstallers { get => S.General.HideUninstallers; set => Set(value, s => s.General.HideUninstallers, (s, v) => s.General.HideUninstallers = v); }
     public bool ShowRecentFiles { get => S.General.ShowRecentFiles; set => Set(value, s => s.General.ShowRecentFiles, (s, v) => s.General.ShowRecentFiles = v); }
@@ -166,7 +166,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public int PinnedRows { get => S.Layout.PinnedRows; set => Set(value, s => s.Layout.PinnedRows, (s, v) => s.Layout.PinnedRows = v); }
     public int RecentCount { get => S.Layout.RecentCount; set => Set(value, s => s.Layout.RecentCount, (s, v) => s.Layout.RecentCount = v); }
     public int MostUsedCount { get => S.Layout.MostUsedCount; set => Set(value, s => s.Layout.MostUsedCount, (s, v) => s.Layout.MostUsedCount = v); }
-    public AllAppsView AllAppsView { get => S.Layout.AllAppsView; set => Set(value, s => s.Layout.AllAppsView, (s, v) => s.Layout.AllAppsView = v); }
+    public AllAppsView AllAppsView { get => S.Layout.AllAppsView; set => Set(value, s => s.Layout.AllAppsView, (s, v) => s.Layout.AllAppsView = v, soon: true); }
 
     // ------------------------------------------------------------------ appearance
     public ThemeMode Theme
@@ -174,7 +174,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         get => S.Appearance.Theme;
         set
         {
-            Set(value, s => s.Appearance.Theme, (s, v) => s.Appearance.Theme = v, rebuild: false);
+            Set(value, s => s.Appearance.Theme, (s, v) => s.Appearance.Theme = v, rebuild: false, soon: true);
         }
     }
 
@@ -219,7 +219,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public double MenuWidth { get => S.Appearance.MenuWidth; set => Set(Math.Round(value, 2), s => s.Appearance.MenuWidth, (s, v) => s.Appearance.MenuWidth = v, rebuild: false); }
     public double MenuHeight { get => S.Appearance.MenuHeight; set => Set(Math.Round(value, 2), s => s.Appearance.MenuHeight, (s, v) => s.Appearance.MenuHeight = v, rebuild: false); }
     public int MenuGap { get => S.Appearance.MenuGap; set => Set(value, s => s.Appearance.MenuGap, (s, v) => s.Appearance.MenuGap = v, rebuild: false); }
-    public MenuPlacement Placement { get => S.Appearance.Placement; set => Set(value, s => s.Appearance.Placement, (s, v) => s.Appearance.Placement = v, rebuild: false); }
+    public MenuPlacement Placement { get => S.Appearance.Placement; set => Set(value, s => s.Appearance.Placement, (s, v) => s.Appearance.Placement = v, rebuild: false, soon: true); }
     public bool Animations { get => S.Appearance.Animations; set => Set(value, s => s.Appearance.Animations, (s, v) => s.Appearance.Animations = v, rebuild: false); }
     public bool ShowBorder { get => S.Appearance.ShowBorder; set => Set(value, s => s.Appearance.ShowBorder, (s, v) => s.Appearance.ShowBorder = v, rebuild: false); }
 
@@ -446,12 +446,29 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     // ------------------------------------------------------------------ helper
-    private void Set<T>(T value, Func<AppSettings, T> getter, Action<AppSettings, T> setter, bool rebuild = true, [CallerMemberName] string? name = null)
+    private bool _applying, _applyRebuild;
+
+    /// <summary>For choices from a list: first the list closes and the field shows the choice, then the app follows.</summary>
+    private void ApplySoon(bool rebuild)
+    {
+        _applyRebuild |= rebuild;
+        if (_applying) return;
+        _applying = true;
+        _app.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            var all = _applyRebuild;
+            _applying = _applyRebuild = false;
+            _app.OnSettingsChanged(all);
+        });
+    }
+
+    private void Set<T>(T value, Func<AppSettings, T> getter, Action<AppSettings, T> setter, bool rebuild = true, bool soon = false, [CallerMemberName] string? name = null)
     {
         if (EqualityComparer<T>.Default.Equals(getter(S), value)) return;
         setter(S, value);
         OnPropertyChanged(name);
-        _app.OnSettingsChanged(rebuild);
+        if (soon) ApplySoon(rebuild);
+        else _app.OnSettingsChanged(rebuild);
         foreach (var preset in PresetItems) preset.RefreshActive();
     }
 }

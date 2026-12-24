@@ -83,36 +83,48 @@ public sealed class ThemeManager
         Set(r, "Scroll.Thumb", WithAlpha(overlayBase, 0.35));
 
         // Glass layers (edge light, sheen); collapsed for every other material.
-        r["Glass.Visibility"] = glass ? Visibility.Visible : Visibility.Collapsed;
-        r["Glass.Edge"] = Frozen(new LinearGradientBrush(
+        Put(r, "Glass.Visibility", glass ? Visibility.Visible : Visibility.Collapsed);
+        if (_glassOnDark != darkSurface)
+        {
+            _glassOnDark = darkSurface;
+            r["Glass.Edge"] = Frozen(new LinearGradientBrush(
             [
                 new GradientStop(WithAlpha(Colors.White, darkSurface ? 0.42 : 0.85), 0),
                 new GradientStop(WithAlpha(Colors.White, darkSurface ? 0.10 : 0.35), 0.45),
                 new GradientStop(WithAlpha(Colors.White, darkSurface ? 0.18 : 0.55), 1),
             ], 90));
-        // Sheen at the top, clear middle, a little depth at the bottom.
-        r["Glass.Sheen"] = Frozen(new LinearGradientBrush(
+            // Sheen at the top, clear middle, a little depth at the bottom.
+            r["Glass.Sheen"] = Frozen(new LinearGradientBrush(
             [
                 new GradientStop(WithAlpha(Colors.White, darkSurface ? 0.16 : 0.30), 0),
                 new GradientStop(WithAlpha(Colors.White, 0), 0.38),
                 new GradientStop(WithAlpha(Colors.Black, 0), 0.55),
                 new GradientStop(WithAlpha(Colors.Black, darkSurface ? 0.16 : 0.06), 1),
             ], 90));
+        }
 
-        r["Menu.CornerRadius"] = new CornerRadius(a.CornerRadius);
-        r["Item.CornerRadius"] = new CornerRadius(Math.Min(a.CornerRadius, 6));
-        r["Card.CornerRadius"] = new CornerRadius(Math.Min(a.CornerRadius, 8));
+        Put(r, "Menu.CornerRadius", new CornerRadius(a.CornerRadius));
+        Put(r, "Item.CornerRadius", new CornerRadius(Math.Min(a.CornerRadius, 6)));
+        Put(r, "Card.CornerRadius", new CornerRadius(Math.Min(a.CornerRadius, 8)));
 
         var f = a.FontScale;
-        r["Font.Small"] = 12.0 * f;
-        r["Font.Base"] = 14.0 * f;
-        r["Font.Title"] = 16.0 * f;
-        r["Font.Large"] = 20.0 * f;
-        r["Font.Huge"] = 28.0 * f;
-        r["Icon.Small"] = (double)a.IconSize;
-        r["Icon.Grid"] = (double)a.GridIconSize;
+        Put(r, "Font.Small", 12.0 * f);
+        Put(r, "Font.Base", 14.0 * f);
+        Put(r, "Font.Title", 16.0 * f);
+        Put(r, "Font.Large", 20.0 * f);
+        Put(r, "Font.Huge", 28.0 * f);
+        Put(r, "Icon.Small", (double)a.IconSize);
+        Put(r, "Icon.Grid", (double)a.GridIconSize);
 
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool? _glassOnDark;
+
+    /// <summary>Like the colors: an unchanged value must not make every window look it up again.</summary>
+    private static void Put(ResourceDictionary r, string key, object value)
+    {
+        if (!Equals(r[key], value)) r[key] = value;
     }
 
     private static void Set(ResourceDictionary r, string key, Color color)

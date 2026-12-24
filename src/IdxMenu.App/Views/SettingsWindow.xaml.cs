@@ -130,8 +130,19 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>The combo boxes of the theme, with their list at the field (<see cref="FieldMenu"/>).</summary>
-    public static Style FieldStyle(ResourceDictionary theme) =>
-        new(typeof(ComboBox), (Style)theme[typeof(ComboBox)]) { Setters = { new Setter(FieldMenu.AtFieldProperty, true) } };
+    public static Style FieldStyle(ResourceDictionary theme)
+    {
+        EnsureStyles();
+        return new(typeof(ComboBox), (Style)theme[typeof(ComboBox)]) 
+        {
+            Setters =
+            {
+                new Setter(FieldMenu.AtFieldProperty, true),
+                new Setter(TemplateProperty, Application.Current.FindResource("FieldTemplate")),
+                new Setter(ItemsControl.ItemContainerStyleProperty, Application.Current.FindResource("FieldRow")),
+            },
+        };
+    }
 
     /// <summary>
     /// The theme inside another dictionary: WPF recognizes a Fluent file directly in the window's resources and

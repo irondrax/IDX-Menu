@@ -5,6 +5,75 @@
                     xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
                     xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
 
+    <!-- ============================================================ combo box -->
+    <!-- Those of the Fluent theme with a list that is there at once (no sliding, no soft shadow, both drawn by the
+         processor) and with rows that feel the pointer everywhere, not only on their text. -->
+    <Style x:Key="FieldRow" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <!-- Transparent, not empty: the gap between two rows belongs to them as well. -->
+                    <Border Background="Transparent" Padding="4,1">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}" MinHeight="38">
+                            <Grid>
+                                <ContentPresenter Margin="10,6,8,6" VerticalAlignment="Center" />
+                                <Border x:Name="Mark" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        Background="{DynamicResource ComboBoxItemPillFillBrush}" Visibility="Collapsed" />
+                            </Grid>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource ComboBoxItemBackgroundSelected}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <ControlTemplate x:Key="FieldTemplate" TargetType="ComboBox">
+        <Grid>
+            <Border x:Name="Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ControlCornerRadius}" />
+            <ContentPresenter x:Name="Chosen" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <!-- Without the style of the theme for buttons, which makes it as small as its (empty) content. -->
+            <ToggleButton Style="{x:Null}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton"><Border Background="Transparent" /></ControlTemplate>
+                </ToggleButton.Template>
+            </ToggleButton>
+            <ui:SmoothText x:Name="Arrow" Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="11" Margin="0,0,14,0"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" PopupAnimation="None" Focusable="False">
+                <Border Background="{DynamicResource ComboBoxDropDownBackground}" BorderBrush="{DynamicResource ComboBoxDropDownBorderBrush}" BorderThickness="1"
+                        CornerRadius="{DynamicResource PopupCornerRadius}" Padding="0,3" MaxHeight="{TemplateBinding MaxDropDownHeight}" SnapsToDevicePixels="True">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                    </ScrollViewer>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Field" Property="Background" Value="{DynamicResource ComboBoxBackgroundPointerOver}" />
+            </Trigger>
+            <Trigger Property="IsDropDownOpen" Value="True">
+                <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Field" Property="Background" Value="{DynamicResource ComboBoxBackgroundDisabled}" />
+                <Setter Property="Foreground" Value="{DynamicResource ComboBoxForegroundDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
     <!-- ============================================================ text -->
     <Style x:Key="PageTitle" TargetType="ui:SmoothText">
         <Setter Property="FontSize" Value="30" />
