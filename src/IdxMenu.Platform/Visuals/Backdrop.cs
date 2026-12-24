@@ -65,6 +65,13 @@ public static class Backdrop
         }
     }
 
+    /// <summary>Color of the title bar; Windows makes it black above a solid dark window otherwise.</summary>
+    public static void SetCaptionColor(IntPtr hwnd, byte r, byte g, byte b)
+    {
+        var color = (uint)(b << 16 | g << 8 | r);
+        DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref color, sizeof(uint));
+    }
+
     private static void SetSystemBackdropNone(IntPtr hwnd)
     {
         if (!SupportsSystemBackdrop) return;

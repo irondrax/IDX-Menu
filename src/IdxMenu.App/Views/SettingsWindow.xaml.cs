@@ -83,6 +83,7 @@ public partial class SettingsWindow : Window
         Background = new SolidColorBrush(color);
         if (HwndSource.FromHwnd(hwnd) is { CompositionTarget: { } target }) target.BackgroundColor = color;
         Backdrop.Apply(hwnd, BackdropKind.Solid, dark, 8, null);
+        if (!SystemParameters.HighContrast) Backdrop.SetCaptionColor(hwnd, color.R, color.G, color.B);
     }
 
     private void OnThemeChanged(object? sender, EventArgs e) => ApplyMaterial();
