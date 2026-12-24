@@ -20,7 +20,7 @@ Platform independent and covered by `tests/IdxMenu.Core.Tests`.
 - **Search** – `FuzzyMatcher` (exact → prefix → word prefix → acronym → substring → subsequence),
   `SearchService` aggregating `ISearchProvider`s: apps, calculator (`ExpressionEvaluator`),
   commands/paths/URLs, Windows settings pages, web search.
-- **Categories** – `CategoryClassifier` maps apps to KDE-like categories from folder, name and executable,
+- **Categories** – `CategoryClassifier` maps apps to categories from folder, name and executable,
   user overrides win.
 - **Catalog** – `AppCatalog` keeps the app list, a JSON cache for instant start, folder tree and categories.
   The actual enumeration is behind `IAppIndexer`.

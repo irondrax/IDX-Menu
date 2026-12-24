@@ -3,12 +3,12 @@
 ## Meilenstein 1 – Startmenü ✅
 - Grundgerüst, Tray, Autostart, Single-Instance
 - Win-Taste, Startknopf und Strg+Esc ersetzen; Original per Umschalt+Win
-- Fünf Stile: Modern, Windows 10 (Kacheln), Windows 7, KDE Kickoff, KDE Application Dashboard
+- Fünf Stile: Modern, Windows 10 (Kacheln), Windows 7, Kategorien, Vollbild
 - Suche (Apps, Einstellungen, Rechner, Befehle, Web), Pins/Ordner/Kacheln mit Drag & Drop
 - Aussehen: Theme, Acrylic/Mica/Blur/Vollton, Farben, Größen, Position
 - Einstellungsfenster, Deutsch/Englisch
 
-## Meilenstein 2 – Taskleiste (TranslucentTB-artig) ✅
+## Meilenstein 2 – Taskleiste ✅
 - Effekte über `SetWindowCompositionAttribute` auf `Shell_TrayWnd` und `Shell_SecondaryTrayWnd` (alle Monitore)
 - Sechs Situationen mit eigenem Effekt, Farbe und Deckkraft: Desktop, sichtbares Fenster, maximiertes Fenster,
   Startmenü, Windows-Suche, Aufgabenansicht – einzeln abschaltbar, wahlweise je Monitor
