@@ -1,10 +1,28 @@
 namespace IdxMenu.Core.Settings;
 
 /// <summary>
-/// Where the menu preview goes beside the settings window (physical pixels), so both can be seen at once.
+/// Where the menu preview goes and the settings window has to (physical pixels), so both can be seen at once.
 /// </summary>
 public static class PreviewPlacement
 {
+    /// <summary>
+    /// The menu stays at its place at the taskbar and the settings window makes room. When the screen is too narrow
+    /// for that, a menu at the top or bottom slides along the bar.
+    /// </summary>
+    /// <param name="alongBar">The bar is at the top or bottom.</param>
+    public static (int MenuLeft, int SettingsLeft)? AtBar(int menuLeft, int menuWidth, bool alongBar, int settingsLeft, int settingsWidth, int gap, int workLeft, int workRight, bool mayMove)
+    {
+        if (settingsLeft + settingsWidth <= menuLeft || settingsLeft >= menuLeft + menuWidth) return (menuLeft, settingsLeft);
+        if (mayMove)
+        {
+            var (before, after) = (menuLeft - gap - settingsWidth, menuLeft + menuWidth + gap);
+            var (fitsBefore, fitsAfter) = (before >= workLeft, after + settingsWidth <= workRight);
+            if (fitsBefore && (!fitsAfter || settingsLeft - before <= after - settingsLeft)) return (menuLeft, before);
+            if (fitsAfter) return (menuLeft, after);
+        }
+        return alongBar ? Beside(settingsLeft, settingsWidth, menuWidth, gap, workLeft, workRight, mayMove) : null;
+    }
+
     /// <param name="settingsLeft">Left edge of the settings window.</param>
     /// <param name="mayMove">The settings window may move sideways to make room.</param>
     /// <returns>New left edges of menu and settings window, or null when both do not fit side by side.</returns>

@@ -14,7 +14,7 @@ public static class BuildingKit
 {
     public static KitBar Bar(AppSettings s) => s.Taskbar.Mode != TaskbarMode.IdxBar ? KitBar.Windows : s.Taskbar.Bar.Form() switch
     {
-        BarForm.Pills => KitBar.Pills,
+        BarForm.Pills or BarForm.AttachedPills => KitBar.Pills,
         BarForm.Dock => KitBar.Dock,
         _ => KitBar.Full,
     };
@@ -24,20 +24,25 @@ public static class BuildingKit
         if (Bar(s) == bar) return;
         var transparent = IsTransparent(s);
         s.Taskbar.Mode = bar == KitBar.Windows ? TaskbarMode.Windows : TaskbarMode.IdxBar;
-        if (bar == KitBar.Pills) s.Taskbar.Bar.SetForm(BarForm.Pills);
-        else if (bar == KitBar.Dock) s.Taskbar.Bar.SetForm(BarForm.Dock);
-        else if (bar == KitBar.Full && s.Taskbar.Bar.Floating) s.Taskbar.Bar.SetForm(BarForm.Floating);
+        if (bar != KitBar.Windows) s.Taskbar.Bar.SetForm(FormOf(bar, s.Taskbar.Bar.Floating));
         SetTransparent(s, transparent);
     }
 
-    /// <summary>Pills and dock always float, the taskbar of Windows never does.</summary>
-    public static bool CanChooseFloating(AppSettings s) => Bar(s) == KitBar.Full;
+    private static BarForm FormOf(KitBar bar, bool floating) => bar switch
+    {
+        KitBar.Dock => BarForm.Dock,
+        KitBar.Pills => floating ? BarForm.Pills : BarForm.AttachedPills,
+        _ => floating ? BarForm.Floating : BarForm.Attached,
+    };
+
+    /// <summary>The dock always floats, the taskbar of Windows never does.</summary>
+    public static bool CanChooseFloating(AppSettings s) => Bar(s) is KitBar.Full or KitBar.Pills;
 
     public static bool IsFloating(AppSettings s) => Bar(s) != KitBar.Windows && s.Taskbar.Bar.Floating;
 
     public static void SetFloating(AppSettings s, bool floating)
     {
-        if (CanChooseFloating(s)) s.Taskbar.Bar.SetForm(floating ? BarForm.Floating : BarForm.Attached);
+        if (CanChooseFloating(s)) s.Taskbar.Bar.SetForm(FormOf(Bar(s), floating));
     }
 
     public static bool IsTransparent(AppSettings s) => Bar(s) == KitBar.Windows

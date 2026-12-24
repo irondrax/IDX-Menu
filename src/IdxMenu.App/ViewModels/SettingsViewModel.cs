@@ -71,8 +71,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnPageIndexChanged(int value)
     {
-        if (Page != SettingsPage.Overview) ShowAdvanced = true; // opened from the bar or by the search
-        else RefreshKit();
+        if (!IsBasic) ShowAdvanced = true; // opened from the bar or by the search
+        if (Page == SettingsPage.Overview) RefreshKit();
         OnPropertyChanged(nameof(Page));
         OnPropertyChanged(nameof(CanResetPage));
         OnPropertyChanged(nameof(PageTitle));
@@ -89,10 +89,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     };
 
     /// <summary>
-    /// Off: only the building kit. On: every page with every option.
+    /// Off: only the building kit and the presets. On: every page with every option.
     /// Remembered for the session: people who turned it on once usually want it again.
     /// </summary>
     private static bool s_showAdvanced;
+
+    private bool IsBasic => Page is SettingsPage.Overview or SettingsPage.Presets;
 
     public bool ShowAdvanced
     {
@@ -101,7 +103,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             if (s_showAdvanced == value) return;
             s_showAdvanced = value;
-            if (!value) Page = SettingsPage.Overview;
+            if (!value && !IsBasic) Page = SettingsPage.Overview;
             OnPropertyChanged();
         }
     }

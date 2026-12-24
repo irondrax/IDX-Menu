@@ -40,13 +40,15 @@
   <data name="BarFill_Transparent" xml:space="preserve"><value>Transparent</value></data>
   <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>Der Desktop scheint durch, auf Wunsch leicht getönt.</value></data>
   <data name="BarForm_Attached" xml:space="preserve"><value>Am Rand</value></data>
+  <data name="BarForm_AttachedPills" xml:space="preserve"><value>Pillen am Rand</value></data>
+  <data name="BarForm_AttachedPills_Desc" xml:space="preserve"><value>Nur dort, wo Symbole sind, direkt am Bildschirmrand.</value></data>
   <data name="BarForm_Attached_Desc" xml:space="preserve"><value>Eine Leiste über die ganze Bildschirmkante.</value></data>
   <data name="BarForm_Dock" xml:space="preserve"><value>Dock</value></data>
   <data name="BarForm_Dock_Desc" xml:space="preserve"><value>Schwebendes Dock mit deinen Apps, dazu oben eine schmale Leiste mit Uhr und Infobereich.</value></data>
   <data name="BarForm_Floating" xml:space="preserve"><value>Schwebend</value></data>
   <data name="BarForm_Floating_Desc" xml:space="preserve"><value>In einem Stück, mit Abstand rundum.</value></data>
   <data name="BarForm_Pills" xml:space="preserve"><value>Pillen</value></data>
-  <data name="BarForm_Pills_Desc" xml:space="preserve"><value>Nur dort, wo Symbole sind, schwebend und mit runden Enden.</value></data>
+  <data name="BarForm_Pills_Desc" xml:space="preserve"><value>Nur dort, wo Symbole sind, mit Abstand zum Bildschirmrand.</value></data>
   <data name="BarMark_Area" xml:space="preserve"><value>Hintergrund</value></data>
   <data name="BarMark_Dot" xml:space="preserve"><value>Punkt</value></data>
   <data name="BarMark_Frame" xml:space="preserve"><value>Rahmen</value></data>
@@ -225,9 +227,15 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="KitBar_Windows" xml:space="preserve"><value>Windows</value></data>
   <data name="Kit_Bar" xml:space="preserve"><value>Taskleiste</value></data>
   <data name="Kit_Floating" xml:space="preserve"><value>Schwebend</value></data>
-  <data name="Kit_Floating_Always" xml:space="preserve"><value>Pillen und Dock schweben immer.</value></data>
+  <data name="Kit_Floating_Always" xml:space="preserve"><value>Das Dock schwebt immer.</value></data>
   <data name="Kit_Floating_Desc" xml:space="preserve"><value>Mit Abstand zum Bildschirmrand.</value></data>
   <data name="Kit_Floating_Windows" xml:space="preserve"><value>Die Windows-Taskleiste liegt immer am Rand.</value></data>
+  <data name="Kit_Marks" xml:space="preserve"><value>Indikatoren</value></data>
+  <data name="Kit_Marks_Active" xml:space="preserve"><value>Aktives Fenster</value></data>
+  <data name="Kit_Marks_Closed" xml:space="preserve"><value>Geschlossen</value></data>
+  <data name="Kit_Marks_Desc" xml:space="preserve"><value>Zeigt am Symbol in der Taskleiste, ob eine App geöffnet ist.</value></data>
+  <data name="Kit_Marks_Open" xml:space="preserve"><value>Im Hintergrund geöffnet</value></data>
+  <data name="Kit_Marks_Windows" xml:space="preserve"><value>Die Windows-Taskleiste hat eigene Indikatoren.</value></data>
   <data name="Kit_Menu" xml:space="preserve"><value>Startmenü</value></data>
   <data name="Kit_Transparent" xml:space="preserve"><value>Transparenzeffekt</value></data>
   <data name="Kit_Transparent_Desc" xml:space="preserve"><value>Der Hintergrund scheint durch Taskleiste und Startmenü. Aus: beide sind deckend.</value></data>
@@ -278,7 +286,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Nav_StartMenu" xml:space="preserve"><value>Startmenü</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menüstil</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskleiste</value></data>
-  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe des Startmenüs. Es steht zur Kontrolle neben diesem Fenster. Die Shimsho-Leiste hat ihr eigenes Aussehen im Abschnitt „Taskleiste“.</value></data>
+  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Farben, Material und Größe des Startmenüs. Es steht zur Kontrolle an der Taskleiste. Die Shimsho-Leiste hat ihr eigenes Aussehen im Abschnitt „Taskleiste“.</value></data>
   <data name="Page_BarApps_Desc" xml:space="preserve"><value>Angeheftete Apps, der Startknopf und wie offene Fenster angezeigt werden.</value></data>
   <data name="Page_BarTray_Desc" xml:space="preserve"><value>Uhr, Netzwerk, Lautstärke und Akku, Symbole laufender Programme und die Schnelleinstellungen.</value></data>
   <data name="Page_Calendar_Desc" xml:space="preserve"><value>Das Fenster hinter der Uhr mit Benachrichtigungen, deinen Kalendern und Erinnerungen.</value></data>
@@ -529,7 +537,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_SearchSources" xml:space="preserve"><value>Suchquellen</value></data>
   <data name="Set_SearchWeb" xml:space="preserve"><value>Websuche</value></data>
   <data name="Set_ShowAdvanced" xml:space="preserve"><value>Erweiterte Einstellungen</value></data>
-  <data name="Set_ShowAdvanced_Desc" xml:space="preserve"><value>Zeigt alle Seiten mit jeder Option. Für die meisten reicht der Baukasten.</value></data>
+  <data name="Set_ShowAdvanced_Desc" xml:space="preserve"><value>Zeigt alle Seiten mit jeder Option. Für die meisten reichen Baukasten und Vorlagen.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Rahmen in Akzentfarbe</value></data>
   <data name="Set_ShowMostUsed" xml:space="preserve"><value>Meistverwendete Apps anzeigen</value></data>
   <data name="Set_ShowRecent" xml:space="preserve"><value>Zuletzt geöffnete Dateien anzeigen</value></data>

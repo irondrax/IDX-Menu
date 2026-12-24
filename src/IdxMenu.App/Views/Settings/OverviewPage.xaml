@@ -2,7 +2,16 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
              xmlns:s="clr-namespace:IdxMenu.App.Views.Settings">
+    <UserControl.Resources>
+        <DataTemplate x:Key="MarkItem">
+            <StackPanel Orientation="Horizontal">
+                <s:MarkPreview Mark="{Binding Mode=OneTime}" Margin="0,0,10,0" />
+                <ui:SmoothText Text="{Binding Converter={StaticResource EnumText}, ConverterParameter=BarMark}" VerticalAlignment="Center" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
     <StackPanel>
         <Border Style="{StaticResource Card}" Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}">
             <DockPanel>
@@ -48,6 +57,27 @@
         </s:SettingCard>
         <s:SettingCard Key="Kit_Transparent" DescriptionKey="Kit_Transparent_Desc" Glyph="&#xE790;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding KitTransparent}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Kit_Marks" Description="{Binding KitMarksText}" Glyph="&#xE7C4;" IsEnabled="{Binding IsIdxBar}">
+            <s:SettingCard.Footer>
+                <WrapPanel>
+                    <StackPanel Margin="0,0,12,0">
+                        <ui:SmoothText Text="{loc:Tr Kit_Marks_Active}" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                        <ComboBox Width="210" HorizontalAlignment="Left" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarActiveMark}" ItemTemplate="{StaticResource MarkItem}"
+                                  AutomationProperties.Name="{loc:Tr Kit_Marks_Active}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,0">
+                        <ui:SmoothText Text="{loc:Tr Kit_Marks_Open}" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                        <ComboBox Width="210" HorizontalAlignment="Left" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarOpenMark}" ItemTemplate="{StaticResource MarkItem}"
+                                  AutomationProperties.Name="{loc:Tr Kit_Marks_Open}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,0">
+                        <ui:SmoothText Text="{loc:Tr Kit_Marks_Closed}" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                        <ComboBox Width="210" HorizontalAlignment="Left" ItemsSource="{Binding BarMarks}" SelectedItem="{Binding BarClosedMark}" ItemTemplate="{StaticResource MarkItem}"
+                                  AutomationProperties.Name="{loc:Tr Kit_Marks_Closed}" />
+                    </StackPanel>
+                </WrapPanel>
+            </s:SettingCard.Footer>
         </s:SettingCard>
     </StackPanel>
 </UserControl>

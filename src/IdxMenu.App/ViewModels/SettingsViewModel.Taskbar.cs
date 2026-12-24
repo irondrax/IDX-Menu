@@ -122,7 +122,7 @@ public sealed partial class SettingsViewModel
             OnPropertyChanged(nameof(BarHasDock));
         }
     }
-    public bool BarHasRoundness => B.Form() is BarForm.Pills or BarForm.Dock;
+    public bool BarHasRoundness => B.HasPills() || B.Dock;
     public bool BarHasDock => B.Form() == BarForm.Dock;
     public int BarTopSize { get => B.TopBarSize; set => Set(value, s => s.Taskbar.Bar.TopBarSize, (s, v) => s.Taskbar.Bar.TopBarSize = v, rebuild: false); }
     public int BarPillRoundness { get => B.PillRoundness; set => Set(value, s => s.Taskbar.Bar.PillRoundness, (s, v) => s.Taskbar.Bar.PillRoundness = v, rebuild: false); }

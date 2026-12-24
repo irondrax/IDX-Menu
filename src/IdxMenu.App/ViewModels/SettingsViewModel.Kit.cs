@@ -16,9 +16,12 @@ public sealed partial class SettingsViewModel
     public string KitFloatingText => Loc.Get(KitBar switch
     {
         KitBar.Windows => "Kit_Floating_Windows",
-        KitBar.Full => "Kit_Floating_Desc",
+        KitBar.Full or KitBar.Pills => "Kit_Floating_Desc",
         _ => "Kit_Floating_Always",
     });
+
+    /// <summary>The marks belong to the IDX bar.</summary>
+    public string KitMarksText => Loc.Get(IsIdxBar ? "Kit_Marks_Desc" : "Kit_Marks_Windows");
 
     private void Build<T>(T value, Func<AppSettings, T> getter, Action<AppSettings, T> setter)
     {
@@ -36,5 +39,6 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(KitTransparent));
         OnPropertyChanged(nameof(CanChooseFloating));
         OnPropertyChanged(nameof(KitFloatingText));
+        OnPropertyChanged(nameof(KitMarksText));
     }
 }

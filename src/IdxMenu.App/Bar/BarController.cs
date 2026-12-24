@@ -410,7 +410,7 @@ public sealed class BarController : IDisposable
                 foreach (var host in _hosts) host.RefreshGlass();
             };
         }
-        if (Settings.Floating || (Settings.OpaqueWhenMaximized && Settings.Fill != BarFill.Solid))
+        if (Settings.Floating || Settings.Pills || (Settings.OpaqueWhenMaximized && Settings.Fill != BarFill.Solid))
         {
             if (_looks is null)
             {

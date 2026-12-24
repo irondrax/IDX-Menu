@@ -145,7 +145,7 @@ public sealed class BarSettings
     /// <summary>A gap around the bar until a window is maximized or reaches it (see <see cref="BarFloating"/>).</summary>
     public bool Floating { get; set; }
 
-    /// <summary>The floating bar consists of pills behind its parts (see <see cref="BarPills"/>).</summary>
+    /// <summary>The bar consists of pills behind its parts (see <see cref="BarPills"/>), at the screen edge or floating.</summary>
     public bool Pills { get; set; }
 
     /// <summary>
@@ -169,10 +169,13 @@ public sealed class BarSettings
     /// <summary>Where the apps are: the top belongs to the slim bar when there is a dock.</summary>
     public BarEdge AppsEdge() => Dock && Edge == BarEdge.Top ? BarEdge.Bottom : Edge;
 
-    public BarForm Form() => !Floating ? BarForm.Attached : Dock ? BarForm.Dock : Pills ? BarForm.Pills : BarForm.Floating;
+    public BarForm Form() => Dock ? BarForm.Dock
+        : Pills ? Floating ? BarForm.Pills : BarForm.AttachedPills
+        : Floating ? BarForm.Floating : BarForm.Attached;
+    public bool HasPills() => Form() is BarForm.Pills or BarForm.AttachedPills;
 
     public void SetForm(BarForm form) =>
-        (Floating, Pills, Dock) = (form != BarForm.Attached, form == BarForm.Pills, form == BarForm.Dock);
+        (Floating, Pills, Dock) = (form is not (BarForm.Attached or BarForm.AttachedPills), form is BarForm.Pills or BarForm.AttachedPills, form == BarForm.Dock);
 
     /// <summary>How round the ends of the pills and of the dock are, in percent: 0 = square, 100 = half circles.</summary>
     public int PillRoundness { get; set; } = 100;

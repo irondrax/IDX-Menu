@@ -24,7 +24,7 @@ public class BuildingKitTests
 
                         Assert.Equal(bar, BuildingKit.Bar(s));
                         Assert.Equal(transparent, BuildingKit.IsTransparent(s)); // kept when the taskbar changes
-                        Assert.Equal(bar == KitBar.Full ? floating : bar != KitBar.Windows, BuildingKit.IsFloating(s));
+                        Assert.Equal(bar is KitBar.Full or KitBar.Pills ? floating : bar == KitBar.Dock, BuildingKit.IsFloating(s));
                         Assert.Equal(transparent, MenuAppearance.LookFor(s).Backdrop != BackdropKind.Solid);
                     }
     }

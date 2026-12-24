@@ -1,7 +1,7 @@
 namespace IdxMenu.Core.Taskbar.Bar;
 
-/// <summary>What the bar looks like: at the screen edge, floating in one piece, floating pills, or a dock with a slim bar at the top.</summary>
-public enum BarForm { Attached, Floating, Pills, Dock }
+/// <summary>What the bar looks like: at the screen edge, floating in one piece, pills (floating or at the edge), or a dock with a slim bar at the top.</summary>
+public enum BarForm { Attached, Floating, Pills, AttachedPills, Dock }
 
 /// <summary>What one bar window of a monitor contains.</summary>
 public enum BarRole
@@ -33,18 +33,19 @@ public static class BarPills
     /// <summary>The least distance between the contents of two pills.</summary>
     public const double PartGap = 2 * Padding + BarFloating.Gap;
 
-    public static IReadOnlyList<LayoutRect> Compute(BarEdge edge, LayoutRect monitor, double thickness, IReadOnlyList<BarSpan> parts, double amount) =>
-        Compute(edge, monitor, thickness, parts, amount, BarFloating.Gap * amount);
+    /// <param name="gap">Distance to the screen edge as pills; 0 = they stay at it.</param>
+    public static IReadOnlyList<LayoutRect> Compute(BarEdge edge, LayoutRect monitor, double thickness, IReadOnlyList<BarSpan> parts, double amount, double gap = BarFloating.Gap) =>
+        Around(edge, monitor, thickness, parts, amount, gap * amount);
 
     /// <summary>A dock keeps its size and only moves across the edge.</summary>
     /// <param name="shown">1 = in its place, 0 = beyond the screen edge.</param>
     public static LayoutRect Dock(BarEdge edge, LayoutRect monitor, double thickness, BarSpan apps, double shown)
     {
         var margin = BarFloating.Gap * shown - thickness * (1 - shown);
-        return Compute(edge, monitor, thickness, [apps], 1, margin).FirstOrDefault();
+        return Around(edge, monitor, thickness, [apps], 1, margin).FirstOrDefault();
     }
 
-    private static IReadOnlyList<LayoutRect> Compute(BarEdge edge, LayoutRect monitor, double thickness, IReadOnlyList<BarSpan> parts, double amount, double margin)
+    private static IReadOnlyList<LayoutRect> Around(BarEdge edge, LayoutRect monitor, double thickness, IReadOnlyList<BarSpan> parts, double amount, double margin)
     {
         // One piece, not three that touch: no seams can show.
         if (amount <= 0) return [BarFloating.Panel(edge, monitor, thickness, 0)];

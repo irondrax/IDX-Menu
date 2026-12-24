@@ -10,15 +10,15 @@ public static class BarFloating
     public const double Gap = 8;
 
     /// <summary>The visible bar.</summary>
-    public static LayoutRect Panel(BarEdge edge, LayoutRect monitor, double thickness, double amount)
+    public static LayoutRect Panel(BarEdge edge, LayoutRect monitor, double thickness, double amount, double fullGap = Gap)
     {
-        var gap = Gap * amount;
+        var gap = fullGap * amount;
         return BarLayout.Place(edge, monitor, gap, Math.Max(0, Length(edge, monitor) - 2 * gap), thickness, gap);
     }
 
     /// <summary>The area that takes the mouse: the bar and the gap up to the screen edge, over the whole edge.</summary>
-    public static LayoutRect MouseArea(BarEdge edge, LayoutRect monitor, double thickness, double amount) =>
-        BarLayout.Place(edge, monitor, 0, Length(edge, monitor), thickness + Gap * amount, 0);
+    public static LayoutRect MouseArea(BarEdge edge, LayoutRect monitor, double thickness, double amount, double fullGap = Gap) =>
+        BarLayout.Place(edge, monitor, 0, Length(edge, monitor), thickness + fullGap * amount, 0);
 
     private static double Length(BarEdge edge, LayoutRect monitor) =>
         edge is BarEdge.Bottom or BarEdge.Top ? monitor.Width : monitor.Height;

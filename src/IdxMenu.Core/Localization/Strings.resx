@@ -40,13 +40,15 @@
   <data name="BarFill_Transparent" xml:space="preserve"><value>Transparent</value></data>
   <data name="BarFill_Transparent_Desc" xml:space="preserve"><value>The desktop shows through, optionally lightly tinted.</value></data>
   <data name="BarForm_Attached" xml:space="preserve"><value>At the edge</value></data>
+  <data name="BarForm_AttachedPills" xml:space="preserve"><value>Pills at the edge</value></data>
+  <data name="BarForm_AttachedPills_Desc" xml:space="preserve"><value>Only where there are symbols, directly at the screen edge.</value></data>
   <data name="BarForm_Attached_Desc" xml:space="preserve"><value>One bar along the whole screen edge.</value></data>
   <data name="BarForm_Dock" xml:space="preserve"><value>Dock</value></data>
   <data name="BarForm_Dock_Desc" xml:space="preserve"><value>Floating dock with your apps, and a slim bar at the top with clock and notification area.</value></data>
   <data name="BarForm_Floating" xml:space="preserve"><value>Floating</value></data>
   <data name="BarForm_Floating_Desc" xml:space="preserve"><value>In one piece, with a gap all around.</value></data>
   <data name="BarForm_Pills" xml:space="preserve"><value>Pills</value></data>
-  <data name="BarForm_Pills_Desc" xml:space="preserve"><value>Only where there are symbols, floating and with round ends.</value></data>
+  <data name="BarForm_Pills_Desc" xml:space="preserve"><value>Only where there are symbols, with a gap to the screen edge.</value></data>
   <data name="BarMark_Area" xml:space="preserve"><value>Background</value></data>
   <data name="BarMark_Dot" xml:space="preserve"><value>Dot</value></data>
   <data name="BarMark_Frame" xml:space="preserve"><value>Frame</value></data>
@@ -225,9 +227,15 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="KitBar_Windows" xml:space="preserve"><value>Windows</value></data>
   <data name="Kit_Bar" xml:space="preserve"><value>Taskbar</value></data>
   <data name="Kit_Floating" xml:space="preserve"><value>Floating</value></data>
-  <data name="Kit_Floating_Always" xml:space="preserve"><value>Pills and dock always float.</value></data>
+  <data name="Kit_Floating_Always" xml:space="preserve"><value>The dock always floats.</value></data>
   <data name="Kit_Floating_Desc" xml:space="preserve"><value>With a gap to the edges of the screen.</value></data>
   <data name="Kit_Floating_Windows" xml:space="preserve"><value>The Windows taskbar is always at the edge.</value></data>
+  <data name="Kit_Marks" xml:space="preserve"><value>Indicators</value></data>
+  <data name="Kit_Marks_Active" xml:space="preserve"><value>Active window</value></data>
+  <data name="Kit_Marks_Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Kit_Marks_Desc" xml:space="preserve"><value>Shows at the symbol in the taskbar whether an app is open.</value></data>
+  <data name="Kit_Marks_Open" xml:space="preserve"><value>Open in the background</value></data>
+  <data name="Kit_Marks_Windows" xml:space="preserve"><value>The Windows taskbar has its own indicators.</value></data>
   <data name="Kit_Menu" xml:space="preserve"><value>Start menu</value></data>
   <data name="Kit_Transparent" xml:space="preserve"><value>Transparency effect</value></data>
   <data name="Kit_Transparent_Desc" xml:space="preserve"><value>The wallpaper shows through taskbar and Start menu. Off: both are solid.</value></data>
@@ -278,7 +286,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Nav_StartMenu" xml:space="preserve"><value>Start menu</value></data>
   <data name="Nav_Style" xml:space="preserve"><value>Menu style</value></data>
   <data name="Nav_Taskbar" xml:space="preserve"><value>Taskbar</value></data>
-  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Colors, material and size of the start menu. It is shown beside this window while you change it. The Shimsho bar has its own look on its own page in the section “Taskbar”.</value></data>
+  <data name="Page_Appearance_Desc" xml:space="preserve"><value>Colors, material and size of the start menu. It is shown at the taskbar while you change it. The Shimsho bar has its own look on its own page in the section “Taskbar”.</value></data>
   <data name="Page_BarApps_Desc" xml:space="preserve"><value>Pinned apps, the Start button and how open windows are shown.</value></data>
   <data name="Page_BarTray_Desc" xml:space="preserve"><value>Clock, network, volume and battery, the icons of running apps and the quick settings.</value></data>
   <data name="Page_Calendar_Desc" xml:space="preserve"><value>The window behind the clock with notifications, your calendars and reminders.</value></data>
@@ -529,7 +537,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_SearchSources" xml:space="preserve"><value>Search sources</value></data>
   <data name="Set_SearchWeb" xml:space="preserve"><value>Web search</value></data>
   <data name="Set_ShowAdvanced" xml:space="preserve"><value>Advanced settings</value></data>
-  <data name="Set_ShowAdvanced_Desc" xml:space="preserve"><value>Shows all pages with every option. Without them the building kit is enough for most people.</value></data>
+  <data name="Set_ShowAdvanced_Desc" xml:space="preserve"><value>Shows all pages with every option. For most people building kit and looks are enough.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Accent colored border</value></data>
   <data name="Set_ShowMostUsed" xml:space="preserve"><value>Show most used apps</value></data>
   <data name="Set_ShowRecent" xml:space="preserve"><value>Show recently opened files</value></data>

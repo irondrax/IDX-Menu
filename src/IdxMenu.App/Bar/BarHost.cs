@@ -40,6 +40,7 @@ internal sealed class BarHost : IDisposable
     private readonly Border? _mouseArea;
     private readonly DockMotion? _motion;
     private double _float; // 0 = at the screen edge, 1 = floating; dock: 0 = beyond the edge, 1 = in its place
+    private readonly double _gap; // around the floating bar; pills may also stay at the screen edge
     private bool _floating;
     private double _floatFrom;
     private Stopwatch? _floatClock;
@@ -116,11 +117,12 @@ internal sealed class BarHost : IDisposable
                 window.DoubleClicked += (_, _) => _bar.UnmaximizeWindow(this);
             }
         }
-        if (s.Floating && role != BarRole.TopBar)
+        _gap = s.Floating ? BarFloating.Gap : 0;
+        if ((s.Floating || s.Pills) && role != BarRole.TopBar)
         {
             if (s.Pills || s.Dock) _panes = PaneWindow.Create();
-            if (_panes is null) _panel = new IslandWindow(new Border(), ViewModel);
-            else _content.PartsChanged += (_, _) => ShowPills();
+            if (_panes is null && s.Floating) _panel = new IslandWindow(new Border(), ViewModel);
+            if (_panes is not null) _content.PartsChanged += (_, _) => ShowPills();
             _floating = IsDock || !bar.HasWindowAtBar(monitor, ToPixels(FloatingRect(1), monitor.Scale, monitor.Bounds));
             _covered = IsDock && bar.HasMaximizedWindow(monitor);
             _float = _floating && !_covered ? 1 : 0;
@@ -385,7 +387,7 @@ internal sealed class BarHost : IDisposable
         var radius = BarPills.Radius(BarThickness, IsDock ? 1 : _float, _bar.Settings.PillRoundness) * scale;
         var areas = IsDock
             ? [BarPills.Dock(edge, MonitorRect, BarThickness, GrownSpan, _float)]
-            : BarPills.Compute(edge, MonitorRect, BarThickness, _content.Parts.Select(p => OnMonitor(p, _float)).ToList(), _float);
+            : BarPills.Compute(edge, MonitorRect, BarThickness, _content.Parts.Select(p => OnMonitor(p, _float)).ToList(), _float, _gap);
         var panes = areas
             .Select(r => new Pane(Pixel(r.X, window.Left), Pixel(r.Y, window.Top), Pixel(r.Right, window.Left), Pixel(r.Bottom, window.Top), radius))
             .ToList();
@@ -433,7 +435,7 @@ internal sealed class BarHost : IDisposable
     /// <summary>A part of the content, measured from the beginning of the monitor.</summary>
     private BarSpan OnMonitor(BarSpan part, double floating)
     {
-        var begin = Padding + BarFloating.Gap * floating;
+        var begin = Padding + _gap * floating;
         return new BarSpan(begin + part.From, begin + part.To);
     }
 
@@ -441,7 +443,7 @@ internal sealed class BarHost : IDisposable
 
     /// <summary>The window of the pills: the bar with the gap, whether it floats or not.</summary>
     private ScreenRect PillWindowRect =>
-        ToPixels(BarFloating.MouseArea(Edge, MonitorRect, BarThickness, 1), Monitor.Scale, Monitor.Bounds);
+        ToPixels(BarFloating.MouseArea(Edge, MonitorRect, BarThickness, 1, _gap), Monitor.Scale, Monitor.Bounds);
 
     /// <summary>Space between the island edge and its content, along the bar (DIP).</summary>
     private double Padding => _panes is null ? 6 : BarPills.Padding;
@@ -459,19 +461,19 @@ internal sealed class BarHost : IDisposable
         }
     }
 
-    private LayoutRect FloatingRect(double amount) => BarFloating.Panel(Edge, MonitorRect, BarThickness, amount);
+    private LayoutRect FloatingRect(double amount) => BarFloating.Panel(Edge, MonitorRect, BarThickness, amount, _gap);
 
     /// <summary>Keeps the content on the visible bar, inside a window that is <paramref name="window"/> · gap wider.</summary>
     private void PlaceContent(double window)
     {
-        var outside = BarFloating.Gap * _float;
-        var inside = BarFloating.Gap * (window - _float);
+        var outside = _gap * _float;
+        var inside = _gap * (window - _float);
         var along = Padding + outside;
         if (IsDock)
         {
-            along = Padding + BarFloating.Gap;
+            along = Padding + _gap;
             outside -= BarThickness * (1 - _float);
-            inside = BarFloating.Gap - outside + StandOut;
+            inside = _gap - outside + StandOut;
         }
         _content.Margin = Edge switch
         {
@@ -528,7 +530,7 @@ internal sealed class BarHost : IDisposable
         var (scale, b) = (Monitor.Scale, Monitor.Bounds);
         // While it moves, the window keeps the larger size; the transparent rest does no harm for that moment.
         var amount = _floatClock is null && !IsDock ? _float : 1;
-        var window = ToPixels(BarFloating.MouseArea(edge, MonitorRect, BarThickness, amount), scale, b);
+        var window = ToPixels(BarFloating.MouseArea(edge, MonitorRect, BarThickness, amount, _gap), scale, b);
         var visible = ToPixels(FloatingRect(IsDock ? 1 : _float), scale, b);
         var pills = PillWindowRect;
         if (IsDock)

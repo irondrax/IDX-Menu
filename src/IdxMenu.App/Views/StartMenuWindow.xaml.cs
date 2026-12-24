@@ -120,14 +120,14 @@ public partial class StartMenuWindow : Window
         Root.UpdateLayout();
     }
 
-    /// <summary>The menu is shown beside the settings window and follows every change.</summary>
+    /// <summary>The menu is shown at the taskbar, clear of the settings window, and follows every change.</summary>
     public bool IsPreview => _previewOwner is not null && IsVisible;
 
     /// <summary>Open for the user: a menu that is sliding out counts as closed.</summary>
     private bool IsOpen => IsVisible && !_slide.IsLeaving;
 
     /// <summary>
-    /// Shows the menu beside <paramref name="owner"/> without taking the focus. It stays open while settings are
+    /// Shows the menu where it opens at the taskbar, without taking the focus; <paramref name="owner"/> makes room. It stays open while settings are
     /// changed. Returns false when there is no room for both.
     /// </summary>
     public bool ShowPreview(Window owner, bool mayMove = true)
@@ -153,18 +153,20 @@ public partial class StartMenuWindow : Window
         if (IsPreview) PositionWindow();
     }
 
-    /// <summary>Place of the preview beside the settings window, in physical pixels.</summary>
+    /// <summary>Place of the preview at the taskbar, in physical pixels; null when it would cover the settings window.</summary>
     private (int X, int Y, int W, int H)? PreviewBounds(Window owner, bool mayMove)
     {
         var hwnd = new WindowInteropHelper(owner).Handle;
         if (_view is null || hwnd == IntPtr.Zero || owner.WindowState != WindowState.Normal || WindowActivator.BoundsOf(hwnd) is not { } o) return null;
-        var (work, _, scale) = WindowActivator.MonitorAt((o.Left + o.Right) / 2, (o.Top + o.Bottom) / 2);
-        _vm.DpiScale = scale;
+        var (cx, cy) = ((o.Left + o.Right) / 2, (o.Top + o.Bottom) / 2);
+        var (x, y, w, h) = MenuBounds(cx, cy);
+        var (work, _, scale) = WindowActivator.MonitorAt(cx, cy);
+        if (y >= o.Bottom || y + h <= o.Top) return (x, y, w, h);
         var gap = (int)Math.Round(PreviewGapDip * scale);
-        var (w, h) = MenuSize(work.Width, work.Height, scale);
-        if (PreviewPlacement.Beside(o.Left, o.Width, w, gap, work.Left, work.Right, mayMove) is not { } place) return null;
+        var alongBar = _edge is TaskbarEdge.Top or TaskbarEdge.Bottom;
+        if (PreviewPlacement.AtBar(x, w, alongBar, o.Left, o.Width, gap, work.Left, work.Right, mayMove) is not { } place) return null;
         if (place.SettingsLeft != o.Left) owner.Left += (place.SettingsLeft - o.Left) / scale;
-        return (place.MenuLeft, Math.Clamp(o.Top, work.Top, Math.Max(work.Top, work.Bottom - h)), w, h);
+        return (place.MenuLeft, y, w, h);
     }
 
     /// <summary>Size of the menu in physical pixels, never larger than the work area.</summary>
@@ -300,13 +302,19 @@ public partial class StartMenuWindow : Window
         if (_view is null || _hwnd == IntPtr.Zero) return;
         if (_previewOwner is not null)
         {
-            ShowSolid(this, false);
             if (PreviewBounds(_previewOwner, mayMove: false) is { } p) WindowActivator.PlaceTopmost(_hwnd, p.X, p.Y, p.W, p.H);
             else if (IsVisible) HideMenu(); // no room any more
             return;
         }
-        var settings = _services.Settings;
         var (cx, cy) = WindowActivator.CursorPosition();
+        var (x, y, w, h) = MenuBounds(cx, cy);
+        WindowActivator.PlaceTopmost(_hwnd, x, y, w, h);
+    }
+
+    /// <summary>Where the menu opens on the monitor with this point: at the start button or taskbar there (physical pixels).</summary>
+    private (int X, int Y, int W, int H) MenuBounds(int cx, int cy)
+    {
+        var settings = _services.Settings;
         var (work, _, scale) = WindowActivator.MonitorAt(cx, cy);
         _vm.DpiScale = scale;
 
@@ -380,8 +388,7 @@ public partial class StartMenuWindow : Window
         }
         x = Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - w));
         y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - h));
-
-        WindowActivator.PlaceTopmost(_hwnd, x, y, w, h);
+        return (x, y, w, h);
     }
 
     private void CloseOnFocusLoss()

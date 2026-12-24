@@ -58,7 +58,7 @@ public sealed class SettingsStore
         b.Margin = 0;
         b.Rounded = false;
         if (b.Dock) b.Pills = false;
-        if (b.Pills || b.Dock) b.Floating = true; // these always float
+        if (b.Dock) b.Floating = true; // always floats
         b.TopBarSize = Math.Clamp(b.TopBarSize, 26, 44);
         b.PillRoundness = Math.Clamp(b.PillRoundness, 0, 100);
         if (!Enum.IsDefined(b.Fill)) b.Fill = BarFill.Glass;

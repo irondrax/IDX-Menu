@@ -102,6 +102,7 @@ public class BarPillsTests
     [InlineData(BarForm.Attached)]
     [InlineData(BarForm.Floating)]
     [InlineData(BarForm.Pills)]
+    [InlineData(BarForm.AttachedPills)]
     [InlineData(BarForm.Dock)]
     public void EveryFormSurvivesSaving(BarForm form)
     {
@@ -123,11 +124,13 @@ public class BarPillsTests
     }
 
     [Fact]
-    public void PillsAlwaysFloat()
+    public void PillsCanStayAtTheScreenEdge()
     {
-        var settings = new AppSettings();
-        settings.Taskbar.Bar.Pills = true;
-        SettingsStore.Sanitize(settings);
-        Assert.True(settings.Taskbar.Bar.Floating);
+        var monitor = new LayoutRect(0, 0, 1920, 1080);
+        var pills = BarPills.Compute(BarEdge.Right, monitor, 42, [new BarSpan(8, 60), new BarSpan(400, 700), new BarSpan(900, 1072)], 1, gap: 0);
+
+        Assert.Equal(3, pills.Count);
+        Assert.All(pills, p => Assert.Equal(1920, p.Right));
+        Assert.Equal((0, 1080), (pills[0].Y, pills[2].Bottom));
     }
 }

@@ -142,12 +142,12 @@ public sealed partial class PresetItem : ObservableObject
             if (_sample.Taskbar.Mode == TaskbarMode.Windows) return "Windows";
             if (bar.Form() == BarForm.Dock) return "Dock";
             if (bar.Edge is BarEdge.Left or BarEdge.Right) return bar.Edge.ToString();
-            return bar.Form() switch { BarForm.Pills => "Islands", BarForm.Floating => "Floating", _ => "Full" };
+            return bar.Form() switch { BarForm.Pills or BarForm.AttachedPills => "Islands", BarForm.Floating => "Floating", _ => "Full" };
         }
     }
 
     /// <summary>The pieces of an upright bar: three pills, or a single one.</summary>
-    public bool IsPills => _sample.Taskbar.Bar.Form() == BarForm.Pills;
+    public bool IsPills => _sample.Taskbar.Bar.HasPills();
 
     /// <summary>The preview is drawn with the bar at the bottom and mirrored for one at the top.</summary>
     public double Mirror => _sample.Taskbar.Mode != TaskbarMode.Windows && BarShape != "Dock" && _sample.Taskbar.Bar.Edge == BarEdge.Top ? -1 : 1;
