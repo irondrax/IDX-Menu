@@ -17,7 +17,7 @@ public class BarPillsTests
     {
         var bar = Assert.Single(BarPills.Compute(edge, Monitor, 42, Parts, 0));
         Assert.Equal(BarFloating.Panel(edge, Monitor, 42, 0), bar);
-        Assert.Equal(0, BarPills.Radius(42, 0));
+        Assert.Equal(0, BarPills.Radius(42, 0, 100));
     }
 
     [Fact]
@@ -25,7 +25,9 @@ public class BarPillsTests
     {
         var pills = BarPills.Compute(BarEdge.Right, Monitor, 42, Parts, 1);
         Assert.Equal([new(-50, 8, 42, 96), new(-50, 392, 42, 316), new(-50, 852, 42, 220)], pills);
-        Assert.Equal(21, BarPills.Radius(42, 1));
+        Assert.Equal(21, BarPills.Radius(42, 1, 100));
+        Assert.Equal(10.5, BarPills.Radius(42, 1, 50));
+        Assert.Equal(0, BarPills.Radius(42, 1, 0));
     }
 
     [Fact]

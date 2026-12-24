@@ -441,6 +441,7 @@ S = {
 "Bar_Network_Wireless": ("Wi-Fi", "WLAN"),
 "Set_BarForm": ("Shape", "Form"),
 "Set_BarForm_Desc": ("When a window is maximized or reaches the bar, floating bar and pills become a normal bar at the screen edge. Clicks in the gap still hit the symbols.", "Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste und Pillen zur normalen Leiste am Rand. Klicks in der Lücke treffen trotzdem die Symbole."),
+"Set_BarPillRoundness": ("Roundness of the corners", "Eckenrundung"),
 "Backdrop_Transparent": ("Transparent", "Transparent"),
 "Backdrop_Transparent_Desc": ("The desktop shows through sharply.", "Der Desktop scheint scharf durch."),
 "Bar_Volume": ("Volume {0} %", "Lautstärke {0} %"),

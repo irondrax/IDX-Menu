@@ -41,8 +41,10 @@ public static class BarPills
         return result;
     }
 
-    /// <summary>Half round ends as pills, square ones as a closed bar.</summary>
-    public static double Radius(double thickness, double amount) => thickness / 2 * Math.Clamp(amount, 0, 1);
+    /// <summary>The chosen corners as pills, square ones as a closed bar.</summary>
+    /// <param name="roundness">See <see cref="BarSettings.PillRoundness"/>.</param>
+    public static double Radius(double thickness, double amount, int roundness) =>
+        thickness / 2 * roundness / 100 * Math.Clamp(amount, 0, 1);
 
     /// <summary>The pill of a part; a single symbol gets at least a circle.</summary>
     private static BarSpan Around(BarSpan part, double thickness)

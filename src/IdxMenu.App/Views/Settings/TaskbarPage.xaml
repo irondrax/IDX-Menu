@@ -88,6 +88,7 @@
             </s:SettingCard>
             <s:SettingCard Key="Set_BarForm" DescriptionKey="Set_BarForm_Desc" Glyph="&#xE8A0;">
                 <s:SettingCard.Footer>
+                    <StackPanel>
                     <ListBox Style="{StaticResource OptionList}" ItemsSource="{Binding BarForms}" SelectedItem="{Binding BarForm}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -98,6 +99,14 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                Visibility="{Binding BarHasPills, Converter={StaticResource BoolToVisibility}}">
+                        <ui:SmoothText Text="{loc:Tr Set_BarPillRoundness}" Style="{StaticResource Hint}" VerticalAlignment="Center" Width="140" />
+                        <Slider Width="200" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                Value="{Binding BarPillRoundness}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Tr Set_BarPillRoundness}" />
+                        <ui:SmoothText Text="{Binding BarPillRoundness, StringFormat={}{0} %}" Style="{StaticResource ValueText}" />
+                    </StackPanel>
+                    </StackPanel>
                 </s:SettingCard.Footer>
             </s:SettingCard>
 

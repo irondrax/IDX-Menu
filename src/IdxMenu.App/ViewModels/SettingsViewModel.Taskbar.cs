@@ -112,7 +112,17 @@ public sealed partial class SettingsViewModel
     public int BarTraySpacing { get => B.TraySpacing; set => Set(value, s => s.Taskbar.Bar.TraySpacing, (s, v) => s.Taskbar.Bar.TraySpacing = v, rebuild: false); }
     public int BarIconSize { get => B.IconSize; set => Set(value, s => s.Taskbar.Bar.IconSize, (s, v) => s.Taskbar.Bar.IconSize = v, rebuild: false); }
     public IReadOnlyList<BarForm> BarForms { get; } = Enum.GetValues<BarForm>();
-    public BarForm BarForm { get => FormOf(B); set => Set(value, s => FormOf(s.Taskbar.Bar), (s, v) => (s.Taskbar.Bar.Floating, s.Taskbar.Bar.Pills) = (v != BarForm.Attached, v == BarForm.Pills), rebuild: false); }
+    public BarForm BarForm
+    {
+        get => FormOf(B);
+        set
+        {
+            Set(value, s => FormOf(s.Taskbar.Bar), (s, v) => (s.Taskbar.Bar.Floating, s.Taskbar.Bar.Pills) = (v != BarForm.Attached, v == BarForm.Pills), rebuild: false);
+            OnPropertyChanged(nameof(BarHasPills));
+        }
+    }
+    public bool BarHasPills => FormOf(B) == BarForm.Pills;
+    public int BarPillRoundness { get => B.PillRoundness; set => Set(value, s => s.Taskbar.Bar.PillRoundness, (s, v) => s.Taskbar.Bar.PillRoundness = v, rebuild: false); }
     private static BarForm FormOf(BarSettings b) => !b.Floating ? BarForm.Attached : b.Pills ? BarForm.Pills : BarForm.Floating;
     public bool BarAutoHide { get => B.AutoHide; set => Set(value, s => s.Taskbar.Bar.AutoHide, (s, v) => s.Taskbar.Bar.AutoHide = v, rebuild: false); }
     public bool BarReserve { get => B.ReserveSpace; set => Set(value, s => s.Taskbar.Bar.ReserveSpace, (s, v) => s.Taskbar.Bar.ReserveSpace = v, rebuild: false); }

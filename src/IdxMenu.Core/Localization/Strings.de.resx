@@ -313,6 +313,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarExplorerSpace_Button" xml:space="preserve"><value>Windows-Taskleisteneinstellungen</value></data>
   <data name="Set_BarForm" xml:space="preserve"><value>Form</value></data>
   <data name="Set_BarForm_Desc" xml:space="preserve"><value>Ist ein Fenster maximiert oder reicht es bis an die Leiste, werden schwebende Leiste und Pillen zur normalen Leiste am Rand. Klicks in der Lücke treffen trotzdem die Symbole.</value></data>
+  <data name="Set_BarPillRoundness" xml:space="preserve"><value>Eckenrundung</value></data>
   <data name="Set_BarGroupWindows" xml:space="preserve"><value>Fenster derselben App zusammenfassen</value></data>
   <data name="Set_BarGroups" xml:space="preserve"><value>Angeheftete Apps und Gruppen</value></data>
   <data name="Set_BarGroups_Desc" xml:space="preserve"><value>Tipp: Apps in der Leiste aufeinanderziehen oder Rechtsklick auf eine App → „Zu Gruppe hinzufügen“.</value></data>

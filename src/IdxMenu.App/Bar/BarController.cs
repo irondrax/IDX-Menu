@@ -140,6 +140,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.CalendarMark), nameof(BarSettings.CalendarMarkSize),
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
+        nameof(BarSettings.PillRoundness),
     ];
 
     /// <summary>

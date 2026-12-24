@@ -158,7 +158,11 @@ internal sealed class BarHost : IDisposable
         var look = BarAppearance.LookFor(s, _bar.HasMaximizedWindow(Monitor));
         var dark = BarAppearance.IsDarkSurface(s);
         var rounded = _panel is not null && _floating;
-        if (!force && _look == look && _darkText == !dark && _rounded == rounded) return;
+        if (!force && _look == look && _darkText == !dark && _rounded == rounded)
+        {
+            ShowPills(); // their corners may have changed
+            return;
+        }
         if (_look is null) _tint = look.A;
         _rounded = rounded;
         _look = look;
@@ -268,7 +272,7 @@ internal sealed class BarHost : IDisposable
         var window = PillWindowRect;
         // At rest on whole pixels, so the straight sides are sharp.
         double Pixel(double v, int origin) => (_floatClock is null ? Math.Round(v * scale) : v * scale) - origin;
-        var radius = BarPills.Radius(BarThickness, _float) * scale;
+        var radius = BarPills.Radius(BarThickness, _float, _bar.Settings.PillRoundness) * scale;
         var panes = BarPills.Compute(edge, MonitorRect, BarThickness, parts, _float)
             .Select(r => new Pane(Pixel(r.X, window.Left), Pixel(r.Y, window.Top), Pixel(r.Right, window.Left), Pixel(r.Bottom, window.Top), radius))
             .ToList();

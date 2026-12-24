@@ -148,6 +148,9 @@ public sealed class BarSettings
     /// <summary>The floating bar consists of pills behind its parts (see <see cref="BarPills"/>).</summary>
     public bool Pills { get; set; }
 
+    /// <summary>How round the ends of the pills are, in percent: 0 = square, 100 = half circles.</summary>
+    public int PillRoundness { get; set; } = 100;
+
     public bool AutoHide { get; set; }
 
     /// <summary>Keep maximized windows clear of the bar.</summary>
