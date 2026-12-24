@@ -141,7 +141,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
 
     partial void OnSearchTextChanged(string value)
     {
-        if (IsSearching) (OpenFolder, OpenCategory) = (null, null); // the hits are shown in their place
+        if (IsSearching) CloseOpened(); // the hits are shown in their place
         OnPropertyChanged(nameof(IsSearching));
         RunSearch();
     }
@@ -149,8 +149,16 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     partial void OnPinPageIndexChanged(int value) => FillPinPage();
     partial void OnOpenFolderChanged(PinItemViewModel? value) => OnPropertyChanged(nameof(IsFolderOpen));
 
+    /// <summary>An opened folder or category belongs to the list it was opened from; it must not cover another one.</summary>
+    private void CloseOpened() => (OpenFolder, OpenCategory) = (null, null);
+
+    partial void OnShowAllAppsChanged(bool value) => CloseOpened();
+    partial void OnShowAllProgramsChanged(bool value) => CloseOpened();
+
     partial void OnSelectedCategoryChanged(CategoryViewModel? oldValue, CategoryViewModel? newValue)
     {
+        // The same category comes as a new object when the lists are rebuilt.
+        if (oldValue is not null && newValue is not null && oldValue.Name != newValue.Name) CloseOpened();
         if (oldValue is not null) oldValue.IsSelected = false;
         if (newValue is not null) newValue.IsSelected = true;
     }

@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using IdxMenu.App.ViewModels;
@@ -6,6 +7,13 @@ namespace IdxMenu.App.Views.Styles;
 
 public partial class FolderOverlay : ZoomOverlay
 {
+    public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register(
+        nameof(Columns), typeof(int), typeof(FolderOverlay),
+        new PropertyMetadata(4, (d, e) => ((FolderOverlay)d).Card.MinWidth = 80 * (int)e.NewValue));
+
+    /// <summary>Apps side by side; fewer where the menu is narrow.</summary>
+    public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
+
     public FolderOverlay()
     {
         InitializeComponent();

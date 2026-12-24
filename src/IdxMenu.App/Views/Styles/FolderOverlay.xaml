@@ -26,7 +26,7 @@
                               b:DragReorder.Zone="folder" b:DragReorder.IsLive="True" Background="Transparent" Focusable="False" MinHeight="90">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="4" />
+                            <UniformGrid Columns="{Binding Columns, RelativeSource={RelativeSource AncestorType=s:FolderOverlay}}" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>

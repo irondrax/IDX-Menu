@@ -443,6 +443,15 @@ public sealed partial class XamlLoadTests
         Assert.Equal("app3 [app2 app0 app1 app4]", Pins());
 
         // Dragged out of the open folder; the last app left takes the place of the folder.
+        // An opened folder does not cover the list one goes to.
+        menu.OpenFolder = Pin(1);
+        menu.ShowAllPrograms = true;
+        Assert.Null(menu.OpenFolder);
+        menu.OpenFolder = Pin(1);
+        menu.SelectedCategory = menu.Categories.First(c => c != menu.SelectedCategory);
+        Assert.Null(menu.OpenFolder);
+        menu.ShowAllPrograms = false;
+
         menu.OpenFolder = Pin(1);
         menu.Drop(Pin(1).Children![0], null, intoTarget: false, "outside");
         Assert.Equal("app3 [app0 app1 app4] app2", Pins());
