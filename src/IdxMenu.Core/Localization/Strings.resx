@@ -6,7 +6,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="About_Description" xml:space="preserve"><value>A customizable start menu replacement for Windows 11 – inspired by Start11 and KDE Plasma.</value></data>
+  <data name="About_Description" xml:space="preserve"><value>A customizable start menu and taskbar for Windows 11.</value></data>
   <data name="About_Memory" xml:space="preserve"><value>Memory usage: {0:0} MB</value></data>
   <data name="About_OpenSettingsFolder" xml:space="preserve"><value>Open settings folder</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
@@ -211,8 +211,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Preset_GlassDock_Desc" xml:space="preserve"><value>Clear glass for the menu and the bar.</value></data>
   <data name="Preset_Islands" xml:space="preserve"><value>Dark bar</value></data>
   <data name="Preset_Islands_Desc" xml:space="preserve"><value>Acrylic menu and a solid dark bar.</value></data>
-  <data name="Preset_KdePlasma" xml:space="preserve"><value>KDE Plasma</value></data>
-  <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Kickoff menu and a full-width panel.</value></data>
+  <data name="Preset_KdePlasma" xml:space="preserve"><value>Categories</value></data>
+  <data name="Preset_KdePlasma_Desc" xml:space="preserve"><value>Menu with a category sidebar and a full-width bar.</value></data>
   <data name="Preset_Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Preset_Minimal_Desc" xml:space="preserve"><value>Calm and opaque, without effects.</value></data>
   <data name="Preset_Windows11" xml:space="preserve"><value>Windows 11</value></data>
@@ -328,7 +328,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarOpaqueMaximized_Desc" xml:space="preserve"><value>The bar shows the chosen color without transparency then. While you use this window it always shows the chosen look.</value></data>
   <data name="Set_BarPreviews" xml:space="preserve"><value>Live preview when hovering</value></data>
   <data name="Set_BarQuickSettings" xml:space="preserve"><value>Own quick settings</value></data>
-  <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>A click on network, volume or battery opens the quick settings of Shimsho Shell (in the manner of GNOME) instead of those of Windows.</value></data>
+  <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>A click on network, volume or battery opens the quick settings of Shimsho Shell instead of those of Windows.</value></data>
   <data name="Set_BarQuickSettings_Edit" xml:space="preserve"><value>Arrange buttons</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>
@@ -372,7 +372,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_IncludePrereleases" xml:space="preserve"><value>Offer pre-release versions</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
-  <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 and Kickoff show pinned apps as a list; columns and rows have no effect there. The tiles style is as large as its pinned apps need, with at most this many columns.</value></data>
+  <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 and Categories show pinned apps as a list; columns and rows have no effect there. The tiles style is as large as its pinned apps need, with at most this many columns.</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximum number of results</value></data>
   <data name="Set_MenuGap" xml:space="preserve"><value>Distance to the taskbar</value></data>
   <data name="Set_MenuHeight" xml:space="preserve"><value>Menu height</value></data>
@@ -417,11 +417,11 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_ShowBorder" xml:space="preserve"><value>Accent colored border</value></data>
   <data name="Set_ShowMostUsed" xml:space="preserve"><value>Show most used apps</value></data>
   <data name="Set_ShowRecent" xml:space="preserve"><value>Show recently opened files</value></data>
-  <data name="Set_ShowRecent_Desc" xml:space="preserve"><value>Off: neither “Recommended” nor the history in Kickoff shows files.</value></data>
+  <data name="Set_ShowRecent_Desc" xml:space="preserve"><value>Off: neither “Recommended” nor the history in the Categories style shows files.</value></data>
   <data name="Set_ShowRecommended" xml:space="preserve"><value>Show the Recommended section</value></data>
-  <data name="Set_ShowRecommended_Desc" xml:space="preserve"><value>Recent files on the start page; in Kickoff as an entry of the sidebar.</value></data>
+  <data name="Set_ShowRecommended_Desc" xml:space="preserve"><value>Recent files on the start page; in the Categories style as an entry of the sidebar.</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
-  <data name="Set_SwitchOnHover" xml:space="preserve"><value>Kickoff: switch categories on hover</value></data>
+  <data name="Set_SwitchOnHover" xml:space="preserve"><value>Categories style: switch on hover</value></data>
   <data name="Set_TaskbarEnabled" xml:space="preserve"><value>Customize the taskbar</value></data>
   <data name="Set_TaskbarHelperStatus" xml:space="preserve"><value>Explorer helper: {0}</value></data>
   <data name="Set_TaskbarHideBorder" xml:space="preserve"><value>Hide the line at the top edge of the taskbar</value></data>
@@ -433,7 +433,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_TaskbarStates_Desc" xml:space="preserve"><value>Situations further down take precedence. Unchecked situations are skipped.</value></data>
   <data name="Set_TaskbarUnsupported" xml:space="preserve"><value>Taskbar customization requires Windows 11.</value></data>
   <data name="Set_TaskbarUseHelper" xml:space="preserve"><value>Hide the Windows taskbar background (Explorer helper)</value></data>
-  <data name="Set_TaskbarUseHelper_Desc" xml:space="preserve"><value>Since Windows 11 22H2 the taskbar paints its own background over every effect. Shimsho Shell then loads a small helper into Explorer (the same technique as TranslucentTB) that makes this background transparent. It is undone automatically when Shimsho Shell exits.</value></data>
+  <data name="Set_TaskbarUseHelper_Desc" xml:space="preserve"><value>Since Windows 11 22H2 the taskbar paints its own background over every effect. Shimsho Shell then loads a small helper into Explorer that makes this background transparent. It is undone automatically when Shimsho Shell exits.</value></data>
   <data name="Set_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Set_ThemeQuick" xml:space="preserve"><value>Light or dark</value></data>
   <data name="Set_TintColor" xml:space="preserve"><value>Tint color (empty = automatic)</value></data>
@@ -445,8 +445,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Welcome" xml:space="preserve"><value>Make Start and the taskbar your own</value></data>
   <data name="Set_Welcome_Desc" xml:space="preserve"><value>Pick a look below – you can change every detail later.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Shimsho Shell Settings</value></data>
-  <data name="Style_Kickoff" xml:space="preserve"><value>Kickoff (KDE)</value></data>
-  <data name="Style_Kickoff_Desc" xml:space="preserve"><value>KDE Plasma inspired: category sidebar, favorites, places and history.</value></data>
+  <data name="Style_Kickoff" xml:space="preserve"><value>Categories</value></data>
+  <data name="Style_Kickoff_Desc" xml:space="preserve"><value>Category sidebar, favorites, places and history.</value></data>
   <data name="Style_Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, improved: pinned pages with folders, all apps and recommended files.</value></data>
   <data name="Style_Tiles" xml:space="preserve"><value>Tiles</value></data>
