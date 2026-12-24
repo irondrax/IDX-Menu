@@ -59,6 +59,9 @@
   <data name="BarStartIcon_Custom" xml:space="preserve"><value>Own picture</value></data>
   <data name="BarStartIcon_Dots" xml:space="preserve"><value>Dots</value></data>
   <data name="BarStartIcon_Idx" xml:space="preserve"><value>Shimsho Shell</value></data>
+  <data name="BarStartIcon_ShimshoAccent" xml:space="preserve"><value>Shimsho, accent</value></data>
+  <data name="BarStartIcon_ShimshoGold" xml:space="preserve"><value>Shimsho, gold</value></data>
+  <data name="BarStartIcon_ShimshoShades" xml:space="preserve"><value>Shimsho, shades</value></data>
   <data name="BarStartIcon_Windows" xml:space="preserve"><value>Windows</value></data>
   <data name="BarStartIcon_WindowsPlain" xml:space="preserve"><value>Windows, plain</value></data>
   <data name="BarStartPlacement_Beginning" xml:space="preserve"><value>Beginning of the bar</value></data>

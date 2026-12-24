@@ -22,6 +22,8 @@ public partial class StartIconView : UserControl
     private static readonly Brush WindowsBlue = Frozen(new LinearGradientBrush(
         Color.FromRgb(0x5B, 0xCB, 0xFF), Color.FromRgb(0x00, 0x78, 0xD4), 45));
 
+    private static readonly Brush Gold = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0xB0, 0x2E)));
+
     public StartIconView()
     {
         InitializeComponent();
@@ -42,9 +44,19 @@ public partial class StartIconView : UserControl
         var kind = Kind == BarStartIcon.Custom && own is null ? BarStartIcon.Idx : Kind;
         Picture.Source = own ?? (kind == BarStartIcon.Idx ? new BitmapImage(IdxLogo) : null);
         Windows.Visibility = kind is BarStartIcon.Windows or BarStartIcon.WindowsPlain ? Visibility.Visible : Visibility.Collapsed;
+        ShowShimsho(kind);
         Dots.Visibility = kind == BarStartIcon.Dots ? Visibility.Visible : Visibility.Collapsed;
         if (kind == BarStartIcon.Windows) Windows.Fill = WindowsBlue;
         else Windows.SetBinding(Shape.FillProperty, new Binding(nameof(Foreground)) { Source = this });
+    }
+
+    private void ShowShimsho(BarStartIcon kind)
+    {
+        Shimsho.Visibility = kind is BarStartIcon.ShimshoShades or BarStartIcon.ShimshoGold or BarStartIcon.ShimshoAccent ? Visibility.Visible : Visibility.Collapsed;
+        SecondHalf.Opacity = kind == BarStartIcon.ShimshoShades ? 0.55 : 1;
+        if (kind == BarStartIcon.ShimshoGold) SecondHalf.Fill = Gold;
+        else if (kind == BarStartIcon.ShimshoAccent) SecondHalf.SetResourceReference(Shape.FillProperty, "Accent");
+        else SecondHalf.SetBinding(Shape.FillProperty, new Binding(nameof(Foreground)) { Source = this });
     }
 
     private static Brush Frozen(Brush brush)

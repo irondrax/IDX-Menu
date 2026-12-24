@@ -51,6 +51,12 @@ public enum BarStartPlacement
 public enum BarStartIcon
 {
     Idx,
+    /// <summary>The symbol of the logo without its background, in two shades of the text color of the bar.</summary>
+    ShimshoShades,
+    /// <summary>The same, one half golden.</summary>
+    ShimshoGold,
+    /// <summary>The same, one half in the accent color.</summary>
+    ShimshoAccent,
     Windows,
     /// <summary>The Windows logo in the text color of the bar.</summary>
     WindowsPlain,

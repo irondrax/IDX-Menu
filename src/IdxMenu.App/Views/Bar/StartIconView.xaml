@@ -6,6 +6,37 @@
     <Viewbox Stretch="Uniform">
         <Grid Width="24" Height="24">
             <Image x:Name="Picture" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+            <!-- The two halves of docs/logo.svg. -->
+            <Grid x:Name="Shimsho">
+                <Path x:Name="FirstHalf" Stretch="None" Fill="{Binding Foreground, ElementName=Self}">
+                    <Path.Data>
+                        <PathGeometry Figures="M50,15 A35,35 0 0 0 50,85 A16,16 0 0 0 50,53 A19,19 0 0 1 50,15 Z">
+                            <PathGeometry.Transform>
+                                <TransformGroup>
+                                    <TranslateTransform X="-1.5" />
+                                    <RotateTransform Angle="28" CenterX="50" CenterY="50" />
+                                    <TranslateTransform X="-13" Y="-13" />
+                                    <ScaleTransform ScaleX="0.3243" ScaleY="0.3243" />
+                                </TransformGroup>
+                            </PathGeometry.Transform>
+                        </PathGeometry>
+                    </Path.Data>
+                </Path>
+                <Path x:Name="SecondHalf" Stretch="None">
+                    <Path.Data>
+                        <PathGeometry Figures="M50,15 A35,35 0 0 0 50,85 A16,16 0 0 0 50,53 A19,19 0 0 1 50,15 Z">
+                            <PathGeometry.Transform>
+                                <TransformGroup>
+                                    <TranslateTransform X="-1.5" />
+                                    <RotateTransform Angle="208" CenterX="50" CenterY="50" />
+                                    <TranslateTransform X="-13" Y="-13" />
+                                    <ScaleTransform ScaleX="0.3243" ScaleY="0.3243" />
+                                </TransformGroup>
+                            </PathGeometry.Transform>
+                        </PathGeometry>
+                    </Path.Data>
+                </Path>
+            </Grid>
             <Path x:Name="Windows" Stretch="None"
                   Data="M2,2 H11.4 V11.4 H2 Z M12.6,2 H22 V11.4 H12.6 Z M2,12.6 H11.4 V22 H2 Z M12.6,12.6 H22 V22 H12.6 Z" />
             <Path x:Name="Dots" Stretch="None" Fill="{Binding Foreground, ElementName=Self}">
