@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Authors>Shimsho Shell contributors</Authors>
     <Product>Shimsho Shell</Product>
-    <Version>0.4.4</Version>
+    <Version>0.4.5</Version>
     <Copyright>Copyright © Shimsho Shell contributors</Copyright>
     <!-- Allows building the Windows projects on Linux/macOS (CI and dev containers). -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
