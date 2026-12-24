@@ -157,6 +157,12 @@ public sealed class BarSettings
     /// <summary>Height of the slim bar above the dock design (DIP).</summary>
     public int TopBarSize { get; set; } = 30;
 
+    /// <summary>
+    /// The slim bar at the top shows title and buttons of a maximized window, whose own title bar goes away
+    /// (see <see cref="TitleBarRules"/>).
+    /// </summary>
+    public bool TakeTitleBars { get; set; } = true;
+
     /// <summary>Where the apps are: the top belongs to the slim bar when there is a dock.</summary>
     public BarEdge AppsEdge() => Dock && Edge == BarEdge.Top ? BarEdge.Bottom : Edge;
 

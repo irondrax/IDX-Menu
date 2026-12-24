@@ -113,6 +113,7 @@ public sealed class BarController : IDisposable
     public void Apply()
     {
         var wanted = _services.Settings.Taskbar.Mode == TaskbarMode.IdxBar;
+        if (!_running) TitleBars.GiveBackLeft();
         if (!wanted && !_running) RestoreExplorerStateIfLeft();
         if (wanted && !_running) Start();
         else if (!wanted && _running) Stop();
@@ -122,7 +123,11 @@ public sealed class BarController : IDisposable
             // bar itself changed, otherwise just refresh its contents.
             Shell?.SetTrayPins(Settings.TrayPins);
             if (Signature() != _signature) RequestRebuild();
-            else UpdateEntries();
+            else
+            {
+                UpdateTitleBars();
+                UpdateEntries();
+            }
             UpdateLoad();
         }
     }
@@ -140,7 +145,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.CalendarMark), nameof(BarSettings.CalendarMarkSize),
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
-        nameof(BarSettings.PillRoundness),
+        nameof(BarSettings.PillRoundness), nameof(BarSettings.TakeTitleBars),
     ];
 
     /// <summary>
@@ -252,6 +257,7 @@ public sealed class BarController : IDisposable
     {
         _running = false;
         _rebuildTimer.Stop();
+        _titleBars.Dispose();
         _preview.Hide();
         ClosePopups();
         _looks?.Dispose();
@@ -344,7 +350,40 @@ public sealed class BarController : IDisposable
         UpdateEntries();
         foreach (var host in _hosts) host.Show();
         UpdateFullScreen();
+        if (UpdateTitleBars()) UpdateEntries();
     }
+
+    // ------------------------------------------------------------------ maximized windows and the slim bar at the top
+    private readonly TitleBars _titleBars = new();
+
+    /// <summary>Takes title bars over or gives them back; true when the bars show something else now.</summary>
+    private bool UpdateTitleBars()
+    {
+        var bars = _hosts.Where(h => h.Role == BarRole.TopBar).ToList();
+        var onTop = bars.Select(MaximizedWindowOf).Where(w => w != IntPtr.Zero).ToList();
+        var changed = _titleBars.Update(onTop, Settings.TakeTitleBars && bars.Count > 0);
+        foreach (var bar in bars)
+        {
+            var window = MaximizedWindowOf(bar);
+            if (!_titleBars.IsTaken(window)) window = IntPtr.Zero;
+            changed |= bar.ViewModel.Window != window;
+            bar.ViewModel.Window = window;
+        }
+        return changed;
+    }
+
+    private IntPtr MaximizedWindowOf(BarHost host) => _looks?.MaximizedWindow(host.Monitor.Handle) ?? IntPtr.Zero;
+
+    /// <summary>The slim bar was pulled: the maximized window below it comes off and hangs on the pointer.</summary>
+    internal PulledWindow? PullOffWindow(BarHost host) =>
+        MaximizedWindowOf(host) is var window && window != IntPtr.Zero ? _titleBars.PullOff(window) : null;
+
+    internal void UnmaximizeWindow(BarHost host)
+    {
+        if (MaximizedWindowOf(host) is var window && window != IntPtr.Zero) _titleBars.Unmaximize(window);
+    }
+
+    internal void UnmaximizeWindow(IntPtr window) => _titleBars.Unmaximize(window);
 
     private void UpdateFullScreen()
     {
@@ -379,6 +418,7 @@ public sealed class BarController : IDisposable
                 _looks.Changed += (_, _) =>
                 {
                     foreach (var host in _hosts) host.UpdateLook();
+                    if (UpdateTitleBars()) UpdateEntries();
                 };
                 _looks.Start();
             }
@@ -445,6 +485,7 @@ public sealed class BarController : IDisposable
     /// <summary>Last resort when IDX-Menu is going down unexpectedly: give the user the Windows taskbar back.</summary>
     public void EmergencyRestore()
     {
+        TitleBars.GiveBackLeft();
         try
         {
             if (Shell is not null) Shell.HideExplorerTaskbar = false;
@@ -468,8 +509,9 @@ public sealed class BarController : IDisposable
         {
             if (!host.HasApps)
             {
-                if (active is not null) host.ViewModel.ActiveApp = active.Monitor == host.Monitor.Key ? NameOf(active) : null;
-                else host.ViewModel.ActiveApp = null;
+                // Without its title bar a window shows its title here.
+                host.ViewModel.ActiveApp = active is null || active.Monitor != host.Monitor.Key ? null
+                    : active.Handle == (long)host.ViewModel.Window ? active.Title : NameOf(active);
                 continue;
             }
             var mine = perMonitor ? WindowsFor(host, windows) : windows;

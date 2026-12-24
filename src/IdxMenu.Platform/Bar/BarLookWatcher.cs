@@ -44,6 +44,9 @@ public sealed class BarLookWatcher : IDisposable
     public bool HasMaximizedWindow(IntPtr monitor) =>
         _activity.TryGetValue(monitor, out var a) && (a & MonitorActivity.MaximizedWindow) != 0;
 
+    /// <summary>The topmost maximized window of the monitor; zero = none.</summary>
+    public IntPtr MaximizedWindow(IntPtr monitor) => _watcher.MaximizedWindows.GetValueOrDefault(monitor);
+
     /// <summary>An app window covers part of this area (physical pixels).</summary>
     public bool HasWindowIn(ScreenRect area) => _watcher.WindowBounds.Any(w =>
         w.Left < area.Right && w.Right > area.Left && w.Top < area.Bottom && w.Bottom > area.Top);

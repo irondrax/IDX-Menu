@@ -48,6 +48,9 @@ internal sealed class DesktopWatcher : IDisposable
     /// <summary>Visible bounds of all app windows, from the last <see cref="Snapshot"/>.</summary>
     public IReadOnlyList<ScreenRect> WindowBounds { get; private set; } = [];
 
+    /// <summary>The topmost maximized window of each monitor, from the last <see cref="Snapshot"/>.</summary>
+    public IReadOnlyDictionary<IntPtr, IntPtr> MaximizedWindows { get; private set; } = new Dictionary<IntPtr, IntPtr>();
+
     public bool IsRunning => _hooks.Count > 0;
 
     public void Start()
@@ -102,6 +105,7 @@ internal sealed class DesktopWatcher : IDisposable
         var activity = new Dictionary<IntPtr, MonitorActivity>();
         var monitorRects = new Dictionary<IntPtr, ScreenRect>();
         var bounds = new List<ScreenRect>();
+        var maximized = new Dictionary<IntPtr, IntPtr>();
 
         void Add(IntPtr monitor, MonitorActivity flag) =>
             activity[monitor] = (activity.TryGetValue(monitor, out var current) ? current : MonitorActivity.None) | flag;
@@ -142,10 +146,12 @@ internal sealed class DesktopWatcher : IDisposable
                 monitorRects[monitor] = screen = WindowInfo.MonitorRect(monitor);
 
             var fullScreen = !overlay && rect.Left <= screen.Left && rect.Top <= screen.Top && rect.Right >= screen.Right && rect.Bottom >= screen.Bottom;
+            if (!overlay && IsZoomed(hwnd)) maximized.TryAdd(monitor, hwnd); // the topmost comes first
             Add(monitor, IsZoomed(hwnd) || fullScreen ? MonitorActivity.VisibleWindow | MonitorActivity.MaximizedWindow : MonitorActivity.VisibleWindow);
             return true;
         }, IntPtr.Zero);
         WindowBounds = bounds;
+        MaximizedWindows = maximized;
 
         // Task view / Alt+Tab are hosted by Explorer and cover every monitor while in the foreground.
         var foreground = GetForegroundWindow();

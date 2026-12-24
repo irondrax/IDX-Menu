@@ -344,6 +344,11 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarQuickSettings" xml:space="preserve"><value>Own quick settings</value></data>
   <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>A click on network, volume or battery opens the quick settings of Shimsho Shell (in the manner of GNOME) instead of those of Windows.</value></data>
   <data name="Set_BarQuickSettings_Edit" xml:space="preserve"><value>Arrange buttons</value></data>
+  <data name="Set_BarTitleBars" xml:space="preserve"><value>Title bar of maximized windows in the top bar</value></data>
+  <data name="Set_BarTitleBars_Desc" xml:space="preserve"><value>Title and buttons move to the top bar and disappear in the window. Programs that draw their own title bar keep it. Pulling the top bar down or double-clicking it always works.</value></data>
+  <data name="Bar_WindowMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Bar_WindowRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Bar_WindowClose" xml:space="preserve"><value>Close</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Show the date</value></data>

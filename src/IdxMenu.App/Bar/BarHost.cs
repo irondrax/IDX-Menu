@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -85,9 +86,22 @@ internal sealed class BarHost : IDisposable
         _content = new BarPanel(
             start,
             role == BarRole.TopBar ? new TopClockView { DataContext = ViewModel } : new AppsIslandView { DataContext = ViewModel },
-            role == BarRole.Dock ? new Border() : new TrayIslandView { DataContext = ViewModel, HasClock = role != BarRole.TopBar },
+            role switch
+            {
+                BarRole.Dock => new Border(),
+                BarRole.TopBar => TrayWithWindowButtons(),
+                _ => new TrayIslandView { DataContext = ViewModel },
+            },
             vertical, role == BarRole.TopBar ? BarAlignment.Center : s.Alignment, s.Pills ? BarPills.PartGap : 0);
         Add(IslandKind.All, _content);
+        if (role == BarRole.TopBar)
+        {
+            foreach (var window in _windows.Values)
+            {
+                window.PullOff = () => _bar.PullOffWindow(this);
+                window.DoubleClicked += (_, _) => _bar.UnmaximizeWindow(this);
+            }
+        }
         if (s.Floating && role != BarRole.TopBar)
         {
             if (s.Pills || s.Dock) _panes = PaneWindow.Create();
@@ -139,6 +153,19 @@ internal sealed class BarHost : IDisposable
     private bool IsDock => Role == BarRole.Dock;
     /// <summary>Screen rectangle of the whole bar (all islands).</summary>
     public ScreenRect BarBounds { get; private set; }
+
+    private StackPanel TrayWithWindowButtons()
+    {
+        // The buttons go into the corner of the screen, where they can be hit without aiming.
+        var buttons = new WindowButtonsView { DataContext = ViewModel, Margin = new Thickness(0, 0, -Padding, 0) };
+        buttons.SetBinding(UIElement.VisibilityProperty,
+            new Binding(nameof(BarViewModel.HasWindow)) { Converter = new BooleanToVisibilityConverter() });
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children = { new TrayIslandView { DataContext = ViewModel, HasClock = false }, buttons },
+        };
+    }
 
     private void Add(IslandKind kind, FrameworkElement content)
     {

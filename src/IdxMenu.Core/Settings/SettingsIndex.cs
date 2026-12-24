@@ -54,6 +54,7 @@ public static class SettingsIndex
         new(SettingsPage.Taskbar, "Set_BarAllMonitors", "monitor bildschirm screen zweiter second"),
         new(SettingsPage.Taskbar, "Set_BarLook", "farbe color milchglas frosted glass transparent deckend solid opaque maximiert"),
         new(SettingsPage.Taskbar, "Set_BarForm", "form shape dock dockingstation topbar obere leiste gnome macos ecken eckenrundung rundung corners radius schwebend floating abstand gap pillen pills inseln islands rund plasma kde"),
+        new(SettingsPage.Taskbar, "Set_BarTitleBars", "titelleiste fenster knöpfe schließen minimieren maximiert title bar window buttons close topbar dock ziehen"),
         new(SettingsPage.Taskbar, "Set_BarAutoHide", "ausblenden verstecken hide"),
         new(SettingsPage.Taskbar, "Set_BarReserve", "maximiert überdecken platz maximized cover"),
         new(SettingsPage.Taskbar, "Set_TaskbarEnabled", "effekte effects transparent"),

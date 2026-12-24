@@ -5,5 +5,5 @@
              IsHitTestVisible="False">
     <!-- Name of the program in use, on the slim bar at the top. DataContext: BarViewModel. -->
     <ui:SmoothText Text="{Binding ActiveApp}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Base}" FontWeight="SemiBold"
-                   Margin="8,0" MaxWidth="320" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                   Margin="8,0" MaxWidth="480" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
 </UserControl>

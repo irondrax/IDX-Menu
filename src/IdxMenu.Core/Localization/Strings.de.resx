@@ -344,6 +344,11 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarQuickSettings" xml:space="preserve"><value>Eigene Schnelleinstellungen</value></data>
   <data name="Set_BarQuickSettings_Desc" xml:space="preserve"><value>Ein Klick auf Netzwerk, Ton oder Akku öffnet die Schnelleinstellungen von Shimsho Shell (im Stil von GNOME) statt der von Windows.</value></data>
   <data name="Set_BarQuickSettings_Edit" xml:space="preserve"><value>Schaltflächen anpassen</value></data>
+  <data name="Set_BarTitleBars" xml:space="preserve"><value>Titelleiste maximierter Fenster in der oberen Leiste</value></data>
+  <data name="Set_BarTitleBars_Desc" xml:space="preserve"><value>Titel und Knöpfe wandern in die obere Leiste und verschwinden im Fenster. Programme mit eigener Titelleiste behalten sie. Die obere Leiste nach unten ziehen oder doppelt anklicken geht immer.</value></data>
+  <data name="Bar_WindowMinimize" xml:space="preserve"><value>Minimieren</value></data>
+  <data name="Bar_WindowRestore" xml:space="preserve"><value>Verkleinern</value></data>
+  <data name="Bar_WindowClose" xml:space="preserve"><value>Schließen</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Fenster überdecken die Leiste nicht</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Uhr anzeigen</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Datum anzeigen</value></data>

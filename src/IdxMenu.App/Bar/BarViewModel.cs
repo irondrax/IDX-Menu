@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using IdxMenu.App.ViewModels;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
@@ -30,6 +31,12 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
     public double Thickness => Math.Max(24, Role == BarRole.TopBar ? Settings.TopBarSize : Settings.Size);
     /// <summary>Name of the program in use, for the slim bar at the top.</summary>
     [ObservableProperty] public partial string? ActiveApp { get; set; }
+    /// <summary>The maximized window whose title bar is on the slim bar at the top; zero = none.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasWindow))] public partial IntPtr Window { get; set; }
+    public bool HasWindow => Window != IntPtr.Zero;
+    [RelayCommand] private void MinimizeWindow() => TitleBars.Minimize(Window);
+    [RelayCommand] private void RestoreWindow() => Bar.UnmaximizeWindow(Window);
+    [RelayCommand] private void CloseWindow() => TitleBars.Close(Window);
     public Orientation Orientation => Edge is BarEdge.Left or BarEdge.Right ? Orientation.Vertical : Orientation.Horizontal;
     public bool IsVertical => Orientation == Orientation.Vertical;
     /// <summary>The start menu is open on this monitor: its button stays highlighted.</summary>
