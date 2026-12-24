@@ -83,6 +83,7 @@ public sealed partial class XamlLoadTests
         EnsureApplication();
         (SettingsPage Page, UserControl View)[] pages =
         [
+            (SettingsPage.Presets, new PresetsPage()),
             (SettingsPage.StartMenu, new StartMenuPage()), (SettingsPage.Appearance, new LookPage()), (SettingsPage.Search, new SearchPage()),
             (SettingsPage.Taskbar, new TaskbarPage()), (SettingsPage.BarApps, new BarAppsPage()), (SettingsPage.BarTray, new BarTrayPage()),
             (SettingsPage.Calendar, new CalendarPage()), (SettingsPage.General, new GeneralPage()),

@@ -3,7 +3,7 @@ using IdxMenu.Core.Search;
 namespace IdxMenu.Core.Settings;
 
 /// <summary>Pages of the settings window, in navigation order.</summary>
-public enum SettingsPage { Overview, StartMenu, Appearance, Search, Taskbar, BarApps, BarTray, Calendar, General, About }
+public enum SettingsPage { Overview, Presets, StartMenu, Appearance, Search, Taskbar, BarApps, BarTray, Calendar, General, About }
 
 /// <summary>One searchable setting: the page it lives on, its title (resource key), extra search words, and whether it only shows with the advanced options.</summary>
 public sealed record SettingsEntry(SettingsPage Page, string TitleKey, string Keywords = "", bool IsAdvanced = false);
@@ -16,7 +16,8 @@ public static class SettingsIndex
 {
     public static readonly IReadOnlyList<SettingsEntry> All =
     [
-        new(SettingsPage.Overview, "Set_Presets", "vorlage preset theme design look aussehen stil eigene speichern own save"),
+        new(SettingsPage.Overview, "Nav_Overview", "einfach simple start auswählen choose bausteine bricks"),
+        new(SettingsPage.Presets, "Set_Presets", "vorlage preset theme design look aussehen stil eigene speichern own save"),
         new(SettingsPage.StartMenu, "Set_MenuStyle", "stil style layout windows 7 11 kde kategorien categories kacheln tiles karten cards"),
         new(SettingsPage.StartMenu, "Set_AllAppsView", "alle apps kategorie raster liste ordner category grid list folders"),
         new(SettingsPage.StartMenu, "Set_ShowRecent", "zuletzt recent empfohlen recommended dateien files"),

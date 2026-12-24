@@ -10,7 +10,7 @@ public sealed class StylePreview : FrameworkElement
     public static readonly DependencyProperty MenuProperty = DependencyProperty.Register(
         nameof(Menu), typeof(MenuStyle), typeof(StylePreview), new FrameworkPropertyMetadata(MenuStyle.Modern, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static readonly Brush Wallpaper = Frozen(new LinearGradientBrush(
+    internal static readonly Brush Wallpaper = Frozen(new LinearGradientBrush(
         [new(Color.FromRgb(0x3A, 0x6F, 0xD8), 0), new(Color.FromRgb(0x7A, 0x4F, 0xC9), 0.55), new(Color.FromRgb(0xE0, 0x73, 0x9B), 1)], new Point(0, 0), new Point(1, 1)));
     private static readonly Brush Panel = Frozen(new SolidColorBrush(Color.FromArgb(0xE6, 0x24, 0x24, 0x2A)));
     private static readonly Brush Part = Frozen(new SolidColorBrush(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF)));
@@ -87,7 +87,7 @@ public sealed class StylePreview : FrameworkElement
         }
     }
 
-    private static Brush Frozen(Brush brush)
+    internal static Brush Frozen(Brush brush)
     {
         brush.Freeze();
         return brush;

@@ -6,7 +6,7 @@ namespace IdxMenu.Core.Settings;
 public static class SettingsDefaults
 {
     /// <summary>True when the page has a "Restore defaults" button.</summary>
-    public static bool CanReset(SettingsPage page) => page is not (SettingsPage.Overview or SettingsPage.About);
+    public static bool CanReset(SettingsPage page) => page is not (SettingsPage.Overview or SettingsPage.Presets or SettingsPage.About);
 
     /// <summary>The page each setting of the IDX bar is on; null = never reset (pins and what the program remembers).</summary>
     public static SettingsPage? PageOf(string barSetting) => barSetting switch

@@ -71,6 +71,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnPageIndexChanged(int value)
     {
+        if (Page != SettingsPage.Overview) ShowAdvanced = true; // opened from the bar or by the search
+        else RefreshKit();
         OnPropertyChanged(nameof(Page));
         OnPropertyChanged(nameof(CanResetPage));
         OnPropertyChanged(nameof(PageTitle));
@@ -86,7 +88,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         _ => Loc.Get($"Page_{Page}_Desc"),
     };
 
-    /// <summary>Remembered for the session: people who turned it on once usually want it again.</summary>
+    /// <summary>
+    /// Off: only the building kit. On: every page with every option.
+    /// Remembered for the session: people who turned it on once usually want it again.
+    /// </summary>
     private static bool s_showAdvanced;
 
     public bool ShowAdvanced
@@ -96,6 +101,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             if (s_showAdvanced == value) return;
             s_showAdvanced = value;
+            if (!value) Page = SettingsPage.Overview;
             OnPropertyChanged();
         }
     }
@@ -122,7 +128,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         PageIndex = (int)entry.Page;
         SearchQuery = string.Empty;
-        if (entry.IsAdvanced) ShowAdvanced = true;
         HighlightRequested?.Invoke(this, entry.TitleKey);
     }
 
@@ -465,6 +470,7 @@ public static class SettingsPages
     public static string TitleKey(SettingsPage page) => page switch
     {
         SettingsPage.Overview => "Nav_Overview",
+        SettingsPage.Presets => "Set_Presets",
         SettingsPage.StartMenu => "Nav_MenuContent",
         SettingsPage.Taskbar => "Nav_Bar",
         SettingsPage.BarApps => "Nav_BarApps",
@@ -479,6 +485,7 @@ public static class SettingsPages
     public static string Glyph(SettingsPage page) => page switch
     {
         SettingsPage.Overview => "\uE80F",
+        SettingsPage.Presets => "\uE771",
         SettingsPage.StartMenu => "\uE8FC",
         SettingsPage.Taskbar => "\uE90E",
         SettingsPage.BarApps => "\uE718",

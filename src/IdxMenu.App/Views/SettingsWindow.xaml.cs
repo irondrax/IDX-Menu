@@ -144,6 +144,7 @@ public partial class SettingsWindow : Window
             view = page switch
             {
                 SettingsPage.Overview => new OverviewPage(),
+                SettingsPage.Presets => new PresetsPage(),
                 SettingsPage.StartMenu => new StartMenuPage(),
                 SettingsPage.Taskbar => new TaskbarPage(),
                 SettingsPage.BarApps => new BarAppsPage(),

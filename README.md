@@ -54,7 +54,7 @@ Ein Klick auf die Uhr zeigt Benachrichtigungen, Termine und den Monat in einem F
 ## Außerdem
 
 - Hell, dunkel oder wie das System, mit eigener Akzentfarbe, Schriftgröße und Eckenrundung
-- Vorlagen, eine Suche in den Einstellungen und Speichern und Laden deiner Einstellungen
+- Ein Baukasten für den schnellen Einstieg, Vorlagen, eine Suche in den Einstellungen und Speichern und Laden deiner Einstellungen
 - Deutsch und Englisch
 
 ## Installation
@@ -66,7 +66,7 @@ Ein Klick auf die Uhr zeigt Benachrichtigungen, Termine und den Monat in einem F
 1. Unter [Releases](https://github.com/irondrax/IDX-Menu/releases) die Datei `IDX-Menu-vX.Y.Z.zip` herunterladen
    und in einen eigenen Ordner entpacken.
 2. `IDX-Menu.exe` starten.
-3. Auf der Seite *Übersicht* eine Vorlage wählen und unter *Allgemein* „Mit Windows starten“ einschalten.
+3. Im *Baukasten* Taskleiste und Startmenü auswählen und unter *Erweiterte Einstellungen → Allgemein* „Mit Windows starten“ einschalten.
 
 **Updates:** Einmal am Tag fragt Shimsho Shell nach einer neuen Version (abschaltbar). Installiert wird sie erst nach
 deinem Klick, deine Einstellungen bleiben erhalten.

@@ -460,6 +460,8 @@ public partial class App : Application
         bool Wanted() => vm.Page is SettingsPage.StartMenu or SettingsPage.Appearance;
         vm.PropertyChanged += (_, e) =>
         {
+            // The building kit does not cover the screen with the menu before a style is chosen there.
+            if (e.PropertyName == nameof(SettingsViewModel.Style) && vm.Page == SettingsPage.Overview) _menuWindow.ShowPreview(window);
             if (e.PropertyName != nameof(SettingsViewModel.Page)) return;
             if (Wanted()) _menuWindow.ShowPreview(window);
             else if (_menuWindow.IsPreview) _menuWindow.HideMenu();
