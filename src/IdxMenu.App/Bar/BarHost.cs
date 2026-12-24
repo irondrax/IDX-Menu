@@ -23,7 +23,7 @@ internal sealed class BarHost : IDisposable
 {
     private static readonly TimeSpan FloatTime = TimeSpan.FromMilliseconds(180);
     /// <summary>The pills have a longer way to go than a bar in one piece.</summary>
-    private static readonly TimeSpan PillTime = TimeSpan.FromMilliseconds(320);
+    private static readonly TimeSpan PillTime = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan DockTime = TimeSpan.FromMilliseconds(260);
 
     private readonly BarController _bar;
