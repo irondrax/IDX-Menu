@@ -68,6 +68,10 @@
                   Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibility}}" />
         <Separator />
         <MenuItem Header="{loc:Tr Ctx_Unpin}" Command="{Binding UnpinCommand}" Icon="&#xE77A;" />
+        <MenuItem Header="{loc:Tr Bar_Pin}" Command="{Binding App.TogglePinToBarCommand}" Icon="&#xE75B;"
+                  Visibility="{Binding App.CanPinToBar, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+        <MenuItem Header="{loc:Tr Bar_Unpin}" Command="{Binding App.TogglePinToBarCommand}" Icon="&#xE75B;"
+                  Visibility="{Binding App.CanUnpinFromBar, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
     </ContextMenu>
 
     <ContextMenu x:Key="RecentContextMenu" x:Shared="False">

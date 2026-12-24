@@ -110,6 +110,17 @@ public class BarItemsEditorTests
     }
 
     [Fact]
+    public void AppPinnedFromItsWindowIsTheSameInTheStartMenu()
+    {
+        var byPath = BarItem.ForApp(null, @"C:\Tools\tool.exe");
+        List<BarItem> items = [byPath];
+        var fromStart = BarItem.ForApp("Tool.Id", @"C:\Tools\tool.exe");
+        Assert.Same(byPath, BarItemsEditor.FindSame(items, fromStart));
+        Assert.Same(byPath, BarItemsEditor.Pin(items, fromStart));
+        Assert.Single(items);
+    }
+
+    [Fact]
     public void RemoveDropsEmptyGroups()
     {
         var (items, _, b, _) = Setup();

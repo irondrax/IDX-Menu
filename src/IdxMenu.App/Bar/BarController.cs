@@ -746,22 +746,20 @@ public sealed class BarController : IDisposable
     /// <summary>Pins an app from the start menu.</summary>
     public void PinApp(string appId)
     {
-        var app = _services.Catalog.Find(appId);
-        BarItemsEditor.Pin(Settings.Items, BarItem.ForApp(appId, app?.TargetPath));
+        BarItemsEditor.Pin(Settings.Items, ItemFor(appId));
         SaveAndUpdate();
     }
 
     /// <summary>Removes an app pinned from the start menu.</summary>
     public void UnpinApp(string appId)
     {
-        foreach (var pin in BarItemsEditor.AllApps(Settings.Items)
-                     .Where(p => string.Equals(p.AppId, appId, StringComparison.OrdinalIgnoreCase)).ToList())
-            BarItemsEditor.Remove(Settings.Items, pin.Id);
+        while (BarItemsEditor.FindSame(Settings.Items, ItemFor(appId)) is { } pin) BarItemsEditor.Remove(Settings.Items, pin.Id);
         SaveAndUpdate();
     }
 
-    public bool IsAppPinned(string appId) =>
-        BarItemsEditor.AllApps(Settings.Items).Any(p => string.Equals(p.AppId, appId, StringComparison.OrdinalIgnoreCase));
+    public bool IsAppPinned(string appId) => BarItemsEditor.FindSame(Settings.Items, ItemFor(appId)) is not null;
+
+    private BarItem ItemFor(string appId) => BarItem.ForApp(appId, _services.Catalog.Find(appId)?.TargetPath);
 
     private BarItem PinRunning(BarButtonViewModel vm)
     {

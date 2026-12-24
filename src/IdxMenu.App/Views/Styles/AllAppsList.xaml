@@ -59,6 +59,10 @@
                                                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
                                         <MenuItem Header="{loc:Tr Ctx_Unpin}" Command="{Binding TogglePinCommand}" Icon="&#xE77A;"
                                                   Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}}" />
+                                        <MenuItem Header="{loc:Tr Bar_Pin}" Command="{Binding TogglePinToBarCommand}" Icon="&#xE75B;"
+                                                  Visibility="{Binding CanPinToBar, Converter={StaticResource BoolToVisibility}}" />
+                                        <MenuItem Header="{loc:Tr Bar_Unpin}" Command="{Binding TogglePinToBarCommand}" Icon="&#xE75B;"
+                                                  Visibility="{Binding CanUnpinFromBar, Converter={StaticResource BoolToVisibility}}" />
                                     </ContextMenu>
                                 </Button.ContextMenu>
                                 <StackPanel Orientation="Horizontal">

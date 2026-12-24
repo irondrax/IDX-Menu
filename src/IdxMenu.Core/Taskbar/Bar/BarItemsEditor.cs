@@ -26,14 +26,16 @@ public static class BarItemsEditor
     public static BarItem? FindPinFor(List<BarItem> items, RunningWindow window) =>
         AllApps(items).FirstOrDefault(p => BarModel.Matches(p, window));
 
+    /// <summary>The pin of the same app, if any; one pinned from its window may only know the path.</summary>
+    public static BarItem? FindSame(List<BarItem> items, BarItem app) => AllApps(items).FirstOrDefault(p => SameApp(p, app));
+
     public static IEnumerable<BarItem> AllApps(List<BarItem> items) =>
         items.SelectMany(i => i.Kind == BarItemKind.Group ? i.Children ?? [] : [i]).Where(i => i.Kind == BarItemKind.App);
 
     /// <summary>Pins an app at the end of the bar (or into a group); returns the existing pin if it is pinned already.</summary>
     public static BarItem Pin(List<BarItem> items, BarItem app, string? groupId = null)
     {
-        var existing = AllApps(items).FirstOrDefault(p => SameApp(p, app));
-        if (existing is not null) return existing;
+        if (FindSame(items, app) is { } existing) return existing;
         var group = groupId is null ? null : items.FirstOrDefault(i => i.Id == groupId && i.Kind == BarItemKind.Group);
         if (group is not null) (group.Children ??= new()).Add(app);
         else items.Add(app);
@@ -174,6 +176,6 @@ public static class BarItemsEditor
 
     private static bool SameApp(BarItem a, BarItem b) =>
         (!string.IsNullOrEmpty(a.AppId) && string.Equals(a.AppId, b.AppId, StringComparison.OrdinalIgnoreCase))
-        || (string.IsNullOrEmpty(a.AppId) && string.IsNullOrEmpty(b.AppId) && !string.IsNullOrEmpty(a.Path)
+        || ((string.IsNullOrEmpty(a.AppId) || string.IsNullOrEmpty(b.AppId)) && !string.IsNullOrEmpty(a.Path)
             && string.Equals(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
 }

@@ -119,14 +119,14 @@ public sealed class IconCache : IDisposable
                 hr = factory.GetImage(new SIZE { cx = size, cy = size }, SIIGBF.RESIZETOFIT, out hbitmap);
                 if (hr != 0 || hbitmap == IntPtr.Zero) return null;
             }
-            try
-            {
-                return ToBitmapSource(hbitmap);
-            }
-            finally
-            {
-                NativeMethods.DeleteObject(hbitmap);
-            }
+            var icon = Take(hbitmap);
+            // For some packaged apps Windows only finds a white sheet, but still has the picture of their tile.
+            if (icon is null || !parsingName.Contains('!') || !IconPixels.IsBlankSheet(PixelsOf(icon))) return icon;
+            var larger = size * 4 / 3; // the tile has a margin
+            return factory.GetImage(new SIZE { cx = larger, cy = larger }, SIIGBF.RESIZETOFIT, out hbitmap) == 0 && hbitmap != IntPtr.Zero
+                && Take(hbitmap) is { } tile && PixelsOf(tile) is var pixels && !IconPixels.IsBlankSheet(pixels)
+                ? Crop(tile, pixels)
+                : icon;
         }
         catch (COMException)
         {
@@ -136,6 +136,30 @@ public sealed class IconCache : IDisposable
         {
             Marshal.ReleaseComObject(item);
         }
+    }
+
+    private static BitmapSource? Take(IntPtr hbitmap)
+    {
+        try { return ToBitmapSource(hbitmap); }
+        finally { NativeMethods.DeleteObject(hbitmap); }
+    }
+
+    private static byte[] PixelsOf(BitmapSource image)
+    {
+        var pixels = new byte[image.PixelWidth * image.PixelHeight * 4];
+        image.CopyPixels(pixels, image.PixelWidth * 4, 0);
+        return pixels;
+    }
+
+    /// <summary>Without the margin, so it is as large as the other icons.</summary>
+    private static BitmapSource Crop(BitmapSource image, byte[] pixels)
+    {
+        var (x, y, size) = IconPixels.ContentSquare(pixels, image.PixelWidth, image.PixelHeight);
+        var part = new byte[size * size * 4];
+        image.CopyPixels(new Int32Rect(x, y, size, size), part, size * 4, 0);
+        var result = BitmapSource.Create(size, size, 96, 96, PixelFormats.Pbgra32, null, part, size * 4);
+        result.Freeze();
+        return result;
     }
 
     /// <summary>
