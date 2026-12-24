@@ -75,6 +75,8 @@ public sealed class ThemeManager
         Set(r, "Input.Background", WithAlpha(darkSurface ? Colors.Black : Colors.White, darkSurface ? 0.28 : 0.80));
         Set(r, "Divider", WithAlpha(overlayBase, darkSurface ? 0.10 : 0.10));
         Set(r, "Overlay.Background", darkSurface ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Color.FromRgb(0xF9, 0xF9, 0xF9));
+        // An opened folder lies on the menu like a second pane: its color, a little lighter, and see-through like the menu.
+        Set(r, "Overlay.Card", WithAlpha(Blend(tintBase, Colors.White, darkSurface ? 0.07 : 0.5), tintAlpha >= 1 ? 1 : 0.45));
         Set(r, "Accent", accentFill);
         Set(r, "Accent.Base", accentBase);
         Set(r, "Accent.Foreground", onAccent);

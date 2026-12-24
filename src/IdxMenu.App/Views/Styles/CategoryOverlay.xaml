@@ -9,12 +9,8 @@
              xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
     <!-- The apps of a category tile, above the rest of the menu. -->
     <Grid x:Name="Cover" Background="Transparent" MouseLeftButtonDown="OnCategoryBackgroundClick">
-        <Border x:Name="Card" Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
-                CornerRadius="{DynamicResource Card.CornerRadius}" Padding="16" Margin="8"
+        <ContentControl x:Name="Card" Style="{StaticResource OverlayCard}" Margin="8"
                 MouseLeftButtonDown="OnCategoryCardClick">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" />
-            </Border.Effect>
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="32" Height="32"
@@ -35,6 +31,6 @@
                     </ItemsControl>
                 </ScrollViewer>
             </DockPanel>
-        </Border>
+        </ContentControl>
     </Grid>
 </s:ZoomOverlay>

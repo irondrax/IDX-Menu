@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using IdxMenu.App.ViewModels;
 
@@ -12,6 +13,7 @@ namespace IdxMenu.App.Views.Styles;
 public abstract class ZoomOverlay : UserControl
 {
     private static readonly TimeSpan OpenTime = TimeSpan.FromMilliseconds(220);
+    private const double BlurRadius = 24;
     private static readonly TimeSpan CloseTime = TimeSpan.FromMilliseconds(160);
 
     /// <summary>The item that is open in the menu, null when closed. A binding, so that the menu does not hold old views.</summary>
@@ -25,6 +27,7 @@ public abstract class ZoomOverlay : UserControl
     private readonly ScaleTransform _scale = new();
     private FrameworkElement? _cover;
     private FrameworkElement? _card;
+    private readonly List<UIElement> _behind = new(); // blurred while the card is open
     private int _run; // tells an outdated animation from the current one
 
     public object? Opened { get => GetValue(OpenedProperty); set => SetValue(OpenedProperty, value); }
@@ -59,6 +62,7 @@ public abstract class ZoomOverlay : UserControl
 
         Stop();
         _cover.Visibility = Visibility.Visible;
+        BlurBehind();
         if (!Animated) return;
         // Its size is only known after the layout; until then it must not flash up in full size.
         _card.Opacity = 0;
@@ -90,6 +94,8 @@ public abstract class ZoomOverlay : UserControl
         var fade = new DoubleAnimation(opacity, 0, CloseTime) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
         fade.Completed += (_, _) => { if (run == _run) Close(); };
         Animate(scale, to, CloseTime, EasingMode.EaseIn);
+        foreach (var element in _behind)
+            (element.Effect as BlurEffect)?.BeginAnimation(BlurEffect.RadiusProperty, new DoubleAnimation(0, CloseTime));
         _card.BeginAnimation(OpacityProperty, fade);
     }
 
@@ -97,7 +103,32 @@ public abstract class ZoomOverlay : UserControl
     {
         _cover!.Visibility = Visibility.Collapsed;
         Stop();
+        ClearBehind();
         Item = null;
+    }
+
+    /// <summary>
+    /// Frosted glass: the card is see-through, so the part of the menu below it is blurred – its names would show
+    /// through the names on the card otherwise. Everything in the same cell of the parent lies behind the card.
+    /// </summary>
+    private void BlurBehind()
+    {
+        ClearBehind();
+        if (VisualTreeHelper.GetParent(this) is not Panel panel) return;
+        foreach (UIElement element in panel.Children)
+        {
+            if (element is ZoomOverlay || Grid.GetRow(element) != Grid.GetRow(this) || Grid.GetColumn(element) != Grid.GetColumn(this)) continue;
+            var blur = new BlurEffect { Radius = BlurRadius, RenderingBias = RenderingBias.Performance };
+            element.Effect = blur;
+            _behind.Add(element);
+            if (Animated) blur.BeginAnimation(BlurEffect.RadiusProperty, new DoubleAnimation(0, BlurRadius, OpenTime));
+        }
+    }
+
+    private void ClearBehind()
+    {
+        foreach (var element in _behind) element.Effect = null;
+        _behind.Clear();
     }
 
     private void Stop()

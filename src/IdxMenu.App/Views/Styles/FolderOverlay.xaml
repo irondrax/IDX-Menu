@@ -8,13 +8,9 @@
     <!-- Content of an opened pin folder, shown above the pins. DataContext: StartMenuViewModel. -->
     <Grid x:Name="Cover" Background="Transparent" MouseLeftButtonDown="OnBackgroundClick"
           b:DragReorder.Host="{Binding}" b:DragReorder.Zone="outside">
-        <Border x:Name="Card" Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
-                CornerRadius="{DynamicResource Card.CornerRadius}" Padding="16" VerticalAlignment="Center" HorizontalAlignment="Center"
+        <ContentControl x:Name="Card" Style="{StaticResource OverlayCard}" VerticalAlignment="Center" HorizontalAlignment="Center"
                 MinWidth="320" MaxWidth="520" MouseLeftButtonDown="OnCardClick"
                 b:DragReorder.Host="{Binding}" b:DragReorder.Zone="folder">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" />
-            </Border.Effect>
             <StackPanel>
                 <DockPanel Margin="0,0,0,12">
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="32" Height="32"
@@ -34,6 +30,6 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
             </StackPanel>
-        </Border>
+        </ContentControl>
     </Grid>
 </s:ZoomOverlay>

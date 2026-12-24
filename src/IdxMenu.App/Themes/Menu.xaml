@@ -34,6 +34,7 @@
     <SolidColorBrush x:Key="Input.Background" Color="#47000000" />
     <SolidColorBrush x:Key="Divider" Color="#1AFFFFFF" />
     <SolidColorBrush x:Key="Overlay.Background" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="Overlay.Card" Color="#73303030" />
     <SolidColorBrush x:Key="Accent" Color="#4CC2FF" />
     <SolidColorBrush x:Key="Accent.Base" Color="#0078D4" />
     <SolidColorBrush x:Key="Accent.Foreground" Color="Black" />
@@ -71,6 +72,26 @@
         <Setter Property="CornerRadius" Value="{DynamicResource Menu.CornerRadius}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{DynamicResource Glass.Edge}" />
+    </Style>
+
+    <!-- An opened folder or category: a pane of the menu's own material. What lies behind it is blurred (ZoomOverlay). -->
+    <Style x:Key="OverlayCard" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{DynamicResource Overlay.Card}" CornerRadius="{DynamicResource Menu.CornerRadius}">
+                        <Grid>
+                            <Border Style="{StaticResource GlassBackLayer}" />
+                            <Border BorderBrush="{DynamicResource Menu.Border}" BorderThickness="1" CornerRadius="{DynamicResource Menu.CornerRadius}" />
+                            <Border Style="{StaticResource GlassEdgeLayer}" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="FocusRing">

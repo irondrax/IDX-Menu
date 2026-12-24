@@ -46,6 +46,7 @@ public sealed partial class XamlLoadTests
         public bool IsFolder => true;
         public string Glyph => string.Empty;
         public ImageSource? LargeIcon => null;
+        public IReadOnlyList<DemoApp> Children => Preview;
     }
 
     private sealed class DemoMenu
@@ -268,6 +269,35 @@ public sealed partial class XamlLoadTests
         using var file = File.Create(Path.Combine(Environment.GetEnvironmentVariable("IDX_DOCS")!, name + ".png"));
         encoder.Save(file);
     }
+
+    /// <summary>
+    /// An opened folder has the material of the menu: see-through, with the menu blurred behind it and sharp again after.
+    /// </summary>
+    [Fact]
+    public void OpenedFolderIsAPaneOfTheMenu() => RunSta(() =>
+    {
+        EnsureApplication();
+        var folder = new DemoFolder("Browser", [Demo(0), Demo(1), Demo(8), Demo(5)]);
+        object[] pins = [.. Enumerable.Range(0, DemoApps.Length).Select(i => (object)Demo(i)), folder];
+        var view = new TilesStyleView { DataContext = new DemoMenu { Pins = pins, OpenFolder = folder } };
+        var window = DemoWindow(view);
+        window.Background = new SolidColorBrush(Color.FromArgb(0x90, 0x20, 0x20, 0x20));
+        (window.Width, window.Height) = (560, 384);
+        if (Environment.GetEnvironmentVariable("IDX_DOCS") is not null) SavePicture("ordner", 640, 464, (window, 40, 40));
+        else
+        {
+            window.Measure(new Size(560, 384));
+            window.Arrange(new Rect(0, 0, 560, 384));
+            window.UpdateLayout();
+        }
+
+        var overlay = ArrowKeys.First<FolderOverlay>(view, _ => true)!;
+        var page = (UIElement)((ScrollViewer)view.FindName("Page")).Parent;
+        Assert.IsType<BlurEffect>(page.Effect);
+        Assert.InRange(((SolidColorBrush)overlay.FindResource("Overlay.Card")).Color.A, 1, 254);
+        overlay.Opened = null;
+        Assert.Null(page.Effect);
+    });
 
     [Fact]
     public void PicturesOfTheReadme() => RunSta(() =>
