@@ -436,7 +436,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarMarks" xml:space="preserve"><value>Marks of the apps</value></data>
   <data name="Set_BarMarks_Active" xml:space="preserve"><value>Active window</value></data>
   <data name="Set_BarMarks_Closed" xml:space="preserve"><value>Closed (only pinned)</value></data>
-  <data name="Set_BarMarks_Desc" xml:space="preserve"><value>Shows at the icon whether an app is open. With line or dot, a second dot stands for several windows.</value></data>
+  <data name="Set_BarMarks_Desc" xml:space="preserve"><value>Shows at the icon whether an app is open. Two pieces stand for two windows, three for three or more.</value></data>
   <data name="Set_BarMarks_Open" xml:space="preserve"><value>Open in the background</value></data>
   <data name="Set_BarNoItems" xml:space="preserve"><value>No pinned apps yet.</value></data>
   <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Only show windows of the same monitor</value></data>

@@ -34,11 +34,33 @@ public class BarMarkTests
     }
 
     [Theory]
-    [InlineData(BarMarkStyle.ShortLine, 1, false)]
-    [InlineData(BarMarkStyle.ShortLine, 2, true)]
-    [InlineData(BarMarkStyle.Frame, 2, false)]
-    public void DotForSeveralWindowsFollowsALine(BarMarkStyle style, int windows, bool expected) =>
-        Assert.Equal(expected, BarMark.For(style, windows).HasSecond);
+    [InlineData(BarMarkStyle.Dot)]
+    [InlineData(BarMarkStyle.ShortLine)]
+    [InlineData(BarMarkStyle.LongLine)]
+    [InlineData(BarMarkStyle.LineAndArea)]
+    public void EachWindowIsAPieceOfTheLine(BarMarkStyle style)
+    {
+        Assert.Equal([1, 2, 3, 3], new[] { 1, 2, 3, 9 }.Select(n => BarMark.For(style, n).Pieces));
+        var longest = BarMark.For(BarMarkStyle.LongLine, 1).Length;
+        Assert.All([2, 3], n => Assert.True(BarMark.For(style, n) is var m && m.Pieces * m.Length + (m.Pieces - 1) * 4 <= longest));
+    }
+
+    [Theory]
+    [InlineData(BarMarkStyle.Area, BarMarkStyle.LongLine, BarMarkStyle.LongLine)]
+    [InlineData(BarMarkStyle.Frame, BarMarkStyle.Dot, BarMarkStyle.Dot)]
+    [InlineData(BarMarkStyle.Area, BarMarkStyle.None, BarMarkStyle.ShortLine)]
+    public void AreaAndFrameShowSeveralWindowsToo(BarMarkStyle active, BarMarkStyle open, BarMarkStyle line)
+    {
+        var s = new BarSettings { ActiveMark = active, OpenMark = open };
+        Assert.False(BarMark.For(s, 1, active: true).HasLine);
+        var mark = BarMark.For(s, 2, active: true);
+        Assert.Equal((2, BarMark.For(line, 2).Length), (mark.Pieces, mark.Length));
+        Assert.Equal((active == BarMarkStyle.Area, active == BarMarkStyle.Frame), (mark.HasArea, mark.HasFrame));
+    }
+
+    [Fact]
+    public void NoMarkStaysNoMark() =>
+        Assert.Equal(default, BarMark.For(new BarSettings { ActiveMark = BarMarkStyle.None }, 3, active: true));
 
     [Fact]
     public void UnknownStylesFallBack()

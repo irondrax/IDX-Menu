@@ -470,7 +470,7 @@ S = {
 "BarMark_LineAndArea": ("Line and background", "Strich und Fläche"),
 "BarMark_Frame": ("Frame", "Rahmen"),
 "Set_BarMarks": ("Marks of the apps", "Markierung der Apps"),
-"Set_BarMarks_Desc": ("Shows at the icon whether an app is open. With line or dot, a second dot stands for several windows.", "Zeigt am Symbol, ob eine App offen ist. Bei Strich und Punkt steht ein weiterer Punkt für mehrere Fenster."),
+"Set_BarMarks_Desc": ("Shows at the icon whether an app is open. Two pieces stand for two windows, three for three or more.", "Zeigt am Symbol, ob eine App offen ist. Zwei Teile stehen für zwei Fenster, drei Teile für drei oder mehr."),
 "Set_BarMarks_Active": ("Active window", "Aktives Fenster"),
 "Set_BarMarks_Open": ("Open in the background", "Im Hintergrund geöffnet"),
 "Set_BarMarks_Closed": ("Closed (only pinned)", "Geschlossen (nur angeheftet)"),

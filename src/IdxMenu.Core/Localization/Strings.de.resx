@@ -436,7 +436,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarMarks" xml:space="preserve"><value>Markierung der Apps</value></data>
   <data name="Set_BarMarks_Active" xml:space="preserve"><value>Aktives Fenster</value></data>
   <data name="Set_BarMarks_Closed" xml:space="preserve"><value>Geschlossen (nur angeheftet)</value></data>
-  <data name="Set_BarMarks_Desc" xml:space="preserve"><value>Zeigt am Symbol, ob eine App offen ist. Bei Strich und Punkt steht ein weiterer Punkt für mehrere Fenster.</value></data>
+  <data name="Set_BarMarks_Desc" xml:space="preserve"><value>Zeigt am Symbol, ob eine App offen ist. Zwei Teile stehen für zwei Fenster, drei Teile für drei oder mehr.</value></data>
   <data name="Set_BarMarks_Open" xml:space="preserve"><value>Im Hintergrund geöffnet</value></data>
   <data name="Set_BarNoItems" xml:space="preserve"><value>Noch keine angehefteten Apps.</value></data>
   <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Nur Fenster des jeweiligen Monitors zeigen</value></data>

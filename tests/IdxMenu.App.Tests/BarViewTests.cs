@@ -33,7 +33,7 @@ public sealed partial class XamlLoadTests
                 Items = new[]
                 {
                     new App("Off", false, false, false, 0, vertical), new App("One", true, false, false, 1, vertical),
-                    new App("Active", true, true, false, 2, vertical), new App("Calls", true, false, true, 1, vertical),
+                    new App("Active", true, true, false, 2, vertical), new App("Calls", true, false, true, 3, vertical),
                 },
                 Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal,
                 IsVertical = vertical,
@@ -57,10 +57,10 @@ public sealed partial class XamlLoadTests
         Assert.Equal(2, buttons[3].BorderThickness.Top); // an app that calls has a frame, the active one does not
         Assert.NotEqual(((SolidColorBrush)buttons[2].Background).Color, ((SolidColorBrush)buttons[3].Background).Color);
 
-        // Line and dot: length along the bar, none for an app that does not run.
+        // The line and its pieces: length along the bar, none for an app that does not run.
         double Length(EdgeButton b) => Descendants<StackPanel>(b).Single(p => p.Name == "Line") is { Visibility: Visibility.Visible } line
             ? vertical ? line.ActualHeight : line.ActualWidth : 0;
-        Assert.Equal([0, 12, 21, 12], buttons.Select(Length));
+        Assert.Equal([0, 12, 18, 26], buttons.Select(Length));
     });
 
     [Fact]
