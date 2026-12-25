@@ -4,6 +4,7 @@ using System.Windows.Threading;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Bar;
@@ -89,17 +90,24 @@ internal sealed class PreviewController : IDisposable
             return;
         }
         var window = EnsureWindow();
-        var items = vm.Windows
-            .Select(w => new PreviewItem(w.Handle, w.Title, _bar.WindowIcon(w.Handle) ?? vm.Icon))
+        var rows = MonitorOrder.Arrange(vm.Windows, w => MonitorOf(w.Handle))
+            .Select(row => row.Select(monitor => (IReadOnlyList<PreviewItem>)monitor
+                .Select(w => new PreviewItem(w.Handle, w.Title, _bar.WindowIcon(w.Handle) ?? vm.Icon)).ToList()).ToList())
             .ToList();
         var settings = _bar.Services.Settings;
         window.ApplyMaterial(MenuAppearance.LookFor(settings).Backdrop, _bar.Services.Theme.IsDark,
             settings.Appearance.ShowBorder ? _bar.Services.Theme.AccentRgb : null);
-        window.SetItems(items);
+        window.SetItems(rows);
         if (!window.IsVisible) window.Show();
         _shown = vm;
         _shownElement = element;
         window.Dispatcher.BeginInvoke(() => Position(window, element), DispatcherPriority.Loaded);
+    }
+
+    private static LayoutRect MonitorOf(long window)
+    {
+        var r = BarMonitors.BoundsAt(new IntPtr(window));
+        return new LayoutRect(r.Left, r.Top, r.Width, r.Height);
     }
 
     /// <summary>Places the popup next to the button, on the screen side of the bar.</summary>

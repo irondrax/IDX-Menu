@@ -34,4 +34,7 @@ public static class BarMonitors
     }
 
     public static IntPtr FromWindow(IntPtr hwnd) => MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+
+    /// <summary>The monitor a window is on; for a minimized one, that where it comes back.</summary>
+    public static ScreenRect BoundsAt(IntPtr hwnd) => Taskbar.WindowInfo.MonitorRect(FromWindow(hwnd));
 }

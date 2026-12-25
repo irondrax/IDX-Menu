@@ -10,6 +10,14 @@ namespace IdxMenu.App.Views.Bar;
 /// <summary>One window in the preview popup.</summary>
 public sealed record PreviewItem(long Handle, string Title, ImageSource? Icon);
 
+/// <summary>The windows on one monitor.</summary>
+/// <param name="Divider">The line to the monitor on its left.</param>
+public sealed record PreviewMonitor(IReadOnlyList<PreviewItem> Windows, Thickness Divider);
+
+/// <summary>Monitors side by side.</summary>
+/// <param name="Divider">The line to the monitors above.</param>
+public sealed record PreviewRow(IReadOnlyList<PreviewMonitor> Monitors, Thickness Divider);
+
 /// <summary>Popup above a bar button with a live DWM thumbnail of each of its windows.</summary>
 public partial class PreviewWindow : Window
 {
@@ -39,11 +47,13 @@ public partial class PreviewWindow : Window
     public void ApplyMaterial(Core.Models.BackdropKind kind, bool dark, uint? borderRgb) =>
         Backdrop.Apply(_hwnd, kind, dark, 8, borderRgb);
 
-    /// <summary>Shows the items; thumbnails are registered once WPF has laid out the boxes.</summary>
-    public void SetItems(IReadOnlyList<PreviewItem> items)
+    /// <summary>Shows the windows, arranged like their monitors (see MonitorOrder); thumbnails are registered once WPF has laid out the boxes.</summary>
+    public void SetItems(IEnumerable<IReadOnlyList<IReadOnlyList<PreviewItem>>> rows)
     {
         ClearThumbnails();
-        DataContext = items;
+        DataContext = rows.Select((row, y) => new PreviewRow(
+            row.Select((windows, x) => new PreviewMonitor(windows, new Thickness(x > 0 ? 1 : 0, 0, 0, 0))).ToList(),
+            new Thickness(0, y > 0 ? 1 : 0, 0, 0))).ToList();
         Dispatcher.BeginInvoke(UpdateThumbnails, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
@@ -51,14 +61,12 @@ public partial class PreviewWindow : Window
     public void UpdateThumbnails()
     {
         ClearThumbnails();
-        if (!IsVisible || DataContext is not IReadOnlyList<PreviewItem> items) return;
+        if (!IsVisible) return;
         var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        for (var i = 0; i < items.Count; i++)
+        foreach (var box in ThumbBoxes(Items))
         {
-            if (Items.ItemContainerGenerator.ContainerFromIndex(i) is not FrameworkElement container) continue;
-            var box = FindThumb(container);
-            if (box is null || box.ActualWidth <= 0) continue;
-            var thumb = WindowThumbnail.Create(_hwnd, new IntPtr(items[i].Handle));
+            if (box.ActualWidth <= 0 || box.DataContext is not PreviewItem item) continue;
+            var thumb = WindowThumbnail.Create(_hwnd, new IntPtr(item.Handle));
             if (thumb is null) continue;
             var origin = box.TransformToAncestor(this).Transform(new Point(0, 0));
             thumb.Show((int)Math.Round(origin.X * scale), (int)Math.Round(origin.Y * scale),
@@ -67,15 +75,15 @@ public partial class PreviewWindow : Window
         }
     }
 
-    private static FrameworkElement? FindThumb(DependencyObject parent)
+    /// <summary>The boxes Windows draws the live pictures into.</summary>
+    public static IEnumerable<FrameworkElement> ThumbBoxes(DependencyObject parent)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is Border { Tag: "Thumbnail" } b) return b;
-            if (FindThumb(child) is { } found) return found;
+            if (child is Border { Tag: "Thumbnail" } b) yield return b;
+            else foreach (var box in ThumbBoxes(child)) yield return box;
         }
-        return null;
     }
 
     public void ClearThumbnails()

@@ -153,6 +153,25 @@ public sealed partial class XamlLoadTests
         }
     });
 
+    [Fact]
+    public void PreviewsStandLikeTheMonitorsOfTheirWindows() => RunSta(() =>
+    {
+        var window = new PreviewWindow();
+        PreviewItem Item(string title) => new(0, title, null);
+        window.SetItems([[[Item("above")]], [[Item("left"), Item("left too")], [Item("right")]]]);
+        var content = (FrameworkElement)window.Content;
+        content.Measure(new Size(2000, 2000));
+        content.Arrange(new Rect(content.DesiredSize));
+        content.UpdateLayout();
+        var places = PreviewWindow.ThumbBoxes(content)
+            .ToDictionary(b => ((PreviewItem)b.DataContext).Title, b => b.TransformToAncestor(content).Transform(new Point()));
+        Assert.Equal(4, places.Count);
+        Assert.True(places["above"].Y < places["left"].Y);
+        Assert.Equal(places["left"].Y, places["right"].Y);
+        Assert.True(places["left"].X < places["left too"].X && places["left too"].X < places["right"].X);
+        window.Close();
+    });
+
     /// <summary>
     /// WPF replaces a Fluent theme it recognizes in a window on every WM_SETTINGCHANGE (flicker, "cyclic reference").
     /// The way the settings window loads it must stay unnoticed.
