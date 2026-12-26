@@ -79,6 +79,25 @@ public sealed partial class XamlLoadTests
         Assert.Contains("70 %", Texts(view));
     });
 
+    [Fact]
+    public void AClickOnTheLineTakesHoldOfTheThumb() => RunSta(() =>
+    {
+        EnsureApplication();
+        var view = new QuickSettingsView { Width = 400, DataContext = new Sliders() };
+        view.Measure(new Size(400, 1000));
+        view.Arrange(new Rect(view.DesiredSize));
+        view.UpdateLayout();
+        foreach (var slider in Descendants<Slider>(view))
+        {
+            var thumb = Descendants<System.Windows.Controls.Primitives.Thumb>(slider).Single();
+            Assert.False(thumb.IsDragging);
+            slider.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left)
+                { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
+            Assert.True(thumb.IsDragging);
+            thumb.CancelDrag();
+        }
+    });
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

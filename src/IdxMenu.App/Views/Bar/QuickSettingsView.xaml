@@ -73,6 +73,7 @@
             <Setter Property="SmallChange" Value="2" />
             <Setter Property="LargeChange" Value="10" />
             <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="b:DragFromLine.IsEnabled" Value="True" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Template">
