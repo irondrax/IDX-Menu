@@ -147,6 +147,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
         nameof(BarSettings.PillRoundness), nameof(BarSettings.TakeTitleBars),
+        nameof(BarSettings.HiddenMonitors), // a list, see Signature
     ];
 
     /// <summary>
@@ -158,7 +159,7 @@ public sealed class BarController : IDisposable
         var parts = typeof(BarSettings).GetProperties()
             .Where(p => !LiveProperties.Contains(p.Name))
             .Select(p => p.Name + "=" + p.GetValue(Settings));
-        return string.Join(";", parts) + $";{_services.Settings.Language};{HasDockMotion}"; // the latter also depends on the animations of the design
+        return string.Join(";", parts) + $";{string.Join('|', Settings.HiddenMonitors)};{_services.Settings.Language};{HasDockMotion}"; // the latter also depends on the animations of the design
     }
 
     private void Start()
@@ -329,8 +330,10 @@ public sealed class BarController : IDisposable
         _hosts.Clear();
 
         UpdateLookWatcher();
-        var monitors = BarMonitors.All();
-        foreach (var monitor in Settings.AllMonitors ? monitors : monitors.Take(1))
+        var screens = MonitorNames.Of(BarMonitors.All());
+        var shown = BarScreens.Shown(Settings, screens.Select(s => s.Id).ToList());
+        _mainMonitor = screens.FirstOrDefault(s => shown.Contains(s.Id))?.Monitor.Key ?? 0;
+        foreach (var monitor in screens.Where(s => shown.Contains(s.Id)).Select(s => s.Monitor))
         {
             var kept = reservations.Find(r => r.IsFor(monitor));
             if (kept is not null) reservations.Remove(kept);
@@ -338,7 +341,7 @@ public sealed class BarController : IDisposable
             _hosts.Add(new BarHost(this, monitor, Settings.Dock ? BarRole.Dock : BarRole.Whole, kept));
         }
         // The Windows taskbar is hidden on the monitors without an IDX bar too: free its band there.
-        foreach (var monitor in monitors.Skip(Settings.AllMonitors ? monitors.Count : 1))
+        foreach (var monitor in screens.Where(s => !shown.Contains(s.Id)).Select(s => s.Monitor))
         {
             var kept = reservations.Find(r => r.IsFor(monitor));
             if (kept is not null) reservations.Remove(kept);
@@ -352,7 +355,16 @@ public sealed class BarController : IDisposable
         foreach (var host in _hosts) host.Show();
         UpdateFullScreen();
         if (UpdateTitleBars()) UpdateEntries();
+        MonitorsChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>The bars were made anew: other monitors, or other ones with a bar.</summary>
+    public event EventHandler? MonitorsChanged;
+
+    private long _mainMonitor;
+
+    /// <summary>The primary monitor, or the first one with a bar when that has none.</summary>
+    internal bool IsMain(BarMonitor monitor) => monitor.Key == _mainMonitor;
 
     // ------------------------------------------------------------------ maximized windows and the slim bar at the top
     private readonly TitleBars _titleBars = new();
@@ -522,11 +534,11 @@ public sealed class BarController : IDisposable
         _preview.Refresh();
     }
 
-    /// <summary>Windows on this monitor; the primary bar also takes windows of monitors without a bar.</summary>
+    /// <summary>Windows on this monitor; the main bar also takes windows of monitors without a bar.</summary>
     private IReadOnlyList<RunningWindow> WindowsFor(BarHost host, IReadOnlyList<RunningWindow> windows)
     {
         var known = _hosts.Select(h => h.Monitor.Key).ToHashSet();
-        return windows.Where(w => w.Monitor == host.Monitor.Key || (host.Monitor.IsPrimary && !known.Contains(w.Monitor))).ToList();
+        return windows.Where(w => w.Monitor == host.Monitor.Key || (IsMain(host.Monitor) && !known.Contains(w.Monitor))).ToList();
     }
 
     /// <summary>The program of a window, or its title when the program is not known.</summary>

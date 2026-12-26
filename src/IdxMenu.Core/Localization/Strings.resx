@@ -408,7 +408,6 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Backup_Undo" xml:space="preserve"><value>Undo last loading</value></data>
   <data name="Set_Backup_Undone" xml:space="preserve"><value>The previous settings are back.</value></data>
   <data name="Set_BarAlignment" xml:space="preserve"><value>App alignment</value></data>
-  <data name="Set_BarAllMonitors" xml:space="preserve"><value>Show on all monitors</value></data>
   <data name="Set_BarAppSpacing" xml:space="preserve"><value>Distance between the apps</value></data>
   <data name="Set_BarAutoHide" xml:space="preserve"><value>Hide automatically</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>The bar appears when the mouse touches the screen edge.</value></data>
@@ -439,6 +438,11 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarMarks_Closed" xml:space="preserve"><value>Closed (only pinned)</value></data>
   <data name="Set_BarMarks_Desc" xml:space="preserve"><value>Shows at the icon whether an app is open. Two pieces stand for two windows, three for three or more.</value></data>
   <data name="Set_BarMarks_Open" xml:space="preserve"><value>Open in the background</value></data>
+  <data name="Set_BarMonitors" xml:space="preserve"><value>Monitors with the bar</value></data>
+  <data name="Set_BarMonitors_BuiltIn" xml:space="preserve"><value>Built-in display</value></data>
+  <data name="Set_BarMonitors_Desc" xml:space="preserve"><value>A monitor that is switched off stays completely free. Its windows are listed in the other bars. One monitor always keeps the bar.</value></data>
+  <data name="Set_BarMonitors_Primary" xml:space="preserve"><value>Main display</value></data>
+  <data name="Set_BarMonitors_Unnamed" xml:space="preserve"><value>Monitor</value></data>
   <data name="Set_BarNoItems" xml:space="preserve"><value>No pinned apps yet.</value></data>
   <data name="Set_BarOnlyMonitorWindows" xml:space="preserve"><value>Only show windows of the same monitor</value></data>
   <data name="Set_BarOpacity" xml:space="preserve"><value>Strength of the color</value></data>

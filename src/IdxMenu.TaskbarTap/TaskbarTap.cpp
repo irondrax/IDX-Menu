@@ -36,6 +36,7 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace wf = winrt::Windows::Foundation;
 namespace wux = winrt::Windows::UI::Xaml;
@@ -269,24 +270,33 @@ namespace
         // Shows Explorer's own taskbars again (the IDX bar's tray window in IDX-Menu has the same class name).
         void RestoreTaskbars() noexcept
         {
-            const DWORD self = GetCurrentProcessId();
-            for (HWND h = nullptr; (h = FindWindowExW(nullptr, h, L"Shell_TrayWnd", nullptr)) != nullptr;)
+            // Showing a taskbar changes the window order FindWindowEx walks along: with two or more secondary
+            // taskbars it never came to an end. So first find them all, then show them.
+            for (const HWND h : OwnWindows(L"Shell_TrayWnd"))
             {
-                DWORD pid = 0;
-                GetWindowThreadProcessId(h, &pid);
-                if (pid != self) continue;
                 APPBARDATA abd{ sizeof(abd) };
                 abd.hWnd = h;
                 abd.lParam = m_restoreState;
                 SHAppBarMessage(ABM_SETSTATE, &abd);
                 ShowWindow(h, SW_SHOWNA);
             }
-            for (HWND h = nullptr; (h = FindWindowExW(nullptr, h, L"Shell_SecondaryTrayWnd", nullptr)) != nullptr;)
+            for (const HWND h : OwnWindows(L"Shell_SecondaryTrayWnd")) ShowWindow(h, SW_SHOWNA);
+        }
+
+        // Top level windows of this process with the class.
+        static std::vector<HWND> OwnWindows(const wchar_t* className) noexcept
+        {
+            struct Search { const wchar_t* Class; std::vector<HWND> Found; } search{ className, {} };
+            EnumWindows([](HWND h, LPARAM context) noexcept -> BOOL
             {
+                auto& s = *reinterpret_cast<Search*>(context);
                 DWORD pid = 0;
                 GetWindowThreadProcessId(h, &pid);
-                if (pid == self) ShowWindow(h, SW_SHOWNA);
-            }
+                wchar_t name[64]{};
+                if (pid == GetCurrentProcessId() && GetClassNameW(h, name, 64) && wcscmp(name, s.Class) == 0) s.Found.push_back(h);
+                return TRUE;
+            }, reinterpret_cast<LPARAM>(&search));
+            return std::move(search.Found);
         }
 
         static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) noexcept

@@ -51,7 +51,7 @@ public static class SettingsIndex
         new(SettingsPage.Taskbar, "Set_TaskbarMode", "taskleiste taskbar leiste bar dock ersetzen replace"),
         new(SettingsPage.Taskbar, "Set_BarEdge", "position oben unten links rechts seite top bottom left right side"),
         new(SettingsPage.Taskbar, "Set_BarSize", "höhe breite dicke größe height size thick"),
-        new(SettingsPage.Taskbar, "Set_BarAllMonitors", "monitor bildschirm screen zweiter second"),
+        new(SettingsPage.Taskbar, "Set_BarMonitors", "monitor bildschirm screen display zweiter second alle ausblenden deaktivieren hide"),
         new(SettingsPage.Taskbar, "Set_BarLook", "farbe color milchglas frosted glass transparent deckend solid opaque maximiert"),
         new(SettingsPage.Taskbar, "Set_BarForm", "form shape dock dockingstation topbar obere leiste gnome macos ecken eckenrundung rundung corners radius schwebend floating abstand gap pillen pills inseln islands rund plasma kde"),
         new(SettingsPage.Taskbar, "Set_DockMotion", "dock animation vergrößern lupe zoom hüpfen springen magnify bounce macos symbole"),

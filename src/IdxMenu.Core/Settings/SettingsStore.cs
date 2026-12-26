@@ -74,6 +74,7 @@ public sealed class SettingsStore
         if (!Enum.IsDefined(b.StartIcon) || (b.StartIcon == BarStartIcon.Custom && b.StartIconFile is null)) b.StartIcon = BarStartIcon.Idx;
         QuickButtons.Sanitize(b);
         TrayPins.Clean(b);
+        BarScreens.Clean(b);
         b.Items = SanitizeBarItems(b.Items, allowGroups: true);
         BarItemsEditor.PlaceStart(b.Items, b.StartPlacement);
     }

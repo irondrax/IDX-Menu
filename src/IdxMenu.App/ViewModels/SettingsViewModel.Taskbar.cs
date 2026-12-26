@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using IdxMenu.Core.Localization;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Platform.Bar;
 
 namespace IdxMenu.App.ViewModels;
 
@@ -130,7 +131,6 @@ public sealed partial class SettingsViewModel
     public bool BarDockMotion { get => B.DockMotion; set => Set(value, s => s.Taskbar.Bar.DockMotion, (s, v) => s.Taskbar.Bar.DockMotion = v, rebuild: false); }
     public bool BarTitleBars { get => B.TakeTitleBars; set => Set(value, s => s.Taskbar.Bar.TakeTitleBars, (s, v) => s.Taskbar.Bar.TakeTitleBars = v, rebuild: false); }
     public bool BarReserve { get => B.ReserveSpace; set => Set(value, s => s.Taskbar.Bar.ReserveSpace, (s, v) => s.Taskbar.Bar.ReserveSpace = v, rebuild: false); }
-    public bool BarAllMonitors { get => B.AllMonitors; set => Set(value, s => s.Taskbar.Bar.AllMonitors, (s, v) => s.Taskbar.Bar.AllMonitors = v, rebuild: false); }
     public bool BarOnlyMonitorWindows { get => B.OnlyWindowsOfMonitor; set => Set(value, s => s.Taskbar.Bar.OnlyWindowsOfMonitor, (s, v) => s.Taskbar.Bar.OnlyWindowsOfMonitor = v, rebuild: false); }
     public bool BarShowTitles { get => B.ShowTitles; set => Set(value, s => s.Taskbar.Bar.ShowTitles, (s, v) => s.Taskbar.Bar.ShowTitles = v, rebuild: false); }
     public bool BarGroupWindows { get => B.GroupWindows; set => Set(value, s => s.Taskbar.Bar.GroupWindows, (s, v) => s.Taskbar.Bar.GroupWindows = v, rebuild: false); }
@@ -242,6 +242,37 @@ public sealed partial class SettingsViewModel
     internal bool IsOnBar(TrayPin icon) => TrayPins.Contains(B, icon.Key);
     internal void SetOnBar(TrayPin icon, bool onBar) => _app.Bar?.SetTrayPin(icon, onBar);
 
+    // ------------------------------------------------------------------ monitors
+    /// <summary>The connected monitors as they stand, from left to right.</summary>
+    public ObservableCollection<MonitorRow> Monitors { get; } = new();
+    private IReadOnlyList<string> _connected = [];
+
+    private void OnMonitorsChanged(object? sender, EventArgs e) => UpdateMonitors();
+
+    private void UpdateMonitors()
+    {
+        var screens = MonitorNames.Of(BarMonitors.All());
+        _connected = screens.Select(s => s.Id).ToList();
+        var ordered = screens.OrderBy(s => s.Monitor.Bounds.Left).ThenBy(s => s.Monitor.Bounds.Top).ToList();
+        var all = ordered.Select(s => MonitorRow.Area(s.Monitor)).ToList();
+        if (ordered.SequenceEqual(Monitors.Select(r => r.Screen), MonitorRow.SameScreen))
+        {
+            foreach (var row in Monitors) row.Refresh(); // the rows stay, and with them the keyboard focus
+            return;
+        }
+        Monitors.Clear();
+        foreach (var screen in ordered) Monitors.Add(new MonitorRow(screen, all, this));
+    }
+
+    internal bool HasBar(string monitor) => BarScreens.Shown(B, _connected).Contains(monitor);
+    internal bool IsOnlyBar(string monitor) => BarScreens.Shown(B, _connected) is [var only] && only == monitor;
+
+    internal void SetBar(string monitor, bool show)
+    {
+        if (BarScreens.Set(B, _connected, monitor, show)) _app.OnSettingsChanged(rebuildMenu: false);
+        foreach (var row in Monitors) row.Refresh();
+    }
+
     // ------------------------------------------------------------------ pinned apps and groups
     public ObservableCollection<BarItemRow> BarItems { get; } = new();
     public bool HasBarItems => BarItems.Count > 0;
@@ -308,6 +339,27 @@ public sealed record BarStartIconChoice(BarStartIcon Icon, string? File)
 {
     public string Name => Loc.Get("BarStartIcon_" + Icon);
     public override string ToString() => Name; // read by screen readers
+}
+
+/// <summary>A connected monitor: with or without a bar.</summary>
+public sealed class MonitorRow(BarScreen screen, IReadOnlyList<System.Windows.Rect> all, SettingsViewModel owner) : ObservableObject
+{
+    /// <summary>The work area changes with every bar and the handle with every arrangement; neither is shown.</summary>
+    internal static readonly IEqualityComparer<BarScreen> SameScreen = EqualityComparer<BarScreen>.Create(
+        (a, b) => a!.Id == b!.Id && a.Name == b.Name && a.Monitor.Bounds.Equals(b.Monitor.Bounds) && a.Monitor.IsPrimary == b.Monitor.IsPrimary);
+
+    internal static System.Windows.Rect Area(BarMonitor m) =>
+        new(m.Bounds.Left, m.Bounds.Top, m.Bounds.Right - m.Bounds.Left, m.Bounds.Bottom - m.Bounds.Top);
+
+    internal BarScreen Screen => screen;
+    public IReadOnlyList<System.Windows.Rect> All => all;
+    public System.Windows.Rect Current { get; } = Area(screen.Monitor);
+    public string Name => screen.IsBuiltIn ? Loc.Get("Set_BarMonitors_BuiltIn") : screen.Name.Length > 0 ? screen.Name : Loc.Get("Set_BarMonitors_Unnamed");
+    public string Details => $"{Current.Width:0} × {Current.Height:0}" + (screen.Monitor.IsPrimary ? " · " + Loc.Get("Set_BarMonitors_Primary") : string.Empty);
+    public bool HasBar { get => owner.HasBar(screen.Id); set => owner.SetBar(screen.Id, value); }
+    /// <summary>One monitor always keeps the bar.</summary>
+    public bool CanChange => !owner.IsOnlyBar(screen.Id);
+    internal void Refresh() => OnPropertyChanged(string.Empty); // also the texts, for another language
 }
 
 /// <summary>An app icon of the notification area: on the bar or in the small window.</summary>

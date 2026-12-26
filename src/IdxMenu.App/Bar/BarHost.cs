@@ -510,7 +510,7 @@ internal sealed class BarHost : IDisposable
         _reservation?.Reserve(default(EdgeInsets)
             .With(BarEdge.Top, Role == BarRole.Dock ? Pixels(s.TopBarSize) : 0)
             .With(Edge, HidesItself || IsDock ? 0 : Pixels(BarThickness)));
-        if (Monitor.IsPrimary && HasTray) _bar.Shell?.SetBarPosition(Edge, BarBounds);
+        if (_bar.IsMain(Monitor) && HasTray) _bar.Shell?.SetBarPosition(Edge, BarBounds);
     }
 
     private void PlaceWindows()

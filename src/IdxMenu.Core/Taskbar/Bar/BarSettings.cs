@@ -191,8 +191,11 @@ public sealed class BarSettings
     /// <summary>Keep maximized windows clear of the bar.</summary>
     public bool ReserveSpace { get; set; } = true;
 
-    /// <summary>Show the bar on every monitor.</summary>
+    /// <summary>False: only on the primary monitor. From before the choice per monitor (see <see cref="BarScreens"/>).</summary>
     public bool AllMonitors { get; set; } = true;
+
+    /// <summary>Ids of the monitors without a bar.</summary>
+    public List<string> HiddenMonitors { get; set; } = [];
 
     /// <summary>Each bar only lists the windows on its own monitor.</summary>
     public bool OnlyWindowsOfMonitor { get; set; } = true;

@@ -38,11 +38,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             bar.SpaceGapChanged += OnSpaceGapChanged;
             bar.TrayIconsChanged += OnTrayIconsChanged;
+            bar.MonitorsChanged += OnMonitorsChanged;
         }
         RebuildPresets();
         RebuildLists();
         RebuildBarItems();
         UpdateTrayIcons();
+        UpdateMonitors();
     }
 
     private AppSettings S => _app.Settings;
@@ -300,6 +302,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (_app.Bar is not { } bar) return;
         bar.SpaceGapChanged -= OnSpaceGapChanged;
         bar.TrayIconsChanged -= OnTrayIconsChanged;
+        bar.MonitorsChanged -= OnMonitorsChanged;
     }
 
     // ------------------------------------------------------------------ updates
@@ -439,6 +442,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         RebuildLists();
         RebuildBarItems();
         UpdateTrayIcons();
+        UpdateMonitors();
         foreach (var state in TaskbarStates) state.Refresh();
         foreach (var preset in PresetItems) preset.Refresh();
         OnSearchQueryChanged(SearchQuery); // result texts follow the language

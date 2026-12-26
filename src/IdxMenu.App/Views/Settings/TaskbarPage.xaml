@@ -48,8 +48,25 @@
                     <ui:SmoothText Text="{Binding BarSize}" Style="{StaticResource ValueText}" />
                 </StackPanel>
             </s:SettingCard>
-            <s:SettingCard Key="Set_BarAllMonitors" Glyph="&#xE7F4;">
-                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BarAllMonitors}" />
+            <s:SettingCard Key="Set_BarMonitors" DescriptionKey="Set_BarMonitors_Desc" Glyph="&#xE7F4;">
+                <s:SettingCard.Footer>
+                    <ItemsControl ItemsSource="{Binding Monitors}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding HasBar}" IsEnabled="{Binding CanChange}"
+                                              AutomationProperties.Name="{Binding Name}" />
+                                    <s:MonitorMap Width="56" Height="32" Margin="0,0,14,0" VerticalAlignment="Center" Monitors="{Binding All}" Current="{Binding Current}"
+                                                  Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <ui:SmoothText Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <ui:SmoothText Text="{Binding Details}" Style="{StaticResource Hint}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </s:SettingCard.Footer>
             </s:SettingCard>
 
             <ui:SmoothText Text="{loc:Tr Set_BarLookGroup}" Style="{StaticResource GroupTitle}" />
