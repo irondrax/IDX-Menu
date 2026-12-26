@@ -45,6 +45,37 @@ public sealed partial class XamlLoadTests
     });
 
     [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ShowDesktopStandsAtTheEndOfTheBar(bool vertical, bool shown) => RunSta(() =>
+    {
+        EnsureApplication();
+        var view = new TrayIslandView
+        {
+            DataContext = new
+            {
+                Tray = new { Time = "07:26", Date = "24.12.", ShortDate = "24.12.", LongDate = "", ShowClock = true, ShowDate = true, ShowDesktopButton = shown },
+                Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal, IsVertical = vertical, ButtonSize = 34.0,
+            },
+        };
+        view.Measure(vertical ? new Size(42, 600) : new Size(600, 42));
+        view.Arrange(new Rect(view.DesiredSize));
+        view.UpdateLayout();
+
+        var button = (EdgeButton)view.FindName("Desktop");
+        Assert.Equal(shown, button.Visibility == Visibility.Visible);
+        if (!shown) return;
+        var place = button.TransformToAncestor(view).TransformBounds(new Rect(button.RenderSize));
+        var clock = (EdgeButton)view.FindName("Clock");
+        var before = clock.TransformToAncestor(view).TransformBounds(new Rect(clock.RenderSize));
+        Assert.True(vertical ? place.Top >= before.Bottom : place.Left >= before.Right);
+        if (vertical) Assert.Equal(view.ActualWidth / 2, place.X + place.Width / 2, 0.6);
+        Assert.True(place.Width >= 24 && place.Height >= 24);
+        Shot($"desktop-{vertical}", view);
+    });
+
+    [Theory]
     [InlineData(28)]
     [InlineData(33)]
     [InlineData(37)]

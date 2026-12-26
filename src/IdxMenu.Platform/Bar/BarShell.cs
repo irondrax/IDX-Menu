@@ -30,6 +30,7 @@ public sealed class BarShell : IDisposable
     private readonly ICollectionView _windows;
     private readonly HashSet<ApplicationWindow> _observed = new();
     private readonly Dictionary<long, ApplicationWindow> _byHandle = new();
+    private readonly DesktopToggle _desktop = new();
     private readonly DispatcherTimer _debounce;
     private readonly Dispatcher _dispatcher;
     private bool _changedNow;
@@ -405,6 +406,9 @@ public sealed class BarShell : IDisposable
     {
         if (!WindowsFlyout.WasClosed(WindowsFlyoutKind.Notifications)) ShellHelper.ShowNotificationCenter();
     }
+
+    /// <summary>Shows the desktop; asked again, the windows come back as they were.</summary>
+    public Task ToggleDesktop() => _desktop.Toggle(Windows().Select(w => (IntPtr)w.Handle).ToHashSet());
 
     public static void StartTaskManager() => ShellHelper.StartTaskManager();
 

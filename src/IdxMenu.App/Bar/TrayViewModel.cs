@@ -64,6 +64,10 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     public bool ShowClock => _bar.Settings.ShowClock;
     public bool ShowDate => _bar.Settings.ShowDate && _bar.Settings.ShowClock;
 
+    public bool ShowDesktopButton => _bar.Settings.ShowDesktop;
+
+    internal void UpdateDesktopButton() => OnPropertyChanged(nameof(ShowDesktopButton));
+
     /// <summary>Load of processor and memory.</summary>
     public LoadViewModel Load { get; }
 
@@ -154,6 +158,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
 
     [RelayCommand] private void OpenQuickSettings() => _bar.ToggleQuickSettings();
     [RelayCommand] private void OpenNotifications() => _bar.ToggleCalendar();
+    [RelayCommand(AllowConcurrentExecutions = true)] private Task ToggleDesktop() => _bar.Shell?.ToggleDesktop() ?? Task.CompletedTask;
 
     public void Dispose()
     {

@@ -255,6 +255,8 @@ public sealed class BarSettings
     public bool ShowLoad { get; set; } = true;
     public bool ShowClock { get; set; } = true;
     public bool ShowDate { get; set; } = true;
+    /// <summary>Button at the end of the bar that shows the desktop and brings the windows back.</summary>
+    public bool ShowDesktop { get; set; } = true;
 
     /// <summary>Pinned apps and named groups, in order.</summary>
     public List<BarItem> Items { get; set; } = new();

@@ -452,6 +452,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Keep windows from covering the bar</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Show the clock</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Show the date</value></data>
+  <data name="Set_BarShowDesktop" xml:space="preserve"><value>Button that shows the desktop, a second click brings the windows back</value></data>
   <data name="Set_BarShowLoad" xml:space="preserve"><value>Show processor and memory load at the beginning of the bar</value></data>
   <data name="Set_BarShowStart" xml:space="preserve"><value>Show the Start button</value></data>
   <data name="Set_BarShowSystemIcons" xml:space="preserve"><value>Show network, volume and battery</value></data>

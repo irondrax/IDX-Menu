@@ -5,7 +5,7 @@ namespace IdxMenu.Platform.Interop;
 /// <summary>Declarations to move and restyle windows of other programs (see <c>TitleBars</c>).</summary>
 internal static partial class NativeMethods
 {
-    public const int SW_MAXIMIZE = 3;
+    public const int SW_MAXIMIZE = 3, SW_SHOWMINNOACTIVE = 7, SW_RESTORE = 9;
     public const int SC_MINIMIZE = 0xF020, SC_CLOSE = 0xF060, SC_RESTORE = 0xF120;
     public const uint SWP_FRAMECHANGED = 0x0020;
 

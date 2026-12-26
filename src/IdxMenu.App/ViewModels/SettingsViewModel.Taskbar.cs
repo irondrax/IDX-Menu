@@ -143,6 +143,7 @@ public sealed partial class SettingsViewModel
     public bool BarShowLoad { get => B.ShowLoad; set => Set(value, s => s.Taskbar.Bar.ShowLoad, (s, v) => s.Taskbar.Bar.ShowLoad = v, rebuild: false); }
     public bool BarShowClock { get => B.ShowClock; set => Set(value, s => s.Taskbar.Bar.ShowClock, (s, v) => s.Taskbar.Bar.ShowClock = v, rebuild: false); }
     public bool BarShowDate { get => B.ShowDate; set => Set(value, s => s.Taskbar.Bar.ShowDate, (s, v) => s.Taskbar.Bar.ShowDate = v, rebuild: false); }
+    public bool BarShowDesktop { get => B.ShowDesktop; set => Set(value, s => s.Taskbar.Bar.ShowDesktop, (s, v) => s.Taskbar.Bar.ShowDesktop = v, rebuild: false); }
 
     public string BarStartLabel
     {

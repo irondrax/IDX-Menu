@@ -129,6 +129,7 @@ public sealed class BarController : IDisposable
                 UpdateEntries();
             }
             UpdateLoad();
+            Tray?.UpdateDesktopButton();
         }
     }
 
@@ -141,7 +142,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.Color), nameof(BarSettings.Opacity), nameof(BarSettings.OpaqueWhenMaximized),
         nameof(BarSettings.SavedExplorerState), nameof(BarSettings.AdoptedWindowsEdge),
         nameof(BarSettings.AppSpacing), nameof(BarSettings.TraySpacing), nameof(BarSettings.OwnQuickSettings),
-        nameof(BarSettings.ShowLoad), nameof(BarSettings.OwnCalendar), nameof(BarSettings.ReminderMinutes),
+        nameof(BarSettings.ShowDesktop), nameof(BarSettings.ShowLoad), nameof(BarSettings.OwnCalendar), nameof(BarSettings.ReminderMinutes),
         nameof(BarSettings.CalendarMark), nameof(BarSettings.CalendarMarkSize),
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
         nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),

@@ -379,6 +379,7 @@ S = {
 "Set_BarShowLoad": ("Show processor and memory load at the beginning of the bar", "Auslastung von Prozessor und Arbeitsspeicher am Anfang der Leiste anzeigen"),
 "Set_BarShowClock": ("Show the clock", "Uhr anzeigen"),
 "Set_BarShowDate": ("Show the date", "Datum anzeigen"),
+"Set_BarShowDesktop": ("Button that shows the desktop, a second click brings the windows back", "„Desktop anzeigen“ am Ende der Leiste, ein zweiter Klick holt die Fenster zurück"),
 "Set_BarGroups": ("Pinned apps and groups", "Angeheftete Apps und Gruppen"),
 "Set_BarGroups_Desc": ("Tip: drag apps onto each other in the bar, or right-click an app → “Add to group”.", "Tipp: Apps in der Leiste aufeinanderziehen oder Rechtsklick auf eine App → „Zu Gruppe hinzufügen“."),
 "Set_BarImportPins": ("Import pins from the Windows taskbar", "Angeheftete Apps der Windows-Taskleiste übernehmen"),

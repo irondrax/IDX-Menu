@@ -452,6 +452,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarReserve" xml:space="preserve"><value>Fenster überdecken die Leiste nicht</value></data>
   <data name="Set_BarShowClock" xml:space="preserve"><value>Uhr anzeigen</value></data>
   <data name="Set_BarShowDate" xml:space="preserve"><value>Datum anzeigen</value></data>
+  <data name="Set_BarShowDesktop" xml:space="preserve"><value>„Desktop anzeigen“ am Ende der Leiste, ein zweiter Klick holt die Fenster zurück</value></data>
   <data name="Set_BarShowLoad" xml:space="preserve"><value>Auslastung von Prozessor und Arbeitsspeicher am Anfang der Leiste anzeigen</value></data>
   <data name="Set_BarShowStart" xml:space="preserve"><value>Start-Schaltfläche anzeigen</value></data>
   <data name="Set_BarShowSystemIcons" xml:space="preserve"><value>Netzwerk, Lautstärke und Akku anzeigen</value></data>
