@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using IdxMenu.Core.Taskbar.Bar;
 
 namespace IdxMenu.App.Views.Bar;
 
@@ -30,8 +31,22 @@ public sealed class EdgeToggleButton : ToggleButton
     }
 }
 
-internal static class EdgeReach
+public static class EdgeReach
 {
+    private const double Far = -200; // more than enough: the window of the bar ends at the screen edge
+
+    /// <summary>
+    /// How far a button takes clicks beyond its own size: to the screen edge, also across the gap of the floating bar.
+    /// </summary>
+    /// <param name="last">The last button of the bar: also to the end of the bar, so the whole corner belongs to it.</param>
+    public static Thickness For(BarEdge edge, bool last = false) => edge switch
+    {
+        BarEdge.Top => new Thickness(0, Far, last ? Far : 0, 0),
+        BarEdge.Left => new Thickness(Far, 0, 0, last ? Far : 0),
+        BarEdge.Right => new Thickness(0, 0, Far, last ? Far : 0),
+        _ => new Thickness(0, 0, last ? Far : 0, Far),
+    };
+
     public static bool IsPressedInside(ButtonBase button, MouseEventArgs e) =>
         button.IsMouseCaptured && e.LeftButton == MouseButtonState.Pressed
         && VisualTreeHelper.GetDescendantBounds(button).Contains(e.GetPosition(button));

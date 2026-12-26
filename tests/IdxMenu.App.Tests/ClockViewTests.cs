@@ -73,6 +73,15 @@ public sealed partial class XamlLoadTests
         if (vertical) Assert.Equal(view.ActualWidth / 2, place.X + place.Width / 2, 0.6);
         Assert.True(place.Width >= 24 && place.Height >= 24);
         Shot($"desktop-{vertical}", view);
+
+        // The corner of the screen belongs to it: beside, beyond the end and both. Not towards the clock.
+        button.Resources["Bar.EdgeReach"] = EdgeReach.For(vertical ? Core.Taskbar.Bar.BarEdge.Right : Core.Taskbar.Bar.BarEdge.Bottom, last: true);
+        view.UpdateLayout();
+        bool Hits(double x, double y) => VisualTreeHelper.HitTest(button, new Point(x, y)) is not null;
+        var (w, h) = (button.ActualWidth, button.ActualHeight);
+        Assert.True(Hits(w / 2, h / 2) && Hits(w + 12, h + 12));
+        Assert.True(Hits(w / 2, h + 12) && Hits(w + 12, h / 2));
+        Assert.False(vertical ? Hits(w / 2, -4) : Hits(-4, h / 2));
     });
 
     [Theory]

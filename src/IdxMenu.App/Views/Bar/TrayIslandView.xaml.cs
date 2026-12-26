@@ -30,6 +30,10 @@ public partial class TrayIslandView : UserControl
     public TrayIslandView()
     {
         InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (DataContext is BarViewModel bar) Desktop.Resources["Bar.EdgeReach"] = EdgeReach.For(bar.Edge, last: true);
+        };
         _overflowWatch = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(40) };
         _overflowGlass = new PopupGlass();
         _overflowWatch.Tick += (_, _) =>

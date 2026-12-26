@@ -186,7 +186,7 @@ internal sealed class BarHost : IDisposable
     private void Add(IslandKind kind, FrameworkElement content)
     {
         var window = new IslandWindow(content, ViewModel, perPixel: IsDock);
-        window.Resources["Bar.EdgeReach"] = EdgeReach(Edge);
+        window.Resources["Bar.EdgeReach"] = EdgeReach.For(Edge);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
         window.Clicked += (_, button) => _bar.OnClicked(button);
         window.TaskManagerRequested += (_, _) => BarShell.StartTaskManager();
@@ -484,18 +484,6 @@ internal sealed class BarHost : IDisposable
             _ => new Thickness(along, inside, along, outside),
         };
     }
-
-    /// <summary>
-    /// How far the buttons take clicks beyond their own size: to the screen edge, also across the gap of the floating
-    /// bar. More than enough – the window ends there.
-    /// </summary>
-    private static Thickness EdgeReach(BarEdge edge) => edge switch
-    {
-        BarEdge.Top => new Thickness(0, -200, 0, 0),
-        BarEdge.Left => new Thickness(-200, 0, 0, 0),
-        BarEdge.Right => new Thickness(0, 0, -200, 0),
-        _ => new Thickness(0, 0, 0, -200),
-    };
 
     public bool IsFullScreen => _fullScreen;
 
