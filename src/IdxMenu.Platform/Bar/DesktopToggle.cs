@@ -19,6 +19,15 @@ internal sealed class DesktopToggle
     private IntPtr _active;
     private bool _busy;
 
+    /// <summary>False: nothing to bring back, without asking for the windows.</summary>
+    public bool HasHidden => _hidden.Count > 0;
+
+    /// <summary>The next click brings windows back.</summary>
+    public bool IsShown(IReadOnlyCollection<IntPtr> apps) => Plan(apps).Show.Count > 0;
+
+    private DesktopPlan Plan(IReadOnlyCollection<IntPtr> apps) => DesktopPlan.For(
+        InOrder(apps).Where(w => !IsIconic(w)).ToList(), _hidden.Where(w => apps.Contains(w) && IsIconic(w)).ToList(), _staying);
+
     /// <param name="apps">All app windows, also minimized ones.</param>
     public async Task Toggle(IReadOnlyCollection<IntPtr> apps)
     {
@@ -26,8 +35,7 @@ internal sealed class DesktopToggle
         _busy = true;
         try
         {
-            var open = InOrder(apps).Where(w => !IsIconic(w)).ToList();
-            var plan = DesktopPlan.For(open, _hidden.Where(w => apps.Contains(w) && IsIconic(w)).ToList(), _staying);
+            var plan = Plan(apps);
             _hidden = plan.Hidden;
             if (plan.Hide.Count > 0) await Hide(plan.Hide);
             else if (plan.Show.Count > 0) await Show(plan.Show);

@@ -94,6 +94,7 @@ Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_RenameGroup" xml:space="preserve"><value>Gruppe umbenennen…</value></data>
   <data name="Bar_Settings" xml:space="preserve"><value>Taskleisten-Einstellungen</value></data>
   <data name="Bar_ShowDesktop" xml:space="preserve"><value>Desktop anzeigen</value></data>
+  <data name="Bar_RestoreWindows" xml:space="preserve"><value>Fenster zurückholen</value></data>
   <data name="Bar_Start" xml:space="preserve"><value>Start</value></data>
   <data name="Bar_TaskManager" xml:space="preserve"><value>Task-Manager</value></data>
   <data name="Bar_Unpin" xml:space="preserve"><value>Von Taskleiste lösen</value></data>

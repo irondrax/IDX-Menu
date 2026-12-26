@@ -84,6 +84,37 @@ public sealed partial class XamlLoadTests
         Assert.False(vertical ? Hits(w / 2, -4) : Hits(-4, h / 2));
     });
 
+    [Fact]
+    public void DesktopButtonTellsWhatTheNextClickDoes() => RunSta(() =>
+    {
+        EnsureApplication();
+        (string? Text, int Ink) Look(bool shown)
+        {
+            var view = new TrayIslandView
+            {
+                DataContext = new
+                {
+                    Tray = new { ShowDesktopButton = true, IsDesktopShown = shown }, Orientation = Orientation.Vertical, IsVertical = true, ButtonSize = 34.0,
+                },
+            };
+            view.Measure(new Size(42, 600));
+            view.Arrange(new Rect(view.DesiredSize));
+            view.UpdateLayout();
+            var symbol = Descendants<DesktopSymbol>(view).Single();
+            Assert.Equal((shown, new Size(16, 16)), (symbol.IsDesktopShown, symbol.RenderSize));
+            var picture = new System.Windows.Media.Imaging.RenderTargetBitmap(16, 16, 96, 96, PixelFormats.Pbgra32);
+            symbol.Arrange(new Rect(0, 0, 16, 16));
+            picture.Render(symbol);
+            var pixels = new byte[16 * 16 * 4];
+            picture.CopyPixels(pixels, 64, 0);
+            Shot($"desktopsymbol-{shown}", symbol);
+            return (((EdgeButton)view.FindName("Desktop")).ToolTip as string, pixels.Chunk(4).Count(p => p[3] > 0));
+        }
+        var (open, away) = (Look(false), Look(true));
+        Assert.Equal((Core.Localization.Loc.Get("Bar_ShowDesktop"), Core.Localization.Loc.Get("Bar_RestoreWindows")), (open.Text, away.Text));
+        Assert.True(open.Ink > 100 && away.Ink > 80 && open.Ink != away.Ink, $"{open.Ink} {away.Ink}");
+    });
+
     [Theory]
     [InlineData(28)]
     [InlineData(33)]

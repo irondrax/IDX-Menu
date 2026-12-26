@@ -66,7 +66,13 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
 
     public bool ShowDesktopButton => _bar.Settings.ShowDesktop;
 
+    /// <summary>The desktop is shown: the next click on the button brings the windows back.</summary>
+    [ObservableProperty] public partial bool IsDesktopShown { get; private set; }
+
     internal void UpdateDesktopButton() => OnPropertyChanged(nameof(ShowDesktopButton));
+
+    /// <summary>Windows were opened, closed, hidden or brought back.</summary>
+    internal void UpdateDesktopState() => IsDesktopShown = _bar.Shell?.IsDesktopShown() ?? false;
 
     /// <summary>Load of processor and memory.</summary>
     public LoadViewModel Load { get; }
@@ -158,7 +164,12 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
 
     [RelayCommand] private void OpenQuickSettings() => _bar.ToggleQuickSettings();
     [RelayCommand] private void OpenNotifications() => _bar.ToggleCalendar();
-    [RelayCommand(AllowConcurrentExecutions = true)] private Task ToggleDesktop() => _bar.Shell?.ToggleDesktop() ?? Task.CompletedTask;
+    [RelayCommand(AllowConcurrentExecutions = true)] private async Task ToggleDesktop()
+    {
+        if (_bar.Shell is not { } shell) return;
+        await shell.ToggleDesktop();
+        UpdateDesktopState();
+    }
 
     public void Dispose()
     {

@@ -35,12 +35,16 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="DesktopButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
+            <Setter Property="ToolTip" Value="{loc:Tr Bar_ShowDesktop}" />
             <Setter Property="Width" Value="{DynamicResource Bar.TrayCellWidth}" />
             <Setter Property="Height" Value="{Binding ButtonSize}" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsVertical}" Value="True">
                     <Setter Property="Height" Value="{DynamicResource Bar.TrayCellHeight}" />
                     <Setter Property="Margin" Value="0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tray.IsDesktopShown}" Value="True">
+                    <Setter Property="ToolTip" Value="{loc:Tr Bar_RestoreWindows}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -187,9 +191,9 @@
 
         <!-- At the very end, as on the Windows taskbar. A second click brings the windows back. -->
         <bar:EdgeButton x:Name="Desktop" Style="{StaticResource DesktopButton}" Command="{Binding Tray.ToggleDesktopCommand}"
-                        ToolTip="{loc:Tr Bar_ShowDesktop}"
                         Visibility="{Binding Tray.ShowDesktopButton, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
-            <ui:SmoothText Text="&#xE7F4;" Style="{StaticResource BarGlyph}" />
+            <bar:DesktopSymbol IsDesktopShown="{Binding Tray.IsDesktopShown, FallbackValue=False}" Foreground="{DynamicResource Text.Primary}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
         </bar:EdgeButton>
     </StackPanel>
 </UserControl>

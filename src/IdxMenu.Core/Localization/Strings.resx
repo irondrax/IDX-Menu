@@ -94,6 +94,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_RenameGroup" xml:space="preserve"><value>Rename group…</value></data>
   <data name="Bar_Settings" xml:space="preserve"><value>Taskbar settings</value></data>
   <data name="Bar_ShowDesktop" xml:space="preserve"><value>Show desktop</value></data>
+  <data name="Bar_RestoreWindows" xml:space="preserve"><value>Bring the windows back</value></data>
   <data name="Bar_Start" xml:space="preserve"><value>Start</value></data>
   <data name="Bar_TaskManager" xml:space="preserve"><value>Task Manager</value></data>
   <data name="Bar_Unpin" xml:space="preserve"><value>Unpin from taskbar</value></data>

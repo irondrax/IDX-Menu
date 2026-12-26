@@ -502,6 +502,7 @@ public sealed class BarController : IDisposable
     {
         if (!_running || Shell is null) return;
         var windows = Shell.Windows();
+        Tray?.UpdateDesktopState();
         BarItemsEditor.PlaceStart(Settings.Items, Settings.StartPlacement);
         var showStart = Settings.ShowStartButton && Settings.StartPlacement == BarStartPlacement.WithApps;
         var perMonitor = Settings.OnlyWindowsOfMonitor && _hosts.Count(h => h.HasApps) > 1;

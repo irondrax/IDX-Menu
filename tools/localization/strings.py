@@ -406,6 +406,7 @@ S = {
 "SysMenu_SoundSettings": ("Sound settings", "Soundeinstellungen"),
 "SysMenu_VolumeMixer": ("Open volume mixer", "Lautstärkemixer öffnen"),
 "Bar_ShowDesktop": ("Show desktop", "Desktop anzeigen"),
+"Bar_RestoreWindows": ("Bring the windows back", "Fenster zurückholen"),
 "Bar_QuickSettings": ("Quick settings", "Schnelleinstellungen"),
 "Bar_Notifications": ("Notifications and calendar", "Benachrichtigungen und Kalender"),
 "Bar_HiddenIcons": ("Show hidden icons", "Ausgeblendete Symbole anzeigen"),

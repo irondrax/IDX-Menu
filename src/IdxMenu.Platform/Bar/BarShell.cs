@@ -408,7 +408,12 @@ public sealed class BarShell : IDisposable
     }
 
     /// <summary>Shows the desktop; asked again, the windows come back as they were.</summary>
-    public Task ToggleDesktop() => _desktop.Toggle(Windows().Select(w => (IntPtr)w.Handle).ToHashSet());
+    public Task ToggleDesktop() => _desktop.Toggle(AppWindows());
+
+    /// <summary>True when <see cref="ToggleDesktop"/> would bring windows back.</summary>
+    public bool IsDesktopShown() => _desktop.HasHidden && _desktop.IsShown(AppWindows());
+
+    private HashSet<IntPtr> AppWindows() => Windows().Select(w => (IntPtr)w.Handle).ToHashSet();
 
     public static void StartTaskManager() => ShellHelper.StartTaskManager();
 
