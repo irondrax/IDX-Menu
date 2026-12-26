@@ -25,7 +25,7 @@ Startmenü und Taskleiste für <b>Windows 11</b>, so wie du sie haben willst.<br
 
 ## Shimsho-Leiste
 
-Eine eigene Taskleiste, die die von Windows ersetzt, an jedem Bildschirmrand und auf allen Monitoren.
+Eine eigene Taskleiste, die die von Windows ersetzt, an jedem Bildschirmrand und auf allen Monitoren oder nur auf ausgewählten.
 
 ![Shimsho-Leiste am rechten Rand mit den Schnelleinstellungen](docs/bilder/leiste-seitlich.png)
 
