@@ -106,6 +106,68 @@
                 </StackPanel>
             </Button>
         </DataTemplate>
+
+        <!-- Favorites, recommended: scrolls itself. -->
+        <Style x:Key="CellPage" TargetType="ItemsControl">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="4" VerticalAlignment="Top" />
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <ScrollViewer Style="{StaticResource MenuScroll}" Padding="0,0,8,0" Background="{TemplateBinding Background}">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Resources>
+                <DataTemplate DataType="{x:Type vm:AppItemViewModel}">
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource AppCell}" />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:PinItemViewModel}">
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PinCell}" />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:RecentFileViewModel}">
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource RecentCell}" />
+                </DataTemplate>
+            </Style.Resources>
+        </Style>
+        <Style x:Key="OneApp" TargetType="ContentPresenter">
+            <Setter Property="ContentTemplate" Value="{StaticResource AppCell}" />
+            <Style.Triggers>
+                <Trigger Property="Content" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Hidden" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="AppRowOfCells" DataType="{x:Type s:AppRow}">
+            <StackPanel>
+                <ui:SmoothText Text="{Binding Header}" Style="{StaticResource SectionHeader}" Margin="12,10,0,4" Foreground="{DynamicResource Accent}"
+                               Visibility="{Binding Header, Converter={StaticResource NullToVisibility}}" />
+                <UniformGrid x:Name="Cells" Columns="4">
+                    <ContentPresenter Style="{StaticResource OneApp}" Content="{Binding Cells[0]}" />
+                    <ContentPresenter Style="{StaticResource OneApp}" Content="{Binding Cells[1]}" />
+                    <ContentPresenter Style="{StaticResource OneApp}" Content="{Binding Cells[2]}" />
+                    <ContentPresenter Style="{StaticResource OneApp}" Content="{Binding Cells[3]}" />
+                </UniformGrid>
+                <ContentPresenter x:Name="Line" Content="{Binding Line}" ContentTemplate="{StaticResource AppRow}" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Line}" Value="{x:Null}">
+                    <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Cells[0]}" Value="{x:Null}">
+                    <Setter TargetName="Cells" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -147,30 +209,11 @@
                       Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Applications}" />
         <Grid Grid.Row="1" Grid.Column="1" Margin="10,10,4,8"
               Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Applications}">
-            <ScrollViewer x:Name="Page" Style="{StaticResource MenuScroll}" Padding="0,0,8,0"
-                          Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
-                <ItemsControl ItemsSource="{Binding SelectedCategory.Items}" Focusable="False" Background="Transparent"
-                              b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True">
-                    <ItemsControl.Resources>
-                        <DataTemplate DataType="{x:Type vm:AppItemViewModel}">
-                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource AppCell}" />
-                        </DataTemplate>
-                        <DataTemplate DataType="{x:Type vm:PinItemViewModel}">
-                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PinCell}" />
-                        </DataTemplate>
-                        <DataTemplate DataType="{x:Type vm:RecentFileViewModel}">
-                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource RecentCell}" />
-                        </DataTemplate>
-                    </ItemsControl.Resources>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="4" VerticalAlignment="Top" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </ScrollViewer>
-            <ScrollViewer Style="{StaticResource MenuScroll}" Padding="0,0,8,0"
-                          Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+            <!-- All of them stay, so that a change is there at once: see UpdatePage. -->
+            <ItemsControl x:Name="Favorites" Style="{StaticResource CellPage}" b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True" />
+            <ItemsControl x:Name="Recommended" Style="{StaticResource CellPage}" Visibility="Hidden" />
+            <s:AppRows x:Name="Apps" Style="{StaticResource VirtualList}" ItemTemplate="{StaticResource AppRowOfCells}" Padding="0,0,8,0" Visibility="Hidden" />
+            <ScrollViewer x:Name="AllApps" Style="{StaticResource MenuScroll}" Padding="0,0,8,0" Visibility="Collapsed">
                 <s:AllAppsList GridColumns="4" TileColumns="3" />
             </ScrollViewer>
             <s:CategoryOverlay Columns="4" />

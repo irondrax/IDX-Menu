@@ -326,15 +326,17 @@ public sealed partial class XamlLoadTests
             shown!.Measure(new Size(800, 420));
             shown.Arrange(new Rect(0, 0, 800, 420));
             shown.UpdateLayout();
-            var list = Descendants<AllAppsList>(shown).Single();
-            DependencyObject up = list;
-            while (up is not ScrollViewer) up = VisualTreeHelper.GetParent(up);
-            var viewer = (ScrollViewer)up;
+            // "Tokamak" has rows of its own for grid and list.
+            var rows = mode is AllAppsView.Grid or AllAppsView.List ? Descendants<AppRows>(shown).SingleOrDefault() : null;
+            var list = rows is null ? Descendants<AllAppsList>(shown).Single() : null;
+            DependencyObject? up = list;
+            while (up is not null and not ScrollViewer) up = VisualTreeHelper.GetParent(up);
+            var viewer = (ScrollViewer?)up ?? Descendants<ScrollViewer>(rows!).First();
             string? At(double part)
             {
                 viewer.ScrollToVerticalOffset(viewer.ScrollableHeight * part);
                 shown.UpdateLayout();
-                return ScrollLetter.LetterAt((DependencyObject)list.Content, viewer);
+                return rows is null ? ScrollLetter.LetterAt((DependencyObject)list!.Content, viewer) : rows.LetterAt(viewer);
             }
             if (mode == AllAppsView.Category) Assert.Null(At(1));
             else if (viewer.ScrollableHeight > 0) Assert.Equal(mode == AllAppsView.Folders ? "O" : "L", At(1));

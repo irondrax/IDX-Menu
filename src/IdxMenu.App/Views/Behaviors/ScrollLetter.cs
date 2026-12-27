@@ -18,13 +18,17 @@ public sealed class ScrollLetter
     private const double BubbleSize = 48;
 
     private readonly FrameworkElement _list;
+    private readonly Func<ScrollViewer, string?> _letterAt;
     private ScrollViewer? _viewer;
     private Bubble? _bubble;
 
     /// <param name="list">The element holding the lists; the hidden ones are ignored.</param>
-    public ScrollLetter(FrameworkElement list)
+    /// <param name="letterAt">For a list that knows its letters itself.</param>
+    public ScrollLetter(FrameworkElement list, Func<ScrollViewer, string?>? letterAt = null)
     {
         _list = list;
+        _letterAt = letterAt ?? (viewer => LetterAt(list, viewer));
+        if (list.IsLoaded) Attach();
         list.Loaded += (_, _) => Attach();
         list.Unloaded += (_, _) => Detach();
         list.IsVisibleChanged += (_, e) => { if (e.NewValue is false) _bubble?.Hide(); };
@@ -50,7 +54,7 @@ public sealed class ScrollLetter
     {
         // Only real scrolling, not a list that changed its length.
         if (_viewer is null || !ReferenceEquals(e.OriginalSource, _viewer) || e.VerticalChange == 0 || e.ExtentHeightChange != 0) return;
-        if (!_list.IsVisible || LetterAt(_list, _viewer) is not { } letter)
+        if (!_list.IsVisible || _letterAt(_viewer) is not { } letter)
         {
             _bubble?.Hide();
             return;

@@ -20,6 +20,7 @@ public partial class TokamakStyleView : UserControl, IMenuView
             Resources["Icon.Grid"] = (double)vm.GridIconSize;
             Side.Width = new GridLength(SideWidth(vm.Settings));
             vm.PropertyChanged += OnMenuChanged;
+            UpdatePage(vm);
         };
         // A view that was replaced must not be kept by the menu.
         Unloaded += (_, _) => { if (DataContext is StartMenuViewModel vm) vm.PropertyChanged -= OnMenuChanged; };
@@ -28,6 +29,9 @@ public partial class TokamakStyleView : UserControl, IMenuView
             if (DataContext is not StartMenuViewModel vm) return;
             vm.PropertyChanged -= OnMenuChanged;
             vm.PropertyChanged += OnMenuChanged;
+            UpdatePage(vm);
+            // The rows are made while there is time for it.
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () => Prepare(vm));
         };
     }
 
@@ -45,10 +49,37 @@ public partial class TokamakStyleView : UserControl, IMenuView
         return new Size(SideWidth(settings) + 26 + 4 * (icon + 64 * font), Math.Clamp(height, 500, 700));
     }
 
-    /// <summary>Another category begins at its top.</summary>
     private void OnMenuChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(StartMenuViewModel.SelectedCategory)) Page.ScrollToTop();
+        if (e.PropertyName is nameof(StartMenuViewModel.SelectedCategory) or nameof(StartMenuViewModel.AllAppsMode)) UpdatePage((StartMenuViewModel)sender!);
+    }
+
+    /// <summary>
+    /// Shows the page of the category. The others are only hidden and keep their place in the layout: showing them
+    /// again costs nothing.
+    /// </summary>
+    private void UpdatePage(StartMenuViewModel vm)
+    {
+        if (vm.SelectedCategory is not { } category) return;
+        var isFavorites = ReferenceEquals(category, vm.Categories.FirstOrDefault());
+        if (vm.Categories.FirstOrDefault() is { } favorites && !ReferenceEquals(Favorites.ItemsSource, favorites.Items)) Favorites.ItemsSource = favorites.Items;
+        FrameworkElement page = isFavorites ? Favorites : category.IsAllApps && !InRows(vm) ? AllApps : category.IsAllApps || category.Category is not null ? Apps : Recommended;
+        if (page == Recommended) Recommended.ItemsSource = category.Items;
+        if (page == Apps) ShowApps(vm, category);
+        foreach (var other in new FrameworkElement[] { Favorites, Recommended, Apps })
+            other.Visibility = other == page ? Visibility.Visible : Visibility.Hidden;
+        AllApps.Visibility = page == AllApps ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ShowApps(StartMenuViewModel vm, CategoryViewModel category) =>
+        Apps.Show(category.Name, category.Items, letters: category.IsAllApps, asList: category.IsAllApps && vm.AllAppsMode == Core.Models.AllAppsView.List);
+
+    private static bool InRows(StartMenuViewModel vm) => vm.AllAppsMode is Core.Models.AllAppsView.Grid or Core.Models.AllAppsView.List;
+
+    private void Prepare(StartMenuViewModel vm)
+    {
+        if (Apps.HasItems || !IsLoaded) return;
+        if (vm.Categories.Where(c => c.Category is not null).MaxBy(c => c.Count) is { } largest) ShowApps(vm, largest);
     }
 
     private void OnCategoryHover(object sender, MouseEventArgs e) => _hover.Move(DataContext as StartMenuViewModel, e);
