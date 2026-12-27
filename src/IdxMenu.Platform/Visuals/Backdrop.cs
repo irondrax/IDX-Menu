@@ -140,11 +140,12 @@ public static class Backdrop
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64() | transparent));
     }
 
-    /// <summary>Hides a window from Alt+Tab and the taskbar.</summary>
+    /// <summary>Hides a window from Alt+Tab and the taskbar; it also stays while another one is shown (see <see cref="WindowPeek"/>).</summary>
     public static void MakeToolWindow(IntPtr hwnd)
     {
         var style = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
         style = (style | WS_EX_TOOLWINDOW) & ~(long)WS_EX_APPWINDOW;
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style));
+        WindowPeek.Exclude(hwnd);
     }
 }

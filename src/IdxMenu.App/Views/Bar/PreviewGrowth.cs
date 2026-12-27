@@ -149,6 +149,12 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
         _running = false;
     }
 
+    /// <summary>What lies below changed without a window moving: the glass still shows the old state.</summary>
+    public void RefreshGlass()
+    {
+        if (_pane is not null) WindowActivator.RefreshBlur(_pane.Handle);
+    }
+
     /// <summary>The window is hidden, or shown without all this.</summary>
     public void End()
     {

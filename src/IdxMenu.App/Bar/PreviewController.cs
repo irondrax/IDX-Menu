@@ -18,6 +18,12 @@ internal sealed class PreviewController : IDisposable
     private readonly BarController _bar;
     private readonly DispatcherTimer _showTimer;
     private readonly DispatcherTimer _hideTimer;
+    /// <summary>Shows the window under the pointer itself, or ends that; see <see cref="WindowPeek"/>.</summary>
+    private readonly DispatcherTimer _peekTimer;
+    private long? _hovered;
+    /// <summary>The glass of a preview that grows lies below the shown window: it is solid until that one is gone.</summary>
+    private readonly DispatcherTimer _glassTimer;
+    private bool _solid;
     private PreviewWindow? _window;
     /// <summary>Closes into the symbol before while the other one grows out of the next.</summary>
     private PreviewWindow? _other;
@@ -43,6 +49,18 @@ internal sealed class PreviewController : IDisposable
             _hideTimer.Stop();
             if (_window is { IsMouseOver: true } || _shownElement is { IsMouseOver: true }) return;
             Hide();
+        };
+        _peekTimer = new DispatcherTimer(DispatcherPriority.Input, dispatcher);
+        _peekTimer.Tick += (_, _) => Peek();
+        _glassTimer = new DispatcherTimer(DispatcherPriority.Input, dispatcher) { Interval = TimeSpan.FromMilliseconds(250) };
+        _glassTimer.Tick += (_, _) =>
+        {
+            _glassTimer.Stop();
+            if (_window is null || !IsOpen || WindowPeek.IsOn) return;
+            if (_window.Growth.IsOn) _window.Growth.RefreshGlass();
+            else WindowActivator.RefreshBlur(_window.Handle);
+            _veil.RefreshGlass();
+            StartMenuWindow.ShowSolid(_window, _solid);
         };
     }
 
@@ -75,6 +93,7 @@ internal sealed class PreviewController : IDisposable
     {
         _showTimer.Stop();
         _hideTimer.Stop();
+        EndPeek();
         _shown = null;
         _shownElement = null;
         _veil.Hide();
@@ -107,6 +126,7 @@ internal sealed class PreviewController : IDisposable
             Hide();
             return;
         }
+        if (_hovered is { } peeked && vm.Windows.All(w => w.Handle != peeked)) EndPeek(); // closed, or of another app
         var settings = _bar.Services.Settings;
         var grows = settings.Appearance is { GrowingPreviews: true, Animations: true } && SystemParameters.ClientAreaAnimation;
         if (grows && _window is { IsVisible: true } && !ReferenceEquals(_last, element))
@@ -123,7 +143,8 @@ internal sealed class PreviewController : IDisposable
             .ToList();
         // Solid whenever the bar is, like the menu.
         var solid = MenuAppearance.FollowsBar(settings) && _bar.IsSolidAt(element.PointToScreen(new Point()));
-        StartMenuWindow.ShowSolid(window, solid);
+        _solid = solid;
+        StartMenuWindow.ShowSolid(window, solid || (grows && WindowPeek.IsOn));
         window.ApplyMaterial(solid && grows ? BackdropKind.Solid : MenuAppearance.LookFor(settings).Backdrop, _bar.Services.Theme.IsDark,
             settings.Appearance.ShowBorder ? _bar.Services.Theme.AccentRgb : null, grows);
         window.SetItems(rows);
@@ -131,6 +152,42 @@ internal sealed class PreviewController : IDisposable
         _shown = vm;
         _shownElement = element;
         window.Dispatcher.BeginInvoke(() => Position(window, element), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>After a moment on the first picture, at once from one to the next; a short way beside them does not end it.</summary>
+    private void OnHover(PreviewWindow window, long? handle)
+    {
+        if (!ReferenceEquals(window, _window) || window.Growth.IsClosing) return;
+        _hovered = handle;
+        _peekTimer.Stop();
+        if (handle is not null && WindowPeek.IsOn)
+        {
+            Peek();
+            return;
+        }
+        _peekTimer.Interval = TimeSpan.FromMilliseconds(handle is null ? 80 : 300);
+        _peekTimer.Start();
+    }
+
+    private void Peek()
+    {
+        _peekTimer.Stop();
+        if (_hovered is { } handle && IsOpen)
+        {
+            if (_window!.Growth.IsOn) StartMenuWindow.ShowSolid(_window, true);
+            WindowPeek.Show(new IntPtr(handle), _window.Handle);
+            return;
+        }
+        WindowPeek.Hide();
+        _glassTimer.Stop();
+        _glassTimer.Start();
+    }
+
+    private void EndPeek()
+    {
+        _peekTimer.Stop();
+        _hovered = null;
+        WindowPeek.Hide();
     }
 
     /// <summary>The symbol the preview belongs to, also while it closes.</summary>
@@ -197,10 +254,17 @@ internal sealed class PreviewController : IDisposable
         window.MouseLeave += (_, _) => ScheduleHide();
         window.ActivateRequested += (_, handle) =>
         {
-            Hide();
+            // In this order: the shown window stays, instead of going and coming back.
+            _peekTimer.Stop();
             _bar.ActivateWindow(handle);
+            Hide();
         };
-        window.CloseRequested += (_, handle) => _bar.CloseWindow(handle);
+        window.CloseRequested += (_, handle) =>
+        {
+            EndPeek();
+            _bar.CloseWindow(handle);
+        };
+        window.HoverChanged += (_, handle) => OnHover(window, handle);
         return window;
     }
 

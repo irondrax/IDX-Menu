@@ -62,6 +62,7 @@ public sealed unsafe class PaneWindow : IDisposable
         _hwnd = CreateWindowEx(noRedirection | toolWindow | noActivate | transparent | layered | topmost, "Static", "IDX panes", popup,
             -32000, -32000, 1, 1, default, default, default, default);
         if (_hwnd == default) return false;
+        WindowPeek.Exclude(_hwnd);
         var on = 1;
         if (NativeMethods.DwmSetWindowAttribute(_hwnd, 17, ref on, sizeof(int)) < 0) return false; // host backdrop brush
 

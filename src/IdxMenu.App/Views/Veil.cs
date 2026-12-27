@@ -58,6 +58,12 @@ internal sealed class Veil(Func<AppSettings> settings) : IDisposable
         Run();
     }
 
+    /// <summary>What lies below changed without a window moving: the glass still shows the old state.</summary>
+    public void RefreshGlass()
+    {
+        if (_pane is not null) WindowActivator.RefreshBlur(_pane.Handle);
+    }
+
     public void Hide()
     {
         if (!_wanted) return;

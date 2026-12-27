@@ -41,6 +41,8 @@ public partial class PreviewWindow : Window
     internal PreviewGrowth Growth { get; }
     public event EventHandler<long>? ActivateRequested;
     public event EventHandler<long>? CloseRequested;
+    /// <summary>The pointer rests on the picture of this window; null = on none any more.</summary>
+    public event EventHandler<long?>? HoverChanged;
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -123,6 +125,13 @@ public partial class PreviewWindow : Window
     {
         if (sender is FrameworkElement { DataContext: PreviewItem item }) ActivateRequested?.Invoke(this, item.Handle);
     }
+
+    private void OnItemEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: PreviewItem item }) HoverChanged?.Invoke(this, item.Handle);
+    }
+
+    private void OnItemLeave(object sender, System.Windows.Input.MouseEventArgs e) => HoverChanged?.Invoke(this, null);
 
     private void OnClose(object sender, RoutedEventArgs e)
     {
