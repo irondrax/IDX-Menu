@@ -64,6 +64,7 @@
                 </ItemsControl.Resources>
             </ItemsControl>
             <Border Style="{StaticResource GlassEdgeLayer}" />
+            <Border x:Name="Line" BorderBrush="{DynamicResource Menu.Border}" BorderThickness="1" IsHitTestVisible="False" Visibility="Collapsed" />
         </Grid>
     </Border>
 </Window>

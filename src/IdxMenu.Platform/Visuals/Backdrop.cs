@@ -133,6 +133,13 @@ public static class Backdrop
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style | WS_EX_NOACTIVATE));
     }
 
+    /// <summary>The mouse, also while it drags something, reaches what lies below the window. It has to be a layered one.</summary>
+    public static void MakeMouseTransparent(IntPtr hwnd)
+    {
+        const long transparent = 0x20;
+        SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64() | transparent));
+    }
+
     /// <summary>Hides a window from Alt+Tab and the taskbar.</summary>
     public static void MakeToolWindow(IntPtr hwnd)
     {

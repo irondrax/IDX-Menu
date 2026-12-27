@@ -191,6 +191,8 @@ public sealed partial class CategoryViewModel(string name, string glyph, IReadOn
     public int Count => Items.Count;
     /// <summary>"All applications": shown as chosen in the settings (categories, grid, list, folders).</summary>
     public bool IsAllApps { get; init; }
+    /// <summary>The first real category, below favorites and all applications.</summary>
+    public bool StartsGroup { get; init; }
 
     [ObservableProperty] public partial bool IsSelected { get; set; }
 }

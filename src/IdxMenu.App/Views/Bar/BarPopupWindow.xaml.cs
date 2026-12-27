@@ -28,6 +28,7 @@ public partial class BarPopupWindow : Window
     private readonly IBarPopupContent _vm;
     private readonly FocusGuard _focus;
     private readonly EdgeSlide _slide;
+    private readonly Veil _veil;
     private IntPtr _hwnd;
     private MenuAnchor _anchor;
 
@@ -42,10 +43,13 @@ public partial class BarPopupWindow : Window
         _vm.CloseRequested += (_, _) => Hide();
         DataContext = _vm;
         _slide = new EdgeSlide(Root, () => _services.Settings.Appearance.Animations, Hide);
+        _veil = new Veil(() => _services.Settings);
         IsVisibleChanged += (_, _) =>
         {
             _vm.IsOpen = IsVisible;
-            if (!IsVisible) _slide.Stop();
+            if (IsVisible) return;
+            _slide.Stop();
+            _veil.Hide();
         };
         _focus = new FocusGuard(this, Leave);
         SizeChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded); };
@@ -75,6 +79,7 @@ public partial class BarPopupWindow : Window
     {
         if (!IsOpen) return;
         _focus.Stop();
+        _veil.Hide();
         if (!_slide.Out(EdgeSlide.EdgeOf(_anchor.Edge))) Hide();
     }
 
@@ -116,12 +121,16 @@ public partial class BarPopupWindow : Window
         };
         if (_anchor.Edge is BarEdge.Left or BarEdge.Right) y = Math.Min(y, monitor.Bottom - gap - own.Height);
         else x = Math.Min(x, monitor.Right - gap - own.Width);
-        WindowActivator.MoveTopmost(_hwnd, Math.Max(monitor.Left, x), Math.Max(monitor.Top, y));
+        (x, y) = (Math.Max(monitor.Left, x), Math.Max(monitor.Top, y));
+        WindowActivator.MoveTopmost(_hwnd, x, y);
+        if (!IsOpen) return;
+        _veil.Show(_hwnd, new Platform.Interop.ScreenRect { Left = x, Top = y, Right = x + own.Width, Bottom = y + own.Height }, _services.Settings.Appearance.CornerRadius);
     }
 
     protected override void OnClosed(EventArgs e)
     {
         _focus.Stop();
+        _veil.Dispose();
         _vm.Dispose();
         base.OnClosed(e);
     }

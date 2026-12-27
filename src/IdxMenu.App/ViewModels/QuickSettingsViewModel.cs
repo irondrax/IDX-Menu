@@ -282,6 +282,11 @@ public sealed partial class QuickSettingsViewModel : ObservableObject, IBarPopup
         foreach (var tile in _all.Values) tile.EditingChanged();
     }
 
+    public bool FloatsDrag => Floats?.Invoke() == true;
+
+    /// <summary>The setting "Making room".</summary>
+    internal Func<bool>? Floats { get; init; }
+
     public bool CanDrop(object dragged, object? target) => IsEditing && dragged is QuickTile && target is QuickTile or null;
 
     /// <summary>Marks the button whose place the dragged one takes.</summary>

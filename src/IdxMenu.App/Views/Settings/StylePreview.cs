@@ -13,6 +13,8 @@ public sealed class StylePreview : FrameworkElement
     internal static readonly Brush Wallpaper = Frozen(new LinearGradientBrush(
         [new(Color.FromRgb(0x3A, 0x6F, 0xD8), 0), new(Color.FromRgb(0x7A, 0x4F, 0xC9), 0.55), new(Color.FromRgb(0xE0, 0x73, 0x9B), 1)], new Point(0, 0), new Point(1, 1)));
     private static readonly Brush Panel = Frozen(new SolidColorBrush(Color.FromArgb(0xE6, 0x24, 0x24, 0x2A)));
+    private static readonly Brush Solid = Frozen(new SolidColorBrush(Color.FromRgb(0x33, 0x35, 0x3C)));
+    private static readonly Brush Accent = Frozen(new SolidColorBrush(Color.FromRgb(0x4C, 0x9C, 0xF0)));
     private static readonly Brush Part = Frozen(new SolidColorBrush(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF)));
     private static readonly Brush Line = Frozen(new SolidColorBrush(Color.FromArgb(0xA0, 0xFF, 0xFF, 0xFF)));
     private static readonly Brush Icon = Frozen(new SolidColorBrush(Color.FromArgb(0xE0, 0xFF, 0xFF, 0xFF)));
@@ -50,6 +52,21 @@ public sealed class StylePreview : FrameworkElement
                 Box(Part, 34, 18, 1, 46, 0);
                 Lines(41, 20, 7, 5, 38);
                 Box(Part, 0, 68, w, 12, 5);
+                break;
+            case MenuStyle.Tokamak:
+                Box(Part, 0, 0, w, 14, 5);
+                Dot(9, 7, 3);
+                Box(Part, 32, 4, 60, 6, 3);
+                Box(Solid, 0, 14, w, 52, 0);
+                Box(Accent, 4, 18, 22, 7, 1.5);
+                Lines(6, 28, 0, 4, 17);
+                Box(Part, 30, 14, 1, 52, 0);
+                for (var row = 0; row < 3; row++)
+                    for (var column = 0; column < 4; column++) Box(Icon, 36 + column * 15.5, 19 + row * 15.5, 10, 10, 2.5);
+                Box(Solid, 6, 65, 26, 10, 2);
+                Box(Line, 10, 69, 18, 2.5, 1.25);
+                Box(Line, 62, 71, 14, 2.5, 1.25);
+                Box(Line, 80, 71, 14, 2.5, 1.25);
                 break;
             case MenuStyle.Windows11Current:
                 Box(Part, 8, 6, 84, 8, 4);

@@ -268,6 +268,7 @@ public sealed partial class XamlLoadTests
                 MenuStyle.Windows11Current => new Windows11StyleView(),
                 MenuStyle.Windows7 => new Windows7StyleView(),
                 MenuStyle.Kickoff => new KickoffStyleView(),
+                MenuStyle.Tokamak => new TokamakStyleView(),
                 MenuStyle.Tiles => new TilesStyleView(),
                 _ => new ModernStyleView(),
             };
@@ -287,10 +288,10 @@ public sealed partial class XamlLoadTests
         }
 
         var mostUsed = Loc.Get("Menu_FrequentlyUsed");
-        if (style == MenuStyle.Kickoff) Assert.Contains(mostUsed, Shown(Places));
+        if (style is MenuStyle.Kickoff or MenuStyle.Tokamak) Assert.Contains(mostUsed, Shown(Places));
         else Assert.Contains("D-App", Shown());
         settings.General.ShowMostUsed = false;
-        if (style == MenuStyle.Kickoff) Assert.DoesNotContain(mostUsed, Shown(Places));
+        if (style is MenuStyle.Kickoff or MenuStyle.Tokamak) Assert.DoesNotContain(mostUsed, Shown(Places));
         else Assert.False(menu.ShowMostUsed);
         var without = Shown(() => menu.KickoffTab = KickoffTab.Applications);
         if (style is MenuStyle.Modern or MenuStyle.Windows7 or MenuStyle.Tiles) Assert.DoesNotContain("D-App", without);
@@ -348,7 +349,7 @@ public sealed partial class XamlLoadTests
         }
 
         // Kickoff: clicking the current category, tab or place again keeps it highlighted.
-        if (style == MenuStyle.Kickoff)
+        if (style is MenuStyle.Kickoff or MenuStyle.Tokamak)
         {
             foreach (var navigate in new Action[] { AllApps, Places })
             {

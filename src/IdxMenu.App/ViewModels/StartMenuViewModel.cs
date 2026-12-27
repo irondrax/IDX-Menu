@@ -45,7 +45,10 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     /// <summary>DPI scale of the monitor the menu is shown on (icons are loaded in physical pixels).</summary>
     public double DpiScale { get; set; } = 1.0;
     public int SmallIconPixels => (int)Math.Round(Settings.Appearance.IconSize * DpiScale);
-    public int GridIconPixels => (int)Math.Round(Settings.Appearance.GridIconSize * DpiScale);
+    public int GridIconPixels => (int)Math.Round(GridIconSize * DpiScale);
+
+    /// <summary>The Tokamak style lives from its large icons.</summary>
+    public int GridIconSize => Settings.Style == MenuStyle.Tokamak ? Math.Max(48, Settings.Appearance.GridIconSize) : Settings.Appearance.GridIconSize;
 
     /// <summary>Asks the window to close (after launching something).</summary>
     public event EventHandler? RequestHide;
@@ -72,6 +75,9 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     public ObservableCollection<ProgramNodeViewModel> ProgramTree { get; } = new();
     public ObservableCollection<SearchResultViewModel> SearchResults { get; } = new();
     public IReadOnlyList<PowerItemViewModel> PowerItems { get; private set; }
+    /// <summary>The power actions with a button of their own in the Tokamak style, and the ones in its session menu.</summary>
+    public IEnumerable<PowerItemViewModel> MainPowerItems => PowerItems.Where(p => p.Action is PowerAction.Restart or PowerAction.ShutDown);
+    public IEnumerable<PowerItemViewModel> SessionItems => PowerItems.Except(MainPowerItems);
 
     /// <summary>The first n recent files ("Recommended").</summary>
     public IReadOnlyList<RecentFileViewModel> RecentTop
@@ -107,6 +113,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     [ObservableProperty] public partial SearchResultViewModel? SelectedResult { get; set; }
     [ObservableProperty] public partial bool IsPowerMenuOpen { get; set; }
     [ObservableProperty] public partial bool PinsExpanded { get; set; }
+    /// <summary>The menu stays open until it is closed with the Start button or Esc (pin of the Tokamak style).</summary>
+    [ObservableProperty] public partial bool KeepOpen { get; set; }
     [ObservableProperty] public partial CategoryViewModel? OpenCategory { get; set; }
 
     public bool IsCategoryOpen => OpenCategory is not null;
@@ -201,6 +209,8 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         RebuildProgramTree();
         PowerItems = BuildPowerItems();
         OnPropertyChanged(nameof(PowerItems));
+        OnPropertyChanged(nameof(MainPowerItems));
+        OnPropertyChanged(nameof(SessionItems));
         OnPropertyChanged(nameof(IsLoading));
         OnPropertyChanged(nameof(ShowRecent));
         OnPropertyChanged(nameof(ShowRecommended));
@@ -285,10 +295,11 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         var openCategory = OpenCategory?.Category;
         CategoryTiles.Clear();
         var now = DateTime.UtcNow;
+        var special = Categories.Count;
         foreach (var c in Enum.GetValues<AppCategory>())
         {
             if (!groups.TryGetValue(c, out var items)) continue;
-            Categories.Add(new CategoryViewModel(Loc.Get(AppCategories.ResourceKey(c)), AppCategories.Glyph(c), items, c));
+            Categories.Add(new CategoryViewModel(Loc.Get(AppCategories.ResourceKey(c)), AppCategories.Glyph(c), items, c) { StartsGroup = Categories.Count == special });
             var preview = items.Cast<AppItemViewModel>()
                 .OrderByDescending(a => _services.Usage.Score(a.App.Id, now))
                 .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -392,6 +403,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
         OpenFolder = null;
         OpenCategory = null;
         PinsExpanded = false;
+        KeepOpen = false;
         PinPageIndex = 0;
         KickoffTab = KickoffTab.Applications;
         IsPowerMenuOpen = false;
@@ -686,6 +698,7 @@ public sealed partial class StartMenuViewModel : ObservableObject, IDragDropHost
     }
 
     public bool AnimatesDrag => Settings.Appearance.Animations;
+    public bool FloatsDrag => Settings.Appearance.MakingRoom;
 
     public void Place(object dragged, object neighbor, bool after)
     {

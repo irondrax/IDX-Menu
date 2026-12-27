@@ -37,6 +37,7 @@ public partial class StartMenuWindow : Window
     private readonly FocusGuard _focus;
     private Window? _previewOwner;
     private readonly EdgeSlide _slide;
+    private readonly Veil _veil;
 
     public StartMenuWindow(StartMenuViewModel vm, AppServices services)
     {
@@ -44,13 +45,14 @@ public partial class StartMenuWindow : Window
         _vm = vm;
         _services = services;
         DataContext = vm;
-        vm.RequestHide += (_, _) => HideMenu();
+        vm.RequestHide += (_, _) => { if (!vm.KeepOpen) HideMenu(); };
         _focus = new FocusGuard(this, CloseOnFocusLoss);
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewTextInput += OnPreviewTextInput;
         DpiChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(PositionWindow); };
 
         _slide = new EdgeSlide(Root, () => _services.Settings.Appearance.Animations, FinishHide);
+        _veil = new Veil(() => _services.Settings);
 
         _refresh = new DispatcherTimer(DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromMilliseconds(150) };
         _refresh.Tick += (_, _) => { _refresh.Stop(); RefreshView(); };
@@ -214,6 +216,7 @@ public partial class StartMenuWindow : Window
         if (IsOpen)
         {
             _focus.Stop();
+            _veil.Hide();
             // A click on the start button also hides the preview, but then the menu has to open.
             if (_previewOwner is null) _hiddenAt = DateTime.UtcNow;
             if (animate && _previewOwner is null && _slide.Out(_edge)) return;
@@ -226,6 +229,7 @@ public partial class StartMenuWindow : Window
     {
         if (IsVisible) Hide();
         _slide.Stop();
+        _veil.Hide();
         _previewOwner = null;
         _vm.ResetView();
         Hidden?.Invoke(this, EventArgs.Empty);
@@ -258,6 +262,7 @@ public partial class StartMenuWindow : Window
             MenuStyle.Windows7 => new Windows7StyleView(),
             MenuStyle.Kickoff => new KickoffStyleView(),
             MenuStyle.Tiles => new TilesStyleView(),
+            MenuStyle.Tokamak => new TokamakStyleView(),
             _ => new ModernStyleView(),
         };
         view.DataContext = _vm;
@@ -309,6 +314,8 @@ public partial class StartMenuWindow : Window
         var (cx, cy) = WindowActivator.CursorPosition();
         var (x, y, w, h) = MenuBounds(cx, cy);
         WindowActivator.PlaceTopmost(_hwnd, x, y, w, h);
+        if (IsOpen)
+            _veil.Show(_hwnd, new Platform.Interop.ScreenRect { Left = x, Top = y, Right = x + w, Bottom = y + h }, _services.Settings.Appearance.CornerRadius);
     }
 
     /// <summary>Where the menu opens on the monitor with this point: at the start button or taskbar there (physical pixels).</summary>
@@ -393,7 +400,7 @@ public partial class StartMenuWindow : Window
 
     private void CloseOnFocusLoss()
     {
-        if (_services.Settings.General.CloseOnFocusLoss && !IsPreview) HideMenu();
+        if (_services.Settings.General.CloseOnFocusLoss && !IsPreview && !_vm.KeepOpen) HideMenu();
     }
 
     /// <summary>The bar was clicked beside the Start button. It never takes the focus, so the menu has to be told.</summary>

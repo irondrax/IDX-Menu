@@ -223,6 +223,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     public int MenuGap { get => S.Appearance.MenuGap; set => Set(value, s => s.Appearance.MenuGap, (s, v) => s.Appearance.MenuGap = v, rebuild: false); }
     public MenuPlacement Placement { get => S.Appearance.Placement; set => Set(value, s => s.Appearance.Placement, (s, v) => s.Appearance.Placement = v, rebuild: false, soon: true); }
     public bool Animations { get => S.Appearance.Animations; set => Set(value, s => s.Appearance.Animations, (s, v) => s.Appearance.Animations = v, rebuild: false); }
+    public bool GrowingPreviews { get => S.Appearance.GrowingPreviews; set => Set(value, s => s.Appearance.GrowingPreviews, (s, v) => s.Appearance.GrowingPreviews = v, rebuild: false); }
+    public bool MakingRoom { get => S.Appearance.MakingRoom; set => Set(value, s => s.Appearance.MakingRoom, (s, v) => s.Appearance.MakingRoom = v, rebuild: false); }
+    public bool Veil { get => S.Appearance.Veil; set => Set(value, s => s.Appearance.Veil, (s, v) => s.Appearance.Veil = v, rebuild: false); }
     public bool ShowBorder { get => S.Appearance.ShowBorder; set => Set(value, s => s.Appearance.ShowBorder, (s, v) => s.Appearance.ShowBorder = v, rebuild: false); }
 
     public string? AccentColor

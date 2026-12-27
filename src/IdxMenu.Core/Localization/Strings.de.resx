@@ -92,9 +92,9 @@ Einzelheiten stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_QuickSettings" xml:space="preserve"><value>Schnelleinstellungen</value></data>
   <data name="Bar_RemoveFromGroup" xml:space="preserve"><value>Aus Gruppe entfernen</value></data>
   <data name="Bar_RenameGroup" xml:space="preserve"><value>Gruppe umbenennen…</value></data>
+  <data name="Bar_RestoreWindows" xml:space="preserve"><value>Fenster zurückholen</value></data>
   <data name="Bar_Settings" xml:space="preserve"><value>Taskleisten-Einstellungen</value></data>
   <data name="Bar_ShowDesktop" xml:space="preserve"><value>Desktop anzeigen</value></data>
-  <data name="Bar_RestoreWindows" xml:space="preserve"><value>Fenster zurückholen</value></data>
   <data name="Bar_Start" xml:space="preserve"><value>Start</value></data>
   <data name="Bar_TaskManager" xml:space="preserve"><value>Task-Manager</value></data>
   <data name="Bar_Unpin" xml:space="preserve"><value>Von Taskleiste lösen</value></data>
@@ -241,6 +241,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Kit_Marks_Open" xml:space="preserve"><value>Im Hintergrund geöffnet</value></data>
   <data name="Kit_Marks_Windows" xml:space="preserve"><value>Die Windows-Taskleiste hat eigene Indikatoren.</value></data>
   <data name="Kit_Menu" xml:space="preserve"><value>Startmenü</value></data>
+  <data name="Kit_Motion" xml:space="preserve"><value>Animationen und Schleier</value></data>
+  <data name="Kit_Motion_Desc" xml:space="preserve"><value>Nach der Designstudie „Tokamak“ von KDE.</value></data>
   <data name="Kit_Transparent" xml:space="preserve"><value>Transparenzeffekt</value></data>
   <data name="Kit_Transparent_Desc" xml:space="preserve"><value>Der Hintergrund scheint durch Taskleiste und Startmenü. Aus: beide sind deckend.</value></data>
   <data name="Lang_auto" xml:space="preserve"><value>Systemstandard</value></data>
@@ -261,6 +263,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Menu_Favorites" xml:space="preserve"><value>Favoriten</value></data>
   <data name="Menu_FrequentlyUsed" xml:space="preserve"><value>Häufig verwendet</value></data>
   <data name="Menu_History" xml:space="preserve"><value>Verlauf</value></data>
+  <data name="Menu_KeepOpen" xml:space="preserve"><value>Menü geöffnet halten</value></data>
   <data name="Menu_Loading" xml:space="preserve"><value>Apps werden geladen…</value></data>
   <data name="Menu_MostUsed" xml:space="preserve"><value>Meistverwendet</value></data>
   <data name="Menu_NoPins" xml:space="preserve"><value>Rechtsklick auf eine App und „An Start anheften“ wählen.</value></data>
@@ -270,6 +273,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Menu_Power" xml:space="preserve"><value>Ein/Aus</value></data>
   <data name="Menu_RecentFiles" xml:space="preserve"><value>Zuletzt verwendet</value></data>
   <data name="Menu_Recommended" xml:space="preserve"><value>Empfohlen</value></data>
+  <data name="Menu_Session" xml:space="preserve"><value>Sitzung</value></data>
   <data name="Menu_ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
   <data name="Menu_ShowLess" xml:space="preserve"><value>Weniger anzeigen</value></data>
   <data name="Mod_Control" xml:space="preserve"><value>Strg + Win</value></data>
@@ -498,6 +502,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Effect" xml:space="preserve"><value>Effekt</value></data>
   <data name="Set_FontScale" xml:space="preserve"><value>Textgröße</value></data>
   <data name="Set_GridIconSize" xml:space="preserve"><value>Symbolgröße angehefteter Apps</value></data>
+  <data name="Set_GrowingPreviews" xml:space="preserve"><value>Vorschaubilder wachsen aus ihrem Symbol</value></data>
+  <data name="Set_GrowingPreviews_Desc" xml:space="preserve"><value>In der Taskleiste wachsen sie aus dem Symbol und schließen sich wieder dorthin, braucht „Animationen“.</value></data>
   <data name="Set_HiddenApps" xml:space="preserve"><value>Ausgeblendete Apps</value></data>
   <data name="Set_HideUninstallers" xml:space="preserve"><value>Deinstallations-, Liesmich- und Hilfe-Verknüpfungen ausblenden</value></data>
   <data name="Set_Hue" xml:space="preserve"><value>Farbton</value></data>
@@ -506,6 +512,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 und Kategorien zeigen Angeheftetes als Liste, Spalten und Zeilen wirken dort nicht. Der Kachel-Stil wird so groß wie nötig, mit höchstens so vielen Spalten.</value></data>
+  <data name="Set_MakingRoom" xml:space="preserve"><value>Platz machen beim Verschieben</value></data>
+  <data name="Set_MakingRoom_Desc" xml:space="preserve"><value>Ein gezogenes Symbol schwebt unter dem Mauszeiger, die anderen machen Platz und es gleitet an seine Stelle.</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximale Anzahl Treffer</value></data>
   <data name="Set_MenuGap" xml:space="preserve"><value>Abstand zur Taskleiste</value></data>
   <data name="Set_MenuHeight" xml:space="preserve"><value>Menühöhe</value></data>
@@ -516,6 +524,7 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_MenuStyle_Desc" xml:space="preserve"><value>Wie das Startmenü aufgebaut ist.</value></data>
   <data name="Set_MenuWidth" xml:space="preserve"><value>Menübreite</value></data>
   <data name="Set_MostUsedCount" xml:space="preserve"><value>Anzahl meistverwendeter Apps</value></data>
+  <data name="Set_Motion" xml:space="preserve"><value>Animationen und Effekte</value></data>
   <data name="Set_NeedsBar" xml:space="preserve"><value>Diese Seite gehört zur Shimsho-Leiste. Zurzeit wird die Windows-Taskleiste verwendet.</value></data>
   <data name="Set_NeedsBar_Button" xml:space="preserve"><value>Taskleiste wählen</value></data>
   <data name="Set_NoHiddenApps" xml:space="preserve"><value>Keine ausgeblendeten Apps.</value></data>
@@ -573,6 +582,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_TintOpacity_Desc" xml:space="preserve"><value>Niedrig = durchsichtiger, hoch = mehr Farbe. Ohne Wirkung, wenn der Hintergrund „Deckend“ ist.</value></data>
   <data name="Set_TrimMemory" xml:space="preserve"><value>Speicher freigeben, wenn das Menü geschlossen ist seit (Sekunden, 0 = nie)</value></data>
   <data name="Set_UseSystemAccent" xml:space="preserve"><value>Windows-Akzentfarbe verwenden</value></data>
+  <data name="Set_Veil" xml:space="preserve"><value>Schleier um geöffnete Fenster</value></data>
+  <data name="Set_Veil_Desc" xml:space="preserve"><value>Rund um Startmenü, Vorschaubilder, Schnelleinstellungen und Kalender wird der Bildschirm weich und etwas grau.</value></data>
   <data name="Set_WebSearchUrl" xml:space="preserve"><value>Suchmaschinen-URL ({0} = Suchbegriff)</value></data>
   <data name="Set_Welcome" xml:space="preserve"><value>Dein Baukasten</value></data>
   <data name="Set_Welcome_Desc" xml:space="preserve"><value>Auswählen, fertig: Jede Änderung gilt sofort. Alle weiteren Optionen stehen links unten unter „Erweiterte Einstellungen“.</value></data>
@@ -583,6 +594,8 @@ Details stehen in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, verbessert: angeheftete Seiten mit Ordnern, alle Apps und empfohlene Dateien.</value></data>
   <data name="Style_Tiles" xml:space="preserve"><value>Kacheln</value></data>
   <data name="Style_Tiles_Desc" xml:space="preserve"><value>Jede App auf einer eigenen Karte, Suchfeld unten; Meistverwendet und Empfohlen auf Wunsch.</value></data>
+  <data name="Style_Tokamak" xml:space="preserve"><value>Tokamak (KDE)</value></data>
+  <data name="Style_Tokamak_Desc" xml:space="preserve"><value>Nach der Designstudie von KDE: Kategorien, große Symbole und Reiter unten.</value></data>
   <data name="Style_Windows11Current" xml:space="preserve"><value>Windows 11 (aktuell)</value></data>
   <data name="Style_Windows11Current_Desc" xml:space="preserve"><value>Das neue Windows‑11‑Start: eine scrollbare Seite mit Angeheftet, Empfohlen und allen Apps als Kategorien, Raster oder Liste.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>

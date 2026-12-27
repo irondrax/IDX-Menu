@@ -46,6 +46,37 @@ public sealed class WindowThumbnail : IDisposable
         DwmUpdateThumbnailProperties(_thumb, ref props);
     }
 
+    /// <summary>
+    /// The same in a window that is just growing: everything in it is scaled and moved, and only a part of it is seen.
+    /// </summary>
+    /// <param name="scale">Of the content of the window.</param>
+    /// <param name="offset">Where the content begins (physical pixels).</param>
+    /// <param name="seen">The part of the window that is seen (physical pixels).</param>
+    public void Show(double left, double top, double width, double height, (double X, double Y) scale, (double X, double Y) offset,
+        (double Left, double Top, double Right, double Bottom) seen, double opacity)
+    {
+        if (_thumb == IntPtr.Zero) return;
+        var (sw, sh) = SourceSize;
+        if (sw <= 0 || sh <= 0 || width <= 0 || height <= 0) return;
+        var fit = Math.Min(width / sw, height / sh);
+        var (w, h) = (sw * fit * scale.X, sh * fit * scale.Y);
+        var x = offset.X + (left + (width - sw * fit) / 2) * scale.X;
+        var y = offset.Y + (top + (height - sh * fit) / 2) * scale.Y;
+        var (l, t) = (Math.Round(Math.Max(x, seen.Left)), Math.Round(Math.Max(y, seen.Top)));
+        var (r, b) = (Math.Round(Math.Min(x + w, seen.Right)), Math.Round(Math.Min(y + h, seen.Bottom)));
+        var props = new DWM_THUMBNAIL_PROPERTIES { dwFlags = DWM_TNP_VISIBLE };
+        if (r > l && b > t && w > 0 && h > 0)
+        {
+            int Source(double at, double from, double size, int whole) => (int)Math.Round(Math.Clamp((at - from) / size, 0, 1) * whole);
+            props.dwFlags = DWM_TNP_RECTDESTINATION | DWM_TNP_RECTSOURCE | DWM_TNP_VISIBLE | DWM_TNP_OPACITY | DWM_TNP_SOURCECLIENTAREAONLY;
+            props.rcDestination = new ScreenRect { Left = (int)l, Top = (int)t, Right = (int)r, Bottom = (int)b };
+            props.rcSource = new ScreenRect { Left = Source(l, x, w, sw), Top = Source(t, y, h, sh), Right = Source(r, x, w, sw), Bottom = Source(b, y, h, sh) };
+            props.opacity = (byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255);
+            props.fVisible = true;
+        }
+        DwmUpdateThumbnailProperties(_thumb, ref props);
+    }
+
     public void Dispose()
     {
         if (_thumb == IntPtr.Zero) return;

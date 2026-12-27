@@ -1,0 +1,274 @@
+<UserControl x:Class="IdxMenu.App.Views.Styles.TokamakStyleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
+             xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+             xmlns:b="clr-namespace:IdxMenu.App.Views.Behaviors"
+             xmlns:vm="clr-namespace:IdxMenu.App.ViewModels"
+             xmlns:s="clr-namespace:IdxMenu.App.Views.Styles">
+    <!-- After the design study "Tokamak" of KDE: header and footer of frosted glass, between them a solid page with
+         categories and large icons; the tab of the footer is of one piece with the page. -->
+    <UserControl.Resources>
+        <!-- One line of a list: accent colored when chosen. -->
+        <Style x:Key="ChoiceButton" TargetType="ui:SelectButton" BasedOn="{StaticResource ItemButton}">
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ui:SelectButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Item.CornerRadius}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Item.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Accent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ChoiceGlyph" TargetType="ui:SmoothText" BasedOn="{StaticResource Glyph}">
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ui:SelectButton}}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Accent.Foreground}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ChoiceText" TargetType="ui:SmoothText" BasedOn="{StaticResource Text}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ui:SelectButton}}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Accent.Foreground}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="CategoryChoice" DataType="{x:Type vm:CategoryViewModel}">
+            <StackPanel>
+                <Border Height="1" Margin="4,8" Background="{DynamicResource Divider}"
+                        Visibility="{Binding StartsGroup, Converter={StaticResource BoolToVisibility}}" />
+                <ui:SelectButton Style="{StaticResource ChoiceButton}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                 Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                 CommandParameter="{Binding}">
+                    <DockPanel>
+                        <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource ChoiceGlyph}" />
+                        <ui:SmoothText Text="{Binding Name}" Style="{StaticResource ChoiceText}" />
+                    </DockPanel>
+                </ui:SelectButton>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- A tab hangs on the page above it. -->
+        <Style x:Key="FooterTab" TargetType="ui:SelectButton" BasedOn="{StaticResource ItemButton}">
+            <Setter Property="Padding" Value="16,9,16,8" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ui:SelectButton">
+                        <!-- One line higher when chosen: it covers the edge of the page. -->
+                        <Border x:Name="Tab" Background="Transparent" BorderBrush="Transparent" BorderThickness="1,0,1,1" CornerRadius="0,0,6,6" Margin="0,0,0,1">
+                            <Border x:Name="Tone" CornerRadius="0,0,5,5">
+                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tone" Property="Background" Value="{DynamicResource Item.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Overlay.Background}" />
+                                <Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource Divider}" />
+                                <Setter TargetName="Tab" Property="Margin" Value="0,-1,0,1" />
+                                <Setter TargetName="Tone" Property="Background" Value="{DynamicResource Tokamak.Tone}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The page has a touch of the accent color. -->
+        <SolidColorBrush x:Key="Tokamak.Tone" Color="{DynamicResource Accent.Color}" Opacity="0.05" />
+
+        <Style x:Key="FooterButton" TargetType="ButtonBase" BasedOn="{StaticResource ItemButton}">
+            <Setter Property="Padding" Value="10,7" />
+        </Style>
+
+        <DataTemplate x:Key="RecentCell" DataType="{x:Type vm:RecentFileViewModel}">
+            <Button Style="{StaticResource ItemButton}" Command="{Binding OpenCommand}" ContextMenu="{StaticResource RecentContextMenu}"
+                    Padding="4,10,4,8" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="900">
+                <StackPanel>
+                    <ContentPresenter ContentTemplate="{StaticResource LargeIconTemplate}" Content="{Binding}" HorizontalAlignment="Center" />
+                    <ui:SmoothText Text="{Binding Name}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}"
+                                   TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" MaxHeight="34" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="Side" Width="216" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <!-- Header -->
+        <Button Style="{StaticResource ItemButton}" Command="{Binding OpenUserAccountCommand}" Margin="10,10,4,10" Padding="6,4">
+            <DockPanel>
+                <s:UserBadge Size="34" Margin="0,0,10,0" />
+                <ui:SmoothText Text="{Binding UserName}" Style="{StaticResource SectionHeader}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Button>
+        <DockPanel Grid.Column="1" Margin="8,10,10,10">
+            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource IconButton}" IsChecked="{Binding KeepOpen, Mode=TwoWay}" ToolTip="{loc:Tr Menu_KeepOpen}">
+                <ui:SmoothText Text="&#xE718;" Style="{StaticResource Glyph}" />
+            </ToggleButton>
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="6,0,2,0" Command="{Binding OpenSettingsCommand}" ToolTip="{loc:Tr Ctx_MenuSettings}">
+                <ui:SmoothText Text="&#xE9E9;" Style="{StaticResource Glyph}" />
+            </Button>
+            <TextBox x:Name="Search" Style="{StaticResource SearchBox}" Tag="{loc:Tr Search_Placeholder}"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+        </DockPanel>
+
+        <!-- Page -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource Overlay.Background}" />
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource Tokamak.Tone}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1" />
+        <Border Grid.Row="1" Grid.Column="1" BorderBrush="{DynamicResource Divider}" BorderThickness="1,0,0,0" Margin="0,1" />
+
+        <!-- Applications -->
+        <ItemsControl Grid.Row="1" Style="{StaticResource VirtualList}" ItemsSource="{Binding Categories}" ItemTemplate="{StaticResource CategoryChoice}"
+                      Margin="10,10,2,8" Padding="0,0,8,0" PreviewMouseMove="OnCategoryHover" MouseLeave="OnCategoryLeave"
+                      Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Applications}" />
+        <Grid Grid.Row="1" Grid.Column="1" Margin="10,10,4,8"
+              Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Applications}">
+            <ScrollViewer x:Name="Page" Style="{StaticResource MenuScroll}" Padding="0,0,8,0"
+                          Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                <ItemsControl ItemsSource="{Binding SelectedCategory.Items}" Focusable="False" Background="Transparent"
+                              b:DragReorder.Host="{Binding}" b:DragReorder.IsLive="True">
+                    <ItemsControl.Resources>
+                        <DataTemplate DataType="{x:Type vm:AppItemViewModel}">
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource AppCell}" />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:PinItemViewModel}">
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PinCell}" />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:RecentFileViewModel}">
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource RecentCell}" />
+                        </DataTemplate>
+                    </ItemsControl.Resources>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="4" VerticalAlignment="Top" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </ScrollViewer>
+            <ScrollViewer Style="{StaticResource MenuScroll}" Padding="0,0,8,0"
+                          Visibility="{Binding SelectedCategory.IsAllApps, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <s:AllAppsList GridColumns="4" TileColumns="3" />
+            </ScrollViewer>
+            <s:CategoryOverlay Columns="4" />
+            <s:FolderOverlay />
+        </Grid>
+
+        <!-- Places -->
+        <StackPanel Grid.Row="1" Margin="10,10,10,8" Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Places}">
+            <ui:SelectButton Style="{StaticResource ChoiceButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.Computer}"
+                             IsChecked="{Binding PlacesSection, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Computer}">
+                <DockPanel>
+                    <ui:SmoothText Text="&#xE7F8;" Style="{StaticResource ChoiceGlyph}" />
+                    <ui:SmoothText Text="{loc:Tr Menu_Computer}" Style="{StaticResource ChoiceText}" />
+                </DockPanel>
+            </ui:SelectButton>
+            <ui:SelectButton Style="{StaticResource ChoiceButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.History}"
+                             Visibility="{Binding ShowRecent, Converter={StaticResource BoolToVisibility}}"
+                             IsChecked="{Binding PlacesSection, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=History}">
+                <DockPanel>
+                    <ui:SmoothText Text="&#xE81C;" Style="{StaticResource ChoiceGlyph}" />
+                    <ui:SmoothText Text="{loc:Tr Menu_History}" Style="{StaticResource ChoiceText}" />
+                </DockPanel>
+            </ui:SelectButton>
+            <ui:SelectButton Style="{StaticResource ChoiceButton}" Command="{Binding SelectPlacesSectionCommand}" CommandParameter="{x:Static vm:PlacesSection.Frequent}"
+                             Visibility="{Binding ShowMostUsed, Converter={StaticResource BoolToVisibility}}"
+                             IsChecked="{Binding PlacesSection, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Frequent}">
+                <DockPanel>
+                    <ui:SmoothText Text="&#xE734;" Style="{StaticResource ChoiceGlyph}" />
+                    <ui:SmoothText Text="{loc:Tr Menu_FrequentlyUsed}" Style="{StaticResource ChoiceText}" />
+                </DockPanel>
+            </ui:SelectButton>
+        </StackPanel>
+        <Grid Grid.Row="1" Grid.Column="1" Margin="10,10,4,8"
+              Visibility="{Binding KickoffTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Places}">
+            <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding QuickLinks}" ItemTemplate="{StaticResource PlaceRow}" Padding="0,0,8,0"
+                          Visibility="{Binding PlacesSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Computer}" />
+            <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding RecentTop}" ItemTemplate="{StaticResource RecentRow}" Padding="0,0,8,0"
+                          Visibility="{Binding PlacesSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter=History}" />
+            <ItemsControl Style="{StaticResource VirtualList}" ItemsSource="{Binding MostUsed}" ItemTemplate="{StaticResource AppRowDetailed}" Padding="0,0,8,0"
+                          Visibility="{Binding PlacesSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Frequent}" />
+        </Grid>
+
+        <!-- Search results cover the page -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Margin="0,1" Background="{DynamicResource Overlay.Background}"
+                Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}">
+            <ItemsControl Style="{StaticResource ResultList}" ItemsSource="{Binding SearchResults}" ItemTemplate="{StaticResource SearchResultRow}"
+                          Background="{DynamicResource Tokamak.Tone}" Padding="10,9,10,7" />
+        </Border>
+
+        <!-- Footer -->
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="14,0,10,0" LastChildFill="False">
+            <ui:SelectButton Style="{StaticResource FooterTab}" Command="{Binding SelectKickoffTabCommand}" CommandParameter="{x:Static vm:KickoffTab.Applications}"
+                             IsChecked="{Binding KickoffTab, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Applications}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SmoothText Text="&#xE71D;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                    <ui:SmoothText Text="{loc:Tr Menu_Applications}" Style="{StaticResource Text}" />
+                </StackPanel>
+            </ui:SelectButton>
+            <ui:SelectButton Style="{StaticResource FooterTab}" Command="{Binding SelectKickoffTabCommand}" CommandParameter="{x:Static vm:KickoffTab.Places}"
+                             IsChecked="{Binding KickoffTab, Mode=OneWay, Converter={StaticResource EqualsConverter}, ConverterParameter=Places}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SmoothText Text="&#xE8B7;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                    <ui:SmoothText Text="{loc:Tr Menu_Places}" Style="{StaticResource Text}" />
+                </StackPanel>
+            </ui:SelectButton>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,2,0,8">
+                <ItemsControl ItemsSource="{Binding MainPowerItems}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource FooterButton}" Command="{Binding ExecuteCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SmoothText Text="{Binding Glyph}" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                                    <ui:SmoothText Text="{Binding Name}" Style="{StaticResource Text}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ToggleButton x:Name="Session" Style="{StaticResource FooterButton}" IsChecked="{Binding IsPowerMenuOpen, Mode=TwoWay}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SmoothText Text="&#xE77B;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                        <ui:SmoothText Text="{loc:Tr Menu_Session}" Style="{StaticResource Text}" />
+                        <ui:SmoothText Text="&#xE70D;" Style="{StaticResource Glyph}" FontSize="10" Margin="8,2,0,0" />
+                    </StackPanel>
+                </ToggleButton>
+            </StackPanel>
+        </DockPanel>
+        <Popup PlacementTarget="{Binding ElementName=Session}" Placement="Top" VerticalOffset="-4"
+               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" IsOpen="{Binding IsPowerMenuOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource Overlay.Background}" BorderBrush="{DynamicResource Card.Border}" BorderThickness="1"
+                    CornerRadius="8" Padding="4" MinWidth="190" Margin="8" bar:MenuGlass.IsPanel="True">
+                <ItemsControl ItemsSource="{Binding SessionItems}" ItemTemplate="{StaticResource PowerRow}" Focusable="False" />
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

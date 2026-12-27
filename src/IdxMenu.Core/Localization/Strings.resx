@@ -92,9 +92,9 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_QuickSettings" xml:space="preserve"><value>Quick settings</value></data>
   <data name="Bar_RemoveFromGroup" xml:space="preserve"><value>Remove from group</value></data>
   <data name="Bar_RenameGroup" xml:space="preserve"><value>Rename group…</value></data>
+  <data name="Bar_RestoreWindows" xml:space="preserve"><value>Bring the windows back</value></data>
   <data name="Bar_Settings" xml:space="preserve"><value>Taskbar settings</value></data>
   <data name="Bar_ShowDesktop" xml:space="preserve"><value>Show desktop</value></data>
-  <data name="Bar_RestoreWindows" xml:space="preserve"><value>Bring the windows back</value></data>
   <data name="Bar_Start" xml:space="preserve"><value>Start</value></data>
   <data name="Bar_TaskManager" xml:space="preserve"><value>Task Manager</value></data>
   <data name="Bar_Unpin" xml:space="preserve"><value>Unpin from taskbar</value></data>
@@ -241,6 +241,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Kit_Marks_Open" xml:space="preserve"><value>Open in the background</value></data>
   <data name="Kit_Marks_Windows" xml:space="preserve"><value>The Windows taskbar has its own indicators.</value></data>
   <data name="Kit_Menu" xml:space="preserve"><value>Start menu</value></data>
+  <data name="Kit_Motion" xml:space="preserve"><value>Animations and veil</value></data>
+  <data name="Kit_Motion_Desc" xml:space="preserve"><value>After the design study “Tokamak” of KDE.</value></data>
   <data name="Kit_Transparent" xml:space="preserve"><value>Transparency effect</value></data>
   <data name="Kit_Transparent_Desc" xml:space="preserve"><value>The wallpaper shows through taskbar and Start menu. Off: both are solid.</value></data>
   <data name="Lang_auto" xml:space="preserve"><value>System default</value></data>
@@ -261,6 +263,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Menu_Favorites" xml:space="preserve"><value>Favorites</value></data>
   <data name="Menu_FrequentlyUsed" xml:space="preserve"><value>Frequently used</value></data>
   <data name="Menu_History" xml:space="preserve"><value>History</value></data>
+  <data name="Menu_KeepOpen" xml:space="preserve"><value>Keep the menu open</value></data>
   <data name="Menu_Loading" xml:space="preserve"><value>Loading apps…</value></data>
   <data name="Menu_MostUsed" xml:space="preserve"><value>Most used</value></data>
   <data name="Menu_NoPins" xml:space="preserve"><value>Right-click an app and choose “Pin to Start”.</value></data>
@@ -270,6 +273,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Menu_Power" xml:space="preserve"><value>Power</value></data>
   <data name="Menu_RecentFiles" xml:space="preserve"><value>Recent files</value></data>
   <data name="Menu_Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Menu_Session" xml:space="preserve"><value>Session</value></data>
   <data name="Menu_ShowAll" xml:space="preserve"><value>Show all</value></data>
   <data name="Menu_ShowLess" xml:space="preserve"><value>Show less</value></data>
   <data name="Mod_Control" xml:space="preserve"><value>Ctrl + Win</value></data>
@@ -498,6 +502,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Effect" xml:space="preserve"><value>Effect</value></data>
   <data name="Set_FontScale" xml:space="preserve"><value>Text size</value></data>
   <data name="Set_GridIconSize" xml:space="preserve"><value>Icon size of pinned apps</value></data>
+  <data name="Set_GrowingPreviews" xml:space="preserve"><value>Previews grow out of their icon</value></data>
+  <data name="Set_GrowingPreviews_Desc" xml:space="preserve"><value>On the taskbar they grow out of the icon and close back into it, needs “Animations”.</value></data>
   <data name="Set_HiddenApps" xml:space="preserve"><value>Hidden apps</value></data>
   <data name="Set_HideUninstallers" xml:space="preserve"><value>Hide uninstallers, readme and help shortcuts</value></data>
   <data name="Set_Hue" xml:space="preserve"><value>Hue</value></data>
@@ -506,6 +512,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Set_Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Set_Layout_Desc" xml:space="preserve"><value>Windows 7 and Categories show pinned apps as a list; columns and rows have no effect there. The tiles style is as large as its pinned apps need, with at most this many columns.</value></data>
+  <data name="Set_MakingRoom" xml:space="preserve"><value>Making room when dragging</value></data>
+  <data name="Set_MakingRoom_Desc" xml:space="preserve"><value>A dragged icon floats under the pointer, the others make room and it glides into its place.</value></data>
   <data name="Set_MaxResults" xml:space="preserve"><value>Maximum number of results</value></data>
   <data name="Set_MenuGap" xml:space="preserve"><value>Distance to the taskbar</value></data>
   <data name="Set_MenuHeight" xml:space="preserve"><value>Menu height</value></data>
@@ -516,6 +524,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_MenuStyle_Desc" xml:space="preserve"><value>How the Start menu is arranged.</value></data>
   <data name="Set_MenuWidth" xml:space="preserve"><value>Menu width</value></data>
   <data name="Set_MostUsedCount" xml:space="preserve"><value>Number of most used apps</value></data>
+  <data name="Set_Motion" xml:space="preserve"><value>Animations and effects</value></data>
   <data name="Set_NeedsBar" xml:space="preserve"><value>This page belongs to the Shimsho bar. At the moment the Windows taskbar is used.</value></data>
   <data name="Set_NeedsBar_Button" xml:space="preserve"><value>Choose taskbar</value></data>
   <data name="Set_NoHiddenApps" xml:space="preserve"><value>No hidden apps.</value></data>
@@ -573,6 +582,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_TintOpacity_Desc" xml:space="preserve"><value>Low = more see-through, high = more color. Has no effect with a solid background.</value></data>
   <data name="Set_TrimMemory" xml:space="preserve"><value>Free memory after the menu was closed for (seconds, 0 = never)</value></data>
   <data name="Set_UseSystemAccent" xml:space="preserve"><value>Use the Windows accent color</value></data>
+  <data name="Set_Veil" xml:space="preserve"><value>Veil around open windows</value></data>
+  <data name="Set_Veil_Desc" xml:space="preserve"><value>Around Start menu, previews, quick settings and calendar the screen gets soft and a little gray.</value></data>
   <data name="Set_WebSearchUrl" xml:space="preserve"><value>Search engine URL ({0} = search term)</value></data>
   <data name="Set_Welcome" xml:space="preserve"><value>Your building kit</value></data>
   <data name="Set_Welcome_Desc" xml:space="preserve"><value>Choose, done: every change applies at once. All other options are under “Advanced settings” at the lower left.</value></data>
@@ -583,6 +594,8 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Style_Modern_Desc" xml:space="preserve"><value>Windows 11, improved: pinned pages with folders, all apps and recommended files.</value></data>
   <data name="Style_Tiles" xml:space="preserve"><value>Tiles</value></data>
   <data name="Style_Tiles_Desc" xml:space="preserve"><value>Every app on a card of its own, search box at the bottom; most used and recommended if wanted.</value></data>
+  <data name="Style_Tokamak" xml:space="preserve"><value>Tokamak (KDE)</value></data>
+  <data name="Style_Tokamak_Desc" xml:space="preserve"><value>After the design study of KDE: categories, large icons and tabs at the bottom.</value></data>
   <data name="Style_Windows11Current" xml:space="preserve"><value>Windows 11 (current)</value></data>
   <data name="Style_Windows11Current_Desc" xml:space="preserve"><value>The new Windows 11 Start: one scrolling page with pinned, recommended and all apps as categories, grid or list.</value></data>
   <data name="Style_Windows7" xml:space="preserve"><value>Windows 7</value></data>

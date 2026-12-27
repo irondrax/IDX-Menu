@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
+using IdxMenu.Core.Motion;
 using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Visuals;
 
@@ -21,16 +22,23 @@ public sealed record PreviewRow(IReadOnlyList<PreviewMonitor> Monitors, Thicknes
 /// <summary>Popup above a bar button with a live DWM thumbnail of each of its windows.</summary>
 public partial class PreviewWindow : Window
 {
-    private readonly List<WindowThumbnail> _thumbnails = new();
+    private readonly List<(WindowThumbnail Picture, Rect Box)> _thumbnails = new();
     private IntPtr _hwnd;
 
     public PreviewWindow()
     {
         InitializeComponent();
         _hwnd = new WindowInteropHelper(this).EnsureHandle();
+        Growth = new PreviewGrowth(this, Root, PlaceThumbnails, () =>
+        {
+            Hide();
+            ClearThumbnails();
+        });
+        IsVisibleChanged += (_, _) => { if (!IsVisible) Growth.End(); };
     }
 
     public IntPtr Handle => _hwnd;
+    internal PreviewGrowth Growth { get; }
     public event EventHandler<long>? ActivateRequested;
     public event EventHandler<long>? CloseRequested;
 
@@ -44,8 +52,17 @@ public partial class PreviewWindow : Window
         Backdrop.MakeNoActivate(_hwnd);
     }
 
-    public void ApplyMaterial(Core.Models.BackdropKind kind, bool dark, uint? borderRgb) =>
-        Backdrop.Apply(_hwnd, kind, dark, 8, borderRgb);
+    /// <param name="grows">It grows out of its symbol: the glass lies below the window then (see <see cref="PreviewGrowth"/>).</param>
+    public void ApplyMaterial(Core.Models.BackdropKind kind, bool dark, uint? borderRgb, bool grows)
+    {
+        if (grows) Backdrop.Apply(_hwnd, Core.Models.BackdropKind.Transparent, dark, 0, null);
+        else Backdrop.Apply(_hwnd, kind, dark, 8, borderRgb);
+        Root.CornerRadius = Line.CornerRadius = new CornerRadius(grows ? PreviewGrowth.Radius : 0);
+        // Windows draws the border of the other one.
+        Line.Visibility = grows ? Visibility.Visible : Visibility.Collapsed;
+        if (grows) Growth.Prepare(kind is not (Core.Models.BackdropKind.Solid or Core.Models.BackdropKind.Transparent));
+        else Growth.End();
+    }
 
     /// <summary>Shows the windows, arranged like their monitors (see MonitorOrder); thumbnails are registered once WPF has laid out the boxes.</summary>
     public void SetItems(IEnumerable<IReadOnlyList<IReadOnlyList<PreviewItem>>> rows)
@@ -68,11 +85,21 @@ public partial class PreviewWindow : Window
             if (box.ActualWidth <= 0 || box.DataContext is not PreviewItem item) continue;
             var thumb = WindowThumbnail.Create(_hwnd, new IntPtr(item.Handle));
             if (thumb is null) continue;
-            var origin = box.TransformToAncestor(this).Transform(new Point(0, 0));
-            thumb.Show((int)Math.Round(origin.X * scale), (int)Math.Round(origin.Y * scale),
-                (int)Math.Round(box.ActualWidth * scale), (int)Math.Round(box.ActualHeight * scale));
-            _thumbnails.Add(thumb);
+            var at = new Rect(box.TransformToAncestor(Root).Transform(new Point(0, 0)), new Size(box.ActualWidth, box.ActualHeight));
+            _thumbnails.Add((thumb, at));
+            if (!Growth.IsOn)
+                thumb.Show((int)Math.Round(at.X * scale), (int)Math.Round(at.Y * scale), (int)Math.Round(at.Width * scale), (int)Math.Round(at.Height * scale));
         }
+        if (Growth.IsOn) PlaceThumbnails(Growth.Frame);
+    }
+
+    /// <summary>The pictures in a window that is growing, and in one that has grown.</summary>
+    private void PlaceThumbnails(GrowthFrame f)
+    {
+        var s = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        foreach (var (picture, box) in _thumbnails)
+            picture.Show(box.X * s, box.Y * s, box.Width * s, box.Height * s, (f.ScaleX, f.ScaleY), (f.ContentX * s, f.ContentY * s),
+                (f.Area.X * s, f.Area.Y * s, f.Area.Right * s, f.Area.Bottom * s), f.Opacity);
     }
 
     /// <summary>The boxes Windows draws the live pictures into.</summary>
@@ -88,7 +115,7 @@ public partial class PreviewWindow : Window
 
     public void ClearThumbnails()
     {
-        foreach (var t in _thumbnails) t.Dispose();
+        foreach (var (picture, _) in _thumbnails) picture.Dispose();
         _thumbnails.Clear();
     }
 
@@ -106,6 +133,7 @@ public partial class PreviewWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         ClearThumbnails();
+        Growth.Dispose();
         base.OnClosed(e);
     }
 }

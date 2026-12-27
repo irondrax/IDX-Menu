@@ -62,6 +62,32 @@ public static class WindowActivator
 
     public static bool IsDirectlyBelow(IntPtr hwnd, IntPtr above) => NativeMethods.GetWindow(above, 2 /* the next one */) == hwnd;
 
+    /// <summary>The one of these windows that lies below all the others; zero without any.</summary>
+    public static IntPtr LowestOf(IReadOnlyCollection<IntPtr> windows)
+    {
+        if (windows.Count == 0) return IntPtr.Zero;
+        var lowest = windows.First();
+        var left = windows.Count;
+        // The number only guards against an endless loop when windows change their order meanwhile.
+        for (var (w, i) = (NativeMethods.GetWindow(lowest, 0 /* the topmost one */), 0); w != IntPtr.Zero && left > 0 && i < 5000; i++)
+        {
+            if (windows.Contains(w)) (lowest, left) = (w, left - 1);
+            w = NativeMethods.GetWindow(w, 2);
+        }
+        return lowest;
+    }
+
+    /// <summary>The taskbar of Windows on the monitor with this point; zero when there is none to be seen.</summary>
+    public static IntPtr TaskbarAt(int x, int y)
+    {
+        var monitor = MonitorFromPoint(new POINT { X = x, Y = y }, MONITOR_DEFAULTTONEAREST);
+        foreach (var name in (string[])["Shell_TrayWnd", "Shell_SecondaryTrayWnd"])
+            for (var w = FindWindowEx(IntPtr.Zero, IntPtr.Zero, name, null); w != IntPtr.Zero; w = FindWindowEx(IntPtr.Zero, w, name, null))
+                if (IsWindowVisible(w) && GetWindowRect(w, out var r)
+                    && MonitorFromPoint(new POINT { X = (r.Left + r.Right) / 2, Y = (r.Top + r.Bottom) / 2 }, MONITOR_DEFAULTTONEAREST) == monitor) return w;
+        return IntPtr.Zero;
+    }
+
     /// <summary>Moves a window (physical pixels) above normal windows, keeping its size.</summary>
     public static void MoveTopmost(IntPtr hwnd, int x, int y) =>
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0, NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_NOSIZE);

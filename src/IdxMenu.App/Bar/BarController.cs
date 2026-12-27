@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using IdxMenu.App.Services;
 using IdxMenu.App.ViewModels;
+using IdxMenu.App.Views;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.Core.Localization;
 using IdxMenu.Core.Models;
@@ -56,6 +57,7 @@ public sealed class BarController : IDisposable
         _styler = styler;
         _dispatcher = dispatcher;
         _preview = new PreviewController(this, dispatcher);
+        Veil.BarAt = LowestAt;
         _rebuildTimer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(250) };
         _rebuildTimer.Tick += (_, _) =>
         {
@@ -260,7 +262,7 @@ public sealed class BarController : IDisposable
         _running = false;
         _rebuildTimer.Stop();
         _titleBars.Dispose();
-        _preview.Hide();
+        _preview.Hide(now: true);
         ClosePopups();
         _looks?.Dispose();
         _looks = null;
@@ -318,7 +320,7 @@ public sealed class BarController : IDisposable
         if (_popupLanguage != _services.Settings.Language) ClosePopups();
         _popupLanguage = _services.Settings.Language;
         _rebuildTimer.Stop();
-        _preview.Hide();
+        _preview.Hide(now: true);
         // Keep the reserved space of every monitor that stays, so maximized windows do not jump.
         var reservations = new List<WorkAreaReservation>(_withoutBar);
         _withoutBar.Clear();
@@ -620,7 +622,7 @@ public sealed class BarController : IDisposable
         }
         if (_quickSettings is null)
         {
-            _quickSettingsModel = new QuickSettingsViewModel(_dispatcher, () => Settings, _services.SaveSettings);
+            _quickSettingsModel = new QuickSettingsViewModel(_dispatcher, () => Settings, _services.SaveSettings) { Floats = () => _services.Settings.Appearance.MakingRoom };
             _quickSettings = Popup("IDX quick settings", new QuickSettingsView(), _quickSettingsModel, (vm, open) => vm.IsQuickSettingsOpen = open);
         }
         Toggle(_quickSettings);
@@ -680,6 +682,10 @@ public sealed class BarController : IDisposable
         if (_quickSettings is not { IsOpen: true }) ToggleQuickSettings();
         if (_quickSettingsModel is { } model) model.IsEditing = true;
     }
+
+    /// <summary>The window of the bar on the monitor with this point that lies below all its others; zero without a bar there.</summary>
+    private IntPtr LowestAt(int x, int y) =>
+        WindowActivator.LowestOf([.. _hosts.Where(h => h.Monitor.Bounds.Contains(x, y)).SelectMany(h => h.Handles)]);
 
     private bool IsSolid(BarMonitor monitor) => Settings.OpaqueWhenMaximized && HasMaximizedWindow(monitor);
 

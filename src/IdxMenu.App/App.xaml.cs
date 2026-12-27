@@ -307,13 +307,11 @@ public partial class App : Application
         _bar?.Apply();
         _bar?.ApplyAppearance();
         _services.Catalog.Reapply();
-        if (rebuildMenu)
-        {
-            var sizes = (_settings.Appearance.IconSize, _settings.Appearance.GridIconSize);
-            if (_iconSizes != sizes) _menu.ReleaseIcons();
-            _iconSizes = sizes;
-            _menu.Rebuild();
-        }
+        // The style decides about the size, too.
+        var sizes = (_settings.Appearance.IconSize, _menu.GridIconSize);
+        if (_iconSizes != sizes) _menu.ReleaseIcons();
+        _iconSizes = sizes;
+        if (rebuildMenu) _menu.Rebuild();
         _menuWindow.ApplyAppearance();
         ScheduleSave();
         ScheduleTrim();

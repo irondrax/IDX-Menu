@@ -4,7 +4,7 @@ using IdxMenu.Platform.Interop;
 namespace IdxMenu.Platform.Visuals;
 
 /// <summary>One rounded area, in pixels of the window.</summary>
-public readonly record struct Pane(double Left, double Top, double Right, double Bottom, double Radius);
+public readonly record struct Pane(double Left, double Top, double Right, double Bottom, double Radius, double Opacity = 1);
 
 /// <summary>
 /// A window that shows nothing but rounded areas of frosted glass or color, drawn by Windows itself
@@ -106,6 +106,8 @@ public sealed unsafe class PaneWindow : IDisposable
             SetVisible(part.Color, shown);
             if (!shown) continue;
             var p = panes[i];
+            PutSingle(part.Glass, 23, p.Opacity);
+            PutSingle(part.Color, 23, p.Opacity);
             var radius = new Pair((float)p.Radius, (float)p.Radius);
             PutSingle(part.Clip, 13, p.Left);
             PutSingle(part.Clip, 17, p.Top);

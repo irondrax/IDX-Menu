@@ -176,7 +176,7 @@ public sealed partial class PresetItem : ObservableObject
     }
 
     public bool IsGlass => _look.Backdrop == BackdropKind.Glass;
-    public bool TwoColumns => _sample.Style is MenuStyle.Windows7 or MenuStyle.Kickoff;
+    public bool TwoColumns => _sample.Style is MenuStyle.Windows7 or MenuStyle.Kickoff or MenuStyle.Tokamak;
 
     [RelayCommand]
     private void Apply()

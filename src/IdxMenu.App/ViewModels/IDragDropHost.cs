@@ -20,6 +20,9 @@ public interface IDragDropHost
     /// <summary>The items glide to their places while one is dragged.</summary>
     bool AnimatesDrag => true;
 
+    /// <summary>The dragged item floats under the pointer on a surface of its own (setting "Making room").</summary>
+    bool FloatsDrag => false;
+
     /// <summary>An item is dragged from now on.</summary>
     void DragStarts() { }
 }

@@ -115,8 +115,19 @@
                 <ui:SmoothText Text="{Binding GridIconSize}" Style="{StaticResource ValueText}" />
             </StackPanel>
         </s:SettingCard>
+
+        <ui:SmoothText Text="{loc:Tr Set_Motion}" Style="{StaticResource GroupTitle}" />
         <s:SettingCard Key="Set_Animations" Glyph="&#xE916;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Animations}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_GrowingPreviews" DescriptionKey="Set_GrowingPreviews_Desc" Glyph="&#xE8A7;" IsEnabled="{Binding IsIdxBar}">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding GrowingPreviews}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_MakingRoom" DescriptionKey="Set_MakingRoom_Desc" Glyph="&#xE7C2;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MakingRoom}" />
+        </s:SettingCard>
+        <s:SettingCard Key="Set_Veil" DescriptionKey="Set_Veil_Desc" Glyph="&#xE727;">
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Veil}" />
         </s:SettingCard>
     </StackPanel>
 </UserControl>

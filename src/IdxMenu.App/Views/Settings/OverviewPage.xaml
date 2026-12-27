@@ -58,6 +58,21 @@
         <s:SettingCard Key="Kit_Transparent" DescriptionKey="Kit_Transparent_Desc" Glyph="&#xE790;">
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding KitTransparent}" />
         </s:SettingCard>
+        <s:SettingCard Key="Kit_Motion" DescriptionKey="Kit_Motion_Desc" Glyph="&#xE916;">
+            <s:SettingCard.Footer>
+                <StackPanel>
+                    <CheckBox IsChecked="{Binding GrowingPreviews}" IsEnabled="{Binding IsIdxBar}">
+                        <ui:SmoothText Text="{loc:Tr Set_GrowingPreviews}" />
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding MakingRoom}">
+                        <ui:SmoothText Text="{loc:Tr Set_MakingRoom}" />
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding Veil}">
+                        <ui:SmoothText Text="{loc:Tr Set_Veil}" />
+                    </CheckBox>
+                </StackPanel>
+            </s:SettingCard.Footer>
+        </s:SettingCard>
         <s:SettingCard Key="Kit_Marks" Description="{Binding KitMarksText}" Glyph="&#xE7C4;" IsEnabled="{Binding IsIdxBar}">
             <s:SettingCard.Footer>
                 <WrapPanel>

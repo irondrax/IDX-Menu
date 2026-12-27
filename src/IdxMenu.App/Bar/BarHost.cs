@@ -546,6 +546,10 @@ internal sealed class BarHost : IDisposable
         ShowPills();
     }
 
+    /// <summary>The windows the bar is shown with now.</summary>
+    internal IEnumerable<IntPtr> Handles =>
+        _disposed || _fullScreen || _hidden ? [] : [.. _windows.Values.Select(w => w.Handle), .. _panel is null ? [] : (IntPtr[])[_panel.Handle], .. _panes is null ? [] : (IntPtr[])[_panes.Handle]];
+
     /// <summary>
     /// The part of the bar (physical pixels) with the Start button between the apps; null when it is not there.
     /// </summary>

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -5,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using IdxMenu.App.ViewModels;
 using IdxMenu.Core.Layout;
+using IdxMenu.Core.Motion;
 
 namespace IdxMenu.App.Views.Behaviors;
 
@@ -26,6 +28,17 @@ internal sealed class LiveReorder
     private int _resting = -1;   // place whose middle the pointer is on
     private long _restingSince;
     private (int Place, bool After)? _beside; // for an item from another list
+    private readonly Dictionary<TranslateTransform, Shift> _shifts = [];
+    private readonly Stopwatch _clock = new();
+    private bool _running;
+
+    /// <summary>An item on its way to make room.</summary>
+    private sealed class Shift
+    {
+        public Spring X, Y;
+        public Point To;
+        public double Duration;
+    }
 
     public LiveReorder(ItemsControl list, IDragDropHost host, object dragged)
     {
@@ -34,6 +47,9 @@ internal sealed class LiveReorder
     }
 
     public ItemsControl List => _list;
+
+    /// <summary>The place of the dragged item, once it was dropped; -1 when it came from another list.</summary>
+    public int Landing { get; private set; } = -1;
 
     /// <summary>The list was made anew during the drag (e.g. an app was installed): its places mean nothing any more.</summary>
     private bool IsStale => _from >= 0 && (_from >= _list.Items.Count || !ReferenceEquals(_list.Items[_from], _dragged));
@@ -100,6 +116,7 @@ internal sealed class LiveReorder
         }
         // Dropped on an app without resting there: it takes that place.
         var to = _resting >= 0 ? _resting : _held;
+        Landing = to;
         if (to == _from) return null;
         var last = to == _list.Items.Count - 1;
         var neighbor = _list.Items[DragOrder.ItemAt(last ? to - 1 : to + 1, _from, to)];
@@ -116,6 +133,8 @@ internal sealed class LiveReorder
     /// <summary>At once: the new order is shown in the same frame.</summary>
     public void Reset()
     {
+        Stop();
+        _shifts.Clear();
         for (var i = 0; i < _list.Items.Count; i++) Container(i)?.ClearValue(UIElement.RenderTransformProperty);
     }
 
@@ -171,9 +190,53 @@ internal sealed class LiveReorder
                 if (own == to) continue;
                 item.RenderTransform = shift = new TranslateTransform();
             }
+            if (animated && _host.FloatsDrag)
+            {
+                Send(shift, new Point(to.X - own.X, to.Y - own.Y));
+                continue;
+            }
             Move(shift, TranslateTransform.XProperty, to.X - own.X, animated);
             Move(shift, TranslateTransform.YProperty, to.Y - own.Y, animated);
         }
+    }
+
+    /// <summary>On a spring: an item that has to turn back on its way does so without a jerk.</summary>
+    private void Send(TranslateTransform item, Point to)
+    {
+        if (!_shifts.TryGetValue(item, out var shift)) _shifts[item] = shift = new Shift();
+        if (shift.To == to) return;
+        shift.Duration = Spring.Duration((to - new Point(shift.X.Value, shift.Y.Value)).Length);
+        shift.To = to;
+        if (_running) return;
+        _running = true;
+        _clock.Restart();
+        CompositionTarget.Rendering += OnFrame;
+    }
+
+    private void OnFrame(object? sender, EventArgs e)
+    {
+        var step = Math.Min(0.05, _clock.Elapsed.TotalSeconds);
+        _clock.Restart();
+        var moving = false;
+        foreach (var (item, shift) in _shifts)
+        {
+            shift.X.Step(shift.To.X, shift.Duration, step);
+            shift.Y.Step(shift.To.Y, shift.Duration * Spring.LeadingPart, step); // from row to row on an arc
+            if (shift.X.IsAt(shift.To.X, 0.1) && shift.Y.IsAt(shift.To.Y, 0.1))
+            {
+                shift.X.Set(shift.To.X);
+                shift.Y.Set(shift.To.Y);
+            }
+            else moving = true;
+            (item.X, item.Y) = (shift.X.Value, shift.Y.Value);
+        }
+        if (!moving) Stop();
+    }
+
+    private void Stop()
+    {
+        if (_running) CompositionTarget.Rendering -= OnFrame;
+        _running = false;
     }
 
     private static void Move(TranslateTransform shift, DependencyProperty axis, double to, bool animated) =>

@@ -123,6 +123,15 @@ public sealed class AppearanceSettings
 
     public bool Animations { get; set; } = true;
 
+    /// <summary>The previews of the bar grow out of their symbol and close back into it.</summary>
+    public bool GrowingPreviews { get; set; }
+
+    /// <summary>A dragged item floats under the pointer on a surface of its own while the others make room.</summary>
+    public bool MakingRoom { get; set; }
+
+    /// <summary>What lies around an open menu, preview or popup is veiled.</summary>
+    public bool Veil { get; set; }
+
     /// <summary>Show a thin accent colored border around the menu.</summary>
     public bool ShowBorder { get; set; } = true;
 }

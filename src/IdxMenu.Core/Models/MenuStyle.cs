@@ -13,6 +13,8 @@ public enum MenuStyle
     Kickoff,
     /// <summary>Every app on a card of its own, search box at the bottom.</summary>
     Tiles,
+    /// <summary>The design study of KDE: categories and large icons between a header and a footer with tabs.</summary>
+    Tokamak,
 }
 
 public enum ThemeMode { System, Light, Dark }

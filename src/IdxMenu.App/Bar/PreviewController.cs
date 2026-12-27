@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
+using IdxMenu.App.Views;
 using IdxMenu.App.Views.Bar;
+using IdxMenu.Core.Motion;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
@@ -16,6 +18,9 @@ internal sealed class PreviewController : IDisposable
     private readonly DispatcherTimer _showTimer;
     private readonly DispatcherTimer _hideTimer;
     private PreviewWindow? _window;
+    /// <summary>Closes into the symbol before while the other one grows out of the next.</summary>
+    private PreviewWindow? _other;
+    private readonly Veil _veil;
     private BarButtonViewModel? _pending;
     private FrameworkElement? _pendingElement;
     private BarButtonViewModel? _shown;
@@ -24,6 +29,7 @@ internal sealed class PreviewController : IDisposable
     public PreviewController(BarController bar, Dispatcher dispatcher)
     {
         _bar = bar;
+        _veil = new Veil(() => _bar.Services.Settings);
         _showTimer = new DispatcherTimer(DispatcherPriority.Input, dispatcher) { Interval = TimeSpan.FromMilliseconds(400) };
         _showTimer.Tick += (_, _) =>
         {
@@ -39,14 +45,14 @@ internal sealed class PreviewController : IDisposable
         };
     }
 
-    public bool IsOpen => _window is { IsVisible: true };
+    public bool IsOpen => _window is { IsVisible: true, Growth.IsClosing: false };
 
     public void ScheduleShow(BarButtonViewModel vm, FrameworkElement element)
     {
         _hideTimer.Stop();
         _pending = vm;
         _pendingElement = element;
-        if (_window is { IsVisible: true })
+        if (IsOpen)
         {
             // Moving along the bar while a preview is open: switch right away.
             Show(vm, element);
@@ -63,21 +69,32 @@ internal sealed class PreviewController : IDisposable
         _hideTimer.Start();
     }
 
-    public void Hide()
+    /// <param name="now">Without an animation: the bar is going away.</param>
+    public void Hide(bool now = false)
     {
         _showTimer.Stop();
         _hideTimer.Stop();
         _shown = null;
         _shownElement = null;
-        if (_window is null) return;
-        _window.ClearThumbnails();
-        _window.Hide();
+        _veil.Hide();
+        if (now) _veil.Dispose();
+        foreach (var window in (PreviewWindow?[])[_window, _other])
+        {
+            if (window is null) continue;
+            if (window.Growth.IsOn && !now)
+            {
+                window.Growth.Close();
+                continue;
+            }
+            window.ClearThumbnails();
+            window.Hide();
+        }
     }
 
     /// <summary>The windows changed: update or close an open preview.</summary>
     public void Refresh()
     {
-        if (_shown is null || _shownElement is null || _window is not { IsVisible: true }) return;
+        if (_shown is null || _shownElement is null || !IsOpen) return;
         if (_shown.Windows.Count == 0) Hide();
         else Show(_shown, _shownElement);
     }
@@ -89,20 +106,31 @@ internal sealed class PreviewController : IDisposable
             Hide();
             return;
         }
+        var settings = _bar.Services.Settings;
+        var grows = settings.Appearance is { GrowingPreviews: true, Animations: true } && SystemParameters.ClientAreaAnimation;
+        if (grows && _window is { IsVisible: true } && !ReferenceEquals(_last, element))
+        {
+            _window.Growth.Close();
+            (_window, _other) = (_other, _window);
+            _window?.Growth.End();
+        }
+        _last = element;
         var window = EnsureWindow();
         var rows = MonitorOrder.Arrange(vm.Windows, w => MonitorOf(w.Handle))
             .Select(row => row.Select(monitor => (IReadOnlyList<PreviewItem>)monitor
                 .Select(w => new PreviewItem(w.Handle, w.Title, _bar.WindowIcon(w.Handle) ?? vm.Icon)).ToList()).ToList())
             .ToList();
-        var settings = _bar.Services.Settings;
         window.ApplyMaterial(MenuAppearance.LookFor(settings).Backdrop, _bar.Services.Theme.IsDark,
-            settings.Appearance.ShowBorder ? _bar.Services.Theme.AccentRgb : null);
+            settings.Appearance.ShowBorder ? _bar.Services.Theme.AccentRgb : null, grows);
         window.SetItems(rows);
         if (!window.IsVisible) window.Show();
         _shown = vm;
         _shownElement = element;
         window.Dispatcher.BeginInvoke(() => Position(window, element), DispatcherPriority.Loaded);
     }
+
+    /// <summary>The symbol the preview belongs to, also while it closes.</summary>
+    private FrameworkElement? _last;
 
     private static LayoutRect MonitorOf(long window)
     {
@@ -147,27 +175,36 @@ internal sealed class PreviewController : IDisposable
         y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - wh));
         WindowActivator.MoveTopmost(window.Handle, (int)x, (int)y);
         window.UpdateThumbnails();
+        if (!ReferenceEquals(window, _window) || window.Growth.IsClosing) return; // the pointer was faster
+        _veil.Show(window.Handle, new Platform.Interop.ScreenRect { Left = (int)x, Top = (int)y, Right = (int)(x + ww), Bottom = (int)(y + wh) }, PreviewGrowth.Radius);
+        if (!window.Growth.IsOn) return;
+        var edge = _bar.Settings.AppsEdge();
+        var upright = edge is BarEdge.Left or BarEdge.Right;
+        var center = upright ? topLeft.Y + bh / 2 - (int)y : topLeft.X + bw / 2 - (int)x;
+        window.Growth.Open(new PopupGrowth(edge, window.ActualWidth, window.ActualHeight, center / scale, upright ? element.ActualHeight : element.ActualWidth),
+            ((int)x, (int)y, scale));
     }
 
     private PreviewWindow EnsureWindow()
     {
         if (_window is not null) return _window;
-        _window = new PreviewWindow();
-        _window.MouseEnter += (_, _) => _hideTimer.Stop();
-        _window.MouseLeave += (_, _) => ScheduleHide();
-        _window.ActivateRequested += (_, handle) =>
+        var window = _window = new PreviewWindow();
+        window.MouseEnter += (_, _) => _hideTimer.Stop();
+        window.MouseLeave += (_, _) => ScheduleHide();
+        window.ActivateRequested += (_, handle) =>
         {
             Hide();
             _bar.ActivateWindow(handle);
         };
-        _window.CloseRequested += (_, handle) => _bar.CloseWindow(handle);
-        return _window;
+        window.CloseRequested += (_, handle) => _bar.CloseWindow(handle);
+        return window;
     }
 
     public void Dispose()
     {
-        Hide();
+        Hide(now: true);
         _window?.Close();
-        _window = null;
+        _other?.Close();
+        _window = _other = null;
     }
 }

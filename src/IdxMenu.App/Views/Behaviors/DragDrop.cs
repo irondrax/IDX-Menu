@@ -105,7 +105,12 @@ public static class DragReorder
         Mouse.Capture(null);
         var source = ContainerAt(element, e.OriginalSource as DependencyObject);
         if (!ReferenceEquals(source?.DataContext, item)) source = (element as ItemsControl)?.ItemContainerGenerator.ContainerFromItem(item) as FrameworkElement;
-        if (source is not null) source.Opacity = 0.4;
+        var floats = GetHost(element)?.FloatsDrag == true;
+        _card = floats && source is not null ? DragCard.Lift(source) : null;
+        _drop = null;
+        // Its place stays free. In a list that does not change by dragging, it stays.
+        if (source is not null) source.Opacity = _card is not null && GetIsLive(element) ? 0 : 0.4;
+        if (_card is not null) element.GiveFeedback += OnGiveFeedback;
         GetHost(element)?.DragStarts();
         try
         {
@@ -113,12 +118,72 @@ public static class DragReorder
         }
         finally
         {
+            element.GiveFeedback -= OnGiveFeedback;
+            var (card, drop) = (_card, _drop);
+            (_card, _drop) = (null, null);
             source?.ClearValue(UIElement.OpacityProperty);
             _live?.Reset();
             _live = null;
             ShowMark(null);
             ShowMerge(null);
+            if (card is not null)
+            {
+                // Nowhere: back to where it was.
+                if (drop is null && GetIsLive(element) && element is ItemsControl own) drop = new Dropped(own, own.Items.IndexOf(item), null);
+                // After the drop has done its work: the lists are made anew by it.
+                element.Dispatcher.BeginInvoke(() => Land(card, item, drop));
+            }
         }
+    }
+
+    private static DragCard? _card;
+    private static Dropped? _drop;
+
+    /// <summary>Where the floating item was dropped.</summary>
+    /// <param name="Into">The item that took it in.</param>
+    private sealed record Dropped(ItemsControl? List, int Index, FrameworkElement? Into);
+
+    /// <summary>The floating item says enough: no other pointer beside it.</summary>
+    private static void OnGiveFeedback(object sender, GiveFeedbackEventArgs e)
+    {
+        if (e.Effects == DragDropEffects.None) return;
+        e.UseDefaultCursors = false;
+        Mouse.SetCursor(Cursors.Arrow);
+        e.Handled = true;
+    }
+
+    private static void Land(DragCard card, object item, Dropped? drop)
+    {
+        drop?.List?.UpdateLayout();
+        // The list was made anew: another container may stand for the folder now.
+        var into = drop?.List is { } made && drop.Into is not null ? made.ItemContainerGenerator.ContainerFromIndex(drop.Index) as FrameworkElement : drop?.Into;
+        if (into is not null && PresentationSource.FromVisual(into) is not null)
+        {
+            card.LandOn(into, fades: true, () => { });
+            return;
+        }
+        if (drop?.List is not { } list || drop.Into is not null || Hide(list, list.Items.IndexOf(item) is >= 0 and var same ? same : drop.Index) is not { } place)
+        {
+            card.Vanish();
+            return;
+        }
+        card.LandOn(place, fades: false, () => place.ClearValue(UIElement.OpacityProperty));
+    }
+
+    /// <summary>The place of an item once the dragged one has left the list for it.</summary>
+    private static int PlaceAfter(ItemsControl list, FrameworkElement folder, object dragged)
+    {
+        int at = list.ItemContainerGenerator.IndexFromContainer(folder), from = list.Items.IndexOf(dragged);
+        return from >= 0 && from < at ? at - 1 : at;
+    }
+
+    /// <summary>Not seen until the floating item has arrived.</summary>
+    private static FrameworkElement? Hide(ItemsControl list, int index)
+    {
+        if (index < 0 || index >= list.Items.Count || list.ItemContainerGenerator.ContainerFromIndex(index) is not FrameworkElement place
+            || PresentationSource.FromVisual(place) is null) return null;
+        place.Opacity = 0;
+        return place;
     }
 
     private static void OnDragOver(object sender, DragEventArgs e)
@@ -172,6 +237,7 @@ public static class DragReorder
         {
             e.Handled = true;
             var finish = _live!.Over(e) ? _live.Finish(GetZone(element)) : null;
+            _drop = new Dropped(_live.List, _live.Merge is { } folder ? PlaceAfter(_live.List, folder, dragged) : _live.Landing, _live.Merge);
             ShowMerge(null);
             if (finish is not null) element.Dispatcher.BeginInvoke(finish);
             return;
@@ -183,6 +249,7 @@ public static class DragReorder
 
         var into = container is not null && IsInto(container, e.GetPosition(container));
         ShowMerge(null);
+        _drop = new Dropped(null, -1, into ? container : null);
         e.Handled = true;
         // Let the drag loop finish before the collections are rebuilt.
         element.Dispatcher.BeginInvoke(() => host.Drop(dragged, target, into, GetZone(element)));
@@ -205,6 +272,7 @@ public static class DragReorder
     private static void ShowMerge(FrameworkElement? target)
     {
         if (ReferenceEquals(_merge?.AdornedElement, target)) return;
+        _card?.StepBack(target is not null);
         if (_merge is not null) (VisualTreeHelper.GetParent(_merge) as AdornerLayer)?.Remove(_merge);
         _merge = null;
         if (target is null || AdornerLayer.GetAdornerLayer(target) is not { } layer) return;

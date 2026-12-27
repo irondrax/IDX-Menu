@@ -101,6 +101,7 @@ public sealed partial class BarViewModel : ObservableObject, IDragDropHost
         && target is BarButtonViewModel t && (t.IsGroup ? !ReferenceEquals(d.Group, t) : t.IsApp && !t.InGroup);
 
     public bool AnimatesDrag => Bar.Services.Settings.Appearance.Animations;
+    public bool FloatsDrag => Bar.Services.Settings.Appearance.MakingRoom;
 
     public void DragStarts() => Bar.HidePreview();
 

@@ -18,7 +18,7 @@ public static class SettingsIndex
     [
         new(SettingsPage.Overview, "Nav_Overview", "einfach simple start auswählen choose bausteine bricks"),
         new(SettingsPage.Presets, "Set_Presets", "vorlage preset theme design look aussehen stil eigene speichern own save"),
-        new(SettingsPage.StartMenu, "Set_MenuStyle", "stil style layout windows 7 11 kde kategorien categories kacheln tiles karten cards"),
+        new(SettingsPage.StartMenu, "Set_MenuStyle", "stil style layout windows 7 11 kde kategorien categories kacheln tiles karten cards tokamak kickoff"),
         new(SettingsPage.StartMenu, "Set_AllAppsView", "alle apps kategorie raster liste ordner category grid list folders"),
         new(SettingsPage.StartMenu, "Set_ShowRecent", "zuletzt recent empfohlen recommended dateien files"),
         new(SettingsPage.StartMenu, "Set_ShowMostUsed", "häufig meistverwendet most used frequent"),
@@ -45,6 +45,9 @@ public static class SettingsIndex
         new(SettingsPage.Appearance, "Set_IconSize", "symbole icons größe", IsAdvanced: true),
         new(SettingsPage.Appearance, "Set_GridIconSize", "symbole icons größe raster", IsAdvanced: true),
         new(SettingsPage.Appearance, "Set_Animations", "animation bewegung motion"),
+        new(SettingsPage.Appearance, "Set_GrowingPreviews", "vorschau vorschaubilder animation wachsen preview thumbnail grow tokamak kde"),
+        new(SettingsPage.Appearance, "Set_MakingRoom", "ziehen verschieben anordnen platz animation drag reorder making room tokamak kde"),
+        new(SettingsPage.Appearance, "Set_Veil", "schleier veil unschärfe weichzeichnen umgebung blur dim fokus tokamak kde"),
         new(SettingsPage.Search, "Set_SearchSources", "suche search rechner calculator web befehle commands"),
         new(SettingsPage.Search, "Set_WebSearchUrl", "internet web adresse google bing", IsAdvanced: true),
         new(SettingsPage.Search, "Set_MaxResults", "anzahl treffer count", IsAdvanced: true),
