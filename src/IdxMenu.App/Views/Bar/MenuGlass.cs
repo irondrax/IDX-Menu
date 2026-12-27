@@ -128,7 +128,7 @@ public static class MenuGlass
     private static (Color Color, double Radius)? LookOf(App app, Window? owner)
     {
         if (owner is IslandWindow { DataContext: BarViewModel bar }) return bar.Look is null ? null : (bar.PopupColor, bar.PopupRadius);
-        if (owner is null || app.TryFindResource("Menu.Tint") is not SolidColorBrush tint) return null;
+        if (owner is null || owner.TryFindResource("Menu.Tint") is not SolidColorBrush tint) return null;
         return (tint.Color, Math.Min(app.Settings.Appearance.CornerRadius, 8)); // Windows does not round the menu further
     }
 

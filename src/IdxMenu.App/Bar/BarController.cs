@@ -689,6 +689,9 @@ public sealed class BarController : IDisposable
 
     private bool IsSolid(BarMonitor monitor) => Settings.OpaqueWhenMaximized && HasMaximizedWindow(monitor);
 
+    /// <summary>The bar on the monitor with this point is solid at the moment because a window is maximized.</summary>
+    internal bool IsSolidAt(Point p) => HostAt((int)p.X, (int)p.Y, _ => true) is { } host && IsSolid(host.Monitor);
+
     public void StartClicked() => StartRequested?.Invoke(this, EventArgs.Empty);
 
     private BarHost? HostAt(int x, int y, Func<BarHost, bool> wanted) =>

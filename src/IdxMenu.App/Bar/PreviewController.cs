@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using IdxMenu.App.Views;
 using IdxMenu.App.Views.Bar;
+using IdxMenu.Core.Models;
 using IdxMenu.Core.Motion;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
@@ -120,7 +121,10 @@ internal sealed class PreviewController : IDisposable
             .Select(row => row.Select(monitor => (IReadOnlyList<PreviewItem>)monitor
                 .Select(w => new PreviewItem(w.Handle, w.Title, _bar.WindowIcon(w.Handle) ?? vm.Icon)).ToList()).ToList())
             .ToList();
-        window.ApplyMaterial(MenuAppearance.LookFor(settings).Backdrop, _bar.Services.Theme.IsDark,
+        // Solid whenever the bar is, like the menu.
+        var solid = MenuAppearance.FollowsBar(settings) && _bar.IsSolidAt(element.PointToScreen(new Point()));
+        StartMenuWindow.ShowSolid(window, solid);
+        window.ApplyMaterial(solid && grows ? BackdropKind.Solid : MenuAppearance.LookFor(settings).Backdrop, _bar.Services.Theme.IsDark,
             settings.Appearance.ShowBorder ? _bar.Services.Theme.AccentRgb : null, grows);
         window.SetItems(rows);
         if (!window.IsVisible) window.Show();
