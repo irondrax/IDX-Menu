@@ -51,8 +51,30 @@ public sealed partial class SettingsViewModel
             BackupResult = Loc.Get("Set_Backup_Invalid");
             return;
         }
-        if (MessageBox.Show(Loc.Get("Set_Backup_Confirm"), Loc.Get("App_Name"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        // It may come from someone else.
+        var import = SettingsImport.Check(backup.Settings!, S, id => _app.Services.Catalog.Find(id) is not null);
+        if (MessageBox.Show(Question(import), Loc.Get("App_Name"), MessageBoxButton.YesNo, import.IsHarmless ? MessageBoxImage.Question : MessageBoxImage.Warning,
+                import.IsHarmless ? MessageBoxResult.Yes : MessageBoxResult.No) != MessageBoxResult.Yes) return;
         Use(backup, Loc.Format("Set_Backup_Loaded", Path.GetFileName(dialog.FileName)));
+    }
+
+    private static string Question(SettingsImport import)
+    {
+        const int most = 8;
+        var parts = new List<string> { Loc.Get("Set_Backup_Confirm") };
+        if (!import.IsHarmless) parts.Add(Loc.Get("Set_Backup_Trust"));
+        Add("Set_Backup_NewPrograms", import.NewPrograms);
+        Add("Set_Backup_Rejected", import.Rejected);
+        if (import.NewSearchHost is { } host) parts.Add(Loc.Format("Set_Backup_NewSearch", SettingsImport.Display(host)));
+        return string.Join("\n\n", parts);
+
+        void Add(string key, IReadOnlyList<string> targets)
+        {
+            if (targets.Count == 0) return;
+            var lines = targets.Take(most).Select(t => "• " + SettingsImport.Display(t)).ToList();
+            if (targets.Count > most) lines.Add(Loc.Format("Set_Backup_More", targets.Count - most));
+            parts.Add(Loc.Get(key) + "\n" + string.Join("\n", lines));
+        }
     }
 
     /// <summary>Back to the settings before the last loading; pressing it again takes that back.</summary>

@@ -638,4 +638,9 @@ S = {
 "Style_Tokamak": ("Tokamak (KDE)", "Tokamak (KDE)"),
 "Style_Tokamak_Desc": ("After the design study of KDE: categories, large icons and tabs at the bottom.", "Nach der Designstudie von KDE: Kategorien, große Symbole und Reiter unten."),
 "Set_BarClockAtBeginning": ("Clock and date at the beginning of the bar", "Uhr und Datum am Anfang der Leiste"),
+"Set_Backup_More": ("… and {0} more", "… und {0} weitere"),
+"Set_Backup_NewPrograms": ("This file pins programs that are new here:", "Diese Datei heftet Programme an, die hier neu sind:"),
+"Set_Backup_NewSearch": ("Web searches will go to: {0}", "Die Websuche geht künftig an: {0}"),
+"Set_Backup_Rejected": ("Left out for your safety (network paths and unknown addresses):", "Zur Sicherheit nicht übernommen (Netzwerkpfade und unbekannte Adressen):"),
+"Set_Backup_Trust": ("Only load files from people you trust.", "Laden Sie nur Dateien von Personen, denen Sie vertrauen."),
 }

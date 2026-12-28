@@ -406,9 +406,14 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_Backup_Invalid" xml:space="preserve"><value>This file holds no settings of Shimsho Shell. Nothing was changed.</value></data>
   <data name="Set_Backup_Load" xml:space="preserve"><value>Load…</value></data>
   <data name="Set_Backup_Loaded" xml:space="preserve"><value>Loaded: {0}</value></data>
+  <data name="Set_Backup_More" xml:space="preserve"><value>… and {0} more</value></data>
+  <data name="Set_Backup_NewPrograms" xml:space="preserve"><value>This file pins programs that are new here:</value></data>
+  <data name="Set_Backup_NewSearch" xml:space="preserve"><value>Web searches will go to: {0}</value></data>
+  <data name="Set_Backup_Rejected" xml:space="preserve"><value>Left out for your safety (network paths and unknown addresses):</value></data>
   <data name="Set_Backup_Save" xml:space="preserve"><value>Save…</value></data>
   <data name="Set_Backup_SaveFailed" xml:space="preserve"><value>The file could not be written. Nothing was changed.</value></data>
   <data name="Set_Backup_Saved" xml:space="preserve"><value>Saved: {0}</value></data>
+  <data name="Set_Backup_Trust" xml:space="preserve"><value>Only load files from people you trust.</value></data>
   <data name="Set_Backup_Undo" xml:space="preserve"><value>Undo last loading</value></data>
   <data name="Set_Backup_Undone" xml:space="preserve"><value>The previous settings are back.</value></data>
   <data name="Set_BarAlignment" xml:space="preserve"><value>App alignment</value></data>
