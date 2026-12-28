@@ -372,6 +372,7 @@ S = {
 "Set_BarTray": ("Tray and clock", "Infobereich und Uhr"),
 "Set_BarTrayPins": ("App icons on the bar", "App-Symbole in der Leiste"),
 "Set_BarTrayPins_Desc": ("Switched on, an icon stands on the bar, otherwise in the small window behind the arrow. Dragging it from one to the other works, too.", "Eingeschaltet steht ein Symbol direkt in der Leiste, sonst im kleinen Fenster hinter dem Pfeil. Hin- und herziehen mit der Maus geht auch."),
+"Set_BarTrayPins_Beginning": ("At the beginning", "Am Anfang"),
 "Set_BarTrayPins_None": ("Apps appear here as soon as they show an icon.", "Programme erscheinen hier, sobald sie ein Symbol anzeigen."),
 "Set_BarShowTrayIcons": ("Show app icons in the tray", "App-Symbole im Infobereich anzeigen"),
 "Set_BarShowSystemIcons": ("Show network, volume and battery", "Netzwerk, Lautstärke und Akku anzeigen"),

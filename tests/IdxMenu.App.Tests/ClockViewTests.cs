@@ -69,6 +69,35 @@ public sealed partial class XamlLoadTests
     });
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void IconsAtTheBeginningStandBeforeTheClock(bool vertical) => RunSta(() =>
+    {
+        EnsureApplication();
+        var data = new
+        {
+            Tray = new
+            {
+                Time = "07:26", Date = "24.12.", ShortDate = "24.12.", LongDate = "", ShowClock = true, ShowDate = true, ShowTrayIcons = true,
+                BeginningIcons = new[] { new { Icon = (ImageSource?)null, Title = "A" } }, PinnedIcons = new[] { new { Icon = (ImageSource?)null, Title = "B" } },
+            },
+            Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal, IsVertical = vertical, ButtonSize = 34.0,
+        };
+        var icons = new TrayIslandView { DataContext = data, OnlyBeginning = true };
+        var panel = new StackPanel { Orientation = data.Orientation, Children = { icons, new ClockView { DataContext = data } } };
+        panel.Resources["Bar.TrayCellWidth"] = panel.Resources["Bar.TrayCellHeight"] = 32.0;
+        panel.Measure(vertical ? new Size(42, 600) : new Size(600, 42));
+        panel.Arrange(new Rect(vertical ? new Size(42, 600) : new Size(600, 42)));
+        panel.UpdateLayout();
+
+        Assert.Equal("A", Assert.Single(Descendants<Border>(icons), b => b.ToolTip is string).ToolTip);
+        Assert.Empty(Descendants<EdgeButton>(icons)); // the bar finds its symbols by name, so there must be only one of each
+        var clock = Descendants<EdgeButton>(panel).Single(b => b.Name == "Clock").TransformToAncestor(panel).Transform(new Point());
+        Assert.True((vertical ? clock.Y : clock.X) >= 32, clock.ToString());
+        Shot($"symbol-anfang-{vertical}", panel);
+    });
+
+    [Theory]
     [InlineData(true, true)]
     [InlineData(true, false)]
     [InlineData(false, true)]

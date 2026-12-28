@@ -107,7 +107,7 @@
         </Popup>
 
         <!-- Pinned icons -->
-        <ItemsControl ItemsSource="{Binding Tray.PinnedIcons}" ItemTemplate="{StaticResource TrayIcon}" VerticalAlignment="Center"
+        <ItemsControl x:Name="Pinned" ItemsSource="{Binding Tray.PinnedIcons}" ItemTemplate="{StaticResource TrayIcon}" VerticalAlignment="Center"
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>

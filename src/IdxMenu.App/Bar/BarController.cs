@@ -108,10 +108,22 @@ public sealed class BarController : IDisposable
     public void SetTrayPin(TrayPin icon, bool onBar)
     {
         if (!TrayPins.Set(Settings, icon, onBar)) return;
-        Shell?.SetTrayPins(Settings.TrayPins);
+        ApplyTrayPins();
         _services.SaveSettings();
         TrayIconsChanged?.Invoke(this, EventArgs.Empty); // also for an app that is not running
     }
+
+    /// <summary>Puts an app icon on the bar at its beginning, before the clock there, or back to the others.</summary>
+    public void SetTrayPinAtBeginning(TrayPin icon, bool atBeginning)
+    {
+        if (!TrayPins.SetAtBeginning(Settings, icon.Key, atBeginning)) return;
+        ApplyTrayPins();
+        _services.SaveSettings();
+        TrayIconsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>A dock has no beginning for icons: there they all stand on the slim bar at the top.</summary>
+    private void ApplyTrayPins() => Shell?.SetTrayPins(Settings.TrayPins, Settings.Form() == BarForm.Dock ? [] : Settings.TrayPinsAtBeginning);
 
     /// <summary>Opening the bar failed; the Windows taskbar stays.</summary>
     public event EventHandler<string>? Failed;
@@ -143,7 +155,7 @@ public sealed class BarController : IDisposable
         {
             // Settings change on every click in the settings window: only recreate the windows when the
             // bar itself changed, otherwise just refresh its contents.
-            Shell?.SetTrayPins(Settings.TrayPins);
+            ApplyTrayPins();
             if (Signature() != _signature) RequestRebuild();
             else
             {
@@ -167,7 +179,7 @@ public sealed class BarController : IDisposable
         nameof(BarSettings.ShowDesktop), nameof(BarSettings.ShowLoad), nameof(BarSettings.OwnCalendar), nameof(BarSettings.ReminderMinutes),
         nameof(BarSettings.CalendarMark), nameof(BarSettings.CalendarMarkSize),
         nameof(BarSettings.ActiveMark), nameof(BarSettings.OpenMark), nameof(BarSettings.ClosedMark),
-        nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins),
+        nameof(BarSettings.QuickTop), nameof(BarSettings.QuickTiles), nameof(BarSettings.TrayPins), nameof(BarSettings.TrayPinsAtBeginning),
         nameof(BarSettings.PillRoundness), nameof(BarSettings.TakeTitleBars),
         nameof(BarSettings.HiddenMonitors), // a list, see Signature
     ];
@@ -204,7 +216,7 @@ public sealed class BarController : IDisposable
             // starts (see SetExplorerTaskbarState).
             BarShell.SetExplorerTaskbarState(BarShell.AutoHideState(_originalTaskbarState));
             Shell = new BarShell(_dispatcher, pinnedTrayIcons: null, largeIcons: true);
-            Shell.SetTrayPins(Settings.TrayPins);
+            ApplyTrayPins();
             Shell.TrayIconsChanged += (_, _) => TrayIconsChanged?.Invoke(this, EventArgs.Empty);
             Shell.WindowsChanged += (_, _) => UpdateEntries();
             Shell.FullScreenChanged += (_, _) => UpdateFullScreen();

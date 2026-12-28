@@ -39,6 +39,23 @@ public class TrayPinsTests
     }
 
     [Fact]
+    public void AnIconCanStandAtTheBeginning()
+    {
+        var bar = new BarSettings();
+        Assert.False(TrayPins.SetAtBeginning(bar, "a.exe", true)); // only one that is on the bar
+        TrayPins.Set(bar, new("a.exe", "A"), onBar: true);
+        Assert.True(TrayPins.SetAtBeginning(bar, "a.exe", true));
+        Assert.False(TrayPins.SetAtBeginning(bar, "a.exe", true));
+        Assert.True(TrayPins.IsAtBeginning(bar, "a.exe"));
+        TrayPins.Set(bar, new("a.exe", "A"), onBar: false);
+        Assert.Empty(bar.TrayPinsAtBeginning);
+
+        bar = new BarSettings { TrayPins = [new("a.exe", "A")], TrayPinsAtBeginning = ["b.exe", "a.exe", "a.exe"] };
+        TrayPins.Clean(bar);
+        Assert.Equal(["a.exe"], bar.TrayPinsAtBeginning);
+    }
+
+    [Fact]
     public void CleanDropsWhatIsBrokenOrDouble()
     {
         var bar = new BarSettings { TrayPins = [new("a.exe", "A"), new("", "x"), new("a.exe", "B"), null!] };

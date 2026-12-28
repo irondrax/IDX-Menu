@@ -252,6 +252,8 @@ public sealed class BarSettings
     public bool ShowTrayIcons { get; set; } = true;
     /// <summary>App icons that stand on the bar itself; all others are in the small window behind the arrow.</summary>
     public List<TrayPin> TrayPins { get; set; } = [];
+    /// <summary>Keys (<see cref="TrayPin.Key"/>) of the icons on the bar that stand at its beginning, before the clock there.</summary>
+    public List<string> TrayPinsAtBeginning { get; set; } = [];
 
     public bool ShowSystemIcons { get; set; } = true;
     /// <summary>Load of processor and memory at the beginning of the bar.</summary>

@@ -121,6 +121,7 @@ public sealed partial class SettingsViewModel
             Set(value, s => s.Taskbar.Bar.Form(), (s, v) => s.Taskbar.Bar.SetForm(v), rebuild: false);
             OnPropertyChanged(nameof(BarHasRoundness));
             OnPropertyChanged(nameof(BarHasDock));
+            foreach (var row in TrayIcons) row.Refresh();
         }
     }
     public bool BarHasRoundness => B.HasPills() || B.Dock;
@@ -241,6 +242,8 @@ public sealed partial class SettingsViewModel
     }
 
     internal bool IsOnBar(TrayPin icon) => TrayPins.Contains(B, icon.Key);
+    internal bool IsAtBeginning(TrayPin icon) => TrayPins.IsAtBeginning(B, icon.Key);
+    internal void SetAtBeginning(TrayPin icon, bool atBeginning) => _app.Bar?.SetTrayPinAtBeginning(icon, atBeginning);
     internal void SetOnBar(TrayPin icon, bool onBar) => _app.Bar?.SetTrayPin(icon, onBar);
 
     // ------------------------------------------------------------------ monitors
@@ -370,7 +373,15 @@ public sealed class TrayIconRow(TrayPin pin, ImageSource? icon, SettingsViewMode
     public string Name => pin.Name;
     public ImageSource? Icon => icon;
     public bool IsOnBar { get => owner.IsOnBar(pin); set => owner.SetOnBar(pin, value); }
-    internal void Refresh() => OnPropertyChanged(nameof(IsOnBar));
+    public bool IsAtBeginning { get => owner.IsAtBeginning(pin); set => owner.SetAtBeginning(pin, value); }
+    /// <summary>Only an icon on the bar can stand at its beginning, and a dock has no place for it there.</summary>
+    public bool CanBeAtBeginning => IsOnBar && !owner.BarHasDock;
+    internal void Refresh()
+    {
+        OnPropertyChanged(nameof(IsOnBar));
+        OnPropertyChanged(nameof(IsAtBeginning));
+        OnPropertyChanged(nameof(CanBeAtBeginning));
+    }
 }
 
 /// <summary>A pinned app or group in the list on the taskbar page.</summary>

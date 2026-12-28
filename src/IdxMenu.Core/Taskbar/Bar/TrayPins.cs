@@ -38,10 +38,24 @@ public static class TrayPins
         if (Contains(bar, icon.Key) == onBar) return false;
         // A new list: the bar compares and shows it from another place.
         bar.TrayPins = onBar ? [.. bar.TrayPins, icon] : bar.TrayPins.Where(p => p.Key != icon.Key).ToList();
+        if (!onBar) bar.TrayPinsAtBeginning = bar.TrayPinsAtBeginning.Where(k => k != icon.Key).ToList();
+        return true;
+    }
+
+    public static bool IsAtBeginning(BarSettings bar, string? key) => Contains(bar, key) && bar.TrayPinsAtBeginning.Contains(key!);
+
+    /// <summary>Moves an icon on the bar to its beginning or back to the others. False when nothing changes.</summary>
+    public static bool SetAtBeginning(BarSettings bar, string key, bool atBeginning)
+    {
+        if (!Contains(bar, key) || IsAtBeginning(bar, key) == atBeginning) return false;
+        bar.TrayPinsAtBeginning = atBeginning ? [.. bar.TrayPinsAtBeginning, key] : bar.TrayPinsAtBeginning.Where(k => k != key).ToList();
         return true;
     }
 
     /// <summary>Makes a list from a settings file usable.</summary>
-    public static void Clean(BarSettings bar) =>
+    public static void Clean(BarSettings bar)
+    {
         bar.TrayPins = (bar.TrayPins ?? []).Where(p => !string.IsNullOrWhiteSpace(p?.Key)).DistinctBy(p => p.Key).ToList();
+        bar.TrayPinsAtBeginning = (bar.TrayPinsAtBeginning ?? []).Where(k => Contains(bar, k)).Distinct().ToList();
+    }
 }

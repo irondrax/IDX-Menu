@@ -27,6 +27,7 @@ public sealed class UserPreset(string path, SettingsBackup backup)
         settings.CategoryOverrides = current.CategoryOverrides;
         settings.Taskbar.Bar.Items = current.Taskbar.Bar.Items;
         settings.Taskbar.Bar.TrayPins = current.Taskbar.Bar.TrayPins;
+        settings.Taskbar.Bar.TrayPinsAtBeginning = current.Taskbar.Bar.TrayPinsAtBeginning;
         settings.Taskbar.Bar.AllMonitors = current.Taskbar.Bar.AllMonitors;
         settings.Taskbar.Bar.HiddenMonitors = current.Taskbar.Bar.HiddenMonitors;
         SettingsStore.Sanitize(settings);
@@ -86,6 +87,7 @@ public sealed class UserPresets(string directory)
         copy.CategoryOverrides = [];
         bar.Items = [];
         bar.TrayPins = [];
+        bar.TrayPinsAtBeginning = [];
         bar.AllMonitors = true;
         bar.HiddenMonitors = [];
         bar.SavedExplorerState = null;

@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Data;
 using System.Windows.Threading;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Interop;
@@ -67,8 +68,14 @@ public sealed class BarShell : IDisposable
         if (pinnedTrayIcons is not null) config.PinnedNotifyIcons = pinnedTrayIcons.ToArray();
         _shell = new ShellManager(config);
         CorrectHiddenState(_shell.TrayService);
-        FilterIcons(_shell.NotificationArea.PinnedIcons, onBar: true);
-        FilterIcons(_shell.NotificationArea.UnpinnedIcons, onBar: false);
+        FilterIcons(_shell.NotificationArea.PinnedIcons, TrayPlace.End);
+        FilterIcons(_shell.NotificationArea.UnpinnedIcons, TrayPlace.Hidden);
+        _beginningIcons = new ListCollectionView(_shell.NotificationArea.TrayIcons)
+        {
+            IsLiveFiltering = true,
+            LiveFilteringProperties = { nameof(MsNotifyIcon.IsHidden) },
+        };
+        FilterIcons(_beginningIcons, TrayPlace.Beginning);
 
         _debounce = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(50) };
         _debounce.Tick += (_, _) =>
@@ -194,6 +201,9 @@ public sealed class BarShell : IDisposable
     /// <summary>Icons always shown in the tray (bind Icon / Title).</summary>
     public IEnumerable PinnedTrayIcons => _shell.NotificationArea.PinnedIcons;
 
+    /// <summary>Icons at the beginning of the bar, before the clock there.</summary>
+    public IEnumerable BeginningTrayIcons => _beginningIcons;
+
     /// <summary>Icons behind the "show hidden icons" arrow.</summary>
     public IEnumerable HiddenTrayIcons => _shell.NotificationArea.UnpinnedIcons;
 
@@ -212,14 +222,20 @@ public sealed class BarShell : IDisposable
 
     private bool _hideStatusIcons;
 
-    private HashSet<string> _pinnedKeys = [];
+    private enum TrayPlace { Hidden, Beginning, End }
+
+    private readonly ListCollectionView _beginningIcons;
+    private HashSet<string> _pinnedKeys = [], _beginningKeys = [];
 
     /// <summary>The icons that stand on the bar (<see cref="TrayPins.Key"/>); the others are behind the arrow.</summary>
-    public void SetTrayPins(IEnumerable<TrayPin> pins)
+    /// <param name="beginning">Which of them stand at the beginning of the bar.</param>
+    public void SetTrayPins(IEnumerable<TrayPin> pins, IEnumerable<string> beginning)
     {
         var keys = pins.Select(p => p.Key).ToHashSet();
-        if (keys.SetEquals(_pinnedKeys)) return;
-        _pinnedKeys = keys;
+        var first = beginning.Where(keys.Contains).ToHashSet();
+        if (keys.SetEquals(_pinnedKeys) && first.SetEquals(_beginningKeys)) return;
+        (_pinnedKeys, _beginningKeys) = (keys, first);
+        _beginningIcons.Refresh();
         _shell.NotificationArea.PinnedIcons?.Refresh();
         _shell.NotificationArea.UnpinnedIcons?.Refresh();
     }
@@ -231,15 +247,19 @@ public sealed class BarShell : IDisposable
     /// The filter of ManagedShell is replaced: it recognizes icons by path and text, which change with every update of
     /// the app. The status icons of Windows always belong on the bar, unless it shows its own symbols for them.
     /// </summary>
-    private void FilterIcons(ICollectionView? icons, bool onBar)
+    private void FilterIcons(ICollectionView? icons, TrayPlace place)
     {
         if (icons is null) return;
         icons.Filter = item => item is MsNotifyIcon { IsHidden: false } icon
                                && (SystemTrayIcons.IsStatusIcon(icon.GUID)
-                                   ? onBar && !_hideStatusIcons
-                                   : onBar == (KeyOf(icon) is { } key && _pinnedKeys.Contains(key)));
+                                   ? place == TrayPlace.End && !_hideStatusIcons
+                                   : place == PlaceOf(KeyOf(icon)));
         if (icons is INotifyCollectionChanged changes) changes.CollectionChanged += (_, _) => TrayIconsChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    private TrayPlace PlaceOf(string? key) =>
+        key is null || !_pinnedKeys.Contains(key) ? TrayPlace.Hidden
+        : _beginningKeys.Contains(key) ? TrayPlace.Beginning : TrayPlace.End;
 
     private static string? KeyOf(MsNotifyIcon icon) => TrayPins.Key(icon.GUID, icon.Path);
 

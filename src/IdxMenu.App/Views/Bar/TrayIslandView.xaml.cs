@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -58,6 +59,20 @@ public partial class TrayIslandView : UserControl
 
     /// <summary>False when the clock has its place elsewhere: at the beginning, or in the middle of the slim bar at the top.</summary>
     public bool HasClock { init { if (!value) ClockPart.Visibility = Visibility.Collapsed; } }
+
+    /// <summary>True for the icons at the beginning of the bar: nothing else is shown then.</summary>
+    public bool OnlyBeginning
+    {
+        init
+        {
+            if (!value) return;
+            // Taken out, not hidden: the bar looks for its symbols and the clock by name.
+            Panel.Children.Clear();
+            Panel.Children.Add(Pinned);
+            Panel.AllowDrop = false;
+            Pinned.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Tray.BeginningIcons"));
+        }
+    }
 
     private static void Forward(object sender, TrayMouseAction action, MouseButton button = MouseButton.Left)
     {

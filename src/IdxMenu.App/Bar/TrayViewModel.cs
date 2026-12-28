@@ -58,6 +58,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial string? NetworkText { get; private set; }
     public bool HasBattery => BatteryGlyph is not null;
     public IEnumerable? PinnedIcons => _bar.Shell?.PinnedTrayIcons;
+    public IEnumerable? BeginningIcons => _bar.Shell?.BeginningTrayIcons;
     public IEnumerable? HiddenIcons => _bar.Shell?.HiddenTrayIcons;
     public bool ShowTrayIcons => _bar.Settings.ShowTrayIcons;
     public bool ShowSystemIcons => _bar.Settings.ShowSystemIcons;
@@ -88,6 +89,7 @@ public sealed partial class TrayViewModel : ObservableObject, IDisposable
     {
         if (_bar.Shell is { } shell) shell.HideStatusIcons = ShowSystemIcons; // never the same symbol twice
         OnPropertyChanged(nameof(PinnedIcons));
+        OnPropertyChanged(nameof(BeginningIcons));
         OnPropertyChanged(nameof(HiddenIcons));
         OnPropertyChanged(nameof(ShowTrayIcons));
         OnPropertyChanged(nameof(ShowSystemIcons));

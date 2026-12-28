@@ -34,6 +34,12 @@
                                     <DockPanel Style="{StaticResource Row}">
                                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding IsOnBar}"
                                                   AutomationProperties.Name="{Binding Name}" />
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,24,0"
+                                                    Visibility="{Binding CanBeAtBeginning, Converter={StaticResource BoolToVisibility}}">
+                                            <ui:SmoothText Text="{loc:Tr Set_BarTrayPins_Beginning}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsAtBeginning}"
+                                                      AutomationProperties.Name="{Binding Name, StringFormat={}{0} ↑}" />
+                                        </StackPanel>
                                         <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
                                         <ui:SmoothText Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
                                     </DockPanel>
