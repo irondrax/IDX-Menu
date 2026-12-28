@@ -69,6 +69,16 @@ public sealed class StartButtonLocator
         _pointerWasOnTaskbar = onTaskbar;
     }
 
+    /// <summary>The Start button on the monitor with this rectangle, as far as it is known.</summary>
+    public ScreenRect? ButtonOn(ScreenRect monitor)
+    {
+        foreach (var r in _buttons)
+        {
+            if (monitor.Contains((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2)) return r;
+        }
+        return null;
+    }
+
     public bool HitTest(int x, int y)
     {
         foreach (var r in _buttons)

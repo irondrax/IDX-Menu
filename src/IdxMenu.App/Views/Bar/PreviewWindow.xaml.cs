@@ -29,16 +29,16 @@ public partial class PreviewWindow : Window
     {
         InitializeComponent();
         _hwnd = new WindowInteropHelper(this).EnsureHandle();
-        Growth = new PreviewGrowth(this, Root, PlaceThumbnails, () =>
+        Growth = new WindowGrowth(this, Root, () => _hwnd, () =>
         {
             Hide();
             ClearThumbnails();
-        });
+        }, PlaceThumbnails);
         IsVisibleChanged += (_, _) => { if (!IsVisible) Growth.End(); };
     }
 
     public IntPtr Handle => _hwnd;
-    internal PreviewGrowth Growth { get; }
+    internal WindowGrowth Growth { get; }
     public event EventHandler<long>? ActivateRequested;
     public event EventHandler<long>? CloseRequested;
     /// <summary>The pointer rests on the picture of this window; null = on none any more.</summary>
@@ -54,17 +54,9 @@ public partial class PreviewWindow : Window
         Backdrop.MakeNoActivate(_hwnd);
     }
 
-    /// <param name="grows">It grows out of its symbol: the glass lies below the window then (see <see cref="PreviewGrowth"/>).</param>
-    public void ApplyMaterial(Core.Models.BackdropKind kind, bool dark, uint? borderRgb, bool grows)
-    {
-        if (grows) Backdrop.Apply(_hwnd, Core.Models.BackdropKind.Transparent, dark, 0, null);
-        else Backdrop.Apply(_hwnd, kind, dark, 8, borderRgb);
-        Root.CornerRadius = Line.CornerRadius = new CornerRadius(grows ? PreviewGrowth.Radius : 0);
-        // Windows draws the border of the other one.
-        Line.Visibility = grows ? Visibility.Visible : Visibility.Collapsed;
-        if (grows) Growth.Prepare(kind is not (Core.Models.BackdropKind.Solid or Core.Models.BackdropKind.Transparent));
-        else Growth.End();
-    }
+    /// <param name="grows">It grows out of its symbol: the glass lies below the window then (see <see cref="WindowGrowth"/>).</param>
+    public void ApplyMaterial(Core.Models.BackdropKind kind, bool dark, uint? borderRgb, bool grows) =>
+        Growth.Dress(Line, kind, dark, WindowGrowth.WindowRadius, borderRgb, grows);
 
     /// <summary>Shows the windows, arranged like their monitors (see MonitorOrder); thumbnails are registered once WPF has laid out the boxes.</summary>
     public void SetItems(IEnumerable<IReadOnlyList<IReadOnlyList<PreviewItem>>> rows)

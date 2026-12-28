@@ -7,6 +7,8 @@ using IdxMenu.App.Bar;
 using IdxMenu.App.Services;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Core.Models;
+using IdxMenu.Platform.Interop;
 using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Views.Bar;
@@ -27,10 +29,11 @@ public partial class BarPopupWindow : Window
     private readonly AppServices _services;
     private readonly IBarPopupContent _vm;
     private readonly FocusGuard _focus;
-    private readonly EdgeSlide _slide;
+    private readonly WindowGrowth _growth;
     private readonly Veil _veil;
     private IntPtr _hwnd;
     private MenuAnchor _anchor;
+    private long _lostFocusAt = -1000;
 
     public BarPopupWindow(AppServices services, string title, FrameworkElement view, IBarPopupContent content)
     {
@@ -42,16 +45,21 @@ public partial class BarPopupWindow : Window
         // At once: something else follows, e.g. a screenshot.
         _vm.CloseRequested += (_, _) => Hide();
         DataContext = _vm;
-        _slide = new EdgeSlide(Root, () => _services.Settings.Appearance.Animations, Hide);
+        _growth = new WindowGrowth(this, Root, () => _hwnd, Hide);
+        Activated += (_, _) => _growth.KeepGlassBelow();
         _veil = new Veil(() => _services.Settings);
         IsVisibleChanged += (_, _) =>
         {
             _vm.IsOpen = IsVisible;
             if (IsVisible) return;
-            _slide.Stop();
+            _growth.End();
             _veil.Hide();
         };
-        _focus = new FocusGuard(this, Leave);
+        _focus = new FocusGuard(this, () =>
+        {
+            if (IsOpen) _lostFocusAt = Environment.TickCount64;
+            Leave();
+        });
         SizeChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded); };
         PreviewKeyDown += (_, e) =>
         {
@@ -71,8 +79,11 @@ public partial class BarPopupWindow : Window
         Backdrop.MakeToolWindow(_hwnd);
     }
 
-    /// <summary>Open for the user: a window that is sliding out counts as closed.</summary>
-    internal bool IsOpen => IsVisible && !_slide.IsLeaving;
+    /// <summary>Open for the user: a window that is closing counts as closed.</summary>
+    internal bool IsOpen => IsVisible && !_growth.IsClosing;
+
+    /// <summary>The click that is to close it took its focus away first: it closes already.</summary>
+    internal bool HasJustLostFocus => Environment.TickCount64 - _lostFocusAt < 150;
 
     /// <summary>Closes the window with its animation.</summary>
     internal void Leave()
@@ -80,7 +91,8 @@ public partial class BarPopupWindow : Window
         if (!IsOpen) return;
         _focus.Stop();
         _veil.Hide();
-        if (!_slide.Out(EdgeSlide.EdgeOf(_anchor.Edge))) Hide();
+        if (_growth.IsOn) _growth.Close();
+        else Hide();
     }
 
     internal void Open(MenuAnchor anchor)
@@ -88,9 +100,10 @@ public partial class BarPopupWindow : Window
         _anchor = anchor;
         var settings = _services.Settings;
         var a = settings.Appearance;
-        Backdrop.Apply(_hwnd, MenuAppearance.LookFor(settings).Backdrop, _services.Theme.IsDark, a.CornerRadius,
-            a.ShowBorder ? _services.Theme.AccentRgb : null);
-        StartMenuWindow.ShowSolid(this, anchor.BarIsSolid && MenuAppearance.FollowsBar(settings));
+        var solid = anchor.BarIsSolid && MenuAppearance.FollowsBar(settings);
+        StartMenuWindow.ShowSolid(this, solid);
+        _growth.Dress(Line, solid ? BackdropKind.Solid : MenuAppearance.LookFor(settings).Backdrop, _services.Theme.IsDark, a.CornerRadius,
+            a.ShowBorder ? _services.Theme.AccentRgb : null, WindowGrowth.IsWanted(settings));
         var scale = WindowActivator.MonitorAt((anchor.Start.Left + anchor.Start.Right) / 2, (anchor.Start.Top + anchor.Start.Bottom) / 2).Scale;
         MaxHeight = Math.Max(200, anchor.Monitor.Height / scale - 2 * a.MenuGap);
         _ = _vm.OpenAsync();
@@ -101,7 +114,6 @@ public partial class BarPopupWindow : Window
             Show();
             Place(); // second pass: the DPI may have changed on another monitor
         });
-        _slide.In(EdgeSlide.EdgeOf(anchor.Edge));
     }
 
     /// <summary>Beside the bar, at the end where the symbols are, or where the clock is (see <see cref="MenuAnchor.CenterOnStart"/>, <see cref="MenuAnchor.AtBeginning"/>).</summary>
@@ -126,13 +138,15 @@ public partial class BarPopupWindow : Window
         (x, y) = (Math.Max(monitor.Left + (_anchor.AtBeginning ? gap : 0), x), Math.Max(monitor.Top + (_anchor.AtBeginning ? gap : 0), y));
         WindowActivator.MoveTopmost(_hwnd, x, y);
         if (!IsOpen) return;
-        _veil.Show(_hwnd, new Platform.Interop.ScreenRect { Left = x, Top = y, Right = x + own.Width, Bottom = y + own.Height }, _services.Settings.Appearance.CornerRadius);
+        _veil.Show(_hwnd, new ScreenRect { Left = x, Top = y, Right = x + own.Width, Bottom = y + own.Height }, _services.Settings.Appearance.CornerRadius);
+        if (_growth.IsOn) _growth.Open(_anchor.GrowthOf(new ScreenRect { Left = x, Top = y, Right = x + own.Width, Bottom = y + own.Height }, scale), (x, y, scale));
     }
 
     protected override void OnClosed(EventArgs e)
     {
         _focus.Stop();
         _veil.Dispose();
+        _growth.Dispose();
         _vm.Dispose();
         base.OnClosed(e);
     }

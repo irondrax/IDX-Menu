@@ -128,7 +128,7 @@ internal sealed class PreviewController : IDisposable
         }
         if (_hovered is { } peeked && vm.Windows.All(w => w.Handle != peeked)) EndPeek(); // closed, or of another app
         var settings = _bar.Services.Settings;
-        var grows = settings.Appearance is { GrowingPreviews: true, Animations: true } && SystemParameters.ClientAreaAnimation;
+        var grows = settings.Appearance.GrowingPreviews && WindowGrowth.IsWanted(settings);
         if (grows && _window is { IsVisible: true } && !ReferenceEquals(_last, element))
         {
             _window.Growth.Close();
@@ -237,7 +237,7 @@ internal sealed class PreviewController : IDisposable
         WindowActivator.MoveTopmost(window.Handle, (int)x, (int)y);
         window.UpdateThumbnails();
         if (!ReferenceEquals(window, _window) || window.Growth.IsClosing) return; // the pointer was faster
-        _veil.Show(window.Handle, new Platform.Interop.ScreenRect { Left = (int)x, Top = (int)y, Right = (int)(x + ww), Bottom = (int)(y + wh) }, PreviewGrowth.Radius);
+        _veil.Show(window.Handle, new Platform.Interop.ScreenRect { Left = (int)x, Top = (int)y, Right = (int)(x + ww), Bottom = (int)(y + wh) }, WindowGrowth.WindowRadius);
         if (!window.Growth.IsOn) return;
         var edge = _bar.Settings.AppsEdge();
         var upright = edge is BarEdge.Left or BarEdge.Right;

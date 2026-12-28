@@ -1,30 +1,40 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
+using IdxMenu.Core.Models;
 using IdxMenu.Core.Motion;
 using IdxMenu.Platform.Visuals;
 
-namespace IdxMenu.App.Views.Bar;
+namespace IdxMenu.App.Views;
 
 /// <summary>
-/// Lets a preview grow out of its symbol and close back into it (see <see cref="PopupGrowth"/>). The window has its final
+/// Lets a window of the bar or the Start menu grow out of its symbol and close back into it (see <see cref="PopupGrowth"/>). The window has its final
 /// size and place all the time, only what is seen in it changes; its glass lies below as a <see cref="PaneWindow"/>,
 /// because the one of a window always fills it.
 /// </summary>
-/// <param name="show">Draws the pictures of the windows for a frame.</param>
+/// <param name="surface">Takes the mouse; not while it closes.</param>
+/// <param name="handle">The window with <paramref name="root"/>.</param>
+/// <param name="show">Something else that has to be drawn for a frame, like the pictures of a preview.</param>
 /// <param name="gone">The window has closed into its symbol.</param>
-internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action<GrowthFrame> show, Action gone) : IDisposable
+internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Func<IntPtr> handle, Action gone, Action<GrowthFrame>? show = null) : IDisposable
 {
-    public const double Radius = 8;
+    /// <summary>As Windows rounds its own ones.</summary>
+    public const double WindowRadius = 8;
 
     private readonly Stopwatch _clock = new();
     private readonly MatrixTransform _transform = new();
     private PaneWindow? _pane;
     private PopupGrowth _growth;
     private Spring _x, _y;
-    private GrowthFrame _before;
+    /// <summary>The last picture, and the one before it.</summary>
+    private GrowthFrame _before, _earlier;
     private (int X, int Y, double Scale) _place;
-    private bool _glass, _running, _settled;
+    private bool _glass, _running, _settled, _first;
+    private double _radius;
+
+    /// <summary>Growing needs the setting "Animations", and the one of Windows.</summary>
+    public static bool IsWanted(Core.Settings.AppSettings settings) => settings.Appearance.Animations && SystemParameters.ClientAreaAnimation;
 
     /// <summary>The window is shown this way.</summary>
     public bool IsOn { get; private set; }
@@ -34,13 +44,30 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
     /// <summary>What is seen now.</summary>
     public GrowthFrame Frame => _before;
 
+    /// <summary>
+    /// Gives a window its material and corners before it is shown. One that grows is transparent itself, with the glass below it.
+    /// </summary>
+    /// <param name="line">Drawn instead of the border of Windows, which is always around the whole window.</param>
+    public void Dress(Border line, BackdropKind kind, bool dark, double radius, uint? border, bool grows)
+    {
+        var round = radius <= 0.5 ? 0 : radius <= 5 ? 4 : WindowRadius; // the ones Windows has, see Backdrop.Apply
+        Backdrop.Apply(handle(), grows ? BackdropKind.Transparent : kind, dark, grows ? 0 : radius, grows ? null : border);
+        if (root is Border panel) panel.CornerRadius = new CornerRadius(grows ? round : 0);
+        line.CornerRadius = new CornerRadius(grows ? round : 0);
+        line.Visibility = grows ? Visibility.Visible : Visibility.Collapsed;
+        if (grows) Prepare(kind is not (BackdropKind.Solid or BackdropKind.Transparent), round);
+        else End();
+    }
+
     /// <summary>Nothing is seen until <see cref="Open"/>.</summary>
     /// <param name="glass">Frosted glass below it.</param>
-    public void Prepare(bool glass)
+    public void Prepare(bool glass, double radius)
     {
+        _radius = radius;
         _glass = glass;
         IsClosing = false;
-        window.IsHitTestVisible = true;
+        if (glass) _pane ??= PaneWindow.Create(); // takes a moment, not on the way
+        surface.IsHitTestVisible = true;
         if (IsOn) return;
         IsOn = true;
         _settled = false;
@@ -48,7 +75,7 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
         _y.Set(0);
         root.RenderTransform = _transform;
         root.Opacity = 0;
-        _before = default;
+        _before = _earlier = default;
     }
 
     /// <summary>Grows from where it is.</summary>
@@ -58,7 +85,7 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
         (_growth, _place) = (growth, place);
         if (_settled)
         {
-            _before = growth.At(1, 1); // only its content or place has changed
+            _before = _earlier = growth.At(1, 1); // only its content or place has changed
             Draw(_before);
             Below(_before);
             return;
@@ -71,24 +98,37 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
         if (!IsOn || IsClosing) return;
         IsClosing = true;
         _settled = false;
-        window.IsHitTestVisible = false;
+        surface.IsHitTestVisible = false;
         Run();
     }
 
     private void Run()
     {
         if (_running) return;
-        _running = true;
-        _clock.Restart();
+        _running = _first = true;
+        // Scales a picture of the content: drawing a whole menu again for every step is too slow, it stays behind its glass.
+        root.CacheMode = new BitmapCache();
         CompositionTarget.Rendering += OnFrame;
     }
 
     private void OnFrame(object? sender, EventArgs e)
     {
+        if (_first)
+        {
+            // The first picture of the content takes long; that is not a part of the way. Without any opacity it would not be drawn.
+            _first = false;
+            _clock.Restart();
+            if (_before.Opacity <= 0 && !IsClosing)
+            {
+                Draw(_growth.At(0, 0));
+                root.Opacity = 0.005;
+                return;
+            }
+        }
         var step = Math.Min(0.05, _clock.Elapsed.TotalSeconds);
         _clock.Restart();
-        // Windows shows the glass and the pictures at once, but what is drawn here only a frame later.
-        if (_before.Opacity > 0) Below(_before);
+        // Windows shows the glass and the pictures at once, but what is drawn here only two frames later.
+        if (_earlier.Opacity > 0) Below(_earlier);
 
         double target = IsClosing ? 0 : 1;
         var duration = Spring.Duration(_growth.Distance);
@@ -96,20 +136,21 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
         _x.Step(target, width ? duration * Spring.LeadingPart : duration, step);
         _y.Step(target, width ? duration : duration * Spring.LeadingPart, step);
         var frame = _growth.At(Math.Clamp(_x.Value, 0, 1), Math.Clamp(_y.Value, 0, 1));
-        if (_x.IsAt(target, 0.002) && _y.IsAt(target, 0.002))
+        var near = IsClosing ? 0.02 : 0.002; // as good as invisible
+        if (_x.IsAt(target, near) && _y.IsAt(target, near))
         {
             var last = _growth.At(target, target);
-            if (_before == last || IsClosing)
+            if (_earlier == last || IsClosing)
             {
                 Stop();
                 if (IsClosing) gone();
                 else _settled = true;
                 return;
             }
-            frame = last; // one more round for the glass
+            frame = last; // two more rounds for the glass
         }
         Draw(frame);
-        _before = frame;
+        (_earlier, _before) = (_before, frame);
     }
 
     private void Draw(GrowthFrame f)
@@ -123,11 +164,11 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
         root.Clip = clip;
     }
 
-    private static double Corner(GrowthFrame f) => Math.Min(Radius, Math.Min(f.Area.Width, f.Area.Height) / 4);
+    private double Corner(GrowthFrame f) => Math.Min(_radius, Math.Min(f.Area.Width, f.Area.Height) / 4);
 
     private void Below(GrowthFrame f)
     {
-        show(f);
+        show?.Invoke(f);
         if (!_glass)
         {
             if (_pane is not null) WindowActivator.SetVisible(_pane.Handle, false);
@@ -136,7 +177,7 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
         if ((_pane ??= PaneWindow.Create()) is not { } pane) return;
         var s = _place.Scale;
         pane.Show([new Pane(f.Area.X * s, f.Area.Y * s, f.Area.Right * s, f.Area.Bottom * s, Corner(f) * s, f.Opacity)], 0, glass: true);
-        var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        var hwnd = handle();
         var (w, h) = ((int)Math.Ceiling(_growth.Width * s), (int)Math.Ceiling(_growth.Height * s));
         WindowActivator.SetVisible(pane.Handle, true);
         if (!WindowActivator.IsDirectlyBelow(pane.Handle, hwnd) || !WindowActivator.IsAt(pane.Handle, _place.X, _place.Y, w, h))
@@ -147,6 +188,13 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
     {
         if (_running) CompositionTarget.Rendering -= OnFrame;
         _running = false;
+        root.CacheMode = null;
+    }
+
+    /// <summary>The window came to the top, its glass follows.</summary>
+    public void KeepGlassBelow()
+    {
+        if (_settled) Below(_before);
     }
 
     /// <summary>What lies below changed without a window moving: the glass still shows the old state.</summary>
@@ -161,7 +209,7 @@ internal sealed class PreviewGrowth(Window window, FrameworkElement root, Action
         Stop();
         if (!IsOn) return;
         IsOn = IsClosing = _settled = false;
-        window.IsHitTestVisible = true;
+        surface.IsHitTestVisible = true;
         root.ClearValue(UIElement.RenderTransformProperty);
         root.ClearValue(UIElement.OpacityProperty);
         root.ClearValue(UIElement.ClipProperty);

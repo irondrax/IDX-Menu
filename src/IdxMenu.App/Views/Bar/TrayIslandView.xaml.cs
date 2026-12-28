@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using IdxMenu.App.Bar;
+using IdxMenu.Core.Motion;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Interop;
@@ -25,6 +26,10 @@ public partial class TrayIslandView : UserControl
 
     private readonly DispatcherTimer _overflowWatch;
     private readonly PopupGlass _overflowGlass;
+    private readonly WindowGrowth _overflowGrowth;
+    /// <summary>What the growing window was last drawn for.</summary>
+    private (Point, Size, Color)? _overflowShown;
+    private bool _closeOverflowAtOnce;
     private (object Icon, Point At)? _pressed;
 
     public TrayIslandView()
@@ -36,6 +41,8 @@ public partial class TrayIslandView : UserControl
         };
         _overflowWatch = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(40) };
         _overflowGlass = new PopupGlass();
+        _overflowGrowth = new WindowGrowth(OverflowPopup.Child, OverflowPanel,
+            () => (PresentationSource.FromVisual(OverflowPanel) as System.Windows.Interop.HwndSource)?.Handle ?? IntPtr.Zero, () => OverflowPopup.IsOpen = false);
         _overflowWatch.Tick += (_, _) =>
         {
             CloseOverflowOnClickElsewhere();
@@ -45,6 +52,7 @@ public partial class TrayIslandView : UserControl
         {
             _overflowWatch.Stop();
             _overflowGlass.Dispose();
+            _overflowGrowth.Dispose();
         };
     }
 
@@ -154,7 +162,9 @@ public partial class TrayIslandView : UserControl
         if (sender is not FrameworkElement { DataContext: { } icon } element) return;
         var bounds = ScreenBounds(element);
         var button = e.ChangedButton;
+        _closeOverflowAtOnce = true;
         Overflow.IsChecked = false;
+        _closeOverflowAtOnce = false;
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Release(icon, button, bounds));
     }
 
@@ -202,9 +212,48 @@ public partial class TrayIslandView : UserControl
         MenuGuard.Open(window, nearest);
     }
 
+    private void OnOverflowChecked(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is BarViewModel { Look: not null } bar && WindowGrowth.IsWanted(bar.Bar.Services.Settings))
+        {
+            _overflowGrowth.Prepare(bar.PopupColor.A < 255, bar.PopupRadius);
+            _overflowShown = null;
+        }
+        if (OverflowPopup.IsOpen) OnOverflowOpened(sender, e); // it was closing
+        else OverflowPopup.IsOpen = true;
+    }
+
+    private void OnOverflowUnchecked(object sender, RoutedEventArgs e)
+    {
+        _overflowWatch.Stop();
+        if (_overflowGrowth.IsOn && !_closeOverflowAtOnce) _overflowGrowth.Close();
+        else OverflowPopup.IsOpen = false;
+    }
+
     private void ShowOverflowGlass()
     {
-        if (DataContext is BarViewModel { Look: not null } bar) _overflowGlass.Update(OverflowPanel, bar.PopupColor, bar.PopupRadius);
+        if (DataContext is not BarViewModel { Look: not null } bar) return;
+        if (!_overflowGrowth.IsOn)
+        {
+            _overflowGlass.Update(OverflowPanel, bar.PopupColor, bar.PopupRadius);
+            return;
+        }
+        // Seen from the part around it: the panel itself is scaled while it grows.
+        if (OverflowPanel.Parent is not UIElement around || PresentationSource.FromVisual(around) is null) return;
+        var at = around.PointToScreen(new Point(OverflowPanel.Margin.Left, OverflowPanel.Margin.Top));
+        var size = OverflowPanel.RenderSize;
+        var color = bar.PopupColor;
+        if (size.Width < 1 || size.Height < 1 || _overflowShown == (at, size, color)) return;
+        _overflowShown = (at, size, color);
+        // As good as invisible is still enough to take the mouse.
+        OverflowPanel.Background = new SolidColorBrush(Color.FromArgb(Math.Max((byte)1, color.A), color.R, color.G, color.B));
+        OverflowPanel.CornerRadius = new CornerRadius(bar.PopupRadius);
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var button = Overflow.PointToScreen(new Point());
+        var (center, length) = bar.IsVertical
+            ? ((button.Y - at.Y) / scale + Overflow.ActualHeight / 2, Overflow.ActualHeight)
+            : ((button.X - at.X) / scale + Overflow.ActualWidth / 2, Overflow.ActualWidth);
+        _overflowGrowth.Open(new PopupGrowth(bar.Edge, size.Width, size.Height, center, length), ((int)Math.Round(at.X), (int)Math.Round(at.Y), scale));
     }
 
     private void OnOverflowOpened(object sender, EventArgs e)
@@ -223,6 +272,7 @@ public partial class TrayIslandView : UserControl
     {
         _overflowWatch.Stop();
         _overflowGlass.Hide();
+        _overflowGrowth.End();
         Overflow.IsChecked = false;
     }
 

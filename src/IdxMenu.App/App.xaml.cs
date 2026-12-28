@@ -224,6 +224,7 @@ public partial class App : Application
             _services.ShowError(message);
         };
         _menuWindow.AnchorProvider = (x, y) => _bar.IsRunning ? _bar.AnchorAt(x, y) : null;
+        _menuWindow.WindowsStartButton = _locator.ButtonOn;
         // Whatever happens, the Windows taskbar must come back when IDX-Menu goes away.
         AppDomain.CurrentDomain.ProcessExit += (_, _) => _bar?.EmergencyRestore();
         _bar.Apply();

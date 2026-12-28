@@ -567,6 +567,26 @@ internal sealed class BarHost : IDisposable
         return bounds;
     }
 
+    /// <summary>Where something of the bar is on the screen (physical pixels); null when it is not shown.</summary>
+    public ScreenRect? BoundsOf<T>(Func<T, bool>? wanted = null) where T : FrameworkElement
+    {
+        if (_windows.Values.Select(w => Find(w, wanted)).FirstOrDefault(e => e is not null) is not { } element) return null;
+        var from = element.PointToScreen(new Point(0, 0));
+        var to = element.PointToScreen(new Point(element.ActualWidth, element.ActualHeight));
+        return new ScreenRect { Left = (int)from.X, Top = (int)from.Y, Right = (int)to.X, Bottom = (int)to.Y };
+
+        static T? Find(DependencyObject parent, Func<T, bool>? wanted)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T { IsVisible: true } found && (wanted is null || wanted(found))) return found;
+                if (Find(child, wanted) is { } inside) return inside;
+            }
+            return null;
+        }
+    }
+
     private static StartIslandView? FindStart(DependencyObject parent)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)

@@ -558,16 +558,23 @@ public sealed partial class XamlLoadTests
         }
     });
 
-    /// <summary>The menu comes out of the edge the taskbar is on.</summary>
+    /// <summary>Menu and windows of the bar grow out of their own symbol, on every edge and also when it is beyond their end.</summary>
     [Theory]
-    [InlineData(TaskbarEdge.Bottom, 0, 1)]
-    [InlineData(TaskbarEdge.Top, 0, -1)]
-    [InlineData(TaskbarEdge.Left, -1, 0)]
-    [InlineData(TaskbarEdge.Right, 1, 0)]
-    public void MenuSlidesInFromTheTaskbar(TaskbarEdge edge, int x, int y)
+    [InlineData(Core.Taskbar.Bar.BarEdge.Right, 100, 146, 400, 23)]
+    [InlineData(Core.Taskbar.Bar.BarEdge.Left, 100, 146, 400, 23)]
+    [InlineData(Core.Taskbar.Bar.BarEdge.Bottom, 300, 400, 400, 150)]
+    [InlineData(Core.Taskbar.Bar.BarEdge.Top, 300, 400, 400, 150)]
+    public void WindowsGrowOutOfTheirSymbol(Core.Taskbar.Bar.BarEdge edge, int from, int to, double width, double center)
     {
-        var from = EdgeSlide.From(edge);
-        Assert.Equal((x, y), (Math.Sign(from.X), Math.Sign(from.Y)));
+        var window = new Platform.Interop.ScreenRect { Left = 200, Top = 100, Right = 800, Bottom = 1000 };
+        var symbol = new Platform.Interop.ScreenRect { Left = from, Top = from, Right = to, Bottom = to };
+        var growth = new Bar.MenuAnchor(edge, default, default, false, false) { Symbol = symbol }.GrowthOf(window, 1.5);
+        Assert.Equal((edge, width, 600), (growth.Edge, growth.Width, growth.Height));
+        Assert.Equal(center / 1.5, growth.Center, 3);
+        Assert.Equal((to - from) / 1.5, growth.Length, 3);
+
+        var middle = new Bar.MenuAnchor(edge, default, default, false, false).GrowthOf(window, 1);
+        Assert.Equal(edge is Core.Taskbar.Bar.BarEdge.Left or Core.Taskbar.Bar.BarEdge.Right ? 450 : 300, middle.Center);
     }
 
     /// <summary>An opened folder starts on its tile, wherever that is.</summary>

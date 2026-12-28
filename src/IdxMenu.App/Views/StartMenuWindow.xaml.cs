@@ -10,6 +10,8 @@ using IdxMenu.App.ViewModels;
 using IdxMenu.App.Views.Styles;
 using IdxMenu.Core.Models;
 using IdxMenu.Core.Settings;
+using IdxMenu.Core.Taskbar.Bar;
+using IdxMenu.Platform.Interop;
 using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Views;
@@ -36,7 +38,9 @@ public partial class StartMenuWindow : Window
     private readonly DispatcherTimer _refresh;
     private readonly FocusGuard _focus;
     private Window? _previewOwner;
-    private readonly EdgeSlide _slide;
+    private readonly WindowGrowth _growth;
+    private IdxMenu.App.Bar.MenuAnchor _anchor;
+    private bool _solid;
     private readonly Veil _veil;
 
     public StartMenuWindow(StartMenuViewModel vm, AppServices services)
@@ -51,7 +55,8 @@ public partial class StartMenuWindow : Window
         PreviewTextInput += OnPreviewTextInput;
         DpiChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(PositionWindow); };
 
-        _slide = new EdgeSlide(Root, () => _services.Settings.Appearance.Animations, FinishHide);
+        _growth = new WindowGrowth(this, Root, () => _hwnd, FinishHide);
+        Activated += (_, _) => _growth.KeepGlassBelow();
         _veil = new Veil(() => _services.Settings);
 
         _refresh = new DispatcherTimer(DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromMilliseconds(150) };
@@ -78,6 +83,9 @@ public partial class StartMenuWindow : Window
     /// </summary>
     public Func<int, int, IdxMenu.App.Bar.MenuAnchor?>? AnchorProvider { get; set; }
 
+    /// <summary>The Start button of the Windows taskbar on a monitor; the menu grows out of it.</summary>
+    public Func<ScreenRect, ScreenRect?>? WindowsStartButton { get; set; }
+
     /// <summary>Raised after the menu was hidden (used to schedule memory trimming).</summary>
     public event EventHandler? Hidden;
     public event EventHandler? Shown;
@@ -96,12 +104,19 @@ public partial class StartMenuWindow : Window
     public void ApplyAppearance()
     {
         if (_hwnd == IntPtr.Zero) return;
-        var a = _services.Settings.Appearance;
-        Backdrop.Apply(_hwnd, MenuAppearance.LookFor(_services.Settings).Backdrop, _services.Theme.IsDark, a.CornerRadius, a.ShowBorder ? _services.Theme.AccentRgb : null);
+        Dress(_growth.IsOn);
 
         // Not on every step of a slider: the old view stays until the changes pause for a moment.
         _refresh.Stop();
         _refresh.Start();
+    }
+
+    private void Dress(bool grows)
+    {
+        if (_growth.IsClosing) return;
+        var a = _services.Settings.Appearance;
+        _growth.Dress(Line, _solid ? BackdropKind.Solid : MenuAppearance.LookFor(_services.Settings).Backdrop, _services.Theme.IsDark, a.CornerRadius,
+            a.ShowBorder ? _services.Theme.AccentRgb : null, grows);
     }
 
     /// <summary>
@@ -125,8 +140,8 @@ public partial class StartMenuWindow : Window
     /// <summary>The menu is shown at the taskbar, clear of the settings window, and follows every change.</summary>
     public bool IsPreview => _previewOwner is not null && IsVisible;
 
-    /// <summary>Open for the user: a menu that is sliding out counts as closed.</summary>
-    private bool IsOpen => IsVisible && !_slide.IsLeaving;
+    /// <summary>Open for the user: a menu that is closing counts as closed.</summary>
+    private bool IsOpen => IsVisible && !_growth.IsClosing;
 
     /// <summary>
     /// Shows the menu where it opens at the taskbar, without taking the focus; <paramref name="owner"/> makes room. It stays open while settings are
@@ -141,11 +156,11 @@ public partial class StartMenuWindow : Window
         _ = _vm.RefreshRecentAsync();
         _previewOwner = owner;
         PositionWindow();
+        Dress(grows: false);
         ShowActivated = false;
         Show();
         ShowActivated = true;
         PositionWindow();
-        _slide.Stop();
         return true;
     }
 
@@ -194,18 +209,18 @@ public partial class StartMenuWindow : Window
     {
         // A preview becomes the real menu without hiding.
         _previewOwner = null;
-        if (_slide.IsLeaving) FinishHide();
+        if (_growth.IsClosing) FinishHide();
         EnsureView();
         _ = _vm.RefreshRecentAsync();
 
         PositionWindow();
+        Dress(WindowGrowth.IsWanted(_services.Settings));
         _focus.Open(() =>
         {
             if (!IsVisible) Show();
             PositionWindow(); // second pass: DPI may have changed when moving to another monitor
         });
         FocusSearch();
-        _slide.In(_edge);
         Shown?.Invoke(this, EventArgs.Empty);
     }
 
@@ -219,7 +234,11 @@ public partial class StartMenuWindow : Window
             _veil.Hide();
             // A click on the start button also hides the preview, but then the menu has to open.
             if (_previewOwner is null) _hiddenAt = DateTime.UtcNow;
-            if (animate && _previewOwner is null && _slide.Out(_edge)) return;
+            if (animate && _previewOwner is null && _growth.IsOn)
+            {
+                _growth.Close();
+                return;
+            }
         }
         else if (animate) return; // on its way
         FinishHide();
@@ -228,7 +247,7 @@ public partial class StartMenuWindow : Window
     private void FinishHide()
     {
         if (IsVisible) Hide();
-        _slide.Stop();
+        _growth.End();
         _veil.Hide();
         _previewOwner = null;
         _vm.ResetView();
@@ -314,24 +333,34 @@ public partial class StartMenuWindow : Window
         var (cx, cy) = WindowActivator.CursorPosition();
         var (x, y, w, h) = MenuBounds(cx, cy);
         WindowActivator.PlaceTopmost(_hwnd, x, y, w, h);
-        if (IsOpen)
-            _veil.Show(_hwnd, new Platform.Interop.ScreenRect { Left = x, Top = y, Right = x + w, Bottom = y + h }, _services.Settings.Appearance.CornerRadius);
+        if (!IsOpen) return;
+        var place = new ScreenRect { Left = x, Top = y, Right = x + w, Bottom = y + h };
+        _veil.Show(_hwnd, place, _services.Settings.Appearance.CornerRadius);
+        if (!_growth.IsOn) return;
+        _growth.Open(_anchor.GrowthOf(place, _vm.DpiScale), (x, y, _vm.DpiScale));
     }
 
     /// <summary>Where the menu opens on the monitor with this point: at the start button or taskbar there (physical pixels).</summary>
     private (int X, int Y, int W, int H) MenuBounds(int cx, int cy)
     {
         var settings = _services.Settings;
-        var (work, _, scale) = WindowActivator.MonitorAt(cx, cy);
+        var (work, monitor, scale) = WindowActivator.MonitorAt(cx, cy);
         _vm.DpiScale = scale;
 
         var anchor = AnchorProvider?.Invoke(cx, cy);
-        ShowSolid(this, anchor is { BarIsSolid: true } && MenuAppearance.FollowsBar(settings));
+        _solid = anchor is { BarIsSolid: true } && MenuAppearance.FollowsBar(settings);
+        ShowSolid(this, _solid);
         if (anchor is { } a)
         {
             (work, _, scale) = WindowActivator.MonitorAt((a.Start.Left + a.Start.Right) / 2, (a.Start.Top + a.Start.Bottom) / 2);
             _vm.DpiScale = scale;
-            _edge = EdgeSlide.EdgeOf(a.Edge);
+            _edge = a.Edge switch
+            {
+                BarEdge.Top => TaskbarEdge.Top,
+                BarEdge.Left => TaskbarEdge.Left,
+                BarEdge.Right => TaskbarEdge.Right,
+                _ => TaskbarEdge.Bottom,
+            };
             // The work area may include the bar (auto-hide, no reserved space): keep clear of it.
             switch (_edge)
             {
@@ -395,6 +424,18 @@ public partial class StartMenuWindow : Window
         }
         x = Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - w));
         y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - h));
+        _anchor = anchor ?? new IdxMenu.App.Bar.MenuAnchor(_edge switch
+        {
+            TaskbarEdge.Top => BarEdge.Top,
+            TaskbarEdge.Left => BarEdge.Left,
+            TaskbarEdge.Right => BarEdge.Right,
+            _ => BarEdge.Bottom,
+        }, default, monitor, centered, false)
+        {
+            Symbol = WindowsStartButton?.Invoke(monitor)
+                // Not known: at the beginning of the menu, or at its middle.
+                ?? (centered ? null : new ScreenRect { Left = x, Top = y, Right = x + (int)(48 * scale), Bottom = y + (int)(48 * scale) }),
+        };
         return (x, y, w, h);
     }
 

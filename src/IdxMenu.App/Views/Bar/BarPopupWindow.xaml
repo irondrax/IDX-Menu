@@ -30,6 +30,7 @@
             <Border Style="{StaticResource GlassBackLayer}" />
             <ScrollViewer x:Name="Host" Style="{StaticResource MenuScroll}" />
             <Border Style="{StaticResource GlassEdgeLayer}" />
+            <Border x:Name="Line" BorderBrush="{DynamicResource Menu.Border}" BorderThickness="1" IsHitTestVisible="False" Visibility="Collapsed" />
         </Grid>
     </Border>
 </Window>

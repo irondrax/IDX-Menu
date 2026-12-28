@@ -82,14 +82,14 @@
     <StackPanel x:Name="Panel" Orientation="{Binding Orientation}" Background="Transparent"
                 AllowDrop="True" DragEnter="OnDragOverBar" DragOver="OnDragOverBar" Drop="OnDropOnBar">
         <!-- Hidden icons -->
-        <bar:EdgeToggleButton x:Name="Overflow" Style="{StaticResource OverflowButton}"
+        <bar:EdgeToggleButton x:Name="Overflow" Checked="OnOverflowChecked" Unchecked="OnOverflowUnchecked" Style="{StaticResource OverflowButton}"
                       ToolTip="{loc:Tr Bar_HiddenIcons}"
                       AllowDrop="True" DragEnter="OnDragOverHidden" DragOver="OnDragOverHidden" Drop="OnDropOnHidden"
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
             <ui:SmoothText Text="{Binding OverflowGlyph, Mode=OneTime}" Style="{StaticResource Glyph}" FontSize="11" />
         </bar:EdgeToggleButton>
         <!-- It never gets the focus and the bar neither, so OnOverflowOpened watches for clicks elsewhere. -->
-        <Popup x:Name="OverflowPopup" IsOpen="{Binding IsChecked, ElementName=Overflow}" PlacementTarget="{Binding ElementName=Overflow}"
+        <Popup x:Name="OverflowPopup" PlacementTarget="{Binding ElementName=Overflow}"
                Placement="Custom" CustomPopupPlacementCallback="PlaceOverflow" StaysOpen="True" AllowsTransparency="True"
                Opened="OnOverflowOpened" Closed="OnOverflowClosed">
             <Grid AllowDrop="True" DragEnter="OnDragOverHidden" DragOver="OnDragOverHidden" Drop="OnDropOnHidden">

@@ -8,6 +8,7 @@ using IdxMenu.App.Views;
 using IdxMenu.App.Views.Bar;
 using IdxMenu.Core.Localization;
 using IdxMenu.Core.Models;
+using IdxMenu.Core.Motion;
 using IdxMenu.Core.Settings;
 using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
@@ -26,6 +27,21 @@ public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenR
 {
     /// <summary>A window of the notification area opens at the beginning of the bar, not at its end.</summary>
     public bool AtBeginning { get; init; }
+
+    /// <summary>The symbol the window belongs to and grows out of; null when it is not to be seen.</summary>
+    public ScreenRect? Symbol { get; init; }
+
+    /// <param name="window">Where the window stands, in physical pixels.</param>
+    public PopupGrowth GrowthOf(ScreenRect window, double scale)
+    {
+        var upright = Edge is BarEdge.Left or BarEdge.Right;
+        var from = upright ? window.Top : window.Left;
+        // Without a symbol: out of its middle.
+        var (first, last) = Symbol is { } s ? (upright ? (s.Top, s.Bottom) : (s.Left, s.Right))
+            : upright ? ((window.Top + window.Bottom) / 2 - 20, (window.Top + window.Bottom) / 2 + 20)
+            : ((window.Left + window.Right) / 2 - 20, (window.Left + window.Right) / 2 + 20);
+        return new PopupGrowth(Edge, window.Width / scale, window.Height / scale, ((first + last) / 2.0 - from) / scale, (last - first) / scale);
+    }
 }
 
 /// <summary>
@@ -670,6 +686,7 @@ public sealed class BarController : IDisposable
             window.Leave();
             return;
         }
+        if (window.HasJustLostFocus) return;
         window.Hide(); // still on its way out: finish that first
         var (x, y) = WindowActivator.CursorPosition();
         if (HostAt(x, y, h => h.HasTray) is not { } host) return;
@@ -679,6 +696,7 @@ public sealed class BarController : IDisposable
         window.Open(new MenuAnchor(host.Edge, host.BarBounds, host.Monitor.Bounds, middle, IsSolid(host.Monitor))
         {
             AtBeginning = window == _calendar && Settings.ClockAtBeginning, // beside the clock
+            Symbol = host.BoundsOf<EdgeButton>(b => b.Name == (window == _calendar ? TrayIslandView.ClockButtonName : TrayIslandView.StatusButtonName)),
         });
     }
 
@@ -714,7 +732,7 @@ public sealed class BarController : IDisposable
         // Among centered apps the button moves with every opened app; the menu stays in the middle of the bar.
         var start = button is { } b && Settings.Alignment == BarAlignment.Start ? b : host.BarBounds;
         return new MenuAnchor(host.Edge, start, host.Monitor.Bounds, button is not null,
-            IsSolid(host.Monitor));
+            IsSolid(host.Monitor)) { Symbol = host.BoundsOf<StartIslandView>() };
     }
 
     internal void Click(BarButtonViewModel vm)
