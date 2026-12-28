@@ -39,13 +39,18 @@ public static class EdgeReach
     /// How far a button takes clicks beyond its own size: to the screen edge, also across the gap of the floating bar.
     /// </summary>
     /// <param name="last">The last button of the bar: also to the end of the bar, so the whole corner belongs to it.</param>
-    public static Thickness For(BarEdge edge, bool last = false) => edge switch
+    /// <param name="first">The first one: also to the beginning of the bar.</param>
+    public static Thickness For(BarEdge edge, bool last = false, bool first = false)
     {
-        BarEdge.Top => new Thickness(0, Far, last ? Far : 0, 0),
-        BarEdge.Left => new Thickness(Far, 0, 0, last ? Far : 0),
-        BarEdge.Right => new Thickness(0, 0, Far, last ? Far : 0),
-        _ => new Thickness(0, 0, last ? Far : 0, Far),
-    };
+        var (before, after) = (first ? Far : 0, last ? Far : 0);
+        return edge switch
+        {
+            BarEdge.Top => new Thickness(before, Far, after, 0),
+            BarEdge.Left => new Thickness(Far, before, 0, after),
+            BarEdge.Right => new Thickness(0, before, Far, after),
+            _ => new Thickness(before, 0, after, Far),
+        };
+    }
 
     public static bool IsPressedInside(ButtonBase button, MouseEventArgs e) =>
         button.IsMouseCaptured && e.LeftButton == MouseButtonState.Pressed

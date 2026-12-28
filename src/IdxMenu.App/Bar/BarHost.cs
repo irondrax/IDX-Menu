@@ -73,9 +73,8 @@ internal sealed class BarHost : IDisposable
         // Always one window over the whole edge. (Islands and dock resized themselves with their content, which
         // made them flicker; they were removed.)
         var vertical = ViewModel.IsVertical;
-        FrameworkElement start = role == BarRole.Dock ? new Border() : new StackPanel
+        FrameworkElement start = role == BarRole.Dock ? new Border() : new BarStart(ViewModel.Edge)
         {
-            Orientation = ViewModel.Orientation,
             Children =
             {
                 new StartIslandView
@@ -87,9 +86,9 @@ internal sealed class BarHost : IDisposable
             },
         };
         // After the Start button, which keeps the corner.
-        if (role == BarRole.Whole && s.ClockAtBeginning) ((StackPanel)start).Children.Insert(1, new ClockView { DataContext = ViewModel });
-        if (role == BarRole.Whole) ((StackPanel)start).Children.Insert(1, new TrayIslandView { DataContext = ViewModel, OnlyBeginning = true });
-        if (role == BarRole.TopBar) ((StackPanel)start).Children.Add(new ActiveAppView { DataContext = ViewModel });
+        if (role == BarRole.Whole && s.ClockAtBeginning) ((BarStart)start).Children.Insert(1, new ClockView { DataContext = ViewModel });
+        if (role == BarRole.Whole) ((BarStart)start).Children.Insert(1, new TrayIslandView { DataContext = ViewModel, OnlyBeginning = true });
+        if (role == BarRole.TopBar) ((BarStart)start).Children.Add(new ActiveAppView { DataContext = ViewModel });
         var apps = new AppsIslandView { DataContext = ViewModel };
         _content = new BarPanel(
             start,
@@ -189,7 +188,7 @@ internal sealed class BarHost : IDisposable
     private void Add(IslandKind kind, FrameworkElement content)
     {
         var window = new IslandWindow(content, ViewModel, perPixel: IsDock);
-        window.Resources["Bar.EdgeReach"] = EdgeReach.For(Edge);
+        window.Resources["Bar.EdgeReach"] = window.Resources["Bar.FirstReach"] = EdgeReach.For(Edge);
         window.SettingsRequested += (_, _) => _bar.OpenSettings();
         window.Clicked += (_, button) => _bar.OnClicked(button);
         window.TaskManagerRequested += (_, _) => BarShell.StartTaskManager();

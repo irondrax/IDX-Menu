@@ -48,7 +48,18 @@
                     MouseEnter="OnIconEnter" MouseLeave="OnIconLeave" MouseMove="OnIconMove"
                     MouseDown="OnIconDown" MouseUp="OnIconUp">
                 <Grid>
-                    <Border Background="Transparent" Margin="{DynamicResource Bar.EdgeReach}" />
+                    <Border Background="Transparent">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Margin" Value="{DynamicResource Bar.EdgeReach}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="0">
+                                        <Setter Property="Margin" Value="{DynamicResource Bar.FirstReach}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
                     <Border x:Name="Over" CornerRadius="{DynamicResource Item.CornerRadius}" />
                     <Image Source="{Binding Icon}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
                 </Grid>
@@ -106,8 +117,8 @@
             </Grid>
         </Popup>
 
-        <!-- Pinned icons -->
-        <ItemsControl x:Name="Pinned" ItemsSource="{Binding Tray.PinnedIcons}" ItemTemplate="{StaticResource TrayIcon}" VerticalAlignment="Center"
+        <!-- Pinned icons. Counted, so the first one is known. -->
+        <ItemsControl x:Name="Pinned" AlternationCount="1000" ItemsSource="{Binding Tray.PinnedIcons}" ItemTemplate="{StaticResource TrayIcon}" VerticalAlignment="Center"
                       Visibility="{Binding Tray.ShowTrayIcons, Converter={StaticResource BoolToVisibility}}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>

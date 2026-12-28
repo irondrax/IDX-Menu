@@ -347,6 +347,8 @@
 
     <!-- How far bar buttons take the mouse beyond their size; the bar sets it towards its screen edge. -->
     <Thickness x:Key="Bar.EdgeReach">0</Thickness>
+    <!-- The same for the first icon of the notification area: at the beginning of the bar it has the corner. -->
+    <Thickness x:Key="Bar.FirstReach">0</Thickness>
     <!-- Distances between the symbols; the bar replaces them with the chosen ones. -->
     <Thickness x:Key="Bar.AppMargin">2,0</Thickness>
     <system:Double x:Key="Bar.TrayCellWidth">28</system:Double>
