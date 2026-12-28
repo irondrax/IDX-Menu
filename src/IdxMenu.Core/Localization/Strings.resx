@@ -417,6 +417,7 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Set_BarAutoHide_Desc" xml:space="preserve"><value>The bar appears when the mouse touches the screen edge.</value></data>
   <data name="Set_BarCalendar" xml:space="preserve"><value>Own notifications and calendar</value></data>
   <data name="Set_BarCalendar_Desc" xml:space="preserve"><value>A click on the clock opens a window of Shimsho Shell that is only as high as needed, with notifications, calendar and your appointments.</value></data>
+  <data name="Set_BarClockAtBeginning" xml:space="preserve"><value>Clock and date at the beginning of the bar</value></data>
   <data name="Set_BarColor" xml:space="preserve"><value>Color</value></data>
   <data name="Set_BarCredits" xml:space="preserve"><value>The Shimsho bar uses ManagedShell (Apache License 2.0) for the window list and the tray.</value></data>
   <data name="Set_BarEdge" xml:space="preserve"><value>Position on screen</value></data>

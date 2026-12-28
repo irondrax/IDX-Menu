@@ -79,7 +79,7 @@ public static class SettingsIndex
         new(SettingsPage.BarApps, "Set_BarShowTitles", "titel text beschriftung title"),
         new(SettingsPage.BarApps, "Set_BarGroupWindows", "gruppieren zusammenfassen combine"),
         new(SettingsPage.BarApps, "Set_BarOnlyMonitorWindows", "monitor bildschirm screen", IsAdvanced: true),
-        new(SettingsPage.BarTray, "Set_BarTray", "uhr clock datum date infobereich tray symbole icons auslastung cpu ram prozessor arbeitsspeicher load memory desktop anzeigen show"),
+        new(SettingsPage.BarTray, "Set_BarTray", "uhr clock datum date position anfang ende seite beginning side infobereich tray symbole icons auslastung cpu ram prozessor arbeitsspeicher load memory desktop anzeigen show"),
         new(SettingsPage.BarTray, "Set_BarTrayPins", "infobereich tray symbole icons ausblenden einklappen pfeil hide overflow"),
         new(SettingsPage.BarTray, "Set_BarTraySpacing", "abstand symbole distance spacing icons gap lücke eng weit"),
         new(SettingsPage.BarTray, "Set_BarQuickSettings", "schnelleinstellungen quick settings gnome wlan bluetooth helligkeit lautstärke volume brightness schaltflächen buttons anordnen"),

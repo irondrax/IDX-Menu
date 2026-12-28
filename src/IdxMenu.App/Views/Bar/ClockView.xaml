@@ -1,0 +1,60 @@
+<UserControl x:Class="IdxMenu.App.Views.Bar.ClockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:IdxMenu.App.Views"
+             xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar">
+    <!-- Clock and date, at the end or the beginning of the bar; a click opens notifications and calendar.
+         DataContext: BarViewModel. -->
+    <UserControl.Resources>
+        <!-- On a bar at the left or right there is little room across: less padding. -->
+        <Style x:Key="TrayTextButton" TargetType="Button" BasedOn="{StaticResource BarTextButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                    <Setter Property="Padding" Value="0,4" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ClockButton" TargetType="Button" BasedOn="{StaticResource TrayTextButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCalendarOpen}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Bar.Active}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <bar:EdgeButton x:Name="Clock" Style="{StaticResource ClockButton}" MinHeight="{Binding ButtonSize}" Command="{Binding Tray.OpenNotificationsCommand}"
+            ToolTip="{Binding Tray.LongDate}" bar:SystemMenu.For="Clock"
+            Visibility="{Binding Tray.ShowClock, Converter={StaticResource BoolToVisibility}}">
+        <!-- On a bar at the left or right the clock is centered and the date has no year, so it fits.
+             Large and strong enough to read at a glance; only what does not fit on a narrow bar gets smaller. -->
+        <Viewbox StretchDirection="DownOnly" VerticalAlignment="Center">
+        <StackPanel>
+            <StackPanel.Resources>
+                <Style x:Key="ClockText" TargetType="ui:SmoothText" BasedOn="{StaticResource Text}">
+                    <Setter Property="FontSize" Value="{DynamicResource Font.Base}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="HorizontalAlignment" Value="Right" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                            <Setter Property="HorizontalAlignment" Value="Center" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Resources>
+            <ui:SmoothText Text="{Binding Tray.Time}" Style="{StaticResource ClockText}" />
+            <ui:SmoothText Visibility="{Binding Tray.ShowDate, Converter={StaticResource BoolToVisibility}}">
+                <ui:SmoothText.Style>
+                    <Style TargetType="ui:SmoothText" BasedOn="{StaticResource ClockText}">
+                        <Setter Property="Text" Value="{Binding Tray.Date}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                                <Setter Property="Text" Value="{Binding Tray.ShortDate}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ui:SmoothText.Style>
+            </ui:SmoothText>
+        </StackPanel>
+        </Viewbox>
+    </bar:EdgeButton>
+</UserControl>

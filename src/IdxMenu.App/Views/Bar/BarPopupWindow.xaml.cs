@@ -104,24 +104,26 @@ public partial class BarPopupWindow : Window
         _slide.In(EdgeSlide.EdgeOf(anchor.Edge));
     }
 
-    /// <summary>Beside the bar, at the end where the symbols are, or in the middle (see <see cref="MenuAnchor.CenterOnStart"/>).</summary>
+    /// <summary>Beside the bar, at the end where the symbols are, or where the clock is (see <see cref="MenuAnchor.CenterOnStart"/>, <see cref="MenuAnchor.AtBeginning"/>).</summary>
     private void Place()
     {
         if (WindowActivator.BoundsOf(_hwnd) is not { } own) return;
         var (bar, monitor) = (_anchor.Start, _anchor.Monitor);
         var scale = WindowActivator.MonitorAt((bar.Left + bar.Right) / 2, (bar.Top + bar.Bottom) / 2).Scale;
         var gap = (int)Math.Round(_services.Settings.Appearance.MenuGap * scale);
+        var top = _anchor.AtBeginning ? bar.Top : bar.Bottom - own.Height;
+        var left = _anchor.AtBeginning ? bar.Left : bar.Right - own.Width;
         var (x, y) = _anchor.Edge switch
         {
-            BarEdge.Left => (bar.Right + gap, bar.Bottom - own.Height),
-            BarEdge.Right => (bar.Left - gap - own.Width, bar.Bottom - own.Height),
+            BarEdge.Left => (bar.Right + gap, top),
+            BarEdge.Right => (bar.Left - gap - own.Width, top),
             BarEdge.Top when _anchor.CenterOnStart => ((bar.Left + bar.Right - own.Width) / 2, bar.Bottom + gap),
-            BarEdge.Top => (bar.Right - own.Width, bar.Bottom + gap),
-            _ => (bar.Right - own.Width, bar.Top - gap - own.Height),
+            BarEdge.Top => (left, bar.Bottom + gap),
+            _ => (left, bar.Top - gap - own.Height),
         };
         if (_anchor.Edge is BarEdge.Left or BarEdge.Right) y = Math.Min(y, monitor.Bottom - gap - own.Height);
         else x = Math.Min(x, monitor.Right - gap - own.Width);
-        (x, y) = (Math.Max(monitor.Left, x), Math.Max(monitor.Top, y));
+        (x, y) = (Math.Max(monitor.Left + (_anchor.AtBeginning ? gap : 0), x), Math.Max(monitor.Top + (_anchor.AtBeginning ? gap : 0), y));
         WindowActivator.MoveTopmost(_hwnd, x, y);
         if (!IsOpen) return;
         _veil.Show(_hwnd, new Platform.Interop.ScreenRect { Left = x, Top = y, Right = x + own.Width, Bottom = y + own.Height }, _services.Settings.Appearance.CornerRadius);

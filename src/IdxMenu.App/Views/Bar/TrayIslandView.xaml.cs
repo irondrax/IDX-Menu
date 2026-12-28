@@ -48,8 +48,8 @@ public partial class TrayIslandView : UserControl
         };
     }
 
-    /// <summary>The slim bar at the top has its clock in the middle.</summary>
-    public bool HasClock { init { if (!value) Clock.Visibility = Visibility.Collapsed; } }
+    /// <summary>False when the clock has its place elsewhere: at the beginning, or in the middle of the slim bar at the top.</summary>
+    public bool HasClock { init { if (!value) ClockPart.Visibility = Visibility.Collapsed; } }
 
     private static void Forward(object sender, TrayMouseAction action, MouseButton button = MouseButton.Left)
     {

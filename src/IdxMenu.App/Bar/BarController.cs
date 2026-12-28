@@ -22,7 +22,11 @@ namespace IdxMenu.App.Bar;
 /// <param name="Start">The Start button or, when it stands among the centered apps or at the beginning, the whole bar.</param>
 /// <param name="CenterOnStart">Center the menu at <paramref name="Start"/> (the button stands between the apps).</param>
 /// <param name="BarIsSolid">The bar is solid at the moment because a window is maximized.</param>
-public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor, bool CenterOnStart, bool BarIsSolid);
+public readonly record struct MenuAnchor(BarEdge Edge, ScreenRect Start, ScreenRect Monitor, bool CenterOnStart, bool BarIsSolid)
+{
+    /// <summary>A window of the notification area opens at the beginning of the bar, not at its end.</summary>
+    public bool AtBeginning { get; init; }
+}
 
 /// <summary>
 /// The IDX bar: replaces the Windows taskbar with own island windows on every monitor (see <see cref="BarHost"/>).
@@ -672,7 +676,10 @@ public sealed class BarController : IDisposable
         _popupHost = host;
         // On the slim bar at the top the clock is in the middle.
         var middle = host.Role == BarRole.TopBar && window == _calendar;
-        window.Open(new MenuAnchor(host.Edge, host.BarBounds, host.Monitor.Bounds, middle, IsSolid(host.Monitor)));
+        window.Open(new MenuAnchor(host.Edge, host.BarBounds, host.Monitor.Bounds, middle, IsSolid(host.Monitor))
+        {
+            AtBeginning = window == _calendar && Settings.ClockAtBeginning, // beside the clock
+        });
     }
 
     /// <summary>Opens the own quick settings to arrange their buttons.</summary>

@@ -258,6 +258,8 @@ public sealed class BarSettings
     public bool ShowLoad { get; set; } = true;
     public bool ShowClock { get; set; } = true;
     public bool ShowDate { get; set; } = true;
+    /// <summary>Clock and date are at the beginning of the bar instead of its end. (The slim bar over a dock has them in the middle.)</summary>
+    public bool ClockAtBeginning { get; set; }
     /// <summary>Button at the end of the bar that shows the desktop and brings the windows back.</summary>
     public bool ShowDesktop { get; set; } = true;
 

@@ -30,7 +30,7 @@ public sealed partial class XamlLoadTests
         view.Arrange(new Rect(view.DesiredSize));
         view.UpdateLayout();
 
-        var clock = (EdgeButton)view.FindName("Clock");
+        var clock = Descendants<EdgeButton>(view).Single(b => b.Name == "Clock");
         var texts = Descendants<SmoothText>(clock).ToList();
         Assert.Equal([time, date], texts.Select(t => t.Text));
         foreach (var text in texts)
@@ -42,6 +42,30 @@ public sealed partial class XamlLoadTests
         }
         Assert.All(texts, t => Assert.True(t.FontSize > 13 && t.FontWeight == FontWeights.SemiBold));
         Shot($"uhr-{vertical}-{bar}-{time.Length}", clock);
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ClockCanStandAtTheBeginningInstead(bool vertical) => RunSta(() =>
+    {
+        EnsureApplication();
+        var data = new
+        {
+            Tray = new { Time = "07:26", Date = "24.12.", ShortDate = "24.12.", LongDate = "", ShowClock = true, ShowDate = true, ShowDesktopButton = true, ShowSystemIcons = false, ShowTrayIcons = false },
+            Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal, IsVertical = vertical, ButtonSize = 34.0,
+        };
+        var panel = new BarPanel(new ClockView { DataContext = data }, new Border { Width = 40, Height = 40 },
+            new TrayIslandView { DataContext = data, HasClock = false }, vertical, Core.Taskbar.Bar.BarAlignment.Center);
+        panel.Measure(vertical ? new Size(42, 600) : new Size(600, 42));
+        panel.Arrange(new Rect(vertical ? new Size(42, 600) : new Size(600, 42)));
+        panel.UpdateLayout();
+
+        var clock = Descendants<EdgeButton>(panel).Single(b => b.Name == "Clock" && b.ActualHeight > 0);
+        var place = clock.TransformToAncestor(panel).TransformBounds(new Rect(clock.RenderSize));
+        Assert.True((vertical ? place.Bottom : place.Right) < 120, place.ToString());
+        Assert.True(panel.Parts[0].Length > 20 && panel.Parts[2].Length is > 20 and < 60, $"{panel.Parts[0]} {panel.Parts[2]}");
+        Shot($"uhr-anfang-{vertical}", panel);
     });
 
     [Theory]
@@ -67,7 +91,7 @@ public sealed partial class XamlLoadTests
         Assert.Equal(shown, button.Visibility == Visibility.Visible);
         if (!shown) return;
         var place = button.TransformToAncestor(view).TransformBounds(new Rect(button.RenderSize));
-        var clock = (EdgeButton)view.FindName("Clock");
+        var clock = Descendants<EdgeButton>(view).Single(b => b.Name == "Clock");
         var before = clock.TransformToAncestor(view).TransformBounds(new Rect(clock.RenderSize));
         Assert.True(vertical ? place.Top >= before.Bottom : place.Left >= before.Right);
         if (vertical) Assert.Equal(view.ActualWidth / 2, place.X + place.Width / 2, 0.6);

@@ -86,6 +86,8 @@ internal sealed class BarHost : IDisposable
                 new LoadView { DataContext = ViewModel },
             },
         };
+        // After the Start button, which keeps the corner.
+        if (role == BarRole.Whole && s.ClockAtBeginning) ((StackPanel)start).Children.Insert(1, new ClockView { DataContext = ViewModel });
         if (role == BarRole.TopBar) ((StackPanel)start).Children.Add(new ActiveAppView { DataContext = ViewModel });
         var apps = new AppsIslandView { DataContext = ViewModel };
         _content = new BarPanel(
@@ -95,7 +97,7 @@ internal sealed class BarHost : IDisposable
             {
                 BarRole.Dock => new Border(),
                 BarRole.TopBar => TrayWithWindowButtons(),
-                _ => new TrayIslandView { DataContext = ViewModel },
+                _ => new TrayIslandView { DataContext = ViewModel, HasClock = !s.ClockAtBeginning },
             },
             vertical, role == BarRole.TopBar ? BarAlignment.Center : s.Alignment, s.Pills ? BarPills.PartGap : 0);
         if (role == BarRole.Dock)

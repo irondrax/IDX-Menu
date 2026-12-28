@@ -636,4 +636,5 @@ S = {
 "Set_Veil_Desc": ("Around Start menu, previews, quick settings and calendar the screen gets soft and a little gray.", "Rund um Startmenü, Vorschaubilder, Schnelleinstellungen und Kalender wird der Bildschirm weich und etwas grau."),
 "Style_Tokamak": ("Tokamak (KDE)", "Tokamak (KDE)"),
 "Style_Tokamak_Desc": ("After the design study of KDE: categories, large icons and tabs at the bottom.", "Nach der Designstudie von KDE: Kategorien, große Symbole und Reiter unten."),
+"Set_BarClockAtBeginning": ("Clock and date at the beginning of the bar", "Uhr und Datum am Anfang der Leiste"),
 }
