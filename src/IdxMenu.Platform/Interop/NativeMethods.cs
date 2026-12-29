@@ -176,6 +176,9 @@ internal static partial class NativeMethods
     [DllImport("user32.dll")]
     public static extern IntPtr PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern IntPtr GetProp(IntPtr hWnd, string name);
+
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
 

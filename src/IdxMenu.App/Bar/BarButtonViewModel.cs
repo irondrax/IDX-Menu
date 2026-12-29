@@ -44,6 +44,8 @@ public sealed partial class BarButtonViewModel : ObservableObject
     [ObservableProperty] public partial bool IsRunning { get; private set; }
     [ObservableProperty] public partial bool IsActive { get; private set; }
     [ObservableProperty] public partial bool IsFlashing { get; private set; }
+    /// <summary>Of its windows.</summary>
+    [ObservableProperty] public partial WindowProgress Progress { get; private set; }
     [ObservableProperty] public partial int WindowCount { get; private set; }
     [ObservableProperty] public partial Brush GroupBrush { get; private set; } = Brushes.Transparent;
     [ObservableProperty] public partial Brush GroupBackground { get; private set; } = Brushes.Transparent;
@@ -103,6 +105,7 @@ public sealed partial class BarButtonViewModel : ObservableObject
         IsFlashing = entry.Windows.Any(w => w.IsFlashing) || entry.Children.Any(c => c.Windows.Any(w => w.IsFlashing));
         WindowCount = entry.Windows.Count;
         Mark = BarMark.For(_bar.Settings, WindowCount, IsActive);
+        UpdateProgress();
 
         if (IsGroup)
         {
@@ -127,6 +130,8 @@ public sealed partial class BarButtonViewModel : ObservableObject
         OnPropertyChanged(nameof(Pin));
         OnPropertyChanged(nameof(Windows));
     }
+
+    internal void UpdateProgress() => Progress = WindowProgress.Of(Windows.Select(w => _bar.ProgressOf(w.Handle)));
 
     private void SyncChildren(IReadOnlyList<BarEntry> entries) => Sync(_bar, Children, entries, this);
 

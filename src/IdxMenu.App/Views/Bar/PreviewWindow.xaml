@@ -4,6 +4,7 @@
         xmlns:ui="clr-namespace:IdxMenu.App.Views"
         xmlns:bar="clr-namespace:IdxMenu.App.Views.Bar"
         xmlns:loc="clr-namespace:IdxMenu.App.Localization"
+        xmlns:core="clr-namespace:IdxMenu.Core.Taskbar.Bar;assembly=IdxMenu.Core"
         Title="IDX preview"
         WindowStyle="None"
         ResizeMode="NoResize"
@@ -31,6 +32,12 @@
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.Resources>
+                    <Style x:Key="MediaGlyph" TargetType="ui:SmoothText" BasedOn="{StaticResource Glyph}">
+                        <Setter Property="FontSize" Value="14" />
+                        <Style.Triggers>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Text.Disabled}" /></Trigger>
+                        </Style.Triggers>
+                    </Style>
                     <ItemsPanelTemplate x:Key="SideBySide">
                         <StackPanel Orientation="Horizontal" />
                     </ItemsPanelTemplate>
@@ -45,7 +52,7 @@
                         </Border>
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type bar:PreviewItem}">
-                        <Button Style="{StaticResource ItemButton}" Padding="8" Margin="2" Click="OnActivate" MouseEnter="OnItemEnter" MouseLeave="OnItemLeave" Width="232">
+                        <Button Style="{StaticResource ItemButton}" Padding="8" Margin="2" VerticalContentAlignment="Top" Click="OnActivate" MouseEnter="OnItemEnter" MouseLeave="OnItemLeave" Width="232">
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="24" Height="24"
@@ -58,6 +65,34 @@
                                 </DockPanel>
                                 <!-- DWM draws the live thumbnail into this box. -->
                                 <Border x:Name="Thumb" Tag="Thumbnail" Height="126" Background="Transparent" />
+                                <!-- Below the picture: Windows draws that above everything else. -->
+                                <bar:ProgressLine Value="{Binding Progress}" Height="4" Margin="0,8,0,0" />
+                                <Border Background="Transparent" Margin="0,4,0,-2" MouseLeftButtonDown="OnMediaRow"
+                                        Visibility="{Binding Media, Converter={StaticResource NullToVisibility}}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Style="{StaticResource IconButton}" Width="36" Height="30" Click="OnMedia" Tag="{x:Static core:MediaCommand.Previous}"
+                                                IsEnabled="{Binding Media.HasPrevious, FallbackValue=False}" ToolTip="{loc:Tr Bar_MediaPrevious}" AutomationProperties.Name="{loc:Tr Bar_MediaPrevious}">
+                                            <ui:SmoothText Text="&#xE892;" Style="{StaticResource MediaGlyph}" />
+                                        </Button>
+                                        <Button Style="{StaticResource IconButton}" Width="36" Height="30" Margin="6,0" Click="OnMedia" Tag="{x:Static core:MediaCommand.PlayPause}"
+                                                ToolTip="{loc:Tr Bar_MediaPlayPause}" AutomationProperties.Name="{loc:Tr Bar_MediaPlayPause}">
+                                            <ui:SmoothText>
+                                                <ui:SmoothText.Style>
+                                                    <Style TargetType="ui:SmoothText" BasedOn="{StaticResource MediaGlyph}">
+                                                        <Setter Property="Text" Value="&#xE768;" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Media.IsPlaying}" Value="True"><Setter Property="Text" Value="&#xE769;" /></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ui:SmoothText.Style>
+                                            </ui:SmoothText>
+                                        </Button>
+                                        <Button Style="{StaticResource IconButton}" Width="36" Height="30" Click="OnMedia" Tag="{x:Static core:MediaCommand.Next}"
+                                                IsEnabled="{Binding Media.HasNext, FallbackValue=False}" ToolTip="{loc:Tr Bar_MediaNext}" AutomationProperties.Name="{loc:Tr Bar_MediaNext}">
+                                            <ui:SmoothText Text="&#xE893;" Style="{StaticResource MediaGlyph}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
                         </Button>
                     </DataTemplate>

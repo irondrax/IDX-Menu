@@ -80,6 +80,9 @@ Details are in %LocalAppData%\IDX-Menu\error.log.</value></data>
   <data name="Bar_GroupColor" xml:space="preserve"><value>Group color</value></data>
   <data name="Bar_GroupName" xml:space="preserve"><value>Group name</value></data>
   <data name="Bar_HiddenIcons" xml:space="preserve"><value>Show hidden icons</value></data>
+  <data name="Bar_MediaNext" xml:space="preserve"><value>Next</value></data>
+  <data name="Bar_MediaPlayPause" xml:space="preserve"><value>Play / pause</value></data>
+  <data name="Bar_MediaPrevious" xml:space="preserve"><value>Previous</value></data>
   <data name="Bar_Network_NoInternet" xml:space="preserve"><value>{0} – no internet</value></data>
   <data name="Bar_Network_None" xml:space="preserve"><value>Not connected</value></data>
   <data name="Bar_Network_Other" xml:space="preserve"><value>Connected</value></data>

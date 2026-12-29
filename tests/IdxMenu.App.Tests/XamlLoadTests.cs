@@ -193,6 +193,51 @@ public sealed partial class XamlLoadTests
         window.Close();
     });
 
+    /// <summary>Buttons only for a player; a window that says nothing looks as ever, and the pictures stay in line.</summary>
+    [Fact]
+    public void PreviewOfAPlayerHasMediaButtons() => RunSta(() =>
+    {
+        EnsureApplication();
+        var window = new PreviewWindow();
+        PreviewItem player = new(1, "player", null), plain = new(2, "plain", null);
+        var content = (FrameworkElement)window.Content;
+        double Height()
+        {
+            content.UpdateLayout(); // a row that came or went tells its parents only now
+            content.Measure(new Size(2000, 2000));
+            content.Arrange(new Rect(content.DesiredSize));
+            content.UpdateLayout();
+            return content.ActualHeight;
+        }
+        window.SetItems([[[player, plain]]]);
+        var before = Height();
+        Assert.False(plain.Update(default, null));
+        Assert.True(player.Update(default, PlayerState.From(10251)));
+        Assert.False(player.Update(new WindowProgress(ProgressKind.Running, 0.41), PlayerState.From(10249)));
+        Assert.True(Height() > before + 30);
+        var tops = PreviewWindow.ThumbBoxes(content).Select(b => b.TransformToAncestor(content).Transform(new Point()).Y).ToList();
+        Assert.Equal(tops[0], tops[1]);
+
+        var buttons = Descendants<Button>(content).Where(b => b is { Tag: MediaCommand, DataContext: PreviewItem { Media: not null } }).ToList();
+        Assert.Equal([false, true, true], buttons.Select(b => b.IsEnabled));
+        var asked = new List<(long, MediaCommand)>();
+        var opened = 0;
+        window.MediaRequested += (_, click) => asked.Add(click);
+        window.ActivateRequested += (_, _) => opened++;
+        foreach (var button in buttons) button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button));
+        Assert.Equal([(1, MediaCommand.Previous), (1, MediaCommand.PlayPause), (1, MediaCommand.Next)], asked);
+        // On a button that is not possible the mouse meets the row around it.
+        var row = (FrameworkElement)((FrameworkElement)buttons[0].Parent).Parent;
+        var press = new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent };
+        row.RaiseEvent(press);
+        Assert.True(press.Handled);
+        Assert.Equal(0, opened);
+
+        Assert.True(player.Update(default, null));
+        Assert.Equal(before, Height());
+        window.Close();
+    });
+
     /// <summary>
     /// WPF replaces a Fluent theme it recognizes in a window on every WM_SETTINGCHANGE (flicker, "cyclic reference").
     /// The way the settings window loads it must stay unnoticed.

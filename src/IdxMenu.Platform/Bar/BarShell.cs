@@ -44,6 +44,9 @@ public sealed class BarShell : IDisposable
     /// </summary>
     public event EventHandler? WindowsChanged;
 
+    /// <summary>The progress of a window (its handle); apart from the rest because it changes all the time.</summary>
+    public event EventHandler<long>? ProgressChanged;
+
     /// <summary>
     /// ManagedShell works only once per process: its TasksService registers the WPF property "Windows" for every
     /// instance, so a second ShellManager throws ("already registered by 'TasksService'"). Once this is set, starting
@@ -114,6 +117,9 @@ public sealed class BarShell : IDisposable
     /// <summary>The window icon (loaded by ManagedShell in the configured size).</summary>
     public ImageSource? IconOf(long handle) => _byHandle.TryGetValue(handle, out var w) ? w.Icon : null;
 
+    public WindowProgress ProgressOf(long handle) =>
+        _byHandle.TryGetValue(handle, out var w) ? WindowProgress.From((int)w.ProgressState, w.ProgressValue) : default;
+
     /// <summary>Taskbar click: minimizes the active window, otherwise restores and activates it.</summary>
     public void Click(long handle)
     {
@@ -175,6 +181,10 @@ public sealed class BarShell : IDisposable
             case nameof(ApplicationWindow.AppUserModelID):
             case null:
                 Changed();
+                break;
+            case nameof(ApplicationWindow.ProgressState):
+            case nameof(ApplicationWindow.ProgressValue):
+                if (!_disposed && sender is ApplicationWindow w) ProgressChanged?.Invoke(this, w.Handle.ToInt64());
                 break;
         }
     }

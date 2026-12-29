@@ -68,6 +68,8 @@
                             <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
                             <ui:SmoothText Text="&#xE737;" Style="{StaticResource Glyph}" FontSize="16"
                                        Visibility="{Binding Icon, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}" />
+                            <!-- What the app reports to the taskbar: a download, a video. -->
+                            <bar:ProgressLine Value="{Binding Progress}" IsOnPicture="True" Height="5" Margin="0,0,0,-2" VerticalAlignment="Bottom" />
                         </Grid>
                         <ui:SmoothText Text="{Binding Title}" Style="{StaticResource Text}" FontSize="{DynamicResource Font.Small}" Margin="8,0,2,0"
                                    MaxWidth="160" TextTrimming="CharacterEllipsis"

@@ -23,6 +23,10 @@ internal sealed class PreviewController : IDisposable
     private long? _hovered;
     /// <summary>The glass of a preview that grows lies below the shown window: it is solid until that one is gone.</summary>
     private readonly DispatcherTimer _glassTimer;
+    /// <summary>What a player offers comes without a message: looked up as long as the preview is open.</summary>
+    private readonly DispatcherTimer _mediaTimer;
+    private static readonly TimeSpan MediaPause = TimeSpan.FromSeconds(1), AfterClick = TimeSpan.FromMilliseconds(150);
+    private List<PreviewItem> _items = [];
     private bool _solid;
     private PreviewWindow? _window;
     /// <summary>Closes into the symbol before while the other one grows out of the next.</summary>
@@ -52,6 +56,12 @@ internal sealed class PreviewController : IDisposable
         };
         _peekTimer = new DispatcherTimer(DispatcherPriority.Input, dispatcher);
         _peekTimer.Tick += (_, _) => Peek();
+        _mediaTimer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = MediaPause };
+        _mediaTimer.Tick += (_, _) =>
+        {
+            _mediaTimer.Interval = MediaPause;
+            UpdateState(_items);
+        };
         _glassTimer = new DispatcherTimer(DispatcherPriority.Input, dispatcher) { Interval = TimeSpan.FromMilliseconds(250) };
         _glassTimer.Tick += (_, _) =>
         {
@@ -94,6 +104,8 @@ internal sealed class PreviewController : IDisposable
         _showTimer.Stop();
         _hideTimer.Stop();
         EndPeek();
+        _mediaTimer.Stop();
+        _items = [];
         _shown = null;
         _shownElement = null;
         _veil.Hide();
@@ -119,6 +131,18 @@ internal sealed class PreviewController : IDisposable
         else Show(_shown, _shownElement);
     }
 
+    public void UpdateProgress(long window) => UpdateState(_items.Where(i => i.Handle == window));
+
+    private void UpdateState(IEnumerable<PreviewItem> items)
+    {
+        if (!IsOpen) return;
+        var resized = false;
+        foreach (var item in items) resized |= Read(item);
+        if (resized) Refresh();
+    }
+
+    private bool Read(PreviewItem item) => item.Update(_bar.ProgressOf(item.Handle), MediaWindow.StateOf(item.Handle));
+
     private void Show(BarButtonViewModel vm, FrameworkElement element)
     {
         if (vm.Windows.Count == 0 || PresentationSource.FromVisual(element) is null)
@@ -141,6 +165,10 @@ internal sealed class PreviewController : IDisposable
             .Select(row => row.Select(monitor => (IReadOnlyList<PreviewItem>)monitor
                 .Select(w => new PreviewItem(w.Handle, w.Title, _bar.WindowIcon(w.Handle) ?? vm.Icon)).ToList()).ToList())
             .ToList();
+        _items = rows.SelectMany(row => row).SelectMany(monitor => monitor).ToList();
+        foreach (var item in _items) Read(item);
+        _mediaTimer.Interval = MediaPause;
+        _mediaTimer.Start();
         // Solid whenever the bar is, like the menu.
         var solid = MenuAppearance.FollowsBar(settings) && _bar.IsSolidAt(element.PointToScreen(new Point()));
         _solid = solid;
@@ -263,6 +291,11 @@ internal sealed class PreviewController : IDisposable
         {
             EndPeek();
             _bar.CloseWindow(handle);
+        };
+        window.MediaRequested += (_, click) =>
+        {
+            MediaWindow.Send(click.Window, click.Command);
+            _mediaTimer.Interval = AfterClick;
         };
         window.HoverChanged += (_, handle) => OnHover(window, handle);
         return window;

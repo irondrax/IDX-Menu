@@ -2,14 +2,35 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
 using IdxMenu.Core.Motion;
+using IdxMenu.Core.Taskbar.Bar;
 using IdxMenu.Platform.Bar;
 using IdxMenu.Platform.Visuals;
 
 namespace IdxMenu.App.Views.Bar;
 
 /// <summary>One window in the preview popup.</summary>
-public sealed record PreviewItem(long Handle, string Title, ImageSource? Icon);
+public sealed partial class PreviewItem(long handle, string title, ImageSource? icon) : ObservableObject
+{
+    public long Handle => handle;
+    public string Title => title;
+    public ImageSource? Icon => icon;
+
+    /// <summary>What a player offers; null for all other windows.</summary>
+    [ObservableProperty] public partial PlayerState? Media { get; private set; }
+    [ObservableProperty] public partial WindowProgress Progress { get; private set; }
+
+    /// <param name="progress">As reported to the taskbar; it counts finer than the state of a player.</param>
+    /// <returns>True when a row came or went: the window needs another size.</returns>
+    public bool Update(WindowProgress progress, PlayerState? media)
+    {
+        var before = (Media is null, Progress.IsShown);
+        Media = media;
+        Progress = progress.IsShown ? progress : media?.Progress ?? default;
+        return before != (Media is null, Progress.IsShown);
+    }
+}
 
 /// <summary>The windows on one monitor.</summary>
 /// <param name="Divider">The line to the monitor on its left.</param>
@@ -41,6 +62,7 @@ public partial class PreviewWindow : Window
     internal WindowGrowth Growth { get; }
     public event EventHandler<long>? ActivateRequested;
     public event EventHandler<long>? CloseRequested;
+    public event EventHandler<(long Window, MediaCommand Command)>? MediaRequested;
     /// <summary>The pointer rests on the picture of this window; null = on none any more.</summary>
     public event EventHandler<long?>? HoverChanged;
 
@@ -130,6 +152,15 @@ public partial class PreviewWindow : Window
         e.Handled = true;
         if (sender is FrameworkElement { DataContext: PreviewItem item }) CloseRequested?.Invoke(this, item.Handle);
     }
+
+    private void OnMedia(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true; // the preview around it is a button as well
+        if (sender is FrameworkElement { DataContext: PreviewItem item, Tag: MediaCommand command }) MediaRequested?.Invoke(this, (item.Handle, command));
+    }
+
+    /// <summary>Beside the buttons, and on one that is not possible: not a click on the window.</summary>
+    private void OnMediaRow(object sender, System.Windows.Input.MouseButtonEventArgs e) => e.Handled = true;
 
     protected override void OnClosed(EventArgs e)
     {

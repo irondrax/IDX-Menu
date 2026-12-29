@@ -219,6 +219,7 @@ public sealed class BarController : IDisposable
             ApplyTrayPins();
             Shell.TrayIconsChanged += (_, _) => TrayIconsChanged?.Invoke(this, EventArgs.Empty);
             Shell.WindowsChanged += (_, _) => UpdateEntries();
+            Shell.ProgressChanged += (_, window) => UpdateProgress(window);
             Shell.FullScreenChanged += (_, _) => UpdateFullScreen();
             Tray = new TrayViewModel(this, _dispatcher);
             _running = true;
@@ -568,6 +569,13 @@ public sealed class BarController : IDisposable
         _preview.Refresh();
     }
 
+    private void UpdateProgress(long window)
+    {
+        foreach (var app in _hosts.SelectMany(h => h.ViewModel.Items).SelectMany(i => i.Children.Prepend(i)))
+            if (app.Windows.Any(w => w.Handle == window)) app.UpdateProgress();
+        _preview.UpdateProgress(window);
+    }
+
     /// <summary>Windows on this monitor; the main bar also takes windows of monitors without a bar.</summary>
     private IReadOnlyList<RunningWindow> WindowsFor(BarHost host, IReadOnlyList<RunningWindow> windows)
     {
@@ -617,6 +625,8 @@ public sealed class BarController : IDisposable
         if (entry.Pin?.AppId is { } id && id.Contains('!')) return (@"shell:AppsFolder\" + id, pixels);
         return (null, pixels);
     }
+
+    internal WindowProgress ProgressOf(long handle) => Shell?.ProgressOf(handle) ?? default;
 
     internal ImageSource? WindowIcon(long handle) => Shell?.IconOf(handle);
 

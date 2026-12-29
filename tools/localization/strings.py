@@ -644,4 +644,7 @@ S = {
 "Set_Backup_Rejected": ("Left out for your safety (network paths and unknown addresses):", "Zur Sicherheit nicht übernommen (Netzwerkpfade und unbekannte Adressen):"),
 "Set_Backup_Trust": ("Only load files from people you trust.", "Laden Sie nur Dateien von Personen, denen Sie vertrauen."),
 "BarStartIcon_ShimshoSquare": ("Shimsho, square", "Shimsho, Quadrat"),
+"Bar_MediaNext": ("Next", "Weiter"),
+"Bar_MediaPlayPause": ("Play / pause", "Wiedergabe / Pause"),
+"Bar_MediaPrevious": ("Previous", "Zurück"),
 }
