@@ -331,6 +331,8 @@ internal static partial class NativeMethods
     public const uint SEE_MASK_NOCLOSEPROCESS = 0x00000040;
     public const uint SEE_MASK_INVOKEIDLIST = 0x0000000C;
     public const uint SEE_MASK_FLAG_NO_UI = 0x00000400;
+    /// <summary>hIcon is the monitor to open on.</summary>
+    public const uint SEE_MASK_HMONITOR = 0x00200000;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct SHELLEXECUTEINFO
@@ -351,6 +353,13 @@ internal static partial class NativeMethods
         public IntPtr hIcon;
         public IntPtr hProcess;
     }
+
+    [DllImport("shell32.dll", EntryPoint = "FindExecutableW", CharSet = CharSet.Unicode)]
+    public static extern nint FindExecutable(string file, string? directory, System.Text.StringBuilder result);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetProcessTimes(IntPtr process, out long created, out long exited, out long kernel, out long user);
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -12,16 +12,21 @@ public static class Launcher
     /// <summary>
     /// Opens <paramref name="target"/> (path, shell: location, URI or shell:AppsFolder\id).
     /// Returns false if the shell refused (missing file, user cancelled UAC, ...).
+    /// The window opens on the monitor where the user started it (see <see cref="LaunchPlacer"/>).
     /// </summary>
-    public static bool Launch(string target, string? arguments = null, bool runAsAdmin = false, string? workingDirectory = null)
+    public static bool Launch(string target, string? arguments = null, bool runAsAdmin = false, string? workingDirectory = null, string? exe = null)
     {
         if (string.IsNullOrWhiteSpace(target)) return false;
+        target = Environment.ExpandEnvironmentVariables(target);
+        var monitor = LaunchPlacer.CurrentMonitor();
+        LaunchPlacer.Expect(LaunchedApp.For(target, exe), monitor);
         var info = new NativeMethods.SHELLEXECUTEINFO
         {
             cbSize = Marshal.SizeOf<NativeMethods.SHELLEXECUTEINFO>(),
-            fMask = NativeMethods.SEE_MASK_INVOKEIDLIST,
+            fMask = NativeMethods.SEE_MASK_INVOKEIDLIST | NativeMethods.SEE_MASK_HMONITOR,
+            hIcon = monitor,
             lpVerb = runAsAdmin ? "runas" : null,
-            lpFile = Environment.ExpandEnvironmentVariables(target),
+            lpFile = target,
             lpParameters = arguments,
             lpDirectory = workingDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             nShow = NativeMethods.SW_SHOWNORMAL,
@@ -41,9 +46,9 @@ public static class Launcher
         if (runAsAdmin && app.Kind == AppKind.Desktop)
         {
             var elevatable = app.ShortcutPath ?? app.TargetPath;
-            if (elevatable is not null) return Launch(elevatable, runAsAdmin: true);
+            if (elevatable is not null) return Launch(elevatable, runAsAdmin: true, exe: app.TargetPath);
         }
-        return Launch(app.LaunchTarget);
+        return Launch(app.LaunchTarget, exe: app.TargetPath);
     }
 
     public static bool CanRunAsAdmin(AppEntry app) =>
