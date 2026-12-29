@@ -37,6 +37,18 @@
                     </Path.Data>
                 </Path>
             </Grid>
+            <!-- The same, each half filled out to a square. -->
+            <Canvas x:Name="ShimshoSquare">
+                <Canvas.RenderTransform>
+                    <TransformGroup>
+                        <TranslateTransform X="-14.3" Y="-14.3" />
+                        <ScaleTransform ScaleX="0.336134" ScaleY="0.336134" />
+                    </TransformGroup>
+                </Canvas.RenderTransform>
+                <Path Fill="White" Data="M28.3,14.3 H66 V85.7 H28.3 A14,14 0 0 1 14.3,71.7 V28.3 A14,14 0 0 1 28.3,14.3 Z" />
+                <Path Fill="#4CC2FF" Data="M48.68,14.3 H71.7 A14,14 0 0 1 85.7,28.3 V71.7 A14,14 0 0 1 71.7,85.7 H51.32 A35,35 0 0 1 34.89,81.61 L33.57,80.9 A17.5,17.5 0 0 0 50,50 A17.5,17.5 0 0 1 66.43,19.1 L65.11,18.4 A35,35 0 0 0 48.68,14.3 Z" />
+                <Path Fill="#161616" Data="M65.11,18.4 A19,19 0 0 0 47.27,51.94 A16,16 0 0 1 32.24,80.2 L34.89,81.61 A19,19 0 0 0 52.73,48.06 A16,16 0 0 1 67.76,19.8 Z" />
+            </Canvas>
             <Path x:Name="Windows" Stretch="None"
                   Data="M2,2 H11.4 V11.4 H2 Z M12.6,2 H22 V11.4 H12.6 Z M2,12.6 H11.4 V22 H2 Z M12.6,12.6 H22 V22 H12.6 Z" />
             <Path x:Name="Dots" Stretch="None" Fill="{Binding Foreground, ElementName=Self}">

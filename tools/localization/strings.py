@@ -643,4 +643,5 @@ S = {
 "Set_Backup_NewSearch": ("Web searches will go to: {0}", "Die Websuche geht künftig an: {0}"),
 "Set_Backup_Rejected": ("Left out for your safety (network paths and unknown addresses):", "Zur Sicherheit nicht übernommen (Netzwerkpfade und unbekannte Adressen):"),
 "Set_Backup_Trust": ("Only load files from people you trust.", "Laden Sie nur Dateien von Personen, denen Sie vertrauen."),
+"BarStartIcon_ShimshoSquare": ("Shimsho, square", "Shimsho, Quadrat"),
 }

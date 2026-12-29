@@ -53,6 +53,7 @@ public partial class StartIconView : UserControl
     private void ShowShimsho(BarStartIcon kind)
     {
         Shimsho.Visibility = kind is BarStartIcon.ShimshoShades or BarStartIcon.ShimshoGold or BarStartIcon.ShimshoAccent ? Visibility.Visible : Visibility.Collapsed;
+        ShimshoSquare.Visibility = kind == BarStartIcon.ShimshoSquare ? Visibility.Visible : Visibility.Collapsed;
         SecondHalf.Opacity = kind == BarStartIcon.ShimshoShades ? 0.55 : 1;
         if (kind == BarStartIcon.ShimshoGold) SecondHalf.Fill = Gold;
         else if (kind == BarStartIcon.ShimshoAccent) SecondHalf.SetResourceReference(Shape.FillProperty, "Accent");

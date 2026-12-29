@@ -62,6 +62,7 @@
   <data name="BarStartIcon_ShimshoAccent" xml:space="preserve"><value>Shimsho, accent</value></data>
   <data name="BarStartIcon_ShimshoGold" xml:space="preserve"><value>Shimsho, gold</value></data>
   <data name="BarStartIcon_ShimshoShades" xml:space="preserve"><value>Shimsho, shades</value></data>
+  <data name="BarStartIcon_ShimshoSquare" xml:space="preserve"><value>Shimsho, square</value></data>
   <data name="BarStartIcon_Windows" xml:space="preserve"><value>Windows</value></data>
   <data name="BarStartIcon_WindowsPlain" xml:space="preserve"><value>Windows, plain</value></data>
   <data name="BarStartPlacement_Beginning" xml:space="preserve"><value>Beginning of the bar</value></data>
