@@ -138,6 +138,44 @@ public class LaunchPlacerTests
         static (int, int, int, int) Numbers(ScreenRect r) => (r.Left, r.Top, r.Width, r.Height);
     });
 
+    [Theory]
+    [InlineData("{ \"Enabled\": true, \"Gap\": 2 }", true)]
+    [InlineData("{ \"Enabled\": false, \"Gap\": 2 }", false)]
+    [InlineData("{}", true)]
+    [InlineData("broken", true)]
+    public void SwitchOfTheTilingManagerIsRead(string settings, bool on) => Assert.Equal(on, TilingManager.IsSwitchedOn(settings));
+
+    /// <summary>Also when it is switched off between the click and the window.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SwitchedOffNothingIsMoved(bool wasOn) => XamlLoadTests.RunSta(() =>
+    {
+        var monitors = BarMonitors.All();
+        if (monitors.Count < 2) return;
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+        var on = wasOn;
+        LaunchPlacer.Applies = () => on;
+        try
+        {
+            var app = new LaunchedApp(null, Environment.ProcessPath);
+            LaunchPlacer.WatchGames(exe => exe == Environment.ProcessPath);
+            Assert.Equal(wasOn, LaunchPlacer.MonitorFor(app) != IntPtr.Zero);
+            LaunchPlacer.Expect(app, monitors[0].Handle);
+            on = false;
+            var window = Open(monitors[1], false);
+            Wait(400);
+            var at = BarMonitors.FromWindow(new WindowInteropHelper(window).Handle);
+            window.Close();
+            Assert.Equal(monitors[1].Handle, at);
+        }
+        finally
+        {
+            LaunchPlacer.Stop();
+            LaunchPlacer.Applies = () => true;
+        }
+    });
+
     private static Window Open(BarMonitor monitor, bool maximized, bool fullScreen = false)
     {
         var window = new Window

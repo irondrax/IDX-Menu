@@ -60,6 +60,7 @@ public sealed record LaunchedApp(string? AppId, string? Exe)
 /// Apps open on the monitor where they were clicked. Windows is told which one it is, but most apps open where they were
 /// closed: for a moment after the start their new window is brought over. Windows that were open before stay.
 /// Games always open on the main monitor, wherever they were started.
+/// None of it while <see cref="Applies"/> says no: then apps open where they like.
 /// Use on a thread with a message loop.
 /// </summary>
 public static class LaunchPlacer
@@ -81,6 +82,9 @@ public static class LaunchPlacer
     private static readonly WinEventProc s_callback = OnEvent;
     private static readonly List<IntPtr> s_hooks = [];
     private static readonly List<Started> s_started = [];
+
+    /// <summary>Asked before every start and window.</summary>
+    public static Func<bool> Applies { get; set; } = () => true;
 
     private static Func<string, bool>? s_isGame;
     /// <summary>Windows of games that are placed or were there before: moved by the user, they stay.</summary>
@@ -124,7 +128,7 @@ public static class LaunchPlacer
     /// <summary>The app is about to be started: its window belongs on this monitor.</summary>
     public static void Expect(LaunchedApp app, IntPtr monitor)
     {
-        if (monitor == IntPtr.Zero || SynchronizationContext.Current is null || BarMonitors.All().Count < 2) return;
+        if (monitor == IntPtr.Zero || !Applies() || SynchronizationContext.Current is null || BarMonitors.All().Count < 2) return;
         var started = new Started(app, monitor);
         s_started.Add(started);
         Hook();
@@ -141,9 +145,10 @@ public static class LaunchPlacer
         Hook();
     }
 
-    /// <summary>Where a program is told to open.</summary>
+    /// <summary>Where a program is told to open; zero when it is left to Windows.</summary>
     public static IntPtr MonitorFor(LaunchedApp app) =>
-        app.Exe is { } exe && s_isGame?.Invoke(exe) == true && MainMonitor() is { } main ? main.Handle : CurrentMonitor();
+        !Applies() ? IntPtr.Zero
+        : app.Exe is { } exe && s_isGame?.Invoke(exe) == true && MainMonitor() is { } main ? main.Handle : CurrentMonitor();
 
     private static BarMonitor? MainMonitor() => BarMonitors.All().FirstOrDefault(m => m.IsPrimary);
 
@@ -196,7 +201,7 @@ public static class LaunchPlacer
 
     private static bool Consider(IntPtr hwnd)
     {
-        if (!IsAppWindow(hwnd, out var hasTitle, out var canResize)) return true;
+        if (!IsAppWindow(hwnd, out var hasTitle, out var canResize) || !Applies()) return true;
         if (ConsiderGame(hwnd)) return true;
         if (FindStart(hwnd, hasTitle || canResize) is not { } started) return false;
         if (hasTitle || canResize) started.Found(hwnd, isMain: canResize);

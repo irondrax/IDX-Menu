@@ -24,7 +24,7 @@ public static class Launcher
         var info = new NativeMethods.SHELLEXECUTEINFO
         {
             cbSize = Marshal.SizeOf<NativeMethods.SHELLEXECUTEINFO>(),
-            fMask = NativeMethods.SEE_MASK_INVOKEIDLIST | NativeMethods.SEE_MASK_HMONITOR,
+            fMask = NativeMethods.SEE_MASK_INVOKEIDLIST | (monitor != IntPtr.Zero ? NativeMethods.SEE_MASK_HMONITOR : 0),
             hIcon = monitor,
             lpVerb = runAsAdmin ? "runas" : null,
             lpFile = target,
