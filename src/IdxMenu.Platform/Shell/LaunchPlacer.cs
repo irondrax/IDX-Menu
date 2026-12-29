@@ -27,12 +27,18 @@ public sealed record LaunchedApp(string? AppId, string? Exe)
     public static LaunchedApp For(string target, string? exe = null)
     {
         const string apps = @"shell:AppsFolder\";
-        if (target.StartsWith(apps, StringComparison.OrdinalIgnoreCase)) return new(target[apps.Length..], exe);
+        var explorer = Path.Combine(s_windows, "explorer.exe");
+        if (exe is not null && (exe.Length == 0 || exe.StartsWith("::", StringComparison.Ordinal))) exe = null; // a place of the shell, no file
+        if (target.StartsWith(apps, StringComparison.OrdinalIgnoreCase))
+        {
+            var id = target[apps.Length..];
+            return new(id, exe ?? (id.Equals("Microsoft.Windows.Explorer", StringComparison.OrdinalIgnoreCase) ? explorer : null));
+        }
         if (target.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase))
             return new("windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel", null);
         if (exe is not null) return new(null, exe);
-        var explorer = Path.Combine(s_windows, "explorer.exe");
         if (target.StartsWith("shell:", StringComparison.OrdinalIgnoreCase) || target.Equals("explorer.exe", StringComparison.OrdinalIgnoreCase)
+            || target.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) // without a program: leads to a place of the shell
             || Directory.Exists(target)) return new(null, explorer);
         if (target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return new(null, target);
         if (!File.Exists(target)) return new(null, null);
@@ -227,9 +233,20 @@ public static class LaunchPlacer
         hasTitle = (style & WS_CAPTION) == WS_CAPTION;
         canResize = (style & thickFrame) != 0;
         return (style & child) == 0 && (GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64() & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) == 0
-               && GetWindow(hwnd, 4 /* owner */) == IntPtr.Zero && IsWindowVisible(hwnd) && !IsIconic(hwnd) && !WindowInfo.IsCloaked(hwnd)
+               && !BelongsToAnother(hwnd) && IsWindowVisible(hwnd) && !IsIconic(hwnd) && !WindowInfo.IsCloaked(hwnd)
                && GetWindowRect(hwnd, out var r) && r.Width >= MinSize && r.Height >= MinSize
                && WindowInfo.ClassName(hwnd) is not ("#32768" or "tooltips_class32");
+    }
+
+    /// <summary>
+    /// A dialog of another window. Older programs hang their main window on an empty one that nobody sees
+    /// (PhotoFiltre), which does not count.
+    /// </summary>
+    private static bool BelongsToAnother(IntPtr hwnd)
+    {
+        var owner = GetWindow(hwnd, 4 /* owner */);
+        return owner != IntPtr.Zero && (GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64() & WS_EX_APPWINDOW) == 0
+               && IsWindowVisible(owner) && GetWindowRect(owner, out var r) && r.Width > 0 && r.Height > 0;
     }
 
     private static Started? FindStart(IntPtr hwnd, bool isMain)

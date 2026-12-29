@@ -51,6 +51,9 @@ public class LaunchPlacerTests
         Assert.False(LaunchedApp.For(windows + @"\notepad.exe").Owns(null, windows + @"\explorer.exe"));
         Assert.True(LaunchedApp.For("shell:Downloads").Owns(null, windows + @"\explorer.exe"));
         Assert.True(LaunchedApp.For(windows).Owns(null, windows + @"\explorer.exe"));
+        // The file manager has no path in the list of apps.
+        Assert.True(LaunchedApp.For(@"shell:AppsFolder\Microsoft.Windows.Explorer", "::{52205FD8-5DFB-447D-801A-D0B52F2E83E1}").Owns(null, windows + @"\explorer.exe"));
+        Assert.True(LaunchedApp.For(@"C:\Menu\File Explorer.lnk").Owns(null, windows + @"\explorer.exe"));
         Assert.False(LaunchedApp.For("https://example.com").Owns(null, null));
     }
 
@@ -176,13 +179,41 @@ public class LaunchPlacerTests
         }
     });
 
-    private static Window Open(BarMonitor monitor, bool maximized, bool fullScreen = false)
+    /// <summary>The main window of older programs belongs to an empty one; a dialog belongs to a real one and stays with it.</summary>
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(200, false)]
+    public void WindowOfAnEmptyOneIsMoved(int size, bool moves) => XamlLoadTests.RunSta(() =>
+    {
+        var monitors = BarMonitors.All();
+        if (monitors.Count < 2) return;
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+        // Not a WPF window: those have a least size.
+        using var owner = new HwndSource(new HwndSourceParameters("owner", size, size)
+        {
+            WindowStyle = unchecked((int)0x90000000) /* popup, visible */, UsesPerPixelOpacity = true,
+            PositionX = monitors[0].Bounds.Left + 100, PositionY = monitors[0].Bounds.Top + 100,
+        });
+        var ownerHandle = owner.Handle;
+        LaunchPlacer.Expect(new LaunchedApp(null, Environment.ProcessPath), monitors[1].Handle);
+        var window = Open(monitors[0], false, owner: ownerHandle);
+        Wait(400);
+        var at = BarMonitors.FromWindow(new WindowInteropHelper(window).Handle);
+        var ownerWidth = WindowActivator.BoundsOf(ownerHandle)!.Value.Width;
+        LaunchPlacer.Stop();
+        window.Close();
+        Assert.Equal(size == 0, ownerWidth == 0);
+        Assert.Equal(monitors[moves ? 1 : 0].Handle, at);
+    });
+
+    private static Window Open(BarMonitor monitor, bool maximized, bool fullScreen = false, IntPtr owner = default)
     {
         var window = new Window
         {
             WindowStyle = WindowStyle.None, ResizeMode = fullScreen ? ResizeMode.NoResize : ResizeMode.CanResize, AllowsTransparency = true, Opacity = 0, IsHitTestVisible = false,
             ShowActivated = false, Width = 300, Height = 200, WindowStartupLocation = WindowStartupLocation.Manual,
         };
+        if (owner != default) (window.ShowInTaskbar, new WindowInteropHelper(window).Owner) = (false, owner);
         var handle = new WindowInteropHelper(window).EnsureHandle();
         WindowActivator.PlaceBelow(handle, IntPtr.Zero, monitor.Bounds.Left + 200, monitor.Bounds.Top + 200, 300, 200);
         if (fullScreen) WindowActivator.PlaceBelow(handle, IntPtr.Zero, monitor.Bounds.Left, monitor.Bounds.Top, monitor.Bounds.Width, monitor.Bounds.Height);
