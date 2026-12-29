@@ -56,7 +56,7 @@ public class MotionTests
             default: Assert.Equal(180, start.Area.Bottom, 6); break;
         }
 
-        Assert.Equal(new GrowthFrame(new LayoutRect(0, 0, 480, 180), 1, 1, 0, 0, 1), growth.At(1, 1));
+        Assert.Equal(new GrowthFrame(new LayoutRect(0, 0, 480, 180), 1, 1, 0, 0, 1, 1), growth.At(1, 1));
         Assert.Equal(1, growth.At(0.5, 0.5).Opacity);
         Assert.Equal(upright, growth.WidthLeads(closing: false));
         Assert.Equal(!upright, growth.WidthLeads(closing: true));
@@ -80,6 +80,20 @@ public class MotionTests
         var start = new PopupGrowth(BarEdge.Right, 300, 200, Center: 195, Length: 40).Start;
         Assert.Equal(200, start.Bottom, 6);
         Assert.Equal(new LayoutRect(0, 0, 30, 20), new PopupGrowth(BarEdge.Left, 30, 20, 10, 400).Start); // smaller than the button
+    }
+
+    /// <summary>On the way out and back: first the frame is there, then the live picture in it.</summary>
+    [Fact]
+    public void LivePictureComesIntoAFrameThatIsAlreadyThere()
+    {
+        var growth = new PopupGrowth(BarEdge.Right, 250, 190, 95, 42);
+        for (var (x, y) = (0.0, 0.0); x <= 1; x += 0.05, y = x * x)
+        {
+            var frame = growth.At(x, y);
+            Assert.True(frame.Picture <= frame.Opacity);
+            if (frame.Opacity < 0.5) Assert.Equal(0, frame.Picture);
+        }
+        Assert.Equal(1, growth.At(1, 1).Picture);
     }
 
     [Fact]

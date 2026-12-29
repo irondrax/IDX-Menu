@@ -93,7 +93,7 @@ public partial class PreviewWindow : Window
         var s = VisualTreeHelper.GetDpi(this).DpiScaleX;
         foreach (var (picture, box) in _thumbnails)
             picture.Show(box.X * s, box.Y * s, box.Width * s, box.Height * s, (f.ScaleX, f.ScaleY), (f.ContentX * s, f.ContentY * s),
-                (f.Area.X * s, f.Area.Y * s, f.Area.Right * s, f.Area.Bottom * s), f.Opacity);
+                (f.Area.X * s, f.Area.Y * s, f.Area.Right * s, f.Area.Bottom * s), f.Picture);
     }
 
     /// <summary>The boxes Windows draws the live pictures into.</summary>

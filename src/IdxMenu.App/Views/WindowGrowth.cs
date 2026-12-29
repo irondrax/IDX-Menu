@@ -127,8 +127,10 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
         }
         var step = Math.Min(0.05, _clock.Elapsed.TotalSeconds);
         _clock.Restart();
-        // Windows shows the glass and the pictures at once, but what is drawn here only two frames later.
-        if (_earlier.Opacity > 0) Below(_earlier);
+        // Windows shows the glass and the pictures at once, but what is drawn here only two frames later; the little in a
+        // preview after one. There the glass goes first, and a picture never stands out of its frame.
+        var glass = show is null ? _earlier : _before;
+        if (glass.Opacity > 0) Below(glass, IsClosing ? _before : _earlier);
 
         double target = IsClosing ? 0 : 1;
         var duration = Spring.Duration(_growth.Distance);
@@ -166,9 +168,11 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
 
     private double Corner(GrowthFrame f) => Math.Min(_radius, Math.Min(f.Area.Width, f.Area.Height) / 4);
 
-    private void Below(GrowthFrame f)
+    private void Below(GrowthFrame f) => Below(f, f);
+
+    private void Below(GrowthFrame f, GrowthFrame pictures)
     {
-        show?.Invoke(f);
+        show?.Invoke(pictures);
         if (!_glass)
         {
             if (_pane is not null) WindowActivator.SetVisible(_pane.Handle, false);
