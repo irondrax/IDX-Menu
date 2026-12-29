@@ -57,7 +57,7 @@ public enum BarStartIcon
     ShimshoGold,
     /// <summary>The same, one half in the accent color.</summary>
     ShimshoAccent,
-    /// <summary>The same, filled to a square with rounded corners, always white and blue.</summary>
+    /// <summary>The same, filled to a square with rounded corners: white and the accent color.</summary>
     ShimshoSquare,
     Windows,
     /// <summary>The Windows logo in the text color of the bar.</summary>

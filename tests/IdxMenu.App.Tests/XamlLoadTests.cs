@@ -154,6 +154,27 @@ public sealed partial class XamlLoadTests
     });
 
     [Fact]
+    public void SquareStartIconFollowsTheAccentColor() => RunSta(() =>
+    {
+        EnsureApplication();
+        var view = new StartIconView { Kind = BarStartIcon.ShimshoSquare, Width = 26, Height = 26 };
+        foreach (var color in (Color[])[Colors.Red, Colors.Green])
+        {
+            view.Resources["Accent"] = new SolidColorBrush(color);
+            view.Measure(new Size(26, 26));
+            view.Arrange(new Rect(0, 0, 26, 26));
+            view.UpdateLayout();
+            var bitmap = new RenderTargetBitmap(26, 26, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(view);
+            var pixel = new byte[4];
+            bitmap.CopyPixels(new Int32Rect(21, 13, 1, 1), pixel, 4, 0);
+            Assert.Equal(color, Color.FromRgb(pixel[2], pixel[1], pixel[0]));
+            bitmap.CopyPixels(new Int32Rect(4, 13, 1, 1), pixel, 4, 0);
+            Assert.Equal(Colors.White, Color.FromRgb(pixel[2], pixel[1], pixel[0]));
+        }
+    });
+
+    [Fact]
     public void PreviewsStandLikeTheMonitorsOfTheirWindows() => RunSta(() =>
     {
         var window = new PreviewWindow();
