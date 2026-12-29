@@ -354,6 +354,11 @@ internal static partial class NativeMethods
         public IntPtr hProcess;
     }
 
+    public const int QUNS_RUNNING_D3D_FULL_SCREEN = 3;
+
+    [DllImport("shell32.dll")]
+    public static extern int SHQueryUserNotificationState(out int state);
+
     [DllImport("shell32.dll", EntryPoint = "FindExecutableW", CharSet = CharSet.Unicode)]
     public static extern nint FindExecutable(string file, string? directory, System.Text.StringBuilder result);
 

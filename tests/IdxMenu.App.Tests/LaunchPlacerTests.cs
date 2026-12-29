@@ -103,15 +103,51 @@ public class LaunchPlacerTests
         Assert.Equal([monitors[0].Handle, monitors[1].Handle, monitors[0].Handle], places);
     });
 
-    private static Window Open(BarMonitor monitor, bool maximized)
+    [Fact]
+    public void GameIsRecognized()
+    {
+        var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { @"D:\Games\Kingdom\Kingdom.exe" };
+        Assert.True(Games.IsGame(@"d:\games\kingdom\kingdom.exe", known));
+        Assert.True(Games.IsGame(@"D:\SteamLibrary\steamapps\common\New One\bin\new.exe", known));
+        Assert.False(Games.IsGame(@"C:\Program Files (x86)\Epic Games\Launcher\Portal\Launcher.exe", known));
+        Assert.False(Games.IsGame(@"C:\Program Files (x86)\Steam\steam.exe", known));
+        Assert.False(Games.IsGame(@"C:\Program Files\Mozilla Firefox\firefox.exe", known));
+    }
+
+    /// <summary>Clicked on the other monitor, and with a window that fills it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GameComesToTheMainMonitor(bool fullScreen) => XamlLoadTests.RunSta(() =>
+    {
+        var monitors = BarMonitors.All();
+        if (monitors.Count < 2) return;
+        var (main, other) = (monitors[0], monitors[1]);
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+        LaunchPlacer.WatchGames(exe => exe == Environment.ProcessPath);
+        LaunchPlacer.Expect(new LaunchedApp(null, Environment.ProcessPath), other.Handle);
+        var window = Open(other, false, fullScreen);
+        Wait(400);
+        var handle = new WindowInteropHelper(window).Handle;
+        var (at, bounds) = (BarMonitors.FromWindow(handle), WindowActivator.BoundsOf(handle));
+        LaunchPlacer.Stop();
+        window.Close();
+        Assert.Equal(main.Handle, at);
+        if (fullScreen) Assert.Equal(Numbers(main.Bounds), Numbers(bounds!.Value));
+
+        static (int, int, int, int) Numbers(ScreenRect r) => (r.Left, r.Top, r.Width, r.Height);
+    });
+
+    private static Window Open(BarMonitor monitor, bool maximized, bool fullScreen = false)
     {
         var window = new Window
         {
-            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.CanResize, AllowsTransparency = true, Opacity = 0, IsHitTestVisible = false,
+            WindowStyle = WindowStyle.None, ResizeMode = fullScreen ? ResizeMode.NoResize : ResizeMode.CanResize, AllowsTransparency = true, Opacity = 0, IsHitTestVisible = false,
             ShowActivated = false, Width = 300, Height = 200, WindowStartupLocation = WindowStartupLocation.Manual,
         };
         var handle = new WindowInteropHelper(window).EnsureHandle();
         WindowActivator.PlaceBelow(handle, IntPtr.Zero, monitor.Bounds.Left + 200, monitor.Bounds.Top + 200, 300, 200);
+        if (fullScreen) WindowActivator.PlaceBelow(handle, IntPtr.Zero, monitor.Bounds.Left, monitor.Bounds.Top, monitor.Bounds.Width, monitor.Bounds.Height);
         if (maximized)
         {
             window.ShowActivated = true; // WPF: a maximized window cannot be shown otherwise

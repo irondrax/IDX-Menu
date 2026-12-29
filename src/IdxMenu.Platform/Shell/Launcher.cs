@@ -18,8 +18,9 @@ public static class Launcher
     {
         if (string.IsNullOrWhiteSpace(target)) return false;
         target = Environment.ExpandEnvironmentVariables(target);
-        var monitor = LaunchPlacer.CurrentMonitor();
-        LaunchPlacer.Expect(LaunchedApp.For(target, exe), monitor);
+        var app = LaunchedApp.For(target, exe);
+        var monitor = LaunchPlacer.MonitorFor(app);
+        LaunchPlacer.Expect(app, monitor);
         var info = new NativeMethods.SHELLEXECUTEINFO
         {
             cbSize = Marshal.SizeOf<NativeMethods.SHELLEXECUTEINFO>(),

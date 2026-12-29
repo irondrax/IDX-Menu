@@ -146,6 +146,7 @@ public partial class App : Application
         };
 
         _ = _services.Calendar.StartAsync();
+        Platform.Shell.LaunchPlacer.WatchGames(Platform.Shell.Games.IsGame);
 
         _menu = new StartMenuViewModel(_services);
         _menu.Rebuild();

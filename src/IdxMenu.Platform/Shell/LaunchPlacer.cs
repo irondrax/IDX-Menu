@@ -59,6 +59,7 @@ public sealed record LaunchedApp(string? AppId, string? Exe)
 /// <summary>
 /// Apps open on the monitor where they were clicked. Windows is told which one it is, but most apps open where they were
 /// closed: for a moment after the start their new window is brought over. Windows that were open before stay.
+/// Games always open on the main monitor, wherever they were started.
 /// Use on a thread with a message loop.
 /// </summary>
 public static class LaunchPlacer
@@ -69,6 +70,8 @@ public static class LaunchPlacer
     private static readonly TimeSpan Duration = TimeSpan.FromSeconds(20);
     /// <summary>Some apps move their window to its old place only after showing it.</summary>
     private static readonly int[] Checks = [150, 350, 1000];
+    /// <summary>Games take longer until they fill the screen.</summary>
+    private static readonly int[] GameChecks = [150, 350, 1000, 2500];
     /// <summary>
     /// A window that was taken back at once: programs that arrange windows put a new one beside the last used one, and
     /// take a move for the wish of the user only when it comes a while after their own.
@@ -78,6 +81,10 @@ public static class LaunchPlacer
     private static readonly WinEventProc s_callback = OnEvent;
     private static readonly List<IntPtr> s_hooks = [];
     private static readonly List<Started> s_started = [];
+
+    private static Func<string, bool>? s_isGame;
+    /// <summary>Windows of games that are placed or were there before: moved by the user, they stay.</summary>
+    private static readonly HashSet<(uint Process, IntPtr Window)> s_gameWindows = [];
 
     private sealed class Started(LaunchedApp app, IntPtr monitor)
     {
@@ -120,23 +127,45 @@ public static class LaunchPlacer
         if (monitor == IntPtr.Zero || SynchronizationContext.Current is null || BarMonitors.All().Count < 2) return;
         var started = new Started(app, monitor);
         s_started.Add(started);
-        if (s_hooks.Count == 0)
-            foreach (var e in (uint[])[EVENT_OBJECT_SHOW, EVENT_OBJECT_UNCLOAKED])
-                s_hooks.Add(SetWinEventHook(e, e, IntPtr.Zero, s_callback, 0, 0, WINEVENT_OUTOFCONTEXT));
+        Hook();
         _ = StopLater(started);
+    }
+
+    /// <summary>From now on games are brought to the main monitor.</summary>
+    /// <param name="isGame">Tells it from the path of the program.</param>
+    public static void WatchGames(Func<string, bool> isGame)
+    {
+        s_isGame = isGame;
+        s_gameWindows.Clear();
+        foreach (var window in VisibleWindows()) s_gameWindows.Add((WindowInfo.ProcessId(window), window));
+        Hook();
+    }
+
+    /// <summary>Where a program is told to open.</summary>
+    public static IntPtr MonitorFor(LaunchedApp app) =>
+        app.Exe is { } exe && s_isGame?.Invoke(exe) == true && MainMonitor() is { } main ? main.Handle : CurrentMonitor();
+
+    private static BarMonitor? MainMonitor() => BarMonitors.All().FirstOrDefault(m => m.IsPrimary);
+
+    private static void Hook()
+    {
+        if (s_hooks.Count > 0) return;
+        foreach (var e in (uint[])[EVENT_OBJECT_SHOW, EVENT_OBJECT_UNCLOAKED])
+            s_hooks.Add(SetWinEventHook(e, e, IntPtr.Zero, s_callback, 0, 0, WINEVENT_OUTOFCONTEXT));
     }
 
     private static async Task StopLater(Started started)
     {
         await Task.Delay(Duration);
         s_started.Remove(started);
-        if (s_started.Count == 0) Stop();
+        if (s_started.Count == 0 && s_isGame is null) Stop();
     }
 
-    /// <summary>Forgets all apps that were started.</summary>
+    /// <summary>Forgets all apps that were started, and the games.</summary>
     public static void Stop()
     {
         s_started.Clear();
+        s_isGame = null;
         foreach (var hook in s_hooks) UnhookWinEvent(hook);
         s_hooks.Clear();
     }
@@ -154,9 +183,9 @@ public static class LaunchPlacer
 
     private static void OnEvent(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
     {
-        if (hwnd == IntPtr.Zero || idObject != OBJID_WINDOW || idChild != CHILDID_SELF || s_started.Count == 0) return;
+        if (hwnd == IntPtr.Zero || idObject != OBJID_WINDOW || idChild != CHILDID_SELF) return;
         // A packaged app gets its id a moment after its frame is shown.
-        if (!Consider(hwnd) && WindowInfo.ClassName(hwnd) == "ApplicationFrameWindow") _ = ConsiderLater(hwnd);
+        if (!Consider(hwnd) && s_started.Count > 0 && WindowInfo.ClassName(hwnd) == "ApplicationFrameWindow") _ = ConsiderLater(hwnd);
     }
 
     private static async Task ConsiderLater(IntPtr hwnd)
@@ -168,9 +197,20 @@ public static class LaunchPlacer
     private static bool Consider(IntPtr hwnd)
     {
         if (!IsAppWindow(hwnd, out var hasTitle, out var canResize)) return true;
+        if (ConsiderGame(hwnd)) return true;
         if (FindStart(hwnd, hasTitle || canResize) is not { } started) return false;
         if (hasTitle || canResize) started.Found(hwnd, isMain: canResize);
         if (started.Placed.Add(hwnd)) _ = Follow(hwnd, started.Monitor);
+        return true;
+    }
+
+    private static bool ConsiderGame(IntPtr hwnd)
+    {
+        if (s_isGame is null) return false;
+        var process = WindowInfo.ProcessId(hwnd);
+        if (ProcessOf(process).Exe is not { } exe || !s_isGame(exe)) return false;
+        if (s_gameWindows.Count > 500) s_gameWindows.Clear(); // most are long gone
+        if (s_gameWindows.Add((process, hwnd)) && MainMonitor() is { } main) _ = Follow(hwnd, main.Handle, isGame: true);
         return true;
     }
 
@@ -229,8 +269,9 @@ public static class LaunchPlacer
         }
     }
 
-    private static async Task Follow(IntPtr hwnd, IntPtr monitor)
+    private static async Task Follow(IntPtr hwnd, IntPtr monitor, bool isGame = false)
     {
+        var checks = isGame ? GameChecks : Checks;
         var (moves, patient) = (0, false);
         for (var i = 0; ; i++)
         {
@@ -249,20 +290,25 @@ public static class LaunchPlacer
                     continue;
                 }
                 patient = false;
-                if (moves++ == MaxMoves || !Move(hwnd, window, own, wanted)) return;
+                if (moves++ == MaxMoves || !Move(hwnd, window, own, wanted, isGame)) return;
             }
             else if (moves > 0) Fit(hwnd, window, wanted);
-            if (i == Checks.Length) return;
-            await Task.Delay(Checks[i]);
+            if (i == checks.Length) return;
+            await Task.Delay(checks[i]);
             if (GetAsyncKeyState(1) < 0) return; // the user may be moving it
         }
     }
 
-    private static bool Move(IntPtr hwnd, ScreenRect window, BarMonitor from, BarMonitor to)
+    private static bool Move(IntPtr hwnd, ScreenRect window, BarMonitor from, BarMonitor to, bool isGame)
     {
         var maximized = IsZoomed(hwnd);
-        if (!maximized && IsFullScreen(hwnd, window, from)) return false; // a game or video that chose its screen
         const uint quiet = SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
+        if (!maximized && IsFullScreen(hwnd, window, from))
+        {
+            // A video that chose its screen, or a game that has the screen for itself: moving would throw it out.
+            if (!isGame || (SHQueryUserNotificationState(out var state) == 0 && state == QUNS_RUNNING_D3D_FULL_SCREEN)) return false;
+            return SetWindowPos(hwnd, IntPtr.Zero, to.Bounds.Left, to.Bounds.Top, to.Bounds.Width, to.Bounds.Height, quiet);
+        }
         if (!maximized)
         {
             var place = PlaceOn(window, from, to);
