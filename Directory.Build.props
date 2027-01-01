@@ -10,6 +10,8 @@
     <!-- Allows building the Windows projects on Linux/macOS (CI and dev containers). -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- No paths of the build PC (they contain the user name) in the program files. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>
     <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
   </PropertyGroup>
 </Project>

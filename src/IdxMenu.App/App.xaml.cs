@@ -76,6 +76,13 @@ public partial class App : Application
         };
         Platform.ErrorSink.Report = ex => LogError(ex, "background");
 
+        // The setup program replaces or removes the files: end the running instance, nothing else.
+        if (e.Args.Contains("--quit", StringComparer.OrdinalIgnoreCase))
+        {
+            Environment.Exit(Installation.CloseOthers("IDX-Menu", TimeSpan.FromSeconds(20)) ? 0 : 1);
+            return;
+        }
+
         // Started by an update: wait until the old version has ended, then take over.
         var wait = Array.IndexOf(e.Args, "--wait-for");
         if (wait >= 0 && wait + 1 < e.Args.Length && int.TryParse(e.Args[wait + 1], out var oldPid))
@@ -233,6 +240,7 @@ public partial class App : Application
 
         _updates = new UpdateService(_settings, ScheduleSave, ExitApp, Dispatcher);
         _updates.Start();
+        Installation.RefreshVersion(AppContext.BaseDirectory, Version);
 
         _showSettingsSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSettingsEventName);
         var signalThread = new Thread(() =>
