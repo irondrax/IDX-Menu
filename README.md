@@ -63,10 +63,12 @@ Ein Klick auf die Uhr zeigt Benachrichtigungen, Termine und den Monat in einem F
 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Auf ARM-Geräten läuft das Programm
 über die Emulation von Windows.
 
-1. Unter [Releases](https://github.com/irondrax/IDX-Menu/releases) die Datei `IDX-Menu-vX.Y.Z.zip` herunterladen
-   und in einen eigenen Ordner entpacken.
-2. `IDX-Menu.exe` starten.
+1. Unter [Releases](https://github.com/irondrax/IDX-Menu/releases) die Datei `Shimsho-Shell-Setup-X.Y.Z.exe` herunterladen.
+2. Datei starten. Installiert wird nur für dich, ohne Administratorrechte. Sie ist nicht signiert, deshalb kann Windows
+   vor einem unbekannten Herausgeber warnen.
 3. Im *Baukasten* Taskleiste und Startmenü auswählen und unter *Erweiterte Einstellungen → Allgemein* „Mit Windows starten“ einschalten.
+
+**Ohne Installation:** `IDX-Menu-vX.Y.Z.zip` in einen eigenen Ordner entpacken und `IDX-Menu.exe` starten.
 
 **Updates:** Einmal am Tag fragt Shimsho Shell nach einer neuen Version (abschaltbar). Installiert wird sie erst nach
 deinem Klick, deine Einstellungen bleiben erhalten.
