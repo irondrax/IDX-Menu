@@ -56,7 +56,7 @@ public class MotionTests
             default: Assert.Equal(180, start.Area.Bottom, 6); break;
         }
 
-        Assert.Equal(new GrowthFrame(new LayoutRect(0, 0, 480, 180), 1, 1, 0, 0, 1, 1), growth.At(1, 1));
+        Assert.Equal(new GrowthFrame(new LayoutRect(0, 0, 480, 180), 1, 1, 0, 0, 1), growth.At(1, 1));
         Assert.Equal(1, growth.At(0.5, 0.5).Opacity);
         Assert.Equal(upright, growth.WidthLeads(closing: false));
         Assert.Equal(!upright, growth.WidthLeads(closing: true));
@@ -82,18 +82,35 @@ public class MotionTests
         Assert.Equal(new LayoutRect(0, 0, 30, 20), new PopupGrowth(BarEdge.Left, 30, 20, 10, 400).Start); // smaller than the button
     }
 
-    /// <summary>On the way out and back: first the frame is there, then the live picture in it.</summary>
-    [Fact]
-    public void LivePictureComesIntoAFrameThatIsAlreadyThere()
+    /// <summary>Whatever the PC shows late: the frame stands for a moment before a picture comes, and until it is gone.</summary>
+    [Theory]
+    [InlineData(0.006)]
+    [InlineData(0.016)]
+    [InlineData(0.05)]
+    public void LivePicturesWaitForTheirFrameAndGoBeforeIt(double step)
     {
         var growth = new PopupGrowth(BarEdge.Right, 250, 190, 95, 42);
-        for (var (x, y) = (0.0, 0.0); x <= 1; x += 0.05, y = x * x)
+        var cue = new PictureCue();
+        for (var x = 0.0; x < 0.95; x += 0.05)
         {
-            var frame = growth.At(x, y);
-            Assert.True(frame.Picture <= frame.Opacity);
-            if (frame.Opacity < 0.5) Assert.Equal(0, frame.Picture);
+            var frame = growth.At(x, x * x);
+            if (!PictureCue.HasRoom(frame, 250, 190)) cue.Open(false, step);
+            Assert.Equal(0, cue.Opacity);
         }
-        Assert.Equal(1, growth.At(1, 1).Picture);
+        Assert.True(PictureCue.HasRoom(growth.At(1, 1), 250, 190));
+        var (stood, rounds) = (0.0, 0);
+        while (cue.Opacity <= 0)
+        {
+            cue.Open(true, step);
+            if (cue.Opacity <= 0) (stood, rounds) = (stood + step, rounds + 1);
+        }
+        Assert.True(stood >= 0.04 && rounds >= 3);
+        while (cue.Opacity < 1) cue.Open(true, step);
+
+        while (!cue.Close(step)) { }
+        Assert.Equal(0, cue.Opacity);
+        cue.Open(true, step); // opened again: waits again
+        Assert.Equal(0, cue.Opacity);
     }
 
     [Fact]

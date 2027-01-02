@@ -43,7 +43,8 @@ public sealed record PreviewRow(IReadOnlyList<PreviewMonitor> Monitors, Thicknes
 /// <summary>Popup above a bar button with a live DWM thumbnail of each of its windows.</summary>
 public partial class PreviewWindow : Window
 {
-    private readonly List<(WindowThumbnail Picture, Rect Box)> _thumbnails = new();
+    private readonly List<(WindowThumbnail Picture, long Window, Rect Box)> _thumbnails = new();
+    private List<long> _shown = [];
     private IntPtr _hwnd;
 
     public PreviewWindow()
@@ -54,7 +55,7 @@ public partial class PreviewWindow : Window
         {
             Hide();
             ClearThumbnails();
-        }, PlaceThumbnails);
+        }, ShowThumbnails);
         IsVisibleChanged += (_, _) => { if (!IsVisible) Growth.End(); };
     }
 
@@ -83,7 +84,11 @@ public partial class PreviewWindow : Window
     /// <summary>Shows the windows, arranged like their monitors (see MonitorOrder); thumbnails are registered once WPF has laid out the boxes.</summary>
     public void SetItems(IEnumerable<IReadOnlyList<IReadOnlyList<PreviewItem>>> rows)
     {
-        ClearThumbnails();
+        rows = rows.ToList();
+        // Only a new title or the like: the pictures stay.
+        var windows = rows.SelectMany(row => row).SelectMany(monitor => monitor).Select(item => item.Handle).ToList();
+        if (!Growth.IsOn || !windows.SequenceEqual(_shown)) ClearThumbnails();
+        _shown = windows;
         DataContext = rows.Select((row, y) => new PreviewRow(
             row.Select((windows, x) => new PreviewMonitor(windows, new Thickness(x > 0 ? 1 : 0, 0, 0, 0))).ToList(),
             new Thickness(0, y > 0 ? 1 : 0, 0, 0))).ToList();
@@ -93,29 +98,31 @@ public partial class PreviewWindow : Window
     /// <summary>Registers / positions the DWM thumbnails over the placeholder boxes.</summary>
     public void UpdateThumbnails()
     {
-        ClearThumbnails();
-        if (!IsVisible) return;
-        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        if (!IsVisible)
+        {
+            ClearThumbnails();
+            return;
+        }
+        var boxes = new List<(long Window, Rect Box)>();
         foreach (var box in ThumbBoxes(Items))
         {
             if (box.ActualWidth <= 0 || box.DataContext is not PreviewItem item) continue;
-            var thumb = WindowThumbnail.Create(_hwnd, new IntPtr(item.Handle));
-            if (thumb is null) continue;
-            var at = new Rect(box.TransformToAncestor(Root).Transform(new Point(0, 0)), new Size(box.ActualWidth, box.ActualHeight));
-            _thumbnails.Add((thumb, at));
-            if (!Growth.IsOn)
-                thumb.Show((int)Math.Round(at.X * scale), (int)Math.Round(at.Y * scale), (int)Math.Round(at.Width * scale), (int)Math.Round(at.Height * scale));
+            boxes.Add((item.Handle, new Rect(box.TransformToAncestor(Root).Transform(new Point(0, 0)), new Size(box.ActualWidth, box.ActualHeight))));
         }
-        if (Growth.IsOn) PlaceThumbnails(Growth.Frame);
+        if (!Growth.IsOn || !boxes.SequenceEqual(_thumbnails.Select(t => (t.Window, t.Box))))
+        {
+            ClearThumbnails();
+            foreach (var (window, box) in boxes)
+                if (WindowThumbnail.Create(_hwnd, new IntPtr(window)) is { } picture) _thumbnails.Add((picture, window, box));
+        }
+        ShowThumbnails(Growth.IsOn ? Growth.PictureOpacity : 1);
     }
 
-    /// <summary>The pictures in a window that is growing, and in one that has grown.</summary>
-    private void PlaceThumbnails(GrowthFrame f)
+    private void ShowThumbnails(double opacity)
     {
         var s = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        foreach (var (picture, box) in _thumbnails)
-            picture.Show(box.X * s, box.Y * s, box.Width * s, box.Height * s, (f.ScaleX, f.ScaleY), (f.ContentX * s, f.ContentY * s),
-                (f.Area.X * s, f.Area.Y * s, f.Area.Right * s, f.Area.Bottom * s), f.Picture);
+        foreach (var (picture, _, box) in _thumbnails)
+            picture.Show((int)Math.Round(box.X * s), (int)Math.Round(box.Y * s), (int)Math.Round(box.Width * s), (int)Math.Round(box.Height * s), opacity);
     }
 
     /// <summary>The boxes Windows draws the live pictures into.</summary>
@@ -131,8 +138,9 @@ public partial class PreviewWindow : Window
 
     public void ClearThumbnails()
     {
-        foreach (var (picture, _) in _thumbnails) picture.Dispose();
+        foreach (var (picture, _, _) in _thumbnails) picture.Dispose();
         _thumbnails.Clear();
+        Growth.RestartPictures();
     }
 
     private void OnActivate(object sender, RoutedEventArgs e)

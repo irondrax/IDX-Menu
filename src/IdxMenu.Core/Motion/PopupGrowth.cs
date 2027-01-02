@@ -5,8 +5,7 @@ namespace IdxMenu.Core.Motion;
 /// <summary>One picture of a growing window, in the measures of the finished one.</summary>
 /// <param name="Area">What is seen of it.</param>
 /// <param name="ContentX">Where the content begins; it may be larger than the area and is cut off by it.</param>
-/// <param name="Picture">Opacity of the live pictures in it: they come into a frame that is already there, and go before it does.</param>
-public readonly record struct GrowthFrame(LayoutRect Area, double ScaleX, double ScaleY, double ContentX, double ContentY, double Opacity, double Picture);
+public readonly record struct GrowthFrame(LayoutRect Area, double ScaleX, double ScaleY, double ContentX, double ContentY, double Opacity);
 
 /// <summary>
 /// A window that grows out of the button it belongs to and closes back into it. It begins right beside the button as a
@@ -18,9 +17,6 @@ public readonly record struct GrowthFrame(LayoutRect Area, double ScaleX, double
 /// <param name="Length">The length of the button along the bar.</param>
 public readonly record struct PopupGrowth(BarEdge Edge, double Width, double Height, double Center, double Length)
 {
-    /// <summary>The part of the way on which the live pictures fade in.</summary>
-    private const double PictureFrom = 0.25, PictureTo = 0.8;
-
     private bool IsUpright => Edge is BarEdge.Left or BarEdge.Right;
 
     /// <summary>The small copy at the beginning.</summary>
@@ -57,7 +53,7 @@ public readonly record struct PopupGrowth(BarEdge Edge, double Width, double Hei
     {
         var from = Start;
         var area = new LayoutRect(from.X * (1 - x), from.Y * (1 - y), from.Width + (Width - from.Width) * x, from.Height + (Height - from.Height) * y);
-        if (Width <= 0 || Height <= 0) return new GrowthFrame(area, 1, 1, 0, 0, 0, 0);
+        if (Width <= 0 || Height <= 0) return new GrowthFrame(area, 1, 1, 0, 0, 0);
 
         var (scaleX, scaleY) = (area.Width / Width, area.Height / Height);
         var middle = Math.Sqrt(scaleX * scaleY);
@@ -73,6 +69,6 @@ public readonly record struct PopupGrowth(BarEdge Edge, double Width, double Hei
         };
         return new GrowthFrame(area, scaleX, scaleY,
             area.X + (area.Width - Width * scaleX) * left, area.Y + (area.Height - Height * scaleY) * top,
-            Math.Clamp(x + y, 0, 1), Math.Clamp((Math.Min(x, y) - PictureFrom) / (PictureTo - PictureFrom), 0, 1));
+            Math.Clamp(x + y, 0, 1));
     }
 }

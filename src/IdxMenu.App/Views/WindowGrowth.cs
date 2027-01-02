@@ -15,9 +15,9 @@ namespace IdxMenu.App.Views;
 /// </summary>
 /// <param name="surface">Takes the mouse; not while it closes.</param>
 /// <param name="handle">The window with <paramref name="root"/>.</param>
-/// <param name="show">Something else that has to be drawn for a frame, like the pictures of a preview.</param>
+/// <param name="pictures">Shows the live pictures of a preview at their final place, this strong (see <see cref="PictureCue"/>).</param>
 /// <param name="gone">The window has closed into its symbol.</param>
-internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Func<IntPtr> handle, Action gone, Action<GrowthFrame>? show = null) : IDisposable
+internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Func<IntPtr> handle, Action gone, Action<double>? pictures = null) : IDisposable
 {
     /// <summary>As Windows rounds its own ones.</summary>
     public const double WindowRadius = 8;
@@ -29,6 +29,7 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
     private Spring _x, _y;
     /// <summary>The last picture, and the one before it.</summary>
     private GrowthFrame _before, _earlier;
+    private PictureCue _cue;
     private (int X, int Y, double Scale) _place;
     private bool _glass, _running, _settled, _first;
     private double _radius;
@@ -41,8 +42,11 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
 
     public bool IsClosing { get; private set; }
 
-    /// <summary>What is seen now.</summary>
-    public GrowthFrame Frame => _before;
+    /// <summary>How much is seen of the live pictures.</summary>
+    public double PictureOpacity => _cue.Opacity;
+
+    /// <summary>The live pictures are others now, or have other places.</summary>
+    public void RestartPictures() => _cue.Restart();
 
     /// <summary>
     /// Gives a window its material and corners before it is shown. One that grows is transparent itself, with the glass below it.
@@ -88,7 +92,8 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
             _before = _earlier = growth.At(1, 1); // only its content or place has changed
             Draw(_before);
             Below(_before);
-            return;
+            if (pictures is null || _cue.Opacity >= 1) return;
+            _settled = false;
         }
         Run();
     }
@@ -127,10 +132,18 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
         }
         var step = Math.Min(0.05, _clock.Elapsed.TotalSeconds);
         _clock.Restart();
-        // Windows shows the glass and the pictures at once, but what is drawn here only two frames later; the little in a
-        // preview after one. There the glass goes first, and a picture never stands out of its frame.
-        var glass = show is null ? _earlier : _before;
-        if (glass.Opacity > 0) Below(glass, IsClosing ? _before : _earlier);
+        if (pictures is not null)
+        {
+            var seen = _cue.Opacity;
+            var moves = true;
+            if (IsClosing) moves = _cue.Close(step);
+            else _cue.Open(PictureCue.HasRoom(_earlier, _growth.Width, _growth.Height), step);
+            if (_cue.Opacity != seen) pictures(_cue.Opacity);
+            if (!moves) return;
+        }
+        // Windows shows the glass at once, but what is drawn here only two frames later; the little in a preview after one.
+        var glass = pictures is null ? _earlier : _before;
+        if (glass.Opacity > 0) Below(glass);
 
         double target = IsClosing ? 0 : 1;
         var duration = Spring.Duration(_growth.Distance);
@@ -142,16 +155,16 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
         if (_x.IsAt(target, near) && _y.IsAt(target, near))
         {
             var last = _growth.At(target, target);
-            if (_earlier == last || IsClosing)
+            if (IsClosing || (_earlier == last && (pictures is null || _cue.Opacity >= 1)))
             {
                 Stop();
                 if (IsClosing) gone();
                 else _settled = true;
                 return;
             }
-            frame = last; // two more rounds for the glass
+            frame = last; // two more rounds for the glass, and some for the pictures
         }
-        Draw(frame);
+        if (frame != _before) Draw(frame);
         (_earlier, _before) = (_before, frame);
     }
 
@@ -168,11 +181,8 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
 
     private double Corner(GrowthFrame f) => Math.Min(_radius, Math.Min(f.Area.Width, f.Area.Height) / 4);
 
-    private void Below(GrowthFrame f) => Below(f, f);
-
-    private void Below(GrowthFrame f, GrowthFrame pictures)
+    private void Below(GrowthFrame f)
     {
-        show?.Invoke(pictures);
         if (!_glass)
         {
             if (_pane is not null) WindowActivator.SetVisible(_pane.Handle, false);
@@ -213,6 +223,8 @@ internal sealed class WindowGrowth(UIElement surface, FrameworkElement root, Fun
         Stop();
         if (!IsOn) return;
         IsOn = IsClosing = _settled = false;
+        _cue.Restart();
+        pictures?.Invoke(0);
         surface.IsHitTestVisible = true;
         root.ClearValue(UIElement.RenderTransformProperty);
         root.ClearValue(UIElement.OpacityProperty);
